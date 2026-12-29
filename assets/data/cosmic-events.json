@@ -1,0 +1,14 @@
+{
+  "updatedAt": "2026-12-28",
+  "note": "Tambahkan peristiwa astronomi terbaru di array `events` di bawah; Peta Langit 3D otomatis memutarnya sebagai Fenomena Pekan Ini (1x per minggu per perangkat).",
+  "events": [
+    {
+      "id": "cycle25-aurora-2026",
+      "kind": "aurora",
+      "era": "2025 – 2026",
+      "title": "Aktivitas Puncak Siklus Matahari 25",
+      "sub": "Badai geomagnetik memicu aurora terang yang tercatat di berbagai belahan Bumi",
+      "durationSec": 12
+    }
+  ]
+}

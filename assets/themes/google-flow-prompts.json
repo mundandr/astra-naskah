@@ -1,0 +1,259 @@
+{
+  "version": "2.0.0-2d",
+  "rules": {
+    "style": "Clean 2D Flat Vector / Modern Editorial Storybook Landscape Illustration (ZERO photorealism, ZERO 3D render)",
+    "noText": true,
+    "noReligiousSymbols": true,
+    "forbiddenElements": [
+      "photorealism", "3D render", "text", "letters", "numbers", "watermarks", "logos",
+      "Christmas trees", "Santa", "Buddha statues", "crosses",
+      "churches", "mosques", "temples", "crescent religious icons", "idols"
+    ],
+    "aspectRatio": "16:9",
+    "recommendedFormat": "jpg (16:9 widescreen)",
+    "rotationStrategy": "Priority: 1) Active Major Day / Astronomical Event -> 2) Current Month (1..12) + Weekly Variant (Week 1..4) -> 3) Default 2D Cosmic Sky"
+  },
+  "defaultTheme": {
+    "id": "default-cosmic-astrolabe",
+    "label": "Langit Kosmik 2D (Default)",
+    "file": "./assets/themes/default-cosmic-astrolabe.jpg",
+    "accent": "#38bdf8",
+    "secondary": "#e2be52",
+    "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of a serene dark midnight-navy sky with soft layered silhouette mountains, delicate pastel cyan and pale gold constellation lines, gentle geometric starlight sparkles, calm open dark sky center for web UI readability. Modern lofi editorial 2D illustration style, crisp flat shading, NOT photorealistic, NOT 3D. Strictly no text, no letters, no numbers, no watermarks, no religious symbols, no statues, no people."
+  },
+  "monthlyThemes": [
+    {
+      "month": 1,
+      "name": "Januari — Embun Nilam & Bukit Hujan (2D)",
+      "file": "./assets/themes/month-01-januari.jpg",
+      "accent": "#38bdf8",
+      "secondary": "#e2be52",
+      "weeklyVariants": [
+        "Week 1: 2D layered monsoon ridges under crisp sapphire starlight",
+        "Week 2: 2D calm lake reflections with soft rain mist bands",
+        "Week 3: 2D parting indigo clouds over tropical hill silhouettes",
+        "Week 4: 2D pre-dawn sapphire ocean horizon with delicate stardust"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of misty layered tropical Nusantara mountain silhouettes reflected in a mirror-calm dark lake under a deep sapphire-teal night sky with gentle stylized clouds and crisp minimalist stars, smooth gradient flat-art style, NOT photorealistic, NOT 3D. Strictly no text, no letters, no numbers, no religious symbols, no temples, no people."
+    },
+    {
+      "month": 2,
+      "name": "Februari — Kabut Lembayung & Embun Perak (2D)",
+      "file": "./assets/themes/month-02-februari.jpg",
+      "accent": "#a78bfa",
+      "secondary": "#38bdf8",
+      "weeklyVariants": [
+        "Week 1: 2D lavender-indigo misty hills under delicate stars",
+        "Week 2: 2D amethyst twilight clouds drifting over calm valley",
+        "Week 3: 2D silver waterfall silhouette in deep twilight",
+        "Week 4: 2D violet-navy starry sky with subtle geometric arcs"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of serene layered violet-indigo valley hills and soft curling silver mist ribbons above dark still water beneath a tranquil lavender-navy starry sky, modern editorial 2D art style, NOT photorealistic, NOT 3D. Strictly no text, no numbers, no religious symbols, no statues, no temples, no people."
+    },
+    {
+      "month": 3,
+      "name": "Maret — Ekuinoks Cahaya Seimbang (2D)",
+      "file": "./assets/themes/month-03-maret.jpg",
+      "accent": "#34d399",
+      "secondary": "#fbbf24",
+      "weeklyVariants": [
+        "Week 1: 2D balanced emerald-teal and warm amber ocean horizon",
+        "Week 2: 2D gentle pastel aurora-like twilight bands over calm archipelago",
+        "Week 3: 2D jade morning sea mist beneath crisp dark stars",
+        "Week 4: 2D serene equatorial islands silhouetted at blue-gold dusk"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of a calm equatorial archipelago sea where a soft warm amber-gold horizon band transitions smoothly into deep jade-teal and midnight navy starry sky with minimalist distant islands, refined 2D flat art, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 4,
+      "name": "April — Senja Koral & Langit Safir (2D)",
+      "file": "./assets/themes/month-04-april.jpg",
+      "accent": "#fb7185",
+      "secondary": "#38bdf8",
+      "weeklyVariants": [
+        "Week 1: 2D muted coral-rose twilight horizon over calm dark waves",
+        "Week 2: 2D warm peach-plum cloud layers under clear sapphire stars",
+        "Week 3: 2D tranquil archipelago coast at dusty rose dusk",
+        "Week 4: 2D velvet indigo night sky with delicate pastel coral glow"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of tranquil tropical island silhouettes along a calm dark ocean reflecting a gentle muted coral-rose sunset horizon fading up into deep sapphire starry night sky, modern flat editorial illustration, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 5,
+      "name": "Mei — Angin Timur & Emas Cakrawala (2D)",
+      "file": "./assets/themes/month-05-mei.jpg",
+      "accent": "#fbbf24",
+      "secondary": "#2dd4bf",
+      "weeklyVariants": [
+        "Week 1: 2D clear dry-season night with soft golden Milky Way sweep",
+        "Week 2: 2D terraced hills silhouette under warm amber-indigo sky",
+        "Week 3: 2D stylized wind-swept twilight clouds over dark sea",
+        "Week 4: 2D quiet savanna ridge under crisp pale-gold starlight"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of dark layered terraced hills beneath an expansive deep navy night sky with a graceful stylized golden-amber and pale cyan Milky Way band and tiny sparkling stars, smooth flat vector art, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no temples, no people."
+    },
+    {
+      "month": 6,
+      "name": "Juni — Solstis Utara & Bima Sakti (2D)",
+      "file": "./assets/themes/month-06-juni.jpg",
+      "accent": "#60a5fa",
+      "secondary": "#e2be52",
+      "weeklyVariants": [
+        "Week 1: 2D stylized galactic core rising over a quiet dark crater lake",
+        "Week 2: 2D cobalt-blue highland ridges bathed in soft starlight",
+        "Week 3: 2D glassy midnight sea reflecting crisp blue constellations",
+        "Week 4: 2D deep midnight sapphire sky with fine pale-gold arcs"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of a calm circular crater lake surrounded by minimalist dark mountain silhouettes reflecting a vivid stylized cobalt-blue and warm cream Milky Way sky, crisp modern 2D illustration, NOT photorealistic, NOT 3D. Strictly no text, no numbers, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 7,
+      "name": "Juli — Langit Kering & Konstelasi Kristal (2D)",
+      "file": "./assets/themes/month-07-juli.jpg",
+      "accent": "#22d3ee",
+      "secondary": "#e2e8f0",
+      "weeklyVariants": [
+        "Week 1: 2D crystal-clear obsidian sky over sleek layered highland plateaus",
+        "Week 2: 2D cool cyan-silver mist over tranquil midnight hills",
+        "Week 3: 2D deep arctic-indigo sky with delicate star constellations",
+        "Week 4: 2D minimal midnight horizon streaked with pale stardust"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of crisp layered volcanic highland plateaus under an ultra-clear dark obsidian sky dotted with delicate silver-cyan stars and thin geometric constellation lines, sleek modern 2D art, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no Christmas trees, no people."
+    },
+    {
+      "month": 8,
+      "name": "Agustus — Cakrawala Merah Saga & Emas (2D)",
+      "file": "./assets/themes/month-08-agustus.jpg",
+      "accent": "#f43f5e",
+      "secondary": "#f59e0b",
+      "weeklyVariants": [
+        "Week 1: 2D crimson-gold twilight horizon beneath deep indigo stars",
+        "Week 2: 2D dignified ruby and antique gold stylized cloud ribbons",
+        "Week 3: 2D dark archipelago volcano silhouettes at ember dusk",
+        "Week 4: 2D calm burgundy-navy horizon reflecting quiet stars"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of tranquil archipelago ocean and layered volcano silhouettes with a subtle deep crimson-ruby and warm gold horizon glow transitioning smoothly into calm dark indigo starry sky, clean flat vector aesthetic, NOT photorealistic, NOT 3D. Strictly no text, no flags, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 9,
+      "name": "September — Ekuinoks Emas & Kabut Samudra (2D)",
+      "file": "./assets/themes/month-09-september.jpg",
+      "accent": "#eab308",
+      "secondary": "#38bdf8",
+      "weeklyVariants": [
+        "Week 1: 2D warm amber mist drifting past dark ocean cliffs",
+        "Week 2: 2D soft golden twilight reflections on calm slate sea",
+        "Week 3: 2D honey-gold dusk clouds below deep navy starfield",
+        "Week 4: 2D calm coastal headland under delicate warm stardust"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of dark minimalist sea cliffs wrapped in soft layered warm amber-gold and slate-blue mist beneath an open obsidian starry sky, calm flat vector editorial style, NOT photorealistic, NOT 3D. Strictly no text, no numbers, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 10,
+      "name": "Oktober — Senja Tembaga & Kilau Meteor (2D)",
+      "file": "./assets/themes/month-10-oktober.jpg",
+      "accent": "#f97316",
+      "secondary": "#38bdf8",
+      "weeklyVariants": [
+        "Week 1: 2D warm copper-orange sunset veil over layered ridges",
+        "Week 2: 2D two delicate stylized shooting stars across dark navy sky",
+        "Week 3: 2D soft bronze twilight clouds above silent valleys",
+        "Week 4: 2D charcoal-indigo cosmos with warm copper horizon"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of peaceful dark mountain silhouettes with a soft muted copper-bronze horizon glow and two delicate thin shooting star trails gliding across a vast dark navy sky, modern 2D flat illustration, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 11,
+      "name": "November — Awan Hujan Pertama & Ophiuchus (2D)",
+      "file": "./assets/themes/month-11-november.jpg",
+      "accent": "#c084fc",
+      "secondary": "#2dd4bf",
+      "weeklyVariants": [
+        "Week 1: 2D indigo rain clouds parting around violet-teal starlight",
+        "Week 2: 2D lush misty forest ridge silhouettes under deep cosmic vault",
+        "Week 3: 2D shimmering teal-violet stardust sky above calm hills",
+        "Week 4: 2D slate twilight clouds reflecting silver starlight"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of lush misty tropical hill silhouettes beneath stylized parting indigo-violet rain clouds revealing a clear teal and pale-silver starry sky, serene 2D flat storybook style, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "month": 12,
+      "name": "Desember — Langit Muson & Bintang Zamrud (2D)",
+      "file": "./assets/themes/month-12-desember.jpg",
+      "accent": "#10b981",
+      "secondary": "#e2be52",
+      "weeklyVariants": [
+        "Week 1: 2D terraced mountain ridges under emerald-indigo monsoon sky",
+        "Week 2: 2D calm reflective water mirroring teal-gold night clouds",
+        "Week 3: 2D soft emerald mist drifting across peaceful tropical hills",
+        "Week 4: 2D tranquil year-end midnight horizon with subtle stardust"
+      ],
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of serene layered tropical Nusantara hills and calm reflective water under soft stylized monsoon clouds parting to reveal a deep emerald-teal and midnight-indigo starry sky with delicate warm stardust, smooth modern 2D illustration, NOT photorealistic, NOT 3D. Strictly no text, no letters, no Christmas trees, no Santa, no snow, no religious symbols, no statues, no people."
+    }
+  ],
+  "majorEvents": [
+    {
+      "id": "tahun-baru",
+      "name": "Tahun Baru — Cakrawala Fajar Emas (2D)",
+      "match": { "type": "mm-dd-range", "start": "12-30", "end": "01-03" },
+      "file": "./assets/themes/event-new-year-horizon.jpg",
+      "accent": "#f59e0b",
+      "secondary": "#38bdf8",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of a serene cosmic dawn breaking over a calm mirror-like archipelago sea with graceful stylized golden-amber light ribbons rising into a deep indigo-violet starry sky, sleek flat editorial illustration, NOT photorealistic, NOT 3D. Strictly no text, no numbers, no 2026/2027, no fireworks text, no religious symbols, no Christmas trees, no statues, no people."
+    },
+    {
+      "id": "ekuinoks-maret",
+      "name": "Ekuinoks Maret — Titik Nol Ekliptika (2D)",
+      "match": { "type": "mm-dd-range", "start": "03-19", "end": "03-22" },
+      "file": "./assets/themes/month-03-maret.jpg",
+      "accent": "#34d399",
+      "secondary": "#e2be52",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector illustration of a symmetrical dark equatorial ocean reflecting a subtle golden ecliptic arc and teal horizon under a deep starry sky, NOT photorealistic, NOT 3D. Strictly no text, no numbers, no religious symbols, no people."
+    },
+    {
+      "id": "solstis-juni",
+      "name": "Solstis Juni — Puncak Cahaya Utara (2D)",
+      "match": { "type": "mm-dd-range", "start": "06-20", "end": "06-22" },
+      "file": "./assets/themes/month-06-juni.jpg",
+      "accent": "#60a5fa",
+      "secondary": "#fbbf24",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector illustration of a deep sapphire starry dome over calm dark ocean with a gentle pale-gold northern horizon glow, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no people."
+    },
+    {
+      "id": "kemerdekaan-ri",
+      "name": "Hari Kemerdekaan — Merah Saga & Emas (2D)",
+      "match": { "type": "mm-dd-range", "start": "08-15", "end": "08-19" },
+      "file": "./assets/themes/event-kemerdekaan.jpg",
+      "accent": "#ef4444",
+      "secondary": "#f59e0b",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector landscape illustration of sweeping tropical archipelago islands silhouetted in calm dark sea under soft stylized ruby-crimson and crisp silver-white twilight cloud bands fading into a deep starry sky, flat editorial art, NOT photorealistic, NOT 3D. Strictly no text, no flags, no letters, no numbers, no religious symbols, no statues, no people."
+    },
+    {
+      "id": "ekuinoks-september",
+      "name": "Ekuinoks September — Keseimbangan Langit (2D)",
+      "match": { "type": "mm-dd-range", "start": "09-21", "end": "09-24" },
+      "file": "./assets/themes/month-09-september.jpg",
+      "accent": "#eab308",
+      "secondary": "#38bdf8",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector illustration of balanced warm amber and deep indigo twilight reflected on glassy calm water, NOT photorealistic, NOT 3D. Strictly no text, no letters, no religious symbols, no people."
+    },
+    {
+      "id": "ophiuchus-window",
+      "name": "Jendela Astronomi Ophiuchus — Rasi Ke-13 (2D)",
+      "match": { "type": "mm-dd-range", "start": "11-29", "end": "12-17" },
+      "file": "./assets/themes/event-ophiuchus.jpg",
+      "accent": "#c084fc",
+      "secondary": "#38bdf8",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector cosmic illustration of an expansive dark obsidian night sky with soft stylized violet-cyan nebula bands and fine minimal geometric constellation lines above sleek dark hilltops, crisp 2D flat art, NOT photorealistic, NOT 3D. Strictly no text, no zodiac names, no letters, no religious symbols, no statues, no people."
+    },
+    {
+      "id": "solstis-desember",
+      "name": "Solstis Desember — Titik Balik Selatan (2D)",
+      "match": { "type": "mm-dd-range", "start": "12-20", "end": "12-23" },
+      "file": "./assets/themes/month-12-desember.jpg",
+      "accent": "#10b981",
+      "secondary": "#e2be52",
+      "googleFlowPrompt": "16:9 clean modern 2D flat vector illustration of tranquil southern solstice night over misty dark emerald ocean horizon and crisp teal starlight, NOT photorealistic, NOT 3D. Strictly no text, no Christmas trees, no snow, no religious symbols, no people."
+    }
+  ]
+}

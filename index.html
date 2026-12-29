@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ASTRA NASKAH — Peta 4 Kitab Klasik terisolasi (Bintang Dua Belas, Tajul Muluk / Sirāj al-Ẓalām, Betaljemur Adammakna, Manāzil al-Qamar Al-Bīrūnī) berdampingan dengan Sains Langit Nyata IAU 13 Rasi." />
+  <meta property="og:title" content="ASTRA NASKAH — Khasanah 4 Kitab Klasik &amp; Sains Langit Nyata" />
+  <meta property="og:description" content="Jelajahi 4 Kitab Klasik secara murni tanpa dicampur beserta Cakram 28 Manāzil al-Qamar Al-Bīrūnī dan Peta 3D Sains Langit Nyata IAU 13 Rasi." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1428' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27' fill='%23fde68a'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('astra_color_mode');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>ASTRA NASKAH — Menyingkap Serpihan Jejak &amp; Hikmah 4 Kitab Klasik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@500;700;800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <!-- Dynamic Atmospheric Background Layer (Admin-Managed Google Flow Monthly/Event Wallpapers) -->
+  <div id="backdrop-layer" class="backdrop-layer no-print" aria-hidden="true">
+    <div id="backdrop-image" class="backdrop-image"></div>
+    <div class="backdrop-scrim"></div>
+    <div class="backdrop-grid"></div>
+  </div>
+
+  <!-- Refined Floating Wisdom Ribbon Toast (Auto-fades in 10s, pauses gracefully on hover!) -->
+  <aside id="syirik-toast" class="syirik-toast hidden no-print" role="status" aria-live="polite">
+    <div id="syirik-toast-icon" class="syirik-toast-icon" aria-hidden="true"></div>
+    <div class="syirik-toast-body">
+      <div class="syirik-toast-kicker">ADAB &amp; PENGINGAT HATI <span id="toast-countdown-hint" class="toast-mini-warn">✦ Tutup otomatis 6 dtk</span></div>
+      <div id="syirik-toast-title" class="syirik-toast-title">Cermin Diri, Bukan Penentu Takdir</div>
+      <p id="syirik-toast-text" class="syirik-toast-text"></p>
+    </div>
+    <button id="btn-close-toast" type="button" class="btn-toast-close" aria-label="Tutup pengingat" title="Klik untuk menutup pengingat sekarang">✕</button>
+    <div class="toast-progress-track"><div id="toast-progress-fill" class="toast-progress-fill"></div></div>
+  </aside>
+
+  <div class="app-shell">
+    <!-- Clean Public Header (Animated Astrolabe Logo + Icon-Only Theme Toggle) -->
+    <header class="top-bar glass no-print">
+      <div class="brand">
+        <div class="brand-orb" aria-hidden="true">
+          <svg viewBox="0 0 48 48" class="astrolabe-mini">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" />
+            <circle cx="24" cy="24" r="14" fill="none" stroke="var(--accent-sky)" stroke-width="1.1" />
+            <polygon points="24,4 27,21 44,24 27,27 24,44 21,27 4,24 21,21" fill="none" stroke="var(--accent-warm)" stroke-width="1.25" />
+            <circle cx="24" cy="24" r="2.8" fill="var(--accent-sky)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">ASTRA NASKAH</h1>
+          <div id="brand-slogan" class="brand-sub">Menyingkap Serpihan Jejak &amp; Hikmah 4 Kitab Klasik</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-open-verify" type="button" class="btn-header-pill" title="Cek keaslian barcode kartu Astra Naskah">Cek Barcode</button>
+        <div class="lang-switch" role="group" aria-label="Pilih Bahasa / Select Language">
+          <button id="btn-lang-id" type="button" class="lang-pill active" data-lang="id">ID</button>
+          <button id="btn-lang-en" type="button" class="lang-pill" data-lang="en">EN</button>
+        </div>
+        <button id="btn-color-mode" type="button" class="btn-theme-icon" aria-label="Ganti Mode Gelap atau Terang" title="Ganti Mode Gelap / Terang"></button>
+      </div>
+    </header>
+
+    <!-- Live Real-Time Nusantara Calendar Strip (Masehi + Jawa + Hijriah) -->
+    <section class="live-clock-bar glass no-print" aria-label="Waktu dan Kalender Nusantara Saat Ini">
+      <div class="live-tile">
+        <div class="live-k"><span id="live-k-now">Waktu Sekarang</span> <span class="live-dot"></span></div>
+        <div id="live-time" class="live-v font-mono">--:--:-- WIB</div>
+        <div id="live-masehi" class="live-sub">Memuat tanggal...</div>
+        <div id="live-prayer-cue" class="live-prayer-cue hidden" title="Pengingat waktu shalat & puasa otomatis sesuai lokasi aktif"></div>
+      </div>
+      <div class="live-tile">
+        <div id="live-k-jawa" class="live-k">Kalender Jawa (Otomatis)</div>
+        <div id="live-weton" class="live-v">—</div>
+        <div id="live-jawa-full" class="live-sub">—</div>
+      </div>
+      <button id="btn-open-hijri-cal" type="button" class="live-tile live-tile-clickable" title="Klik untuk membuka Kalender Hijriah 12 Bulan, Jadwal Puasa, Imsakiyah & 5 Waktu Shalat (4 Mazhab)">
+        <div class="live-k"><span id="live-k-hijri">Kalender Hijriah (Otomatis)</span><span class="live-cal-chip">12 Bln &amp; Puasa ↗</span></div>
+        <div id="live-hijri" class="live-v">—</div>
+        <div id="live-hijri-note" class="live-sub">—</div>
+      </button>
+      <div class="live-tile">
+        <div id="live-k-sources" class="live-k">Sumber Terisolasi</div>
+        <div id="live-sources-val" class="live-v">4 Kitab &amp; Sains IAU</div>
+        <div id="live-sources-sub" class="live-sub">Bintang 12, Tajul Muluk, Betaljemur, Manazil 28</div>
+      </div>
+    </section>
+
+    <!-- Compact Text-Hugging 2-Tab Nav Pill + Independent Far-Right Golden Star (2× Click Open/Close Dev Quiz!) -->
+    <div class="nav-row-wrap no-print">
+      <nav id="main-nav-tabs" class="main-nav-bar glass" role="tablist" aria-label="Navigasi Utama Astra Naskah">
+        <button type="button" class="main-nav-btn active" data-view="intip" role="tab" aria-selected="true">
+          <span class="nav-dot"></span>
+          <span id="nav-label-intip">Intip Naskah</span>
+        </button>
+        <button type="button" class="main-nav-btn" data-view="kitab-adab" role="tab" aria-selected="false">
+          <span id="nav-label-kitab">4 Kitab &amp; Adab Bijak</span>
+        </button>
+      </nav>
+      <button id="btn-quiz-dev-dot" type="button" class="nav-dev-star-btn" data-view="kuis-arena" role="tab" aria-selected="false" aria-label="Bintang Khusus Pratinjau Kuis (Klik 2× Buka/Tutup)" title="Klik 2× untuk membuka atau menutup Pratinjau Kuis">
+        <svg viewBox="0 0 24 24" width="15" height="15" class="nav-gold-star-svg" aria-hidden="true">
+          <path d="M12 2.2l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6Z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- VIEW 1: INTIP NASKAH (Clean, Serene, Uncluttered Public Reading Flow!) -->
+    <div id="view-intip" class="view-pane">
+    <!-- Step 1: Artistic Public Intent Selector (Cute 2D Animated Icons + 1,200+ Seamless Top-Right 2D Art) -->
+    <section class="hero-panel glass no-print">
+      <div id="hero-seamless-art-mount" class="hero-seamless-mount" aria-hidden="true"></div>
+      <div class="hero-head">
+        <span class="eyebrow-pill">LANGKAH 1</span>
+        <h2 class="hero-title">Mau intip apa hari ini?</h2>
+        <p class="hero-desc">
+          Tidak perlu paham bahasa Arab, aksara Jawa, atau cek kalender manual. Pilih topik di bawah, isi data singkat dengan
+          <strong>tanggal Masehi</strong> biasa, lalu dapatkan <strong>kartu koleksi 2 sisi lengkap dengan diagram</strong> yang siap disimpan ke PDF.
+        </p>
+      </div>
+
+      <div id="intent-grid" class="intent-grid" role="radiogroup" aria-label="Pilih topik yang ingin dilihat"></div>
+    </section>
+
+    <!-- Step 2: Simple Dynamic Form (Only Essential Fields — Cleanly Aligned!) -->
+    <section id="simple-form-panel" class="form-panel glass no-print">
+      <div class="form-head">
+        <div class="form-head-left">
+          <div id="form-topic-medallion" class="form-head-art"></div>
+          <div class="form-head-copy">
+            <span class="eyebrow-pill">LANGKAH 2</span>
+            <h3 id="form-topic-title" class="form-title">Profil &amp; Watak Diri</h3>
+            <p id="form-topic-hint" class="form-hint">Isi data singkat dalam tanggal Masehi—Weton &amp; Hijriah dihitung otomatis.</p>
+          </div>
+        </div>
+        <div id="form-topic-corner-art" class="form-head-corner"></div>
+      </div>
+
+      <form id="public-form" class="public-form" novalidate>
+        <div id="dynamic-fields" class="simple-grid"></div>
+
+        <div class="form-footer-row">
+          <label id="asar-toggle-wrap" class="toggle-friendly">
+            <input type="checkbox" id="chk-asar" />
+            <span>Centang jika lahir / hajat sore atau malam (setelah jam 16.00) untuk ikut hitungan malam Jawa berikutnya</span>
+          </label>
+          <div class="form-submit-group">
+            <button id="btn-reset-form" type="button" class="btn btn-ghost btn-reset-inline" title="Bersihkan seluruh isian nama & data form dalam 1 klik">↺ Reset</button>
+            <button id="btn-submit-peek" type="submit" class="btn btn-primary btn-cta"></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 3: Results Area (Interactive Two-Sided Art Card + Bulletproof 2-Page PDF + PNG Export + Isolated Kitab Details) -->
+    <main id="results-section" class="results-section hidden">
+      <!-- Multi-Topic Session Tabs & Polite Temporary-Storage Notice -->
+      <div id="session-tabs-bar" class="session-tabs-strip glass no-print hidden"></div>
+
+      <!-- Grand Editorial Result Banner (Wah! Serif Title + Animated Topic Emblem + Spectrum Aura!) -->
+      <div class="result-toolbar glass no-print">
+        <div class="toolbar-hero-left">
+          <div id="result-toolbar-icon" class="toolbar-topic-orb" aria-hidden="true"></div>
+          <div class="toolbar-info">
+            <span id="result-toolbar-kicker" class="toolbar-kicker">HASIL BACAAN 4 KITAB TERISOLASI</span>
+            <strong id="result-headline-label" class="toolbar-grand-title">Kartu Koleksi Siap Dibaca</strong>
+            <span id="result-card-edition" class="toolbar-edition-line muted">Spektrum Kualitas &amp; Karya Bulan</span>
+          </div>
+        </div>
+        <div id="result-toolbar-spectrum" class="toolbar-spectrum-badge"></div>
+      </div>
+
+      <!-- OPTIONAL VARIANT CARDS CAROUSEL (2-3 Swipeable Spelling/Calling-Name Options + Probability %!) -->
+      <div id="variant-cards-bar" class="variant-cards-bar glass no-print hidden"></div>
+
+      <!-- ERGONOMIC 3-COLUMN CARD STAGE: Left Flip Rail + Center 2-Sided Card + Right Print/PNG Rail -->
+      <div id="card-stage-shell" class="card-stage-shell">
+        <aside class="card-side-rail rail-left no-print" aria-label="Balik Sisi Depan atau Belakang Kartu">
+          <div class="rail-caption">SISI KARTU</div>
+          <div class="side-switch side-switch-vertical" role="tablist" aria-label="Pilih sisi kartu">
+            <button id="btn-side-front" type="button" class="side-tab rail-flip-btn active" role="tab" aria-selected="true">Sisi Depan</button>
+            <button id="btn-side-back" type="button" class="side-tab rail-flip-btn" role="tab" aria-selected="false">Sisi Belakang (Diagram)</button>
+          </div>
+          <div class="rail-kbd-hint" title="Saat di kartu: 1× Panah balik sisi, 2× cepat gulir keluar ✦ Saat di luar kartu: 1× Panah langsung gulir naik/turun">
+            <span class="rail-kbd-keys"><kbd>←</kbd> <kbd>→</kbd></span>
+            <span id="rail-kbd-copy">Kartu: Balik ✦ 2× Gulir</span>
+          </div>
+        </aside>
+
+        <!-- TWO-SIDED COLLECTIBLE ART CARD (Interactive Flip on Screen; Prints BOTH Front & Back on 2 Clean A4 Pages!) -->
+        <section id="printable-card-sheet" class="collectible-deck" aria-label="Kartu Koleksi 2 Sisi Siap Cetak PDF"></section>
+
+        <aside class="card-side-rail rail-right no-print" aria-label="Cetak PDF dan Simpan PNG Kartu">
+          <div class="rail-caption">SIMPAN &amp; CETAK</div>
+          <button id="btn-print-pdf" type="button" class="btn btn-print rail-act-btn"></button>
+          <button id="btn-export-png-card" type="button" class="btn btn-outline-sky btn-png rail-act-btn" title="Simpan gambar PNG khusus Kartu Koleksi"></button>
+          <button id="btn-export-png-full" type="button" class="btn btn-outline-sky btn-png rail-act-btn" title="Simpan gambar PNG Kartu + Ringkasan 5 Spektrum + Amalan &amp; Wirid"></button>
+          <button id="btn-change-topic" type="button" class="btn btn-ghost rail-act-btn"></button>
+        </aside>
+      </div>
+
+      <!-- Isolated Per-Kitab Detailed Breakdown (Hidden from Print so 2-Page Card PDF Stays Museum-Grade) -->
+      <section id="kitab-breakdown" class="kitab-breakdown no-print"></section>
+    </main>
+
+    <!-- Compact Alluring Mini Figure Teaser Strip + Live Wikidata Search (Inside Intip Naskah!) -->
+    <section id="tokoh-teaser-section" class="tokoh-teaser-panel glass no-print" aria-label="Intip Kartu Tokoh dan Artis"></section>
+
+    <!-- Live Interactive 3D Celestial Orrery Showcase (Unobstructed 3D Sky + Rare Cosmic Phenomena!) -->
+    <section id="sky-3d-showcase" class="sky-showcase-panel glass no-print" aria-label="Peta Langit 3D Interaktif">
+      <div class="sky-showcase-header">
+        <div class="sky-showcase-lead">
+          <span class="eyebrow-pill" style="margin-bottom:0">INTERAKTIF 3D LIVE</span>
+          <span class="sky-showcase-title">Peta 3D Matahari, Bulan &amp; Pergeseran 13 Rasi Bintang</span>
+        </div>
+        <button id="btn-toggle-3d-sky" type="button" class="btn btn-ghost" style="padding:5px 11px;font-size:0.75rem">Sembunyikan Peta 3D</button>
+      </div>
+      <div id="home-orrery-mount"></div>
+    </section>
+
+    <!-- AutoTutor.Pro-Style Public Visitor Reviews Section (Directly ABOVE Glossary!) -->
+    <section id="reviews-section" class="reviews-panel glass no-print" aria-label="Ulasan Pengunjung Astra Naskah"></section>
+
+    <!-- Searchable Bottom Glossary Dictionary (Kamus Istilah Kitab & Langit) -->
+    <section id="glossary-footer-section" class="glossary-panel glass no-print" aria-label="Kamus Istilah Kitab dan Langit">
+      <details id="glossary-drawer" class="glossary-drawer">
+        <summary class="glossary-summary">
+          <span class="icon-lead" style="color:var(--accent-sky)">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+          </span>
+          <span class="icon-text-col">
+            <strong id="glossary-sum-title">Kamus Istilah Kitab &amp; Sains Langit</strong>
+            <span id="glossary-sum-sub" class="muted"> — Bingung arti "Mod 9", "Weton", "Neptu", "Lauh al-Mamat", atau "Presesi"? Klik untuk buka kamus cepat atau klik langsung kata bergaris titik di hasil!</span>
+          </span>
+        </summary>
+        <div class="glossary-drawer-body">
+          <input id="glossary-search" type="text" placeholder="Cari istilah... (misal: mod 9, weton, neptu, ophiuchus, lauh)" class="glossary-search-input" />
+          <div id="glossary-grid" class="glossary-grid"></div>
+        </div>
+      </details>
+    </section>
+    </div>
+
+    <!-- VIEW 2: DEDICATED FULL-SCREEN ISLAMIC KNOWLEDGE QUIZ ARENA + GRAND HALL OF FAME BILLBOARD -->
+    <section id="view-kuis-arena" class="view-pane hidden no-print" aria-label="Layar Penuh Kuis Wawasan Islam dan Papan Juara">
+      <div id="kuis-arena-mount"></div>
+    </section>
+
+    <!-- VIEW 3: 4 KITAB & ADAB BIJAK (Visual Museum Cover Gallery — Zero Walls of Text!) -->
+    <section id="view-kitab-adab" class="view-pane hidden no-print" aria-label="Sampul Asli 4 Kitab Klasik dan Adab Bijak">
+      <div id="kitab-adab-mount"></div>
+    </section>
+
+    <!-- Clean Polite Public Footer (With Discreet Admin Entry) -->
+    <footer class="app-footer no-print">
+      <div id="footer-main-copy" class="footer-main">
+        <strong>ASTRA NASKAH</strong> — Khasanah 4 Kitab Klasik (<em>Bintang Dua Belas</em>, <em>Tajul Muluk / Sirāj al-Ẓalām</em>, <em>Betaljemur Adammakna</em>, <em>Manāzil al-Qamar Al-Bīrūnī</em>) &amp; Sains Langit Modern
+      </div>
+      <div class="footer-sub">
+        <span id="footer-sub-copy">Disajikan terpisah per kitab demi menjaga keaslian naskah. Untuk wawasan budaya &amp; renungan, bukan penentu takdir.</span>
+        <button id="btn-open-admin" type="button" class="btn-footer-admin" title="Khusus Pengelola (Ctrl+Shift+A)">Ruang Pengelola</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- INTERACTIVE 12-MONTH HIJRI CALENDAR & 4-MAZHAB PRINTABLE FASTING / IMSAKIYAH MODAL -->
+  <div id="modal-hijri-calendar" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="hijri-cal-title">
+    <div class="modal-card modal-hijri-cal glass">
+      <div class="modal-head hijri-modal-head">
+        <div>
+          <div class="kitab-source-ribbon">KALENDER HIJRIAH 12 BULAN ✦ JADWAL PUASA, IMSAKIYAH &amp; 5 WAKTU (4 MAZHAB)</div>
+          <h3 id="hijri-cal-title">Kalender Hijriah &amp; Imsakiyah 4 Mazhab</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-hijri-calendar" aria-label="Tutup">✕</button>
+      </div>
+      <div id="hijri-cal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ALL REVIEWS & FULL REVIEW READER MODAL -->
+  <div id="modal-reviews" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="reviews-modal-title">
+    <div class="modal-card modal-reader glass">
+      <div class="modal-head">
+        <div>
+          <div class="kitab-source-ribbon">ULASAN PENGUNJUNG ASTRA NASKAH</div>
+          <h3 id="reviews-modal-title">Semua Ulasan Pengunjung</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-reviews" aria-label="Tutup">✕</button>
+      </div>
+      <div id="reviews-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- INTERNATIONAL OPEN BADGES 3.0 & PORTABLE BARCODE VERIFIER MODAL (Online + Offline ECDSA P-256!) -->
+  <div id="modal-verify-barcode" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="verify-modal-title">
+    <div class="modal-card modal-glossary glass">
+      <div class="modal-head">
+        <div>
+          <div class="kitab-source-ribbon">OPEN BADGES 3.0 ✦ W3C VERIFIABLE CREDENTIALS (ECDSA P-256)</div>
+          <h3 id="verify-modal-title">Verifikasi Kredensial &amp; Barcode Orisinil</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-verify-barcode" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="side-switch" role="tablist" aria-label="Metode Verifikasi">
+          <button id="btn-vtab-code" type="button" class="side-tab active" data-vtab="code">Cek Kode / Barcode</button>
+          <button id="btn-vtab-file" type="button" class="side-tab" data-vtab="file">Verifikasi File PNG / JSON-LD (Offline)</button>
+        </div>
+
+        <div id="vpane-code">
+          <p class="muted" style="font-size:0.81rem;margin:4px 0 8px">Masukkan kode barcode dari sisi belakang kartu atau piagam kuis (misal <code>AN-Q-OB3STD</code> atau <code>AN-P-FB95CF</code>). Untuk piagam berstandar <strong>Open Badges 3.0</strong>, sistem memeriksa langsung tanda tangan kriptografi <code>ES256</code> via kunci publik <code>did:web:mundandr.github.io:astra-naskah</code>.</p>
+          <form id="verify-barcode-form" class="widget-row">
+            <input id="verify-barcode-input" type="text" placeholder="Ketik kode (cth. AN-Q-OB3STD)..." style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-strong);color:var(--text);font-family:'JetBrains Mono',monospace;text-transform:uppercase" required />
+            <button type="submit" class="btn btn-primary" style="padding:10px 16px">Verifikasi</button>
+          </form>
+        </div>
+
+        <div id="vpane-file" class="hidden">
+          <p class="muted" style="font-size:0.81rem;margin:4px 0 8px">Tarik &amp; lepas (<em>drag &amp; drop</em>) atau pilih <strong>Piagam PNG Baked OB 3.0 (.png)</strong> atau file <strong>W3C Credential (.ob3.json)</strong>. Peramban akan mengekstrak chunk biner <code>iTXt openbadgecredential</code> dan memverifikasi tanda tangan kriptografi <strong>ECDSA P-256 secara offline</strong>—perubahan 1 huruf saja langsung terdeteksi palsu!</p>
+          <label id="ob3-dropzone" class="ob3-dropzone" for="ob3-file-input">
+            <strong>Pilih atau Letakkan File Piagam (.png) / Wallet (.ob3.json) di Sini</strong>
+            <span class="muted" style="font-size:0.74rem">Verifikasi kriptografi 100% lokal di perangkat Anda (tanpa perlu server)</span>
+            <input id="ob3-file-input" type="file" accept=".png,.json,.ob3.json,.jwt,image/png,application/json" hidden />
+          </label>
+        </div>
+
+        <div id="verify-barcode-result" class="verify-result-box hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTANT GLOSSARY TERM POPOVER MODAL -->
+  <div id="modal-glossary" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="glossary-modal-title">
+    <div class="modal-card modal-glossary glass">
+      <div class="modal-head">
+        <div>
+          <div id="glossary-modal-origin" class="kitab-source-ribbon">Kamus Istilah</div>
+          <h3 id="glossary-modal-title">Istilah Kitab</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-glossary" aria-label="Tutup">✕</button>
+      </div>
+      <div id="glossary-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- INSIGHT STORY READER MODAL (Clickable Plain-Indonesian Kitab Explanation!) -->
+  <div id="modal-insight" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="insight-modal-title">
+    <div class="modal-card modal-reader glass">
+      <div class="modal-head">
+        <div>
+          <div id="insight-modal-source" class="kitab-source-ribbon">Sumber Kitab</div>
+          <h3 id="insight-modal-title">Penjabaran Kitab</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-insight" aria-label="Tutup">✕</button>
+      </div>
+      <div id="insight-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PIN GATE MODAL -->
+  <div id="modal-admin-gate" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
+    <div class="gate-card glass">
+      <div id="gate-sigil-icon" class="gate-sigil" aria-hidden="true"></div>
+      <div class="gate-kicker">AKSES TERBATAS PENGELOLA</div>
+      <h2 id="admin-gate-title">Ruang Pengelola</h2>
+      <p class="muted gate-sub">Kelola riwayat pengunjung, ulasan, galeri tema Google Flow, koneksi Supabase Cloud, dan uji akurasi 4 kitab.</p>
+      <form id="admin-gate-form" class="gate-form">
+        <div class="gate-input-wrap">
+          <input id="admin-pin-input" type="password" placeholder="Masukkan PIN pengelola..." autocomplete="current-password" required />
+          <button id="btn-toggle-pin-vis" type="button" class="gate-eye-btn" title="Tampilkan / sembunyikan PIN" aria-label="Tampilkan PIN">Lihat</button>
+        </div>
+        <button type="submit" class="btn btn-primary gate-submit-btn">Buka Ruang Pengelola</button>
+      </form>
+      <p id="admin-gate-error" class="error-text hidden"></p>
+      <button type="button" class="btn btn-ghost modal-close" data-close="modal-admin-gate" style="margin-top:10px;width:100%">Batal</button>
+    </div>
+  </div>
+
+  <!-- ADMIN CONSOLE MODAL (EXECUTIVE DASHBOARD) -->
+  <div id="modal-admin" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="admin-console-title">
+    <div class="modal-card modal-wide admin-exec-modal glass">
+      <div class="modal-head admin-exec-head">
+        <div class="admin-exec-title-wrap">
+          <div class="admin-exec-badge">MODE PENGELOLA</div>
+          <div>
+            <h3 id="admin-console-title">Ruang Pengelola — ASTRA NASKAH</h3>
+            <div class="muted admin-exec-sub">Pantau pengunjung, ulasan publik, galeri tema 2D, yurisprudensi, Supabase Cloud, dan uji akurasi kitab.</div>
+          </div>
+        </div>
+        <div class="admin-exec-head-actions">
+          <button id="btn-admin-lock" type="button" class="btn btn-ghost admin-lock-btn" title="Kunci kembali Ruang Pengelola">Kunci</button>
+          <button type="button" class="btn-theme-icon modal-close" data-close="modal-admin" aria-label="Tutup">✕</button>
+        </div>
+      </div>
+      <nav id="admin-tabs-bar" class="admin-tabs" role="tablist"></nav>
+      <div id="admin-body" class="modal-body admin-exec-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

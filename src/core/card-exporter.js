@@ -1,0 +1,2465 @@
+// MUSEUM-GRADE ARTISTIC EDITORIAL PDF BOOKLET & HIGH-DPI 2D PNG EXPORTER
+// 100% Client-Side, ZERO Cross-Kitab Contamination (Every Kitab Strictly Isolated with Its Own Label & Cover!)
+// Features:
+//  - Monthly 2D Google Flow Atmospheric Art + Bespoke 2D Topic Art + Authentic Miniature Book Covers + 2D Buruj Crest
+//  - True Hanging-Indent Aligned Typography (`◆ Bold Label: value...` with every wrapped line aligned strictly under text!)
+//  - Generous Vertical Breathing Room for Qur'an & Wirid Arabic Calligraphy (`Amiri`, zero collision, balanced padding!)
+//  - Spacious, Un-Cramped A4 Editorial PDF (`10pt`, `line-height: 1.56`, crisp system/Georgia kerning, zero squished letters!)
+
+import { formatIndonesianDate } from './calendar.js';
+import {
+  GOOGLE_FLOW_ART_STOCK,
+  renderBuruj2DArtSvg,
+  renderHarmonicRadarSvg,
+  renderPalSrigatiSvg,
+  renderCompatibilityDonutSvg,
+  renderCompassRoseSvg,
+  renderSolarArcSvg,
+  renderAstrolabeSkySvg,
+  renderOracleMatrixSvg,
+} from '../plugins/icon-art-studio/index.js';
+import { renderPortableBarcodeSvg } from '../plugins/card-atelier/index.js';
+import { bakeOb3IntoPngBytes } from '../plugins/open-badges-studio/index.js';
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isWarningBullet(it) {
+  if (!it) return false;
+  if (it.warn === true) return true;
+  const k = String(it.k || '').toLowerCase();
+  const v = String(it.v || '').toLowerCase().trim();
+  if (/musuh|pantangan|waspada|kewaspadaan|bahaya|celaka|nahas/.test(k)) return true;
+  if (/^(buruk|cerai|banyak celakanya|lebu katiup|lauh al-mamat|tidak baik)/.test(v)) return true;
+  return false;
+}
+
+function isHighlightBullet(it) {
+  if (!it || isWarningBullet(it)) return false;
+  if (it.highlight === true) return true;
+  const k = String(it.k || '').toLowerCase();
+  return /kesesuaian pasangan|status jodoh|pancasuda jodoh|saran hari akad|saran tanggal|panduan jam terbaik|rezeki & harta|usaha & pal srigati|lauh syams|perbintangan weton|tabel induk al-bīrūnī|komparasi zodiak|ilmu nujum|fal rasul/.test(k);
+}
+
+/**
+ * Split a bullet value into semantic clauses while preserving exact separators so we NEVER cut mid-word or mid-sentence.
+ */
+function splitClausesWithSeparators(text) {
+  const s = String(text ?? '');
+  if (!s.trim()) return [];
+  const parts = s.split(/(\s*(?:[.;]|•)\s+)/);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const body = parts[i] || '';
+    const sep = parts[i + 1] || '';
+    if (body || sep) out.push({ body, sep });
+  }
+  return out;
+}
+
+const RE_STABILO_WARN = /waspad|pantang|hindar|musuh|curang|celaka|sakit|buruk|cerai|fitnah|surut|apes|lawan|kewaspadaan|faraj|zakar|khianat|nahas|kritis|karam|unlucky|naḥs|bahaya|rugi|keras bila marah|berkongsi tanggungan|mamat/i;
+const RE_STABILO_GOOD = /rezeki|melimpah|kaya|jaya|baik|puncak|cocok|selaras|bahagia|mandiri|mulia|beruntung|sangat|lucky|sa‘d|hayat|wiji|terdekat|kawan|harmonis|berkah|sukses|untung|skor\s*\d|matahari|manzilah|berkembang|berdagang|usaha|hidup mandiri/i;
+const RE_STABILO_EMPTY_WARN = /^(?:waspada|apes|pantangan|lawan)\s*:\s*(?:—|-|tidak ada|nihil)\.?$/i;
+
+/**
+ * Semantic Stabilo Segmenter shared by BOTH PDF HTML & Canvas PNG!
+ * Returns ordered runs `{ text, mark: null | 'yellow' | 'red' }` across ALL clauses/lines.
+ */
+export function segmentTextForStabilo(val, { highlight = false, warn = false } = {}) {
+  const raw = String(val ?? '').trim();
+  if (!raw) return [];
+  const clauses = splitClausesWithSeparators(raw);
+  if (!clauses.length) return [{ text: raw, mark: null }];
+
+  const tagged = clauses.map((c, idx) => {
+    const b = c.body.trim();
+    if (!b || RE_STABILO_EMPTY_WARN.test(b)) return { body: c.body, sep: c.sep, mark: null };
+
+    if (warn) {
+      // Warning bullets: highlight every meaningful risk/enemy/pantangan/health clause across ALL lines!
+      const isRisk = idx === 0 || RE_STABILO_WARN.test(b) || b.length <= 130;
+      return { body: c.body, sep: c.sep, mark: isRisk ? 'red' : null };
+    }
+
+    if (highlight) {
+      // Highlight bullets: distinguish risk sub-clauses (red stabilo) vs key positive/verdict clauses (yellow stabilo)!
+      if (RE_STABILO_WARN.test(b) && !/hari baik|jaya|puncak|cocok sempurna|rezeki melimpah|lauh al-hayat/i.test(b)) {
+        return { body: c.body, sep: c.sep, mark: 'red' };
+      }
+      if (RE_STABILO_GOOD.test(b) || idx === 0) {
+        return { body: c.body, sep: c.sep, mark: 'yellow' };
+      }
+      return { body: c.body, sep: c.sep, mark: null };
+    }
+
+    // Standard info bullets: tastefully highlight ONLY high-signal actionable clauses (pantangan, usia kritis, hari baik, jaya)
+    if (/^(?:pantangan|pantang|usia kritis|apes|waspada)\b/i.test(b) || /\bpantang(?:an)?\s+[a-z]/i.test(b)) {
+      return { body: c.body, sep: c.sep, mark: 'red' };
+    }
+    if (/^(?:hari baik|jaya|puncak usia)\b/i.test(b)) {
+      return { body: c.body, sep: c.sep, mark: 'yellow' };
+    }
+    return { body: c.body, sep: c.sep, mark: null };
+  });
+
+  // Fallback for highlight bullets where nothing triggered
+  if (highlight && !tagged.some((x) => x.mark)) {
+    tagged[0].mark = 'yellow';
+  }
+
+  // Merge adjacent runs sharing the exact same mark so PDF <mark> wraps cleanly across punctuation & lines
+  const runs = [];
+  for (const t of tagged) {
+    if (t.body) {
+      const prev = runs[runs.length - 1];
+      if (prev && prev.mark === t.mark) prev.text += t.body;
+      else runs.push({ text: t.body, mark: t.mark });
+    }
+    if (t.sep) {
+      const prev = runs[runs.length - 1];
+      if (prev && !prev.mark) prev.text += t.sep;
+      else runs.push({ text: t.sep, mark: null });
+    }
+  }
+  return runs;
+}
+
+/**
+ * Semantic multi-line stabilo formatter for PDF HTML (`box-decoration-break: clone` ensures crisp wrap across EVERY line!).
+ */
+function formatPdfBulletValue(val, highlight, warn = false) {
+  const runs = segmentTextForStabilo(val, { highlight, warn });
+  if (!runs.length) return esc(String(val ?? ''));
+  return runs
+    .map((r) => {
+      if (r.mark === 'yellow') return `<mark class="stabilo-mark">${esc(r.text)}</mark>`;
+      if (r.mark === 'red') return `<mark class="stabilo-warn-mark">${esc(r.text)}</mark>`;
+      return esc(r.text);
+    })
+    .join('');
+}
+
+// Strip raw philological debug annotations (e.g. "(hlm. 30 vs H8 hlm. 32: ...)" or "[anomali: ...]")
+// ONLY for clean collector's print readability (raw mode & audit drawer in web app remain untouched!).
+function cleanDisplay(str) {
+  return String(str ?? '')
+    .replace(/\s*\(hlm\.\s*\d+\s*vs[^)]*\)/gi, ' (serta hari terkait di bab Rumah 8)')
+    .replace(/\s*\(tercetak salah[^)]*\)/gi, '')
+    .replace(/\s*\[anomali:\s*seharusnya\s+([^\]]+)\]/gi, ' (rujukan klasik: $1)')
+    .replace(/\s*\[sic\]/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+const SPECTRUM_LEGEND = [
+  { lv: 5, short: 'Biru', color: '#2563eb', name: 'Biru ✦ Sangat Baik (80–100%)', desc: 'Indikator 4 kitab sangat selaras & lapang; jadikan rasa syukur dan semangat memberi manfaat.' },
+  { lv: 4, short: 'Hijau', color: '#10b981', name: 'Hijau • Baik & Harmonis (68–79%)', desc: 'Mayoritas indikator positif & stabil; pertahankan konsistensi ikhtiar, amanah, dan akhlak baik.' },
+  { lv: 3, short: 'Kuning', color: '#eab308', name: 'Kuning • Seimbang (56–67%)', desc: 'Perpaduan peluang dan ujian wajar; kuncinya ada pada kesabaran, ketelitian, dan strategi matang.' },
+  { lv: 2, short: 'Jingga', color: '#f97316', name: 'Jingga • Perlu Waspada (44–55%)', desc: 'Ada catatan kehati-hatian; perkuat musyawarah, doa, dan kendali emosi sebelum mengambil langkah.' },
+  { lv: 1, short: 'Merah', color: '#ef4444', name: 'Merah • Kehati-hatian Ekstra (<44%)', desc: 'Bukan pertanda sial mutlak, melainkan pengingat mawas diri untuk memperbanyak doa & sedekah.' },
+];
+
+const KITAB_IDENTITY = Object.freeze({
+  bintang12: {
+    id: 'bintang12',
+    badge: 'KITAB A • BINTANG DUA BELAS',
+    edition: 'Terjemah Abi Ma\'syar al-Falaki — Persama Press, Penang (1957)',
+    cover: './assets/covers/cover-bintang-dua-belas.jpg',
+    accent: '#38bdf8',
+    printAccent: '#1d4ed8',
+    printSoft: '#eff6ff',
+  },
+  tajulmuluk: {
+    id: 'tajulmuluk',
+    badge: 'KITAB B • TAJUL MULUK AL-MURASSA\'',
+    edition: 'Matan Jawi Murni — Percetakan Almuarif, Pulau Pinang',
+    cover: './assets/covers/cover-tajul-muluk.jpg',
+    accent: '#34d399',
+    printAccent: '#047857',
+    printSoft: '#ecfdf5',
+  },
+  betaljemur: {
+    id: 'betaljemur',
+    badge: 'KITAB C • PRIMBON BETALJEMUR ADAMMAKNA',
+    edition: 'KPH Cakraningrat — Keraton Ngayogyakarta Hadiningrat (No. 1–337)',
+    cover: './assets/covers/cover-betaljemur.jpg',
+    accent: '#fbbf24',
+    printAccent: '#b45309',
+    printSoft: '#fffbeb',
+  },
+  astronomy: {
+    id: 'astronomy',
+    badge: 'SAINS LANGIT NYATA • ASTRONOMI MODERN (IAU 13 RASI)',
+    edition: 'Data Astronomi Modern — Terpisah Mutlak dari 4 Kitab Tradisional',
+    cover: null,
+    accent: '#c084fc',
+    printAccent: '#6d28d9',
+    printSoft: '#f5f3ff',
+  },
+  manazil: {
+    id: 'manazil',
+    badge: 'KITAB D • MANĀZIL AL-QAMAR — AL-BĪRŪNĪ (28 STASIUN BULAN)',
+    edition: 'Al-Āthār al-Bāqiyah (1000 M, Manuskrip Edinburgh MS Or. 161 f.1r 1307 M) & Al-Tafhīm (1029 M)',
+    cover: './assets/covers/cover-al-biruni-manazil.jpg',
+    accent: '#818cf8',
+    printAccent: '#3730a3',
+    printSoft: '#eef2ff',
+  },
+});
+
+// =========================================================================
+// 1. STRICTLY ISOLATED PER-KITAB VERBATIM DOSSIER BUILDER
+// ZERO MIXING: Every single section belongs to ONE & ONLY ONE source kitab!
+// Every point uses `{ k: 'Bold Label', v: 'Verbatim content' }` for crisp Hanging-Indent!
+// =========================================================================
+export function buildCompanionNarrativeAndWirid(b) {
+  const b12 = b.kitabA.buruj.data;
+  const sec = b12.section;
+  const det = b12.details || {};
+  const bp = b.kitabC.birthProfile.data;
+  const tmLauh = b.kitabB.lauh.data;
+  const tmCal = b.kitabB.calendarHisab.data;
+  const tmDay = b.kitabB.dailyOmens.data;
+  const tmPers = b.kitabB.personalProfile.data;
+  const tmNaga = b.kitabB.nagaJekian.data;
+  const ab = b.astroBirth.data;
+  const ev = b.evaluation;
+
+  const spectrumNarrative = SPECTRUM_LEGEND.find((s) => s.lv === ev.level) || SPECTRUM_LEGEND[2];
+  const peakRow = [...bp.palSrigati96].sort((x, y) => y.numericScore - x.numericScore)[0];
+  const lowRow = [...bp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
+  const isFemale = b12.gender === 'Perempuan';
+
+  const buildManazilSection = () =>
+    b.manazil?.data
+      ? [{
+          kitab: KITAB_IDENTITY.manazil,
+          headline: `Manzilah #${b.manazil.data.sidereal.num}: ${b.manazil.data.sidereal.name} (${b.manazil.data.sidereal.ar}) — ${b.manazil.data.sidereal.star}`,
+          citation: `Al-Bīrūnī, Al-Āthār al-Bāqiyah (1000 M) hlm. 351–352 & Al-Tafhīm (1029 M) • ${b.manazil.data.ratingLabelId}`,
+          cols: [
+            [
+              { k: 'Posisi Bulan Riil (Sidereal)', v: `Bujur Sidereal ${b.manazil.data.pos.moonSiderealLon}° (${b.manazil.data.sidereal.seasonId} • ${b.manazil.data.sidereal.starCount} bintang) • Fase ${b.manazil.data.pos.phaseId} (${b.manazil.data.pos.illuminationPct}%).` },
+              { k: 'Makna & Pandangan Falak vs Arab (hlm. 352)', v: `${b.manazil.data.sidereal.meaningId}. Falak: ${b.manazil.data.sidereal.astronomersEn} | Arab klasik: ${b.manazil.data.sidereal.arabsEn}.` },
+            ],
+            [
+              { k: 'Tabel Induk Al-Bīrūnī (hlm. 351)', v: `${b.manazil.data.ratingLabelId} • Cuaca: ${b.manazil.data.sidereal.weatherId} • Durasi Nau’: ${b.manazil.data.sidereal.nauDaysMost}/${b.manazil.data.sidereal.nauDaysDinawari} hari. ${b.manazil.data.sidereal.guidanceId}`, highlight: true },
+              { k: 'Keterangan Anwā\' & Presesi', v: `${b.manazil.data.sidereal.anwaId} (Manzilah Tropis sebelum presesi: #${b.manazil.data.tropical.num} ${b.manazil.data.tropical.name}).` },
+            ],
+          ],
+        }]
+      : [];
+
+  let kitabSections = [];
+  let wiridTitle = 'Amalan, Doa & Wirid Penjaga Hati (Harian)';
+  let wiridItems = [];
+  let diagramGuide = [];
+
+  if (b.intent === 'jodoh' && b.kitabC.marriageSuite) {
+    const m = b.kitabC.marriageSuite.data;
+    const pA = b.kitabA.partnership.data;
+    const jB = b.kitabB.jodohCelaka.data;
+    const topAkad = b.akadPlanner?.recommendations?.[0];
+
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.bintang12,
+        headline: `Keserasian Nama: ${pA.verdict} (Sisa ${pA.remainder}) • Bab Nikah ${b12.burj.name}`,
+        citation: `hlm. 3, 11 & ${sec.pages}`,
+        cols: [
+          [
+            { k: 'Dasar Hitung (hlm. 3 & 11)', v: `${b.b12NameSourceLabel || b.displayName} (${b.nameJawi}) + ${b.b12PartnerSourceLabel || b.partnerDisplay} (${b.partnerJawi}).` },
+            { k: 'Kesesuaian Pasangan (hlm. 11)', v: `${pA.verdict} — ${pA.text}` },
+            { k: 'Bab Perkawinan Anda (Rumah 7)', v: det.marriage || '-' },
+            { k: 'Bab Keturunan / Anak (Rumah 5)', v: det.children || '-' },
+          ],
+          [
+            { k: 'Unsur & Keserasian', v: `${b12.burj.name} (${b12.burj.element}) — ${b12.effectiveCompat.replace(/\.+$/, '')}.` },
+            { k: 'Perawakan Anda di Kitab', v: det.physique || '-' },
+            { k: 'Hari Baik & Warna Serasi', v: `Hari baik: ${cleanDisplay(sec.luckyDay)}. ${det.clothing || cleanDisplay(sec.ring)}` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: `Matriks 45 Pasangan (${jB.rm}, ${jB.rf}): ${jB.pair.status}`,
+        citation: 'hlm. 62–63, 115, 122 & 125–126',
+        cols: [
+          [
+            { k: 'Status Jodoh 45 Pasangan', v: `${jB.pair.status} — ${jB.pair.text}` },
+            { k: 'Kasih–Benci (Mod 6, hlm. 115)', v: jB.kasihBenci },
+          ],
+          [
+            { k: 'Kewaspadaan Fisik (Mod 9, hlm. 122)', v: `Titik perhatian tradisi: ${jB.celakaText} (pengingat menjaga kesehatan & keselamatan).` },
+            { k: 'Dasar Hitung Tajul Muluk', v: 'Memakai 28 huruf Arab Mashriqi murni dari Nama Lengkap kedua pasangan tanpa dicampur Kitab A.' },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `11 Rumus Nikah (No. 15–25): Inti ${m.no22.name}`,
+        citation: 'Pasal No. 15–25 & Saran Akad No. 34–39',
+        cols: [
+          [
+            { k: 'Pancasuda Jodoh (No. 22)', v: `${m.no22.name} — ${m.no22.desc}` },
+            { k: 'Weton & Hari (No. 15–17)', v: `No. 15: ${m.no15.meaning} • No. 16: ${m.no16.meaning} • No. 17 (${m.no17.pairLabel}): ${m.no17.meaning}.` },
+            { k: 'Aksara Nama (No. 18–20)', v: `No. 18: ${m.no18?.meaning || '-'} • No. 19: ${m.no19?.meaning || '-'} • No. 20: ${m.no20?.meaning || '-'}.` },
+          ],
+          [
+            { k: 'Kraton Mulyo (No. 21)', v: m.no21?.verdict || '-' },
+            { k: 'Siklus 5 & Tanggal (No. 23–25)', v: `No. 23: ${m.no23.meaning} • No. 24: ${m.no24.result} • No. 25: ${m.no25.result}.` },
+            { k: 'Saran Hari Akad (No. 34–35)', v: topAkad ? `Terdekat paling selaras: ${formatIndonesianDate(topAkad.isoDate)} (${topAkad.cal?.javanese?.wetonLabel || topAkad.baAkad?.data?.wetonLabel || 'Hari Selaras'}, skor ${topAkad.score}%).` : 'Tetapkan lewat musyawarah keluarga dan doa istikharah.' },
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+      {
+        kitab: KITAB_IDENTITY.astronomy,
+        headline: `Posisi Langit Nyata Lahir: ${ab.sun.iau13.name} (Presesi Δ ${ab.ayanamsaDeg}°)`,
+        citation: 'IAU 1930 (13 Rasi) & Sidereal Lahiri',
+        cols: [
+          [
+            { k: 'Matahari Lahir Riil (IAU)', v: `${ab.sun.iau13.name} (Zodiak kalender Tropis: ${ab.sun.tropicalSign.latin}, pergeseran presesi Δ ${ab.ayanamsaDeg}°).`, highlight: true },
+            { k: 'Nakshatra Bulan & Aspek', v: `${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada} • Aspek Solunar: ${ab.solunarAspect.name}.` },
+          ],
+        ],
+      },
+    ];
+    diagramGuide = [
+      'Diagram Donat merangkum proporsi indikator Baik (Biru), Sedang (Kuning), dan Waspada (Merah) dari seluruh rumus jodoh kitab klasik.',
+      'Grafik Pal Srigati 108 Tahun memetakan ritme 6-tahunan sebagai bahan persiapan matang dalam membangun rumah tangga.',
+    ];
+    wiridTitle = 'Doa & Amalan Keharmonisan Rumah Tangga (Sunnah)';
+    wiridItems = [
+      { label: 'Doa Keluarga Sakinah (QS. Al-Furqan: 74)', arab: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا\nقُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا', note: 'Memohon pasangan dan keturunan penyejuk hati.' },
+      { label: 'Doa Keberkahan Akad (HR. Abu Dawud)', arab: 'بَارَكَ اللهُ لَكَ وَبَارَكَ عَلَيْكَ\nوَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ', note: 'Semoga Allah memberkahi dan menghimpun dalam kebaikan.' },
+      { label: 'Wirid Penyejuk Hati & Istighfar', arab: 'يَا لَطِيفُ (33×)\nأَسْتَغْفِرُ اللهَ الْعَظِيمَ (33×)', note: 'Melembutkan tutur kata dan menguatkan kasih sayang.' },
+    ];
+  } else if (b.intent === 'hari-baik') {
+    const dC = b.kitabC.directionsArch.data;
+    const dB = b.kitabB.dailyOmens.data;
+    const nB = b.kitabB.nagaJekian.data;
+    const h = b.hajatPlanner?.audit;
+    const topRec = b.hajatPlanner?.recommendations?.[0];
+
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.bintang12,
+        headline: `Sa'ah 12 Jam Lokal (${b.city.name}) — Terbit ${b.astroTarget.data.localSolar.sunrise} • Terbenam ${b.astroTarget.data.localSolar.sunset}`,
+        citation: 'hlm. 6–9 (Sa\'ah 24 Jam Chaldean)',
+        cols: [
+          [
+            { k: 'Ringkasan Sa\'ah Hari Ini', v: b.kitabA.saah.summary },
+            { k: 'Panjang 1 Jam Sa\'ah Siang', v: `± ${b.astroTarget.data.localSolar.dayHourMinutes} menit (menyesuaikan koordinat lintang/bujur riil ${b.city.name}).` },
+          ],
+          [
+            { k: 'Panduan Jam Terbaik', v: 'Pilih jam berstatus Baik/Sangat Baik (Syams, Musytari, Zuhrah, Qamar — warna Biru/Hijau pada busur diagram).' },
+            { k: 'Keselarasan Hari Rencana', v: `${formatIndonesianDate(b.targetCal.gregorian.isoDate)} ✦ Skor gabungan 4 kitab: ${h ? h.score : ev.score}%.` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: `Tanggal ${dB.day} Hijriah (${dB.isNahas ? 'Hari Nahas — Waspada' : 'Hari Aman'}) & Naga Mengedar`,
+        citation: 'hlm. 17–22, 63–64 & 108–109',
+        cols: [
+          [
+            { k: 'Kualitas Tanggal Lunar (hlm. 17–19)', v: dB.jafarDay },
+            { k: 'Ketika Lima (hlm. 21–22)', v: 'Utamakan waktu "Maisura" atau "Sri" untuk memulai urusan penting; hindari waktu Kala/Brahma.' },
+          ],
+          [
+            { k: 'Naga Mengedar (hlm. 63)', v: `Kepala di ${nB.naga.kepala} (hindari menghadapnya) • Ekor di ${nB.naga.ekor} • Mulai kerja: ${nB.naga.startWork}.` },
+            { k: 'Jekian / Rijalul Ghaib (hlm. 64)', v: `Posisi: ${nB.jekian.dir} — ${nB.jekian.advice}` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `Kompas Naga, Saat Agung & Rumah — ${b.targetCal.javanese.wetonLabel}`,
+        citation: 'No. 136, 140, 147, 176 & 220',
+        cols: [
+          [
+            { k: 'Naga Tahun (No. 136)', v: `Kepala di ${dC.naga136.kepala} (pantang dihadapi) • Ekor di ${dC.naga136.ekor} • Punggung di ${dC.naga136.punggung}.` },
+            { k: 'Arah Keunggulan Hari (No. 220)', v: `Arah Menang: ${dC.judi220.menang} • Arah Kalah (hindari): ${dC.judi220.kalah}.` },
+            { k: 'Rijalolah (No. 140)', v: dC.rijalolah140.text },
+          ],
+          [
+            { k: 'Waktu Baik Saat Agung (No. 147)', v: dC.saatAgung147.filter((x) => x.status === 'Baik').map((x) => `${x.name} (${x.range})`).join(' • ') },
+            { k: 'Bangun/Pindah Rumah (No. 176)', v: `Neptu Khusus ${dC.rumah176.neptu} → ${dC.rumah176.verdict}.` },
+            { k: 'Saran Tanggal Terdekat', v: topRec ? `${formatIndonesianDate(topRec.isoDate)} (${topRec.cal?.javanese?.wetonLabel || topRec.wetonLabel || 'Hari Selaras'}, skor ${topRec.score}%).` : 'Awali setiap rencana baik dengan doa & persiapan matang.' },
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+      {
+        kitab: KITAB_IDENTITY.astronomy,
+        headline: `Langit Nyata Rencana: Matahari di ${b.astroTarget.data.sun.iau13.name} • ${b.astroTarget.data.moon.phaseLabel}`,
+        citation: 'IAU 1930 & Ephemeris Lokal',
+        cols: [
+          [
+            { k: 'Posisi Matahari & Bulan Riil', v: `Matahari IAU: ${b.astroTarget.data.sun.iau13.name} (Δ ${b.astroTarget.data.ayanamsaDeg}°) • Iluminasi Bulan: ${b.astroTarget.data.moon.illuminationPct}% (${b.astroTarget.data.moon.phaseLabel}).`, highlight: true },
+          ],
+        ],
+      },
+    ];
+    diagramGuide = [
+      'Kompas 8 Penjuru menandai arah selaras (Biru) dan arah kehati-hatian Naga (Merah) dari Betaljemur & Tajul Muluk.',
+      'Busur 12 Sa\'ah Siang membagi waktu terbit hingga terbenam Matahari lokal menjadi 12 bagian jam planet Chaldean.',
+    ];
+    wiridTitle = 'Doa Memulai Hajat & Perjalanan Baik';
+    wiridItems = [
+      { label: 'Doa Kemudahan Urusan (QS. Thaha: 25–28)', arab: 'رَبِّ اشْرَحْ لِي صَدْرِي\nوَيَسِّرْ لِي أَمْرِي', note: 'Dibaca sebelum akad, rapat, usaha, atau perjalanan.' },
+      { label: 'Doa Keberkahan Tempat (QS. Al-Isra: 80)', arab: 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ\nوَأَخْرِجْنِي مُخْرَجَ صِدْقٍ', note: 'Memohon jalan masuk dan keluar penuh keberkahan.' },
+      { label: 'Basmalah & Shalawat Pembuka', arab: 'بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (11×)', note: 'Setiap hari adalah baik bila diawali niat lurus.' },
+    ];
+  } else {
+    // PROFIL, REZEKI, NAMA ANAK, TANYA CEPAT, LANGIT NYATA — 4 STRICTLY ISOLATED KITAB SECTIONS!
+    const isBaby = b.intent === 'nama-anak' && b.babyAdvisor;
+    const effB12 = isBaby ? b.babyAdvisor.checked.b12Child.data : b12;
+    const effSec = effB12.section;
+    const effDet = effB12.details || {};
+    const effBp = isBaby ? b.babyAdvisor.checked.baProfile.data : bp;
+    const effTmLauh = isBaby ? b.babyAdvisor.checked.tmLauh.data : tmLauh;
+    const effPeak = [...effBp.palSrigati96].sort((x, y) => y.numericScore - x.numericScore)[0];
+    const effLow = [...effBp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
+    const effFemale = effB12.gender === 'Perempuan';
+
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.bintang12,
+        headline: `Buruj #${effB12.burj.num}: ${effB12.burj.name} (${effB12.burj.latin}) — Unsur ${effB12.burj.element} • Planet ${effB12.burj.planet}`,
+        citation: `hlm. 3, 13–14 & ${effSec.pages} (${effB12.gender}) • Dekan #${effB12.solvedDecan?.index || 1} (${effB12.solvedDecan?.label || '-'})`,
+        cols: [
+          [
+            { k: 'Dasar Hitung (hlm. 3)', v: isBaby ? `Nama Calon Anak "${b.babyAdvisor.checked.childName}" + Ibu (${b.babyAdvisor.checked.meaning}).` : `${b.b12NameSourceLabel || b.displayName}.` },
+            { k: 'Perawakan & Ciri Tubuh', v: effDet.physique || '-' },
+            { k: effFemale ? 'Perkawinan / Suami (Rumah 7)' : 'Perkawinan / Istri (Rumah 7)', v: effDet.marriage || '-' },
+            { k: 'Keturunan / Anak (Rumah 5)', v: effDet.children || '-' },
+          ],
+          [
+            { k: 'Rezeki & Harta (Rumah 2)', v: effDet.wealth || '-' },
+            { k: 'Kesehatan & Obat (Rumah 6)', v: effDet.health || '-' },
+            { k: 'Ciri Musuh & Pantangan (Rumah 12)', v: effDet.enemies || '-', warn: true },
+            { k: 'Hari, Arah, Usia & Pakaian', v: `Hari baik: ${cleanDisplay(effSec.luckyDay)} • Waspada: ${cleanDisplay(effSec.badDay)} • Arah: ${cleanDisplay(effSec.directions)} • Usia kritis: ${cleanDisplay(effSec.criticalAges)} • ${effDet.clothing || cleanDisplay(effSec.ring)}` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) • Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`,
+        citation: 'hlm. 9–22, 26–27, 63 & 122 (28 Huruf Arab Murni)',
+        cols: [
+          [
+            { k: 'Lauh Syams al-Ma\'arif (hlm. 26–27)', v: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) — dihitung murni dari Nama Lengkap 28 huruf Arab + Nama Ibu + tanggal Hijriah.` },
+            { k: `Tafsir Tanggal ${tmDay.day} ${tmCal.monthName} (hlm. 17–19)`, v: tmDay.jafarDay },
+          ],
+          [
+            { k: 'Tahun Daur & Awal Muharram (hlm. 13, 22)', v: `Tahun ${tmCal.daurYear.name} (1 Muharram: ${tmCal.muharram1}) — ${tmCal.yearOmen?.omen || 'Menjaga keseimbangan ikhtiar dan keadilan.'}` },
+            { k: 'Titik Waspada & Naga (hlm. 63, 122)', v: `Kewaspadaan fisik Mod 9: ${tmPers.celakaText} • Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}.` },
+            ...(b.intent === 'tanya-cepat' && b.kitabB.falRasul
+              ? [{ k: 'Fal Rasul 4 Lemparan (hlm. 142)', v: `${b.kitabB.falRasul.data.verdict} — ${b.kitabB.falRasul.data.text}` }]
+              : []),
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `${b.birthCal.javanese.wetonLabel} (Neptu ${effBp.nStd.total}) • ${effBp.bintang117.name} • Wuku ${effBp.wuku118.name}`,
+        citation: 'No. 2, 65, 92, 96, 104, 106–107, 114 & 116–118',
+        cols: [
+          [
+            { k: `Perbintangan Weton (No. 117 — ${effBp.bintang117.name})`, v: `${effBp.bintang117.note} Kawan: ${effBp.bintang117.ally}; Lawan: ${effBp.bintang117.enemy}; Jaya: ${effBp.bintang117.glory}; Apes: ${effBp.bintang117.misfortune}; ${effBp.bintang117.ring}.` },
+            { k: `Ramalan Nabi (No. 116 — ${effBp.nabi116.nabi})`, v: effBp.nabi116.desc },
+            { k: 'Aksara Nama Jawa (No. 65 & 114)', v: `No. 65: ${effBp.nama65.isCocok ? 'Cocok Sempurna (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`}${effBp.nama114 ? ` • No. 114: ${String(effBp.nama114.watak).replace(/\.+$/, '')}` : ''}.` },
+          ],
+          [
+            { k: `Wuku ${effBp.wuku118.name} (No. 118)`, v: `Dewa: ${effBp.wuku118.dewa} • Kayu: ${effBp.wuku118.kayu} • Burung: ${effBp.wuku118.burung} • Candra: ${effBp.wuku118.candra} • Arah Kala 7 hr: duduk di ${effBp.wuku118.kala.seat} hadap ${effBp.wuku118.kala.facing}.` },
+            { k: 'Pancasuda & Watak (No. 104, 106–107)', v: `Rakam: ${effBp.pancasuda104.text} • ÷9: ${effBp.mod9_106.text} • ÷8: ${effBp.mod8_107.text}` },
+            { k: 'Usaha & Pal Srigati (No. 92 & 96)', v: `${effBp.wiji92.wiji} (${effBp.wiji92.job}) • Puncak usia ${effPeak.ageStart}–${effPeak.ageEnd} thn (skor ${effPeak.score}/9); fase hemat usia ${effLow.ageStart}–${effLow.ageEnd} thn (skor ${effLow.score}/9).` },
+            ...(b.intent === 'tanya-cepat' && b.kitabC.ilmuNujum
+              ? [{ k: `Ilmu Nujum 21×21 (No. 337 — Bag. ${b.kitabC.ilmuNujum.data.bagian} ${b.kitabC.ilmuNujum.data.letter})`, v: b.kitabC.ilmuNujum.data.answerText }]
+              : []),
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+      {
+        kitab: KITAB_IDENTITY.astronomy,
+        headline: `Matahari Lahir Nyata di Rasi ${ab.sun.iau13.name} (IAU 1930: ${ab.sun.iau13.spanDeg}°, ${ab.sun.iau13.days} • Δ ${ab.ayanamsaDeg}°)`,
+        citation: 'IAU 1930 (Eugène Delporte) • NASA Space Place • Ayanamsa Lahiri',
+        cols: [
+          [
+            { k: 'Komparasi Zodiak vs Bintang 13 IAU', v: `Zodiak kalender Tropis mencatat ${ab.sun.tropicalSign.latin} (${ab.sun.tropicalLon.toFixed(1)}°), namun akibat presesi sumbu Bumi 25.772 tahun, posisi Matahari sejati berada di rasi ${ab.sun.iau13.name} (${ab.sun.iau13.approxDates}, bintang utama: ${ab.sun.iau13.brightStar || '-'}).`, highlight: true },
+          ],
+          [
+            { k: 'Bulan, Nakshatra & Solunar', v: `Fase Bulan: ${ab.moon.phaseLabel} (${ab.moon.illuminationPct}%) • Nakshatra Bulan: ${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada} • Aspek Solunar: ${ab.solunarAspect.name}.` },
+          ],
+        ],
+      },
+    ];
+
+    diagramGuide =
+      b.intent === 'rezeki'
+        ? [
+            'Grafik Pal Srigati 108 Tahun memetakan siklus naik-turun tiap 6 tahun (skala 1–9): manfaatkan fase tinggi untuk menabung/ekspansi dan fase rendah untuk memperdalam keahlian.',
+            'Radar 4 Pilar merangkum keseimbangan Rezeki, Pancasuda, Nama Aksara, dan Watak Dasar dari Betaljemur.',
+          ]
+        : [
+            'Radar 4 Pilar merangkum keseimbangan Rezeki (Pal Srigati), Pancasuda (No. 104), Nama Aksara (No. 65), dan Watak Dasar (No. 106–107).',
+            'Grafik Pal Srigati 108 Tahun adalah peta refleksi tiap 6 tahun—jadikan pengingat bersyukur di masa lapang & bersiap bijak di masa ujian.',
+          ];
+
+    wiridTitle =
+      b.intent === 'rezeki'
+        ? 'Amalan & Wirid Kelapangan Rezeki Halal'
+        : isBaby
+          ? 'Doa Perlindungan & Keberkahan untuk Buah Hati'
+          : 'Amalan, Doa & Wirid Penjaga Hati (Harian)';
+
+    wiridItems =
+      b.intent === 'rezeki'
+        ? [
+            { label: 'Doa Rezeki Halal (HR. Tirmidzi)', arab: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ\nوَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ', note: 'Dibaca pagi hari sebelum memulai usaha atau pekerjaan.' },
+            { label: 'Wirid Kelapangan & Tawakal', arab: 'يَا فَتَّاحُ يَا رَزَّاقُ (33×)\nحَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ (33×)', note: 'Menumbuhkan ketenangan batin & keyakinan kepada Allah.' },
+            { label: 'Amalan Pagi: Shalat Dhuha & Sedekah Subuh', guide: 'Arahan: Rutinkan Shalat Dhuha, Sedekah Subuh, silaturahmi & baca doa berkah:', arab: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا\nوَارْزُقْنَا خَيْرًا مِنْهُ', note: 'Ikhtiar lahir dibarengi doa keberkahan rezeki halal setiap pagi.' },
+          ]
+        : isBaby
+          ? [
+              { label: 'Doa Perlindungan Anak (HR. Bukhari)', arab: 'أُعِيذُكُمَا بِكَلِمَاتِ اللهِ التَّامَّةِ\nمِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ وَعَيْنٍ لَامَّةٍ', note: 'Doa Nabi Ibrahim yang dibacakan Rasulullah SAW.' },
+              { label: 'Doa Keturunan Shalih (QS. Ali Imran: 38)', arab: 'رَبِّ هَبْ لِي مِنْ لَدُنْكَ\nذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ', note: 'Memohon anak berakhlak mulia, sehat, dan berkah.' },
+              { label: 'Doa Pemahaman Ilmu & Hikmah', arab: 'اللَّهُمَّ فَقِّهْهُ فِي الدِّينِ\nوَعَلِّمْهُ التَّأْوِيلَ', note: 'Memohon pemahaman agama dan kebijaksanaan.' },
+            ]
+          : [
+              { label: 'Doa Sapu Jagat (QS. Al-Baqarah: 201)', arab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً\nوَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', note: 'Memohon kebaikan dunia, akhirat, dan ketenangan langkah.' },
+              { label: 'Pelindung Diri: Baca Ayat Kursi (QS. Al-Baqarah: 255)', guide: 'Arahan: Bacalah Ayat Kursi lengkap (1×), lalu lanjutkan zikir tawakal 33×:', arab: 'اللَّهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...\nحَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ (33×)', note: 'Bacalah teks penuh Ayat Kursi (bukan judulnya) & zikir Hasbunallahu pagi–petang.' },
+              { label: 'Shalawat & Istighfar Harian', arab: 'أَسْتَغْفِرُ اللهَ الْعَظِيمَ (33×)\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (33×)', note: 'Menjaga kejernihan akal, kelapangan dada, dan adab diri.' },
+            ];
+  }
+
+  return {
+    spectrumNarrative,
+    kitabSections,
+    diagramGuide,
+    wiridTitle,
+    wiridItems,
+    legend: SPECTRUM_LEGEND,
+  };
+}
+
+// =========================================================================
+// 2. STANDALONE 2D ARTWORK & SVG VECTOR GENERATORS
+// =========================================================================
+function buildStandaloneBurujCrestSvg(bundle) {
+  const b12 = bundle.kitabA.buruj.data;
+  const ct = bundle.cardTheme;
+  const accent = ct.accent || '#38bdf8';
+  const innerArt = renderBuruj2DArtSvg(b12.burj.num, b12.burj.element).replace(/\sclass="[^"]*"/g, '');
+  const seed = (b12.burj.num * 37 + bundle.displayName.length * 13) % 97;
+  const starPts = Array.from({ length: 5 }, (_, i) => {
+    const ang = ((seed * 13 + i * 68) % 360) * (Math.PI / 180);
+    const rad = 28 + ((seed + i * 11) % 11);
+    return [52 + rad * Math.cos(ang), 52 + rad * Math.sin(ang)];
+  });
+  const starPath = starPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 104" width="104" height="104">
+    <circle cx="52" cy="52" r="49" fill="#091326" stroke="${accent}" stroke-width="1.8" stroke-dasharray="4 3" />
+    <circle cx="52" cy="52" r="42" fill="#0d1b36" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+    <polyline points="${starPath}" fill="none" stroke="${accent}" stroke-width="1" opacity="0.48" />
+    ${starPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.5" fill="#ffffff" opacity="0.82" />`).join('')}
+    ${innerArt}
+  </svg>`;
+}
+
+function buildStandaloneKitabEmblemSvg(kitabKey) {
+  const svgs = {
+    bintang12: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="11" fill="rgba(56,189,248,0.22)" stroke="#60a5fa" stroke-width="1.6"/><polygon points="14,4 16.4,11.6 24,14 16.4,16.4 14,24 11.6,16.4 4,14 11.6,11.6" fill="#7dd3fc"/><circle cx="14" cy="14" r="2.2" fill="#0f172a"/></svg>`,
+    tajulmuluk: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28"><rect x="5" y="5" width="18" height="18" rx="3" fill="rgba(52,211,153,0.22)" stroke="#34d399" stroke-width="1.5"/><rect x="6.5" y="6.5" width="15" height="15" rx="2" transform="rotate(45 14 14)" fill="rgba(16,185,129,0.34)" stroke="#6ee7b7" stroke-width="1.4"/><circle cx="14" cy="14" r="2.6" fill="#a7f3d0"/></svg>`,
+    betaljemur: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28"><path d="M14 3.5c3 3.2 3 7.3 0 10.5-3-3.2-3-7.3 0-10.5Z" fill="#fcd34d"/><path d="M14 24.5c3-3.2 3-7.3 0-10.5-3 3.2-3 7.3 0 10.5Z" fill="#f59e0b"/><path d="M3.5 14c3.2-3 7.3-3 10.5 0-3.2 3-7.3 3-10.5 0Z" fill="#fbbf24"/><path d="M24.5 14c-3.2-3-7.3-3-10.5 0 3.2 3 7.3 3 10.5 0Z" fill="#fbbf24"/><circle cx="14" cy="14" r="2.4" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/></svg>`,
+    astronomy: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="6" fill="rgba(192,132,252,0.4)" stroke="#c084fc" stroke-width="1.6"/><ellipse cx="14" cy="14" rx="11.5" ry="4.2" transform="rotate(-24 14 14)" fill="none" stroke="#7dd3fc" stroke-width="1.5"/><circle cx="22" cy="9.5" r="2" fill="#fde68a"/></svg>`,
+    manazil: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="11" fill="rgba(99,102,241,0.28)" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="2.5 2"/><circle cx="13" cy="14" r="6.5" fill="#fde68a" stroke="#f59e0b" stroke-width="1.3"/><circle cx="16.2" cy="12.5" r="5" fill="#1e1b4b"/><circle cx="20.5" cy="9" r="1.7" fill="#7dd3fc"/></svg>`,
+  };
+  return svgs[kitabKey] || svgs.bintang12;
+}
+
+function buildOrnateCornerSvg(accent = '#38bdf8') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56">
+    <path d="M4 52V14Q4 4 14 4H52" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.8"/>
+    <path d="M10 46V16Q10 10 16 10H46" fill="none" stroke="#fde68a" stroke-width="0.9" opacity="0.55"/>
+    <polygon points="10,10 14,14 10,18 6,14" fill="#fde68a" opacity="0.85"/>
+    <circle cx="24" cy="10" r="1.5" fill="${accent}" opacity="0.7"/>
+    <circle cx="10" cy="24" r="1.5" fill="${accent}" opacity="0.7"/>
+  </svg>`;
+}
+
+function normalizeSvgForRaster(svgMarkup, fallbackW, fallbackH) {
+  if (!svgMarkup) return '';
+  let s = String(svgMarkup).trim();
+  if (!s.includes('xmlns=')) s = s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  const vb = s.match(/viewBox="0\s+0\s+([\d.]+)\s+([\d.]+)"/);
+  const w = vb ? Number(vb[1]) : fallbackW;
+  const h = vb ? Number(vb[2]) : fallbackH;
+  if (!/\swidth=/.test(s.slice(0, 120))) {
+    s = s.replace('<svg ', `<svg width="${w}" height="${h}" font-family="Segoe UI, Arial, sans-serif" `);
+  } else {
+    s = s.replace('<svg ', '<svg font-family="Segoe UI, Arial, sans-serif" ');
+  }
+  return s;
+}
+
+function buildDiagramsForBundle(b) {
+  const ct = b.cardTheme;
+  const ev = b.evaluation;
+  const bp = b.kitabC.birthProfile.data;
+  const accent = ct.accent || '#38bdf8';
+
+  if (b.intent === 'jodoh') {
+    return {
+      frontTitle: 'Proporsi Keserasian 4 Kitab Klasik',
+      frontSvg: normalizeSvgForRaster(renderCompatibilityDonutSvg(ev.stats), 172, 172),
+      backTitle: `Grafik Siklus Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`,
+      backSvg: normalizeSvgForRaster(renderPalSrigatiSvg(bp.palSrigati96, accent), 680, 166),
+    };
+  }
+  if (b.intent === 'hari-baik') {
+    const dC = b.kitabC.directionsArch.data;
+    const nB = b.kitabB.nagaJekian.data;
+    const ls = b.astroTarget.data.localSolar;
+    return {
+      frontTitle: 'Kompas 8 Penjuru Arah Hajat',
+      frontSvg: normalizeSvgForRaster(
+        renderCompassRoseSvg({
+          goodDirs: [dC.naga136.ekor, dC.naga136.punggung, dC.judi220.menang],
+          avoidDirs: [dC.naga136.kepala, nB.naga.kepala],
+          centerLabel: 'NAGA',
+        }),
+        208,
+        212
+      ),
+      backTitle: `Busur 12 Jam Sa'ah Siang (${b.city.name})`,
+      backSvg: normalizeSvgForRaster(renderSolarArcSvg(b.kitabA.saah.data.dayHours, ls.daySlots, ls.sunrise, ls.sunset), 320, 162),
+    };
+  }
+  if (b.intent === 'tanya-cepat' && b.kitabC.ilmuNujum) {
+    return {
+      frontTitle: 'Matriks Ilmu Nujum 21×21 & 4 Lemparan Fal',
+      frontSvg: normalizeSvgForRaster(
+        renderOracleMatrixSvg({
+          q: b.kitabC.ilmuNujum.data.q,
+          l: b.kitabC.ilmuNujum.data.l,
+          bagian: b.kitabC.ilmuNujum.data.bagian,
+          falBits: b.form.falBits,
+          accent,
+        }),
+        280,
+        156
+      ),
+      backTitle: `Grafik Siklus Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`,
+      backSvg: normalizeSvgForRaster(renderPalSrigatiSvg(bp.palSrigati96, accent), 680, 166),
+    };
+  }
+  if (b.intent === 'langit-nyata') {
+    return {
+      frontTitle: 'Peta Langit Presesi (Tropis vs 13 Rasi IAU)',
+      frontSvg: normalizeSvgForRaster(renderAstrolabeSkySvg(b.astroBirth), 280, 280),
+      backTitle: `Grafik Siklus Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`,
+      backSvg: normalizeSvgForRaster(renderPalSrigatiSvg(bp.palSrigati96, accent), 680, 166),
+    };
+  }
+
+  const st = ev.stats || {};
+  return {
+    frontTitle: 'Radar Harmoni 4 Pilar',
+    frontSvg: normalizeSvgForRaster(
+      renderHarmonicRadarSvg(
+        [
+          { label: 'Rezeki', score: st.srigatiPct || 70 },
+          { label: 'Pancasuda', score: st.rakamScore || 70 },
+          { label: 'Nama', score: st.namaScore || 75 },
+          { label: 'Watak', score: st.mod9Score || 70 },
+        ],
+        accent
+      ),
+      256,
+      196
+    ),
+    backTitle: `Grafik Siklus Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`,
+    backSvg: normalizeSvgForRaster(renderPalSrigatiSvg(bp.palSrigati96, accent), 680, 136),
+  };
+}
+
+function getTopicArtFile(intent) {
+  const item = GOOGLE_FLOW_ART_STOCK[`topic-2d-${intent}`] || GOOGLE_FLOW_ART_STOCK['topic-2d-profil'];
+  return item.file;
+}
+
+// =========================================================================
+// 3. SPACIOUS ARTISTIC A4 EDITORIAL PDF BOOKLET (ZERO SQUISHED LETTERS!)
+// Clean 10pt Segoe UI/Georgia/Amiri typography, hanging-indent points,
+// monthly 2D Google Flow art banner, real kitab covers, strictly isolated sections!
+// =========================================================================
+export function buildEditorialPdfHtml(bundle) {
+  const ct = bundle.cardTheme;
+  const ev = bundle.evaluation;
+  const b12 = bundle.kitabA.buruj.data;
+  const bp = bundle.kitabC.birthProfile.data;
+  const guide = buildCompanionNarrativeAndWirid(bundle);
+  const diagrams = buildDiagramsForBundle(bundle);
+  const burujCrestSvg = buildStandaloneBurujCrestSvg(bundle);
+  const topicArtUrl = getTopicArtFile(bundle.intent);
+  const monthArtUrl = ct.bgFile || './assets/themes/month-08-agustus.jpg';
+  const baseHref = typeof window !== 'undefined' ? new URL('./', window.location.href).href : './';
+
+  const safeName = bundle.displayName.replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const printTitle = `Astra-Naskah-${safeName}-${bundle.intent}`;
+  const headline = bundle.intent === 'jodoh' ? `${bundle.displayName} & ${bundle.partnerDisplay}` : bundle.displayName;
+  const metaChips = [
+    bundle.gender === 'P' ? '♀ Perempuan' : '♂ Laki-laki',
+    formatIndonesianDate(bundle.birthCal.gregorian.isoDate),
+    `${bundle.birthCal.javanese.wetonLabel} (Neptu ${bp.nStd.total})`,
+    `Wuku ${bp.wuku118.name}`,
+    bundle.birthCal.hijri.formatted,
+  ];
+
+  const renderPdfKitabBlock = (sec) => {
+    const k = sec.kitab;
+    const isTwoCol = sec.cols.length > 1;
+    const coverHtml = k.cover
+      ? `<img src="${esc(k.cover)}" alt="" class="kb-cover" />`
+      : `<div class="kb-emblem-box">${buildStandaloneKitabEmblemSvg(k.id)}</div>`;
+
+    return `
+      <section class="kitab-section" style="--k-accent:${k.printAccent};--k-soft:${k.printSoft}">
+        <div class="kb-header">
+          ${coverHtml}
+          <div class="kb-head-copy">
+            <div class="kb-badge-row">
+              <span class="kb-badge">${esc(k.badge)}</span>
+              <span class="kb-cite">${esc(sec.citation)}</span>
+            </div>
+            <h2 class="kb-headline">${esc(sec.headline)}</h2>
+            <div class="kb-edition">${esc(k.edition)}</div>
+          </div>
+        </div>
+        <div class="kb-body ${isTwoCol ? 'kb-two-col' : ''}">
+          ${sec.cols
+            .map(
+              (items) => `<ul class="hanging-list">
+                ${items
+                  .map((it) => {
+                    const warn = isWarningBullet(it);
+                    const hi = isHighlightBullet(it);
+                    return `<li class="hl-item ${warn ? 'is-warn' : hi ? 'is-stabilo' : ''}">
+                      <span class="hl-dot"></span>
+                      <div class="hl-text"><strong>${warn ? '⚠ ' : ''}${esc(it.k)}:</strong> ${formatPdfBulletValue(it.v, hi, warn)}</div>
+                    </li>`;
+                  })
+                  .join('')}
+              </ul>`
+            )
+            .join('')}
+        </div>
+      </section>
+    `;
+  };
+
+  // BALANCED 3-PAGE A4 ARCHITECTURE (Kitab D Manāzil strictly ABOVE Sains Langit Nyata!):
+  // - Page 1: Masthead + Slim Spectrum + Kitab A (Bintang Dua Belas)
+  // - Page 2: Kitab B (Tajul Muluk) + Kitab C (Betaljemur Adammakna)
+  // - Page 3: Kitab D (Manāzil al-Qamar Al-Bīrūnī) ABOVE Sains Langit Nyata (IAU) + Diagrams + Amalan/Wirid + Tauhid Footer
+  const findSec = (id) => guide.kitabSections.find((s) => s.kitab?.id === id) || null;
+  const secA = findSec('bintang12');
+  const secB = findSec('tajulmuluk');
+  const secC = findSec('betaljemur');
+  const secManazil = findSec('manazil');
+  const secAstro = findSec('astronomy');
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <base href="${esc(baseHref)}" />
+  <title>${esc(printTitle)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 portrait; margin: 10mm 11mm; }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.54;
+      letter-spacing: 0.01em;
+    }
+    .sheet {
+      width: 100%;
+      display: block;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Artistic Collector Masthead with Monthly 2D Google Flow Backdrop & 2D Topic Art */
+    .masthead {
+      position: relative;
+      overflow: hidden;
+      background: #0b1428;
+      color: #f8fafc;
+      border-radius: 15px;
+      padding: 15px 18px;
+      border: 1.5px solid #1e3a5f;
+      border-left: 5px solid ${ct.primary || '#2563eb'};
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 11px;
+    }
+    .mh-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+    }
+    .mh-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, rgba(7, 15, 33, 0.94) 15%, rgba(12, 24, 48, 0.78) 65%, rgba(7, 15, 33, 0.88) 100%);
+    }
+    .mh-left, .mh-crest { position: relative; z-index: 2; }
+    .mh-left { flex: 1; min-width: 0; }
+    .mh-top-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 6px;
+    }
+    .mh-topic-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+    .mh-kicker {
+      font-size: 7.7pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .mh-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .mh-title {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 17.5pt;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .mh-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 8pt;
+      font-weight: 700;
+      background: rgba(7, 15, 33, 0.72);
+      border: 1.2px solid ${ct.accent || '#38bdf8'};
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+    .mh-dot { width: 7px; height: 7px; border-radius: 50%; background: ${ct.accent || '#38bdf8'}; }
+    .mh-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .mh-chip {
+      font-size: 7.9pt;
+      font-weight: 600;
+      padding: 2.5px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+    }
+    .mh-crest {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mh-crest svg { width: 76px; height: 76px; display: block; }
+    .mh-crest-lbl {
+      font-size: 7.2pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fde68a;
+      text-transform: uppercase;
+    }
+
+    /* Ultra-Slim 1-Line Spectrum Bar */
+    .spectrum-slim {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 11px;
+    }
+    .sp-dots { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sp-chip {
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      background: #ffffff;
+    }
+    .sp-chip.active { color: #ffffff; border-color: transparent; }
+    .sp-desc { font-size: 8.3pt; color: #334155; flex: 1; text-align: justify; text-justify: inter-word; line-height: 1.42; }
+
+    /* Strictly Isolated Per-Kitab Section Card (Authentic Miniature Cover + Hanging-Indent Justified List!) */
+    .kitab-section {
+      background: #ffffff;
+      border: 1.2px solid #cbd5e1;
+      border-top: 3.5px solid var(--k-accent, #1d4ed8);
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 11px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .kb-header {
+      background: var(--k-soft, #eff6ff);
+      border-bottom: 1px solid #dbe4f0;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .kb-cover {
+      width: 36px;
+      height: 49px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1.2px solid rgba(15, 23, 42, 0.22);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+    .kb-emblem-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kb-emblem-box svg { width: 24px; height: 24px; }
+    .kb-head-copy { flex: 1; min-width: 0; }
+    .kb-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+    .kb-badge {
+      display: inline-block;
+      font-size: 7.3pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      background: var(--k-accent, #1d4ed8);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .kb-cite { font-size: 7.6pt; font-weight: 600; color: #475569; }
+    .kb-headline {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 10.8pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.26;
+    }
+    .kb-edition { font-size: 7.4pt; color: #64748b; margin-top: 2px; }
+
+    .kb-body { padding: 11px 14px 12px; }
+    .kb-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    /* TRUE HANGING-INDENT JUSTIFIED BULLETS (Rata Kiri-Kanan + Sejajar Rapi!) */
+    .hanging-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .hl-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: var(--k-accent, #1d4ed8);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .hl-text {
+      flex: 1;
+      font-size: 8.8pt;
+      line-height: 1.54;
+      color: #1e293b;
+      text-align: justify;
+      text-justify: inter-word;
+      hyphens: auto;
+    }
+    .hl-text strong { color: #0f172a; font-weight: 700; }
+    .hl-item.is-warn {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 3px solid #dc2626;
+      border-radius: 7px;
+      padding: 5px 8px;
+    }
+    .hl-item.is-warn .hl-dot { background: #dc2626; }
+    .hl-item.is-warn .hl-text { color: #7f1d1d; }
+    .hl-item.is-warn .hl-text strong { color: #b91c1c; }
+    .stabilo-mark {
+      background: linear-gradient(180deg, transparent 22%, rgba(250, 204, 21, 0.56) 22%, rgba(250, 204, 21, 0.56) 94%, transparent 94%);
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .stabilo-warn-mark {
+      background: linear-gradient(180deg, transparent 22%, rgba(254, 202, 202, 0.78) 22%, rgba(254, 202, 202, 0.78) 94%, transparent 94%);
+      color: #7f1d1d;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-weight: 700;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .wirid-guide {
+      font-size: 7.4pt;
+      font-weight: 700;
+      color: #0369a1;
+      background: #f0f9ff;
+      border-left: 2.5px solid #0284c7;
+      padding: 3px 6px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+
+    /* Running Header on Page 2 & 3 */
+    .page-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: #0b1428;
+      color: #f8fafc;
+      border-left: 4px solid ${ct.primary || '#2563eb'};
+      margin-bottom: 11px;
+    }
+    .page-bar strong { font-family: 'Cinzel', Georgia, serif; font-size: 9.6pt; letter-spacing: 0.05em; }
+    .page-bar span { font-size: 7.8pt; color: #93c5fd; font-weight: 600; }
+
+    /* Balanced Vector Diagram Showcase (Page 3 — Fits Comfortably Without Overflow!) */
+    .diagram-stage {
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      gap: 11px;
+      margin-bottom: 11px;
+    }
+    .diag-box {
+      background: #0b1428;
+      border: 1.3px solid #1e3a5f;
+      border-radius: 13px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .diag-title {
+      font-size: 7.6pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .diag-box svg { width: 100%; max-height: 146px; height: auto; display: block; }
+    .diag-note {
+      font-size: 7.7pt;
+      color: #cbd5e1;
+      text-align: justify;
+      text-justify: inter-word;
+      margin-top: 6px;
+      line-height: 1.44;
+    }
+
+    /* Spacious Amalan, Doa & Wirid Panel (Generous Arabic Breathing Room!) */
+    .wirid-panel {
+      background: #fffdf6;
+      border: 1.3px solid #e5d4a1;
+      border-top: 3.5px solid #b45309;
+      border-radius: 13px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
+    }
+    .wirid-head {
+      font-size: 8.6pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #92400e;
+      margin-bottom: 9px;
+    }
+    .wirid-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .wirid-card {
+      background: #ffffff;
+      border: 1px solid #efe2be;
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .wirid-lbl {
+      font-size: 7.9pt;
+      font-weight: 700;
+      color: #92400e;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #eedfae;
+      margin-bottom: 9px;
+      line-height: 1.32;
+    }
+    .wirid-arab {
+      font-family: 'Amiri', Georgia, serif;
+      font-size: 12.8pt;
+      line-height: 1.85;
+      color: #0f172a;
+      text-align: right;
+      margin: 4px 0 9px;
+    }
+    .wirid-note {
+      font-size: 7.9pt;
+      color: #475569;
+      line-height: 1.46;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .tauhid-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #334155;
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+    .tauhid-box strong { display: block; font-size: 8.2pt; color: #0f172a; margin-bottom: 3px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .tauhid-box p { margin: 0; font-size: 8.2pt; color: #334155; line-height: 1.5; text-align: justify; text-justify: inter-word; }
+
+    .pdf-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 7px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 7.6pt;
+      color: #475569;
+    }
+    .pdf-footer strong { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <!-- HALAMAN 1: MASTHEAD ARTISTIK + SPEKTRUM + KITAB A (BINTANG DUA BELAS) -->
+  <section class="sheet">
+    <header class="masthead">
+      <img src="${esc(monthArtUrl)}" alt="" class="mh-bg" />
+      <div class="mh-scrim"></div>
+      <div class="mh-left">
+        <div class="mh-top-row">
+          <img src="${esc(topicArtUrl)}" alt="" class="mh-topic-art" />
+          <div>
+            <div class="mh-kicker">ASTRA NASKAH ✦ EDISI ${esc(ct.monthName.toUpperCase())} (${esc(ct.edition.toUpperCase())})</div>
+            <div class="mh-title-row">
+              <h1 class="mh-title">${esc(headline)}</h1>
+              <span class="mh-tier-pill"><span class="mh-dot"></span>${esc(ct.tierName)} (${ev.score}%)</span>
+            </div>
+          </div>
+        </div>
+        <div class="mh-meta-row">
+          ${metaChips.map((c) => `<span class="mh-chip">${esc(c)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="mh-crest">
+        ${burujCrestSvg}
+        <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name)}</span>
+      </div>
+    </header>
+
+    <div class="spectrum-slim">
+      <div class="sp-dots">
+        ${guide.legend
+          .map(
+            (s) => `<span class="sp-chip ${s.lv === ev.level ? 'active' : ''}" style="${s.lv === ev.level ? `background:${s.color}` : ''}">${esc(s.short)}</span>`
+          )
+          .join('')}
+      </div>
+      <div class="sp-desc"><strong>${esc(guide.spectrumNarrative.name)}:</strong> ${esc(guide.spectrumNarrative.desc)}</div>
+    </div>
+
+    ${secA ? renderPdfKitabBlock(secA) : ''}
+
+    <footer class="pdf-footer">
+      <span><strong>ASTRA NASKAH</strong> — Setiap kitab disajikan terpisah murni sesuai naskah aslinya (Zero Cross-Contamination)</span>
+      <span>Halaman 1 dari 3</span>
+    </footer>
+  </section>
+
+  <!-- HALAMAN 2: KITAB B (TAJUL MULUK) + KITAB C (BETALJEMUR ADAMMAKNA) -->
+  <section class="sheet">
+    <div class="page-bar">
+      <strong>KITAB B (TAJUL MULUK) &amp; KITAB C (PRIMBON BETALJEMUR ADAMMAKNA)</strong>
+      <span>${esc(headline)} • ${esc(bundle.birthCal.javanese.wetonLabel)}</span>
+    </div>
+
+    ${secB ? renderPdfKitabBlock(secB) : ''}
+    ${secC ? renderPdfKitabBlock(secC) : ''}
+
+    <footer class="pdf-footer">
+      <span><strong>ASTRA NASKAH</strong> — Tajul Muluk al-Murassa' (Almuarif Penang) &amp; Betaljemur Adammakna (KPH Cakraningrat)</span>
+      <span>Halaman 2 dari 3</span>
+    </footer>
+  </section>
+
+  <!-- HALAMAN 3: KITAB D (MANĀZIL AL-BĪRŪNĪ) DI ATAS SAINS LANGIT IAU + DIAGRAM + AMALAN & WIRID -->
+  <section class="sheet">
+    <div class="page-bar">
+      <strong>KITAB D (MANĀZIL AL-BĪRŪNĪ), SAINS LANGIT IAU, VISUAL DIAGRAM &amp; AMALAN</strong>
+      <span>${esc(headline)} • ${esc(b12.burj.name)} (${esc(b12.burj.element)})</span>
+    </div>
+
+    ${secManazil ? renderPdfKitabBlock(secManazil) : ''}
+    ${secAstro ? renderPdfKitabBlock(secAstro) : ''}
+
+    <div class="diagram-stage">
+      <div class="diag-box">
+        <div class="diag-title">${esc(diagrams.frontTitle)}</div>
+        ${diagrams.frontSvg}
+        <div class="diag-note">${esc(guide.diagramGuide[0] || '')}</div>
+      </div>
+      <div class="diag-box">
+        <div class="diag-title">${esc(diagrams.backTitle)}</div>
+        ${diagrams.backSvg}
+        <div class="diag-note">${esc(guide.diagramGuide[1] || guide.diagramGuide[0] || '')}</div>
+      </div>
+    </div>
+
+    <div class="wirid-panel">
+      <div class="wirid-head">${esc(guide.wiridTitle)}</div>
+      <div class="wirid-grid">
+        ${guide.wiridItems
+          .map(
+            (w) => `<div class="wirid-card">
+              <div class="wirid-lbl">${esc(w.label)}</div>
+              ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
+              <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+              <div class="wirid-note">${esc(w.note)}</div>
+            </div>`
+          )
+          .join('')}
+      </div>
+    </div>
+
+    <div class="tauhid-box">
+      <strong>Pesan Tauhid &amp; Sikap Bijak</strong>
+      <p>Seluruh hasil di atas dipisahkan ketat menurut 4 kitab klasik berdampingan dengan data sains langit IAU agar pembaca melihat perbedaan sanad dan perhitungannya secara jernih. Angka, huruf, weton, dan rasi bintang tidak memiliki kuasa menentukan takdir—segala rezeki, jodoh, keselamatan, dan kebaikan mutlak milik Allah Yang Maha Esa. Simpan dokumen PDF ini secara pribadi karena data isian tidak disimpan permanen di peramban publik.</p>
+    </div>
+
+    <footer class="pdf-footer" style="align-items:center;gap:10px">
+      <span><strong>ASTRA NASKAH</strong> ✦ Dokumen Koleksi Pribadi ${esc(bundle.displayName)}${bundle.cardVariant ? ` (${esc(bundle.cardVariant.label)})` : ''}<br/><span style="font-size:6.8pt;color:#64748b">Halaman 3 dari 3 ✦ Dicetak ${esc(new Date().toLocaleDateString('id-ID'))} ✦ Barcode Orisinil Astra Naskah</span></span>
+      <span>${renderPortableBarcodeSvg(bundle.cardSerial || 'AN-P-000000', { darkSurface: false, compact: true })}</span>
+    </footer>
+  </section>
+</body>
+</html>`;
+}
+
+export function triggerBulletproofPdfPrint(bundle) {
+  if (!bundle) return false;
+
+  const oldFrame = document.getElementById('astra-print-iframe');
+  if (oldFrame) oldFrame.remove();
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'astra-print-iframe';
+  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write(buildEditorialPdfHtml(bundle));
+  doc.close();
+
+  const runPrint = () => {
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch {
+      window.print();
+    }
+    setTimeout(() => {
+      if (iframe.parentNode) iframe.remove();
+    }, 3500);
+  };
+
+  let fired = false;
+  iframe.onload = () => {
+    if (fired) return;
+    fired = true;
+    setTimeout(runPrint, 480);
+  };
+  setTimeout(() => {
+    if (!fired) {
+      fired = true;
+      runPrint();
+    }
+  }, 1400);
+  return true;
+}
+
+// =========================================================================
+// 4. ARTISTIC MUSEUM-GRADE PNG EXPORTER (2D ART + COVERS + HANGING INDENT!)
+// =========================================================================
+function svgStringToImage(svgStr) {
+  return new Promise((resolve) => {
+    if (!svgStr) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  });
+}
+
+function loadLocalImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+// Draw cover-cropped image cleanly inside a rounded clip region
+function drawCoverImage(ctx, img, x, y, w, h, r = 0, alpha = 1) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  ctx.save();
+  if (r > 0) {
+    roundRectPath(ctx, x, y, w, h, r);
+    ctx.clip();
+  } else {
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+  }
+  ctx.globalAlpha = alpha;
+  const imgRatio = img.naturalWidth / img.naturalHeight;
+  const boxRatio = w / h;
+  let dw = w, dh = h, dx = x, dy = y;
+  if (imgRatio > boxRatio) {
+    dw = h * imgRatio;
+    dx = x - (dw - w) / 2;
+  } else {
+    dh = w / imgRatio;
+    dy = y - (dh - h) / 2;
+  }
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+/**
+ * Token-level Hanging-Indent Wrapping with Semantic Multi-Line Stabilo Marks!
+ * Returns array of lines, each an array of `{ text, bold, mark: null | 'yellow' | 'red', width }`.
+ * NEVER cuts stabilo off after line 1 and NEVER muddies the bold label prefix!
+ */
+function layoutStyledHangingBullet(ctx, label, value, maxW, { boldFont, regFont, maxLines = 6, highlight = false, warn = false }) {
+  const tokens = [];
+  const labelWords = `${label}:`.trim().split(/\s+/).filter(Boolean);
+  ctx.font = boldFont;
+  for (const w of labelWords) {
+    tokens.push({ text: w, bold: true, mark: null, width: ctx.measureText(w).width });
+  }
+
+  const runs = segmentTextForStabilo(value, { highlight, warn });
+  ctx.font = regFont;
+  for (const r of runs) {
+    const words = r.text.trim().split(/\s+/).filter(Boolean);
+    for (const w of words) {
+      tokens.push({ text: w, bold: false, mark: r.mark, width: ctx.measureText(w).width });
+    }
+  }
+
+  ctx.font = regFont;
+  const spaceW = ctx.measureText(' ').width;
+  const lines = [];
+  let curLine = [];
+  let curW = 0;
+
+  for (const tok of tokens) {
+    const addW = curLine.length ? spaceW + tok.width : tok.width;
+    if (curLine.length && curW + addW > maxW) {
+      lines.push(curLine);
+      if (lines.length >= maxLines) {
+        const lastLine = lines[lines.length - 1];
+        if (lastLine.length) {
+          const lastTok = lastLine[lastLine.length - 1];
+          lastTok.text = lastTok.text.replace(/[.,;•:]+$/, '') + '…';
+          ctx.font = lastTok.bold ? boldFont : regFont;
+          lastTok.width = ctx.measureText(lastTok.text).width;
+        }
+        return lines;
+      }
+      curLine = [tok];
+      curW = tok.width;
+    } else {
+      curLine.push(tok);
+      curW += addW;
+    }
+  }
+  if (curLine.length && lines.length < maxLines) lines.push(curLine);
+  return lines;
+}
+
+/**
+ * Renders ONE wrapped line of styled tokens with:
+ * - True Rata Kiri-Kanan justification on non-final lines
+ * - Per-span Multi-Line Stabilo Highlighter washes behind ONLY the exact highlighted clauses (across EVERY line!)
+ */
+function drawJustifiedStyledLine(ctx, lineTokens, x, baselineY, maxW, { boldFont, regFont, boldColor, regColor, justify = true, lineH = 22 } = {}) {
+  if (!lineTokens || !lineTokens.length) return;
+  ctx.font = regFont;
+  const normalSpaceW = ctx.measureText(' ').width;
+  const wordsW = lineTokens.reduce((acc, t) => acc + t.width, 0);
+  const gapCount = lineTokens.length - 1;
+  let gapW = normalSpaceW;
+  if (justify && gapCount > 0) {
+    const candidate = (maxW - wordsW) / gapCount;
+    if (candidate >= normalSpaceW * 0.65 && candidate <= normalSpaceW * 2.35) {
+      gapW = candidate;
+    }
+  }
+
+  // 1. Pre-compute exact x coordinates for every token on this line
+  const placed = [];
+  let curX = x;
+  for (const t of lineTokens) {
+    placed.push({ ...t, x: curX });
+    curX += t.width + gapW;
+  }
+
+  // 2. Paint smooth multi-line Stabilo washes behind contiguous runs of `yellow` or `red` marks!
+  let i = 0;
+  while (i < placed.length) {
+    const mk = placed[i].mark;
+    if (!mk) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j + 1 < placed.length && placed[j + 1].mark === mk) j++;
+    const spanX = Math.max(x - 3, placed[i].x - 3);
+    const spanEnd = Math.min(x + maxW + 3, placed[j].x + placed[j].width + 3);
+    const spanW = Math.max(6, spanEnd - spanX);
+    const rectY = baselineY - 14.5;
+    const rectH = lineH - 2.5;
+
+    roundRectPath(ctx, spanX, rectY, spanW, rectH, 4.5);
+    ctx.fillStyle = mk === 'red' ? 'rgba(244, 63, 94, 0.24)' : 'rgba(250, 204, 21, 0.24)';
+    ctx.fill();
+
+    // Subtle stabilo bottom ink accent stroke for crisp editorial legibility
+    ctx.fillStyle = mk === 'red' ? 'rgba(251, 113, 133, 0.45)' : 'rgba(250, 204, 21, 0.48)';
+    ctx.fillRect(spanX + 2, rectY + rectH - 1.8, Math.max(2, spanW - 4), 1.6);
+
+    i = j + 1;
+  }
+
+  // 3. Render crisp text tokens over the stabilo washes
+  for (const p of placed) {
+    ctx.font = p.bold ? boldFont : regFont;
+    if (p.bold) {
+      ctx.fillStyle = boldColor;
+    } else if (p.mark === 'red') {
+      ctx.fillStyle = '#ffe4e6';
+    } else if (p.mark === 'yellow') {
+      ctx.fillStyle = '#fef9c3';
+    } else {
+      ctx.fillStyle = regColor;
+    }
+    ctx.fillText(p.text, p.x, baselineY);
+  }
+}
+
+/**
+ * Editorial Rata Kiri-Kanan (Full Justification) renderer for HTML5 Canvas lines!
+ * Stretches inter-word spaces cleanly on non-final wrapped lines (capped at 2.1x normal space so zero rivers!).
+ */
+function drawJustifiedLine(ctx, text, x, y, maxW, { font, color, justify = true } = {}) {
+  if (font) ctx.font = font;
+  if (color) ctx.fillStyle = color;
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return;
+  const words = trimmed.split(/\s+/);
+  if (!justify || words.length <= 1) {
+    ctx.fillText(trimmed, x, y);
+    return;
+  }
+  const normalSpaceW = ctx.measureText(' ').width;
+  const wordsW = words.reduce((acc, w) => acc + ctx.measureText(w).width, 0);
+  const gapCount = words.length - 1;
+  const extraPerGap = (maxW - wordsW) / gapCount;
+  // Only justify when line reasonably fills the width & space won't stretch grotesquely
+  if (extraPerGap < normalSpaceW * 0.6 || extraPerGap > normalSpaceW * 2.4) {
+    ctx.fillText(trimmed, x, y);
+    return;
+  }
+  let curX = x;
+  for (let i = 0; i < words.length; i++) {
+    ctx.fillText(words[i], curX, y);
+    curX += ctx.measureText(words[i]).width + extraPerGap;
+  }
+}
+
+function drawJustifiedMixedLine(ctx, boldPart, regPart, x, y, maxW, { boldFont, regFont, boldColor, regColor, justify = true } = {}) {
+  const bWords = String(boldPart || '').trim().split(/\s+/).filter(Boolean);
+  const rWords = String(regPart || '').trim().split(/\s+/).filter(Boolean);
+  const tokens = [
+    ...bWords.map((w) => ({ text: w, bold: true })),
+    ...rWords.map((w) => ({ text: w, bold: false })),
+  ];
+  if (!tokens.length) return;
+  if (!justify || tokens.length <= 1) {
+    let cx = x;
+    if (boldPart) {
+      ctx.font = boldFont;
+      ctx.fillStyle = boldColor;
+      ctx.fillText(boldPart, cx, y);
+      cx += ctx.measureText(boldPart).width;
+    }
+    if (regPart) {
+      ctx.font = regFont;
+      ctx.fillStyle = regColor;
+      ctx.fillText(regPart, cx, y);
+    }
+    return;
+  }
+  ctx.font = regFont;
+  const normalSpaceW = ctx.measureText(' ').width;
+  const wordsW = tokens.reduce((acc, t) => {
+    ctx.font = t.bold ? boldFont : regFont;
+    return acc + ctx.measureText(t.text).width;
+  }, 0);
+  const gapCount = tokens.length - 1;
+  const gapW = (maxW - wordsW) / gapCount;
+  const effGap = gapW >= normalSpaceW * 0.6 && gapW <= normalSpaceW * 2.4 ? gapW : normalSpaceW;
+  let curX = x;
+  for (const t of tokens) {
+    ctx.font = t.bold ? boldFont : regFont;
+    ctx.fillStyle = t.bold ? boldColor : regColor;
+    ctx.fillText(t.text, curX, y);
+    curX += ctx.measureText(t.text).width + effGap;
+  }
+}
+
+function wrapPlainLines(ctx, text, maxW, maxLines = 10) {
+  const paragraphs = String(text || '').split('\n');
+  const lines = [];
+  for (const para of paragraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    let line = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? `${line} ${words[i]}` : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        if (lines.length >= maxLines) {
+          lines[lines.length - 1] = lines[lines.length - 1].replace(/\s*\S*$/, '') + '…';
+          return lines;
+        }
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      lines.push(line);
+      if (lines.length >= maxLines) return lines;
+    }
+  }
+  return lines;
+}
+
+export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
+  if (!bundle) return false;
+  const ct = bundle.cardTheme;
+  const ev = bundle.evaluation;
+  const b12 = bundle.kitabA.buruj.data;
+  const bp = bundle.kitabC.birthProfile.data;
+  const guide = buildCompanionNarrativeAndWirid(bundle);
+  const diagrams = buildDiagramsForBundle(bundle);
+  const isFull = mode === 'full';
+
+  // Load ALL 2D Google Flow art, miniature kitab covers (incl. Manāzil Al-Bīrūnī!), ornate corners & SVG diagrams!
+  const [
+    monthBgImg,
+    topicArtImg,
+    covB12,
+    covTm,
+    covBa,
+    covManazil,
+    burujImg,
+    cornerSvgImg,
+    frontDiagImg,
+    backDiagImg,
+    embB12,
+    embTm,
+    embBa,
+    embManazil,
+    embAstro,
+  ] = await Promise.all([
+    loadLocalImage(ct.bgFile || './assets/themes/month-08-agustus.jpg'),
+    loadLocalImage(getTopicArtFile(bundle.intent)),
+    loadLocalImage(KITAB_IDENTITY.bintang12.cover),
+    loadLocalImage(KITAB_IDENTITY.tajulmuluk.cover),
+    loadLocalImage(KITAB_IDENTITY.betaljemur.cover),
+    loadLocalImage(KITAB_IDENTITY.manazil.cover),
+    svgStringToImage(buildStandaloneBurujCrestSvg(bundle)),
+    svgStringToImage(buildOrnateCornerSvg(ct.accent || '#38bdf8')),
+    svgStringToImage(diagrams.frontSvg),
+    svgStringToImage(diagrams.backSvg),
+    svgStringToImage(buildStandaloneKitabEmblemSvg('bintang12')),
+    svgStringToImage(buildStandaloneKitabEmblemSvg('tajulmuluk')),
+    svgStringToImage(buildStandaloneKitabEmblemSvg('betaljemur')),
+    svgStringToImage(buildStandaloneKitabEmblemSvg('manazil')),
+    svgStringToImage(buildStandaloneKitabEmblemSvg('astronomy')),
+  ]);
+
+  const coverMap = { bintang12: covB12, tajulmuluk: covTm, betaljemur: covBa, manazil: covManazil, astronomy: null };
+  const emblemMap = { bintang12: embB12, tajulmuluk: embTm, betaljemur: embBa, manazil: embManazil, astronomy: embAstro };
+
+  const W = 1380;
+  const PAD = 46;
+  const INNER_W = W - PAD * 2;
+  const COL_GAP = 24;
+  const LINE_H = 22;
+  const ITEM_GAP = 10;
+  const BOLD_FONT = '700 14.6px "Segoe UI", "Plus Jakarta Sans", Arial, sans-serif';
+  const REG_FONT = '400 14.6px "Segoe UI", "Plus Jakarta Sans", Arial, sans-serif';
+
+  const mCanvas = document.createElement('canvas');
+  const mCtx = mCanvas.getContext('2d');
+
+  // In 'card-only' mode, show a sleek concise 2-item digest per strictly isolated kitab; in 'full' mode show EVERY item!
+  const sectionsToDraw = guide.kitabSections.map((sec) => ({
+    ...sec,
+    cols: isFull ? sec.cols : sec.cols.map((col) => col.slice(0, 2)),
+  }));
+
+  // Measure every isolated kitab section accurately with Hanging Indent!
+  const measuredSections = sectionsToDraw.map((sec) => {
+    const numCols = sec.cols.length;
+    const colW = numCols === 2 ? (INNER_W - 44 - COL_GAP) / 2 : INNER_W - 44;
+    const indentTextW = colW - 22; // 22px hanging indent for diamond bullet + clean gap!
+
+    const laidOutCols = sec.cols.map((col) => {
+      let colH = 0;
+      const items = col.map((it) => {
+        const warn = isWarningBullet(it);
+        const hi = isHighlightBullet(it);
+        const lines = layoutStyledHangingBullet(mCtx, it.k, it.v, indentTextW, {
+          boldFont: BOLD_FONT,
+          regFont: REG_FONT,
+          maxLines: isFull ? 6 : 3,
+          highlight: hi,
+          warn,
+        });
+        const ih = lines.length * LINE_H;
+        colH += ih + ITEM_GAP;
+        return { ...it, warn, hi, lines, ih };
+      });
+      return { items, colH: Math.max(0, colH - ITEM_GAP) };
+    });
+
+    const bodyH = Math.max(...laidOutCols.map((c) => c.colH));
+    const headerH = 74;
+    const totalH = headerH + 18 + bodyH + 22;
+    return { ...sec, laidOutCols, colW, headerH, totalH };
+  });
+
+  // Measure Wirid 3-column section with generous vertical spacing around Arabic calligraphy!
+  let wiridH = 0;
+  const wiridCols = [];
+  if (isFull) {
+    const wCount = Math.max(1, guide.wiridItems.length);
+    const wColW = (INNER_W - 44 - (wCount - 1) * 16) / wCount;
+    let maxColH = 0;
+    for (const w of guide.wiridItems) {
+      mCtx.font = '700 13.5px "Segoe UI", Arial, sans-serif';
+      const lblL = wrapPlainLines(mCtx, w.label, wColW - 28, 2);
+      mCtx.font = '600 12px "Segoe UI", Arial, sans-serif';
+      const guideL = w.guide ? wrapPlainLines(mCtx, w.guide, wColW - 28, 2) : [];
+      mCtx.font = '600 20px "Amiri", Georgia, serif';
+      const arabL = wrapPlainLines(mCtx, w.arab, wColW - 28, 3);
+      mCtx.font = '400 13px "Segoe UI", Arial, sans-serif';
+      const noteL = wrapPlainLines(mCtx, w.note, wColW - 28, 3);
+      const ch = 20 + lblL.length * 19 + (guideL.length ? guideL.length * 17 + 10 : 0) + 20 + arabL.length * 32 + 14 + noteL.length * 19 + 18;
+      if (ch > maxColH) maxColH = ch;
+      wiridCols.push({ w, lblL, guideL, arabL, noteL });
+    }
+    wiridH = 56 + maxColH + 20;
+  }
+
+  const HEADER_H = 194;
+  const SPECTRUM_H = 44;
+  const DIAG_H = isFull ? 256 : 214;
+  const SECTIONS_H = measuredSections.reduce((a, s) => a + s.totalH + 18, 0);
+  const FOOTER_H = 74;
+  const H = PAD + HEADER_H + 14 + SPECTRUM_H + 16 + DIAG_H + 18 + SECTIONS_H + (isFull ? wiridH + 16 : 0) + FOOTER_H + 22;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = Math.ceil(H);
+  const ctx = canvas.getContext('2d');
+
+  // Rich Midnight Museum Canvas Backdrop + subtle celestial starfield dots
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#060d1e');
+  bg.addColorStop(0.5, '#0b1730');
+  bg.addColorStop(1, '#050b18');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle decorative star dust across backdrop margins (artistic depth!)
+  for (let i = 0; i < 42; i++) {
+    const sx = ((i * 193 + 47) % (W - 80)) + 40;
+    const sy = ((i * 317 + 83) % (H - 80)) + 40;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 230, 138, 0.25)' : 'rgba(147, 197, 253, 0.18)';
+    ctx.beginPath();
+    ctx.arc(sx, sy, i % 4 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Refined double-line museum border + 4 Ornate 2D Filigree Corners!
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+  ctx.lineWidth = 1.4;
+  roundRectPath(ctx, 18, 18, W - 36, H - 36, 22);
+  ctx.stroke();
+
+  if (cornerSvgImg) {
+    const cs = 46;
+    const drawCorner = (tx, ty, sx, sy) => {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.scale(sx, sy);
+      ctx.drawImage(cornerSvgImg, 0, 0, cs, cs);
+      ctx.restore();
+    };
+    drawCorner(24, 24, 1, 1);
+    drawCorner(W - 24, 24, -1, 1);
+    drawCorner(24, H - 24, 1, -1);
+    drawCorner(W - 24, H - 24, -1, -1);
+  }
+
+  // ── 1. ILLUMINATED MUSEUM COLLECTOR MASTHEAD ("WAH!" Champagne-Gold Serif + Soft Melting Cover Art!) ──
+  let y = PAD;
+  roundRectPath(ctx, PAD, y, INNER_W, HEADER_H, 20);
+  const mastGrad = ctx.createLinearGradient(PAD, y, PAD + INNER_W, y + HEADER_H);
+  mastGrad.addColorStop(0, '#0a1632');
+  mastGrad.addColorStop(0.5, '#102248');
+  mastGrad.addColorStop(1, '#081226');
+  ctx.fillStyle = mastGrad;
+  ctx.fill();
+
+  // Monthly 2D Google Flow artwork smoothly melting downward into the midnight card surface!
+  if (monthBgImg) {
+    drawCoverImage(ctx, monthBgImg, PAD, y, INNER_W, HEADER_H, 20, 0.44);
+    ctx.save();
+    roundRectPath(ctx, PAD, y, INNER_W, HEADER_H, 20);
+    ctx.clip();
+    const scrimH = ctx.createLinearGradient(PAD, y, PAD + INNER_W, y);
+    scrimH.addColorStop(0, 'rgba(6, 13, 30, 0.90)');
+    scrimH.addColorStop(0.5, 'rgba(10, 22, 48, 0.56)');
+    scrimH.addColorStop(1, 'rgba(6, 13, 30, 0.86)');
+    ctx.fillStyle = scrimH;
+    ctx.fillRect(PAD, y, INNER_W, HEADER_H);
+    const scrimMelt = ctx.createLinearGradient(0, y + HEADER_H * 0.45, 0, y + HEADER_H);
+    scrimMelt.addColorStop(0, 'rgba(6, 13, 30, 0)');
+    scrimMelt.addColorStop(1, 'rgba(7, 15, 34, 0.96)');
+    ctx.fillStyle = scrimMelt;
+    ctx.fillRect(PAD, y, INNER_W, HEADER_H);
+    ctx.restore();
+  }
+
+  // Champagne-gold hairline + spectrum glow border
+  ctx.strokeStyle = 'rgba(253, 230, 138, 0.42)';
+  ctx.lineWidth = 1.5;
+  roundRectPath(ctx, PAD, y, INNER_W, HEADER_H, 20);
+  ctx.stroke();
+
+  // Radiant left jewel ribbon
+  const ribGrad = ctx.createLinearGradient(0, y + 14, 0, y + HEADER_H - 14);
+  ribGrad.addColorStop(0, '#fde68a');
+  ribGrad.addColorStop(0.5, ct.accent || '#38bdf8');
+  ribGrad.addColorStop(1, '#fde68a');
+  roundRectPath(ctx, PAD, y + 14, 5.5, HEADER_H - 28, 3);
+  ctx.fillStyle = ribGrad;
+  ctx.fill();
+
+  // Bespoke 2D Topic Art Medallion with luminous gold halo frame!
+  if (topicArtImg) {
+    ctx.save();
+    ctx.shadowColor = ct.accent || '#38bdf8';
+    ctx.shadowBlur = 18;
+    drawCoverImage(ctx, topicArtImg, PAD + 24, y + 26, 78, 78, 18, 1);
+    ctx.restore();
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.8;
+    roundRectPath(ctx, PAD + 24, y + 26, 78, 78, 18);
+    ctx.stroke();
+  }
+
+  const textX = PAD + 118;
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '800 12.5px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`✦  ASTRA NASKAH  ✦  EDISI ${ct.monthName.toUpperCase()} (${ct.edition.toUpperCase()})`, textX, y + 40);
+
+  // Metallic Champagne-Gold → Ivory Display Headline with soft museum shadow!
+  const headline = bundle.intent === 'jodoh' ? `${bundle.displayName} & ${bundle.partnerDisplay}` : bundle.displayName;
+  ctx.font = '700 39px "Cinzel", Georgia, serif';
+  const maxHeadW = INNER_W - 320;
+  let headStr = headline;
+  while (ctx.measureText(headStr).width > maxHeadW && headStr.length > 6) headStr = headStr.slice(0, -1);
+  if (headStr !== headline) headStr += '…';
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 3;
+  const nameGrad = ctx.createLinearGradient(textX, y + 50, textX, y + 92);
+  nameGrad.addColorStop(0, '#ffffff');
+  nameGrad.addColorStop(0.55, '#fef9c3');
+  nameGrad.addColorStop(1, '#fcd34d');
+  ctx.fillStyle = nameGrad;
+  ctx.fillText(headStr, textX, y + 84);
+  ctx.restore();
+
+  // Delicate illuminated gold accent underline beneath name
+  const ulGrad = ctx.createLinearGradient(textX, y + 94, textX + 280, y + 94);
+  ulGrad.addColorStop(0, ct.accent || '#38bdf8');
+  ulGrad.addColorStop(0.5, '#fde68a');
+  ulGrad.addColorStop(1, 'rgba(253, 230, 138, 0)');
+  ctx.fillStyle = ulGrad;
+  ctx.fillRect(textX, y + 93, 280, 1.8);
+
+  // Auto-measured Jewel Spectrum Pill
+  const pillText = `★ ${ct.tierName} (${ev.score}%)  ✦  ${ct.colorName}`;
+  ctx.font = '700 13.8px "Segoe UI", Arial, sans-serif';
+  const pillW = Math.ceil(ctx.measureText(pillText).width) + 36;
+  roundRectPath(ctx, textX, y + 104, pillW, 31, 15.5);
+  const pillBg = ctx.createLinearGradient(textX, y + 104, textX + pillW, y + 135);
+  pillBg.addColorStop(0, 'rgba(12, 24, 52, 0.88)');
+  pillBg.addColorStop(1, 'rgba(22, 38, 76, 0.82)');
+  ctx.fillStyle = pillBg;
+  ctx.fill();
+  ctx.strokeStyle = ct.accent || '#38bdf8';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = '#fefce8';
+  ctx.fillText(pillText, textX + 18, y + 124);
+
+  // Identity Meta Strip cleanly seated at bottom of masthead
+  ctx.fillStyle = '#e0f2fe';
+  ctx.font = '600 13.2px "Segoe UI", Arial, sans-serif';
+  const metaLine = `${formatIndonesianDate(bundle.birthCal.gregorian.isoDate)}  ✦  ${bundle.birthCal.javanese.wetonLabel} (Neptu ${bp.nStd.total})  ✦  Wuku ${bp.wuku118.name}  ✦  ${bundle.birthCal.hijri.formatted}`;
+  const metaWrapped = wrapPlainLines(ctx, metaLine, INNER_W - 220, 1);
+  ctx.fillText(metaWrapped[0] || '', PAD + 26, y + 170);
+
+  // Top-Right 2D Personal Buruj Constellation Medallion SVG!
+  const crestSize = 112;
+  const crestX = PAD + INNER_W - crestSize - 28;
+  const crestY = y + 22;
+  if (burujImg) ctx.drawImage(burujImg, crestX, crestY, crestSize, crestSize);
+  ctx.fillStyle = '#fde68a';
+  ctx.font = '800 11.4px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${b12.burj.element.toUpperCase()} ✦ ${b12.burj.name.toUpperCase()}`, crestX + crestSize / 2, crestY + crestSize + 22);
+  ctx.textAlign = 'left';
+
+  // ── 2. SLIM 1-LINE 5-TIER SPECTRUM BAR ──
+  y += HEADER_H + 14;
+  roundRectPath(ctx, PAD, y, INNER_W, SPECTRUM_H, 11);
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  let sx = PAD + 14;
+  guide.legend.forEach((lg) => {
+    const active = lg.lv === ev.level;
+    ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
+    const sw = Math.ceil(ctx.measureText(lg.short).width) + 22;
+    roundRectPath(ctx, sx, y + 10, sw, 24, 12);
+    ctx.fillStyle = active ? lg.color : 'rgba(15, 23, 42, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = lg.color;
+    ctx.lineWidth = active ? 0 : 1.1;
+    if (!active) ctx.stroke();
+    ctx.fillStyle = active ? '#ffffff' : '#cbd5e1';
+    ctx.fillText(lg.short, sx + 11, y + 26);
+    sx += sw + 7;
+  });
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '500 13px "Segoe UI", Arial, sans-serif';
+  const spSummary = `${guide.spectrumNarrative.name}: ${guide.spectrumNarrative.desc}`;
+  const spLines = wrapPlainLines(ctx, spSummary, PAD + INNER_W - sx - 16, 1);
+  ctx.fillText(spLines[0] || '', sx + 10, y + 26.5);
+
+  // ── 3. LIVE 2D DIAGRAMS STAGE ──
+  y += SPECTRUM_H + 16;
+  const leftDiagW = 360;
+  const rightDiagW = INNER_W - leftDiagW - 18;
+
+  roundRectPath(ctx, PAD, y, leftDiagW, DIAG_H, 15);
+  ctx.fillStyle = 'rgba(9, 19, 38, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(96, 165, 250, 0.34)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = '800 12px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(diagrams.frontTitle.toUpperCase(), PAD + leftDiagW / 2, y + 24);
+  ctx.textAlign = 'left';
+  if (frontDiagImg) {
+    const availH = DIAG_H - 40, availW = leftDiagW - 28;
+    const sc = Math.min(availW / (frontDiagImg.naturalWidth || 256), availH / (frontDiagImg.naturalHeight || 196));
+    const dw = (frontDiagImg.naturalWidth || 256) * sc, dh = (frontDiagImg.naturalHeight || 196) * sc;
+    ctx.drawImage(frontDiagImg, PAD + (leftDiagW - dw) / 2, y + 32 + (availH - dh) / 2, dw, dh);
+  }
+
+  const rx = PAD + leftDiagW + 18;
+  roundRectPath(ctx, rx, y, rightDiagW, DIAG_H, 15);
+  ctx.fillStyle = 'rgba(9, 19, 38, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.34)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = '#6ee7b7';
+  ctx.font = '800 12px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(diagrams.backTitle.toUpperCase(), rx + rightDiagW / 2, y + 24);
+  ctx.textAlign = 'left';
+  if (backDiagImg) {
+    const availH = DIAG_H - 42, availW = rightDiagW - 28;
+    const sc = Math.min(availW / (backDiagImg.naturalWidth || 680), availH / (backDiagImg.naturalHeight || 136));
+    const dw = (backDiagImg.naturalWidth || 680) * sc, dh = (backDiagImg.naturalHeight || 136) * sc;
+    ctx.drawImage(backDiagImg, rx + (rightDiagW - dw) / 2, y + 32 + (availH - dh) / 2, dw, dh);
+  }
+
+  // ── 4. STRICTLY ISOLATED PER-KITAB SECTIONS (BOOK COVERS + HANGING-INDENT BULLETS!) ──
+  y += DIAG_H + 18;
+  for (const sec of measuredSections) {
+    const k = sec.kitab;
+    roundRectPath(ctx, PAD, y, INNER_W, sec.totalH, 16);
+    ctx.fillStyle = 'rgba(13, 25, 50, 0.84)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Tinted Kitab Header Band with Authentic Book Cover Miniature!
+    ctx.save();
+    roundRectPath(ctx, PAD, y, INNER_W, sec.headerH, 16);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+    ctx.fillRect(PAD, y, INNER_W, sec.headerH);
+    ctx.fillStyle = k.accent;
+    ctx.fillRect(PAD, y, INNER_W, 3.5);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PAD, y + sec.headerH);
+    ctx.lineTo(PAD + INNER_W, y + sec.headerH);
+    ctx.stroke();
+
+    // Miniature Book Cover (or Astronomy Emblem)
+    const covImg = coverMap[k.id];
+    const embImg = emblemMap[k.id];
+    let headTextX = PAD + 22;
+    if (covImg) {
+      drawCoverImage(ctx, covImg, PAD + 18, y + 12, 38, 52, 5, 1);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.lineWidth = 1;
+      roundRectPath(ctx, PAD + 18, y + 12, 38, 52, 5);
+      ctx.stroke();
+      headTextX = PAD + 70;
+    } else if (embImg) {
+      roundRectPath(ctx, PAD + 18, y + 17, 40, 40, 10);
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.16)';
+      ctx.fill();
+      ctx.drawImage(embImg, PAD + 24, y + 23, 28, 28);
+      headTextX = PAD + 70;
+    }
+
+    // Kitab Label Pill (auto-measured!)
+    ctx.font = '800 11.2px "Segoe UI", Arial, sans-serif';
+    const badgeW = Math.ceil(ctx.measureText(k.badge).width) + 22;
+    roundRectPath(ctx, headTextX, y + 13, badgeW, 22, 11);
+    ctx.fillStyle = k.accent;
+    ctx.fill();
+    ctx.fillStyle = '#06101f';
+    ctx.fillText(k.badge, headTextX + 11, y + 28);
+
+    // Right-aligned edition tag (measured first so citation never collides!)
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+    ctx.font = '500 11.5px "Segoe UI", Arial, sans-serif';
+    const edW = ctx.measureText(k.edition).width;
+    ctx.textAlign = 'right';
+    ctx.fillText(k.edition, PAD + INNER_W - 20, y + 28);
+    ctx.textAlign = 'left';
+
+    // Citation safely clamped beside badge
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+    const citeX = headTextX + badgeW + 10;
+    const maxCiteW = Math.max(80, PAD + INNER_W - 20 - edW - 22 - citeX);
+    const citeText = wrapPlainLines(ctx, `•  ${sec.citation}`, maxCiteW, 1)[0] || '';
+    ctx.fillText(citeText, citeX, y + 28);
+
+    // Kitab Section Headline (safely clamped!)
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 18.5px Georgia, serif';
+    const hlText = wrapPlainLines(ctx, sec.headline, PAD + INNER_W - 20 - headTextX, 1)[0] || '';
+    ctx.fillText(hlText, headTextX, y + 57);
+
+    // Hanging-Indent Columns!
+    sec.laidOutCols.forEach((col, cIdx) => {
+      const colX = PAD + 22 + cIdx * (sec.colW + COL_GAP);
+      let cy = y + sec.headerH + 18;
+      for (const it of col.items) {
+        const warn = Boolean(it.warn);
+        const hi = Boolean(it.hi);
+        // Crisp rotated diamond bullet marker at colX + 4 (Red warning diamond for enemies/pantangan, Gold for Stabilo highlight!)
+        ctx.save();
+        ctx.translate(colX + 5, cy + 10);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = warn ? '#ef4444' : hi ? '#facc15' : k.accent;
+        ctx.fillRect(-3.2, -3.2, 6.4, 6.4);
+        ctx.restore();
+
+        // EVERY line of this bullet strictly starts at colX + 20 (TRUE HANGING INDENT + RATA KIRI-KANAN + MULTI-LINE SMART STABILO!)
+        const tx = colX + 20;
+        const textMaxW = sec.colW - 22;
+        const bCol = warn ? '#fca5a5' : hi ? '#fde047' : '#f8fafc';
+        const rCol = warn ? '#fecaca' : '#cbd5e1';
+        let ly = cy + 15;
+        it.lines.forEach((lineTokens, lIdx) => {
+          const isLastLine = lIdx === it.lines.length - 1;
+          drawJustifiedStyledLine(ctx, lineTokens, tx, ly, textMaxW, {
+            boldFont: BOLD_FONT,
+            regFont: REG_FONT,
+            boldColor: bCol,
+            regColor: rCol,
+            justify: !isLastLine,
+            lineH: LINE_H,
+          });
+          ly += LINE_H;
+        });
+        cy += it.ih + ITEM_GAP;
+      }
+    });
+
+    y += sec.totalH + 18;
+  }
+
+  // ── 5. SPACIOUS 3-COLUMN AMALAN, DOA & WIRID (GENEROUS ARABIC BREATHING ROOM!) ──
+  if (isFull && wiridCols.length) {
+    roundRectPath(ctx, PAD, y, INNER_W, wiridH, 16);
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.07)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.34)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '800 13.5px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(`✦  ${guide.wiridTitle.toUpperCase()}`, PAD + 22, y + 32);
+
+    const wColW = (INNER_W - 44 - (wiridCols.length - 1) * 16) / wiridCols.length;
+    const innerH = wiridH - 60;
+    wiridCols.forEach((wc, idx) => {
+      const wx = PAD + 22 + idx * (wColW + 16);
+      const wy = y + 44;
+      roundRectPath(ctx, wx, wy, wColW, innerH, 12);
+      ctx.fillStyle = 'rgba(7, 15, 33, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Title cleanly at top
+      let ty = wy + 24;
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '700 13.5px "Segoe UI", Arial, sans-serif';
+      for (const l of wc.lblL) {
+        ctx.fillText(l, wx + 14, ty);
+        ty += 19;
+      }
+
+      // Delicate dashed separator + optional plain-Indonesian instruction guide (so people never chant an instruction!)
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(wx + 14, ty - 4);
+      ctx.lineTo(wx + wColW - 14, ty - 4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (wc.guideL && wc.guideL.length) {
+        ty += 14;
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
+        for (const gl of wc.guideL) {
+          ctx.fillText(gl, wx + 14, ty);
+          ty += 17;
+        }
+        ty += 12;
+      } else {
+        ty += 24;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 20px "Amiri", Georgia, serif';
+      ctx.textAlign = 'right';
+      for (const al of wc.arabL) {
+        ctx.fillText(al, wx + wColW - 14, ty);
+        ty += 32;
+      }
+      ctx.textAlign = 'left';
+
+      // Meaning anchored cleanly below Arabic (Rata Kiri-Kanan on wrapped lines!)
+      ty += 4;
+      wc.noteL.forEach((nl, nIdx) => {
+        drawJustifiedLine(ctx, nl, wx + 14, ty, wColW - 28, {
+          font: '400 13px "Segoe UI", Arial, sans-serif',
+          color: '#cbd5e1',
+          justify: nIdx < wc.noteL.length - 1,
+        });
+        ty += 19;
+      });
+    });
+    y += wiridH + 16;
+  }
+
+  // ── 6. DIGNIFIED FOOTER + PORTABLE AUTHENTIC BARCODE (SAFELY INWARD — NEVER TOUCHES CORNER FRAME!) ──
+  const barcodeSvg = renderPortableBarcodeSvg(bundle.cardSerial || 'AN-P-000000', {
+    darkSurface: true,
+    compact: true,
+    editionText: bundle.atelierVariant ? `#${String(bundle.atelierVariant.variantNumber).padStart(5, '0')}` : '',
+  });
+  const barcodeImg = await svgStringToImage(barcodeSvg);
+  const footLeftX = PAD + 34; // 80px from canvas left — completely clear of bottom-left corner filigree!
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('ASTRA NASKAH — 4 Kitab Klasik Terisolasi (Bintang 12 ✦ Tajul Muluk ✦ Betaljemur ✦ Manāzil Al-Bīrūnī) & Sains Langit IAU', footLeftX, H - 56);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 12px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Segala takdir, rezeki, dan keselamatan mutlak milik Allah SWT — mundandr.github.io/astra-naskah', footLeftX, H - 36);
+  if (barcodeImg) {
+    // Positioned safely inside inner safe zone (right edge = W - 80, bottom edge = H - 34; corner frame sits at 24..70!)
+    ctx.drawImage(barcodeImg, W - PAD - 208, H - 76, 174, 41);
+  }
+
+  const safeName = bundle.displayName.replace(/[^a-zA-Z0-9_-]+/g, '-');
+  const fileName = `Astra-Naskah-${safeName}-${isFull ? 'Lengkap' : 'Kartu'}.png`;
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      if (!blob || blob.size === 0) {
+        resolve(false);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      resolve({ ok: true, size: blob.size, fileName, width: W, height: Math.ceil(H) });
+    }, 'image/png');
+  });
+}
+
+// =========================================================================
+// 5. GENERIC HIGH-DPI SVG-TO-PNG DOWNLOADER (WITH OPTIONAL OB 3.0 `iTXt` BAKING!)
+// =========================================================================
+export async function exportSvgMarkupAsPng(svgMarkup, fileName = 'Astra-Naskah-Card.png', width = 1200, height = 760, { ob3Jws = '' } = {}) {
+  const img = await svgStringToImage(svgMarkup);
+  if (!img) return { ok: false, fileName };
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, width, height);
+  return new Promise((resolve) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob || !blob.size) return resolve({ ok: false, fileName });
+      let finalBlob = blob;
+      let baked = false;
+      if (ob3Jws) {
+        try {
+          const buf = await blob.arrayBuffer();
+          const bakedBytes = bakeOb3IntoPngBytes(new Uint8Array(buf), ob3Jws);
+          finalBlob = new Blob([bakedBytes], { type: 'image/png' });
+          baked = true;
+        } catch {
+          finalBlob = blob;
+        }
+      }
+      const url = URL.createObjectURL(finalBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      resolve({ ok: true, baked, size: finalBlob.size, fileName });
+    }, 'image/png');
+  });
+}
+
+// =========================================================================
+// 6. SHAREABLE COUPLE ENGAGEMENT / WEDDING DATE CARDS (1–5 PICKED -> 1-CLICK PNG & PDF!)
+// =========================================================================
+export function buildCoupleDateCardSvg({
+  rankNum = 1,
+  coupleNames = 'Pasangan Nusantara',
+  eventLabel = 'Akad Nikah',
+  formattedDate = '',
+  wetonLabel = '',
+  hijriFormatted = '',
+  score = 85,
+  tier = 'Sangat Baik',
+  bestHoursText = '',
+  betaljemurReason = '',
+  tajulReason = '',
+  bintangReason = '',
+  cardCode = 'AN-A-000000',
+}) {
+  const accent = score >= 82 ? '#38bdf8' : score >= 70 ? '#34d399' : '#f472b6';
+  const barcodeInner = renderPortableBarcodeSvg(cardCode, { darkSurface: true, compact: true })
+    .replace(/^<svg[^>]*>/, '')
+    .replace(/<\/svg>$/, '');
+
+  const clipTxt = (s, max = 92) => {
+    const clean = String(s || '').replace(/\s+/g, ' ').trim();
+    return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  };
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 660" width="1080" height="660">
+    <defs>
+      <linearGradient id="cdBg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#190e26"/>
+        <stop offset="55%" stop-color="#28122f"/>
+        <stop offset="100%" stop-color="#0f172a"/>
+      </linearGradient>
+      <radialGradient id="cdGlow" cx="85%" cy="15%" r="55%">
+        <stop offset="0%" stop-color="#f472b6" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1080" height="660" rx="26" fill="url(#cdBg)"/>
+    <rect width="1080" height="660" rx="26" fill="url(#cdGlow)"/>
+    <rect x="20" y="20" width="1040" height="620" rx="18" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-opacity="0.55"/>
+    <rect x="30" y="30" width="1020" height="600" rx="13" fill="none" stroke="${accent}" stroke-width="1" stroke-dasharray="6 4" stroke-opacity="0.45"/>
+
+    <!-- Header -->
+    <text x="58" y="76" fill="#fbcfe8" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" letter-spacing="2.6">ASTRA NASKAH • KARTU RENCANA ${esc(eventLabel.toUpperCase())} • PILIHAN #${rankNum}</text>
+    <text x="58" y="124" fill="#ffffff" font-family="Cinzel, Georgia, serif" font-size="34" font-weight="800">${esc(clipTxt(coupleNames, 42))}</text>
+
+    <!-- Score Pill -->
+    <rect x="820" y="54" width="202" height="64" rx="16" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="1.8"/>
+    <text x="921" y="84" text-anchor="middle" fill="${accent}" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800">${score}%</text>
+    <text x="921" y="106" text-anchor="middle" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">${esc(tier.toUpperCase())}</text>
+
+    <!-- Date Hero Band -->
+    <rect x="54" y="152" width="972" height="106" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(244,114,182,0.34)"/>
+    <text x="80" y="196" fill="#fde68a" font-family="Cinzel, Georgia, serif" font-size="32" font-weight="800">${esc(formattedDate)}</text>
+    <text x="80" y="232" fill="#e2e8f0" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="600">Weton ${esc(wetonLabel)}  ✦  ${esc(hijriFormatted)}</text>
+    <rect x="650" y="172" width="352" height="64" rx="12" fill="rgba(16,185,129,0.16)" stroke="rgba(52,211,153,0.45)"/>
+    <text x="670" y="197" fill="#6ee7b7" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1.2">JAM TERBAIK (SAAT IJAB / PROSESI)</text>
+    <text x="670" y="222" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700">${esc(clipTxt(bestHoursText, 36))}</text>
+
+    <!-- 3 Isolated Kitab Concise Reasons -->
+    <rect x="54" y="280" width="972" height="82" rx="13" fill="rgba(251,191,36,0.09)" stroke="rgba(251,191,36,0.32)"/>
+    <text x="76" y="308" fill="#fbbf24" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" letter-spacing="1">KITAB BETALJEMUR ADAMMAKNA (NO. 34–39)</text>
+    <text x="76" y="338" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5">${esc(clipTxt(betaljemurReason, 102))}</text>
+
+    <rect x="54" y="376" width="972" height="82" rx="13" fill="rgba(52,211,153,0.09)" stroke="rgba(52,211,153,0.32)"/>
+    <text x="76" y="404" fill="#34d399" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" letter-spacing="1">KITAB TAJUL MULUK (30 HARI LUNAR &amp; SARINGAN NAHAS)</text>
+    <text x="76" y="434" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5">${esc(clipTxt(tajulReason, 102))}</text>
+
+    <rect x="54" y="472" width="972" height="82" rx="13" fill="rgba(56,189,248,0.09)" stroke="rgba(56,189,248,0.32)"/>
+    <text x="76" y="500" fill="#38bdf8" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" letter-spacing="1">KITAB BINTANG DUA BELAS (KESELARASAN HARI MEMPELAI)</text>
+    <text x="76" y="530" fill="#f8fafc" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5">${esc(clipTxt(bintangReason, 102))}</text>
+
+    <!-- Footer + Portable Barcode -->
+    <text x="58" y="592" fill="#cbd5e1" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600">Semua hari pada hakikatnya baik; kartu ini menjadi bahan musyawarah keluarga — serahkan keberkahan kepada Allah SWT.</text>
+    <text x="58" y="616" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="12">Kode Orisinil Portabel: ${esc(cardCode)} • ASTRA NASKAH</text>
+    <g transform="translate(838, 574) scale(1.02)">
+      ${barcodeInner}
+    </g>
+  </svg>`;
+}
+
+export async function exportCoupleDateCardPng(coupleCard) {
+  const svg = buildCoupleDateCardSvg(coupleCard);
+  const safeCouple = String(coupleCard.coupleNames || 'Pasangan').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 32);
+  const fileName = `Kartu-${coupleCard.eventMode || 'Akad'}-${coupleCard.isoDate}-${safeCouple}.png`;
+  return exportSvgMarkupAsPng(svg, fileName, 1080, 660);
+}
+
+export async function exportBatchCoupleDateCardsPng(coupleCards = []) {
+  const results = [];
+  for (let i = 0; i < coupleCards.length; i++) {
+    const res = await exportCoupleDateCardPng({ ...coupleCards[i], rankNum: i + 1 });
+    results.push(res);
+    if (i < coupleCards.length - 1) {
+      await new Promise((r) => setTimeout(r, 280));
+    }
+  }
+  return results;
+}
+
+export function triggerCoupleDateCardsPdf(coupleCards = []) {
+  if (!coupleCards.length) return false;
+  const oldFrame = document.getElementById('astra-print-couple-iframe');
+  if (oldFrame) oldFrame.remove();
+
+  const cardsHtml = coupleCards
+    .map(
+      (c, i) => `<div class="couple-card-slot">${buildCoupleDateCardSvg({ ...c, rankNum: i + 1 })}</div>`
+    )
+    .join('');
+
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/>
+  <title>Kartu Pilihan Tanggal ${esc(coupleCards[0]?.eventLabel || 'Akad')} — ASTRA NASKAH</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #fff; color: #0f172a; }
+    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 10px; font-size: 9pt; }
+    .couple-card-slot { margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
+    .couple-card-slot svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+  </style></head><body>
+    <div class="head">
+      <strong>ASTRA NASKAH — ${coupleCards.length} Kartu Pilihan Tanggal ${esc(coupleCards[0]?.eventLabel || 'Akad')} (${esc(coupleCards[0]?.coupleNames || '')})</strong>
+      <span>Dicetak ${esc(new Date().toLocaleDateString('id-ID'))}</span>
+    </div>
+    ${cardsHtml}
+  </body></html>`;
+
+  const iframe = document.createElement('iframe');
+  iframe.id = 'astra-print-couple-iframe';
+  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+  document.body.appendChild(iframe);
+  const doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  setTimeout(() => {
+    try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch { window.print(); }
+    setTimeout(() => { if (iframe.parentNode) iframe.remove(); }, 3500);
+  }, 450);
+  return true;
+}

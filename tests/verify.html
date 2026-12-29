@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Test Suite — 3 Kitab + Astronomi</title>
+  <style>
+    body { font-family: ui-monospace, Consolas, monospace; background: #070a14; color: #e2e8f0; padding: 24px; }
+    h1 { color: #d4af37; margin-top: 0; }
+    .summary { font-size: 18px; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+    .pass-bg { background: rgba(16,185,129,.15); border: 1px solid #10b981; color: #6ee7b7; }
+    .fail-bg { background: rgba(239,68,68,.15); border: 1px solid #ef4444; color: #fca5a5; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .ok { color: #34d399; font-weight: bold; }
+    .err { color: #f87171; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Golden Test Verifier — Sistem 3 Kitab Terisolasi + Lensa Astronomi</h1>
+  <div id="summary" class="summary">Menjalankan tes...</div>
+  <table>
+    <thead><tr><th>Status</th><th>Kelompok</th><th>Pengujian</th><th>Detail</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="pdf-layout-check" class="summary" style="margin-top:16px">Mengukur tinggi 3 halaman PDF A4...</div>
+  <script type="module">
+    import { runAllGoldenTests } from './golden-tests.js';
+    import { resolveCalendarContext } from '../src/core/calendar.js';
+    import { buildEditorialPdfHtml } from '../src/core/card-exporter.js';
+    import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
+    import { recommendBestAkadDates } from '../src/core/bonus-features.js';
+    import { calcBuruj, calcPartnership, calcLauhHayatMamat, calcSaah24 } from '../src/plugins/bintang-dua-belas/index.js';
+    import { calcHijriCalendarHisab, calcLauhSyamsAlMaarif, calcDailyOmensAndKetika, calcJodohAndCelaka, calcPersonalTajulProfile } from '../src/plugins/tajul-muluk/index.js';
+    import { calcBirthAndDestiny, calcMarriageSuite } from '../src/plugins/betaljemur-adammakna/index.js';
+    import { runAstronomyOverlay, INDONESIA_CITIES } from '../src/plugins/astronomy-real-sky/index.js';
+
+    const report = runAllGoldenTests();
+    const sumEl = document.getElementById('summary');
+    sumEl.textContent = `HASIL: ${report.passed} / ${report.total} LULUS (${report.failed} gagal)`;
+    sumEl.className = `summary ${report.failed === 0 ? 'pass-bg' : 'fail-bg'}`;
+    document.title = `TESTS ${report.passed}/${report.total}`;
+    const tbody = document.getElementById('rows');
+    for (const r of report.results) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="${r.pass ? 'ok' : 'err'}">${r.pass ? 'PASS' : 'FAIL'}</td><td>${r.group}</td><td>${r.name}</td><td>${r.detail}</td>`;
+      tbody.appendChild(tr);
+    }
+    window.__GOLDEN_REPORT__ = report;
+
+    // Live Chromium A4 Sheet Height Check (Printable A4 = 714px x 1042px at 96dpi with 10mm/11mm margins)
+    async function measurePdfSheets(label, bundle) {
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;left:-2000px;top:0;width:714px;height:4000px;border:0;';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument;
+      doc.open();
+      doc.write(buildEditorialPdfHtml(bundle));
+      doc.close();
+      await new Promise((res) => setTimeout(res, 600));
+      const sheets = Array.from(doc.querySelectorAll('.sheet'));
+      const heights = sheets.map((s, i) => ({ page: i + 1, h: Math.ceil(s.getBoundingClientRect().height) }));
+      iframe.remove();
+      const maxH = Math.max(...heights.map((x) => x.h));
+      return { label, heights, ok: maxH <= 1042 };
+    }
+
+    (async () => {
+      const cal1 = resolveCalendarContext('1998-08-24', '10:00');
+      const cal2 = resolveCalendarContext('2003-04-15', '10:00');
+      const astro = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '10:00', city: INDONESIA_CITIES[0] });
+      const aks1 = parseAksaraJawaNglegena('Agung Munandar').keys;
+      const aks2 = parseAksaraJawaNglegena('Fajri Ani').keys;
+      const base = {
+        displayName: 'Agung Munandar',
+        partnerDisplay: 'Fajri Ani',
+        b12NameSourceLabel: 'Nama Masyhur "Agung"',
+        b12PartnerSourceLabel: 'Nama Masyhur "Fajri"',
+        nameJawi: 'اݢوڠ',
+        partnerJawi: 'فجري',
+        gender: 'L',
+        birthCal: cal1,
+        targetCal: cal1,
+        partnerCal: cal2,
+        city: INDONESIA_CITIES[0],
+        evaluation: { level: 3, score: 59, stats: { good: 4, neutral: 3, warn: 6, srigatiPct: 68, rakamScore: 44, namaScore: 47, mod9Score: 92 } },
+        cardTheme: { tierName: 'Seimbang', colorName: 'Kuning', monthName: 'Agustus', edition: 'Cakrawala Saga', primary: '#2563eb', accent: '#38bdf8', bgFile: './assets/themes/month-08-agustus.jpg' },
+        kitabA: {
+          buruj: calcBuruj({ nameJawi: 'اݢوڠ', motherJawi: 'مسليندا', gender: 'L' }),
+          partnership: calcPartnership({ name1Jawi: 'اݢوڠ', name2Jawi: 'فجري' }),
+          lauh: calcLauhHayatMamat({ nameJawi: 'اݢوڠ', motherJawi: 'مسليندا', dayOrdinal: cal1.javanese.weekdayOrdinal, hijriDay: cal1.hijri.day }),
+          saah: calcSaah24({ dayOrdinal: cal1.javanese.weekdayOrdinal }),
+        },
+        kitabB: {
+          lauh: calcLauhSyamsAlMaarif({ nameAr: 'اغونغ مونندر', motherAr: 'مسليندا', dayOrdinal: cal1.javanese.weekdayOrdinal, hijriDay: cal1.hijri.day }),
+          calendarHisab: calcHijriCalendarHisab({ hijriYear: cal1.hijri.year, hijriMonth: cal1.hijri.month }),
+          dailyOmens: calcDailyOmensAndKetika({ hijriMonth: cal1.hijri.month, hijriDay: cal1.hijri.day }),
+          personalProfile: calcPersonalTajulProfile({ nameAr: 'اغونغ مونندر', motherAr: 'مسليندا' }),
+          jodohCelaka: calcJodohAndCelaka({ maleAr: 'اغونغ مونندر', femaleAr: 'فجري اني', motherAr: 'مسليندا' }),
+          nagaJekian: { data: { naga: { kepala: 'Barat', ekor: 'Timur' } } },
+        },
+        kitabC: {
+          birthProfile: calcBirthAndDestiny({ cal: cal1, aksaraKeys: aks1 }),
+          marriageSuite: calcMarriageSuite({ cal1, aksara1: aks1, cal2, aksara2: aks2 }),
+        },
+        astroBirth: astro,
+        astroTarget: astro,
+        akadPlanner: { recommendations: recommendBestAkadDates({ startIsoDate: '2026-01-01', count: 3 }) },
+      };
+
+      const mProfil = await measurePdfSheets('PDF Profil (3 Hal)', { ...base, intent: 'profil' });
+      const mJodoh = await measurePdfSheets('PDF Cek Jodoh (3 Hal)', { ...base, intent: 'jodoh' });
+      const allOk = mProfil.ok && mJodoh.ok;
+      const fmt = (m) => `${m.label}: ${m.heights.map((x) => `Hal ${x.page}=${x.h}px`).join(' | ')} (${m.ok ? 'PASS <=1042px' : 'OVERFLOW!'})`;
+      const el = document.getElementById('pdf-layout-check');
+      el.textContent = `A4 LAYOUT CHECK: ${fmt(mProfil)}  ||  ${fmt(mJodoh)}`;
+      el.className = `summary ${allOk ? 'pass-bg' : 'fail-bg'}`;
+    })();
+  </script>
+</body>
+</html>

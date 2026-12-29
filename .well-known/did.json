@@ -1,0 +1,39 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/did/v1",
+    "https://w3id.org/security/suites/jws-2020/v1"
+  ],
+  "id": "did:web:mundandr.github.io:astra-naskah",
+  "verificationMethod": [
+    {
+      "id": "did:web:mundandr.github.io:astra-naskah#key-1",
+      "type": "JsonWebKey2020",
+      "controller": "did:web:mundandr.github.io:astra-naskah",
+      "publicKeyJwk": {
+        "x": "PJCZS3CBVcKwike8XDDWT24omnTu2HgAXSqlOzZuk9o",
+        "y": "e6PBVTqplwerX9xpBZD2RVNUU38wuFIATmirRGAcCxM",
+        "alg": "ES256",
+        "crv": "P-256",
+        "ext": true,
+        "kty": "EC",
+        "use": "sig",
+        "key_ops": [
+          "verify"
+        ]
+      }
+    }
+  ],
+  "assertionMethod": [
+    "did:web:mundandr.github.io:astra-naskah#key-1"
+  ],
+  "authentication": [
+    "did:web:mundandr.github.io:astra-naskah#key-1"
+  ],
+  "service": [
+    {
+      "id": "did:web:mundandr.github.io:astra-naskah#verification-portal",
+      "type": "CredentialVerificationPortal",
+      "serviceEndpoint": "https://mundandr.github.io/astra-naskah/?verify="
+    }
+  ]
+}
