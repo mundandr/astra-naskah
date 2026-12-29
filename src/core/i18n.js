@@ -221,7 +221,7 @@ const DICT = {
     btnVerifyCode: 'Verify Credential',
     tokohEyebrow: 'NOTABLE FIGURES',
     tokohTitle: 'Curious about notable figures & artists?',
-    tokohSearchPh: 'Search 1,000+ figures, Aceh/TikTok artists & global icons...',
+    tokohSearchPh: 'Search 5,000+ figures, Aceh/TikTok artists & global icons...',
     tokohSearchBtn: 'Search',
     tokohShuffle: '↻ Shuffle',
     sky3dEyebrow: 'LIVE 3D SKY',

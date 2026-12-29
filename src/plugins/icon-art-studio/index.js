@@ -1359,12 +1359,131 @@ export function renderMoonAndWaveMiniSvg({
 }
 
 /**
- * Bespoke 2D Vector Archetype Portrait Medallion for Notable Figures (Zero external photo failures, vibrant 2D art!)
+ * 2D Vector Mini-Visualization: 28 Manāzil Lunar Station Ring + Real Birth Moon Phase + Opposite Raqīb Marker
+ * (Distinct from Pal Srigati back chart — fills front card left column with real astronomical/kitab insight!)
+ */
+export function renderMiniManazilPhaseSvg({
+  moonIllumPct = 50,
+  manazilNum = 12,
+  raqibNum = 26,
+  rating = 'mumtazij',
+  accent = '#818cf8',
+} = {}) {
+  const cx = 44, cy = 40, ringR = 27, moonR = 12.5;
+  const pct = Math.max(0, Math.min(100, Number(moonIllumPct) || 50));
+  const mNum = Math.max(1, Math.min(28, Number(manazilNum) || 1));
+  const rNum = Math.max(1, Math.min(28, Number(raqibNum) || (((mNum - 1 + 14) % 28) + 1)));
+  const activeAng = ((mNum - 1) / 28) * Math.PI * 2 - Math.PI / 2;
+  const raqibAng = ((rNum - 1) / 28) * Math.PI * 2 - Math.PI / 2;
+  const ax = cx + ringR * Math.cos(activeAng);
+  const ay = cy + ringR * Math.sin(activeAng);
+  const rx = cx + ringR * Math.cos(raqibAng);
+  const ry = cy + ringR * Math.sin(raqibAng);
+  const shadowShift = ((pct - 50) / 50) * moonR * 1.45;
+  const statusCol = rating === 'saad' ? '#34d399' : rating === 'nahs' ? '#fb7185' : '#fbbf24';
+  const statusLbl = rating === 'saad' ? 'SA‘D (BAIK)' : rating === 'nahs' ? 'NAḤS (WASPADA)' : 'MUMTAZIJ (SEDANG)';
+
+  const ticks = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2 - Math.PI / 2;
+    const isHit = i + 1 === mNum;
+    const isOpp = i + 1 === rNum;
+    const r0 = isHit ? ringR - 4.5 : ringR - 2.5;
+    const r1 = isHit ? ringR + 3.5 : ringR + 2;
+    const col = isHit ? '#fde047' : isOpp ? '#38bdf8' : 'rgba(148,163,184,0.34)';
+    return `<line x1="${(cx + r0 * Math.cos(a)).toFixed(1)}" y1="${(cy + r0 * Math.sin(a)).toFixed(1)}" x2="${(cx + r1 * Math.cos(a)).toFixed(1)}" y2="${(cy + r1 * Math.sin(a)).toFixed(1)}" stroke="${col}" stroke-width="${isHit ? 2 : 0.9}" />`;
+  }).join('');
+
+  return `<svg viewBox="0 0 218 82" class="mini-visual-svg" role="img" aria-label="Cakram 28 Manazil dan Fase Bulan Lahir">
+    <circle cx="${cx}" cy="${cy}" r="${ringR}" fill="rgba(15,23,42,0.72)" stroke="rgba(129,140,248,0.35)" stroke-width="1"/>
+    ${ticks}
+    <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="rgba(148,163,184,0.28)" stroke-width="0.9" stroke-dasharray="2 2"/>
+    <defs><clipPath id="mzMiniClip_${mNum}"><circle cx="${cx}" cy="${cy}" r="${moonR}"/></clipPath></defs>
+    <g clip-path="url(#mzMiniClip_${mNum})">
+      <circle cx="${cx}" cy="${cy}" r="${moonR}" fill="#fde68a"/>
+      <circle cx="${(cx - shadowShift).toFixed(1)}" cy="${cy}" r="${(moonR * 1.02).toFixed(1)}" fill="#0b1326"/>
+    </g>
+    <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.4" fill="#fde047" stroke="#081020" stroke-width="1"/>
+    <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="2.6" fill="#38bdf8"/>
+
+    <!-- Right telemetry column -->
+    <text x="86" y="18" fill="#c4b5fd" font-size="7.2" font-weight="800" letter-spacing="0.06em">MANĀZIL BULAN #${mNum}/28</text>
+    <rect x="86" y="24" width="124" height="15" rx="7.5" fill="rgba(15,23,42,0.72)" stroke="${statusCol}" stroke-width="0.9"/>
+    <circle cx="95" cy="31.5" r="3" fill="${statusCol}"/>
+    <text x="103" y="34" fill="#f8fafc" font-size="7.2" font-weight="700">${statusLbl}</text>
+    <text x="86" y="52" fill="#e2e8f0" font-size="7.4" font-weight="600">✦ Cahaya Bulan: <tspan fill="#fde68a" font-weight="800">${pct}%</tspan></text>
+    <text x="86" y="65" fill="#94a3b8" font-size="7.1">✦ Raqīb (Lawan): <tspan fill="#7dd3fc" font-weight="700">#${rNum}</tspan></text>
+    <line x1="86" y1="73" x2="210" y2="73" stroke="${accent}" stroke-opacity="0.32" stroke-width="1"/>
+  </svg>`;
+}
+
+/**
+ * 2D Vector Mini-Visualization: 7-Day Nusantara Rhythm Strip (Lucky vs Caution Day) + 3 Kitab Cycle Gauges
+ * (Zero duplication with Radar or Pal Srigati — gives an immediate visual dashboard of daily rhythm & Wuku/Lauh!)
+ */
+export function renderWeeklyRhythmAndMetersSvg({
+  luckyDay = 'Senin',
+  badDay = 'Selasa',
+  wukuNum = 30,
+  wukuName = 'Watugunung',
+  isHayat = true,
+  namaScore = 80,
+  rakamScore = 70,
+  accent = '#fbbf24',
+} = {}) {
+  const days = [
+    { key: 'ahad', alt: 'minggu', lbl: 'Ah' },
+    { key: 'senin', alt: 'isnin', lbl: 'Sn' },
+    { key: 'selasa', alt: 'tsulatsa', lbl: 'Sl' },
+    { key: 'rabu', alt: 'arba', lbl: 'Rb' },
+    { key: 'kamis', alt: 'khamis', lbl: 'Km' },
+    { key: 'jum', alt: 'jumaat', lbl: 'Jm' },
+    { key: 'sabtu', alt: 'sabt', lbl: 'Sb' },
+  ];
+  const lStr = String(luckyDay || '').toLowerCase();
+  const bStr = String(badDay || '').toLowerCase();
+  const hitDay = (s, d) => s.includes(d.key) || s.includes(d.alt);
+
+  const dayCells = days.map((d, i) => {
+    const x = 4 + i * 30.2;
+    const isGood = hitDay(lStr, d);
+    const isBad = !isGood && hitDay(bStr, d);
+    const fill = isGood ? 'rgba(16,185,129,0.28)' : isBad ? 'rgba(244,63,94,0.26)' : 'rgba(148,163,184,0.10)';
+    const stroke = isGood ? '#34d399' : isBad ? '#fb7185' : 'rgba(148,163,184,0.25)';
+    const textCol = isGood ? '#6ee7b7' : isBad ? '#fda4af' : '#cbd5e1';
+    return `<rect x="${x.toFixed(1)}" y="14" width="26.5" height="20" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${isGood || isBad ? 1.2 : 0.7}"/>
+      <text x="${(x + 13.25).toFixed(1)}" y="27" text-anchor="middle" fill="${textCol}" font-size="8" font-weight="${isGood || isBad ? 800 : 600}">${d.lbl}</text>`;
+  }).join('');
+
+  const wPct = Math.max(8, Math.min(100, Math.round((Number(wukuNum) / 30) * 100)));
+  const rPct = Math.max(12, Math.min(100, Number(rakamScore) || 65));
+  const nPct = Math.max(12, Math.min(100, Number(namaScore) || 70));
+  const bars = [
+    { lbl: `Wuku ${String(wukuName).slice(0, 11)} (${wukuNum}/30)`, pct: wPct, col: '#fbbf24', y: 49 },
+    { lbl: `Selaras Nama (${nPct}%)`, pct: nPct, col: '#38bdf8', y: 63 },
+    { lbl: isHayat ? 'Lauh al-Hayat (Aktif)' : 'Lauh al-Mamat (Waspada)', pct: isHayat ? Math.max(76, rPct) : Math.min(48, rPct), col: isHayat ? '#34d399' : '#fb7185', y: 77 },
+  ];
+
+  const barHtml = bars.map((b) => {
+    const bw = Math.round((b.pct / 100) * 98);
+    return `<text x="4" y="${b.y}" fill="#cbd5e1" font-size="6.9" font-weight="600">${b.lbl}</text>
+      <rect x="114" y="${b.y - 6.5}" width="98" height="6.5" rx="3.2" fill="rgba(148,163,184,0.16)"/>
+      <rect x="114" y="${b.y - 6.5}" width="${bw}" height="6.5" rx="3.2" fill="${b.col}"/>`;
+  }).join('');
+
+  return `<svg viewBox="0 0 218 86" class="mini-visual-svg" role="img" aria-label="Ritme 7 Hari dan Meteran Siklus Kitab">
+    <text x="4" y="9" fill="#94a3b8" font-size="6.8" font-weight="700" letter-spacing="0.05em">RITME 7 HARI: <tspan fill="#6ee7b7">● BAIK</tspan>  <tspan fill="#fda4af">● WASPADA</tspan></text>
+    ${dayCells}
+    ${barHtml}
+  </svg>`;
+}
+
+/**
+ * 12 Bespoke 2D Vector Archetype Portrait Medallions for Notable Figures (5,000+ Database — Zero Photo Errors, Rich 2D Art!)
  */
 export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name = '', accent = '#38bdf8' } = {}) {
-  const cat = String(category || '').toLowerCase();
+  const cat = `${String(category || '')} ${String(name || '')}`.toLowerCase();
   const isF = gender === 'P';
-  const seed = [...String(name || 'A')].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const seed = [...String(name || 'A')].reduce((a, c, i) => a + c.charCodeAt(0) * (i + 3), 0);
   const bgs = [
     ['#e0f2fe', '#0284c7'],
     ['#fce7f3', '#db2777'],
@@ -1372,28 +1491,73 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
     ['#fef3c7', '#d97706'],
     ['#f3e8ff', '#7c3aed'],
     ['#cffafe', '#0891b2'],
+    ['#ffedd5', '#ea580c'],
+    ['#e0e7ff', '#4f46e5'],
+    ['#ecfccb', '#4d7c0f'],
+    ['#ffe4e6', '#e11d48'],
+    ['#f0fdfa', '#0d9488'],
+    ['#fef9c3', '#a16207'],
   ];
   const [soft, deep] = bgs[seed % bgs.length];
 
-  // Pick a distinct 2D vector archetype motif matching the figure's domain (Scholar/Ulama, Artist/Creator, Scientist, Leader, Aceh Heritage)
   let motif = '';
-  if (cat.includes('aceh') || cat.includes('muslim') || cat.includes('ulama')) {
-    // Scholar quill & open manuscript + crescent star
+  if (/aceh|muslim|ulama|kyai|syekh|pendakwah|ustad|imam/.test(cat)) {
+    // 1. Open Manuscript Book & Quill Star (Ulama / Aceh)
     motif = `<path d="M9 24c4-2 8-2 12 0 4-2 8-2 12 0v6c-4-2-8-2-12 0-4-2-8-2-12 0Z" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
       <path d="M21 24v6" stroke="${deep}" stroke-width="1.3"/>
-      <path d="M21 9l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z" fill="#f59e0b"/>`;
-  } else if (cat.includes('sains') || cat.includes('ilmuwan') || cat.includes('dunia')) {
-    // Orbital atom / astrolabe emblem
-    motif = `<circle cx="21" cy="21" r="4" fill="${deep}"/>
-      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(-32 21 21)" fill="none" stroke="${deep}" stroke-width="1.6"/>
-      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(32 21 21)" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+      <path d="M21 8.5l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z" fill="#f59e0b"/>`;
+  } else if (/sains|ilmuwan|nobel|fisika|kimia|astronomi|falak|matematik|dokter|penemu/.test(cat)) {
+    // 2. Orbital Atom & Comet Electron (Scientist / Astronomer)
+    motif = `<circle cx="21" cy="21" r="3.8" fill="${deep}"/>
+      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(-32 21 21)" fill="none" stroke="${deep}" stroke-width="1.5"/>
+      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(32 21 21)" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
       <circle cx="31" cy="14" r="2.2" fill="#f59e0b"/>`;
-  } else if (cat.includes('seni') || cat.includes('artis') || cat.includes('kreator') || cat.includes('musik')) {
-    // Spotlight star & artistic ribbon crest
-    motif = `<circle cx="21" cy="21" r="12" fill="none" stroke="${deep}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-      <polygon points="21,10 24.1,17.2 32,17.9 26,23.1 27.8,31 21,26.8 14.2,31 16,23.1 10,17.9 17.9,17.2" fill="#fde68a" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  } else if (/musik|penyanyi|vokalis|komponis|soprano|band|noah|peterpan/.test(cat)) {
+    // 3. Musical Eighth-Note & Acoustic Wave (Musician / Singer)
+    motif = `<circle cx="15.5" cy="27.5" r="4" fill="${deep}"/>
+      <circle cx="26.5" cy="25" r="4" fill="${deep}"/>
+      <path d="M19.5 27.5V13.5l11-2.5v14" fill="none" stroke="${deep}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19.5 17.5l11-2.5" stroke="#f59e0b" stroke-width="2"/>`;
+  } else if (/film|aktris|aktor|sutradara|teater|produser/.test(cat)) {
+    // 4. Cinema Clapper & Spotlight Star (Actor / Film)
+    motif = `<rect x="10" y="15" width="22" height="16" rx="3" fill="#ffffff" stroke="${deep}" stroke-width="1.6"/>
+      <path d="M10 19h22M14 15l3 4M20 15l3 4M26 15l3 4" stroke="${deep}" stroke-width="1.4"/>
+      <polygon points="21,21 22.3,24 25.5,24.3 23,26.3 23.8,29.3 21,27.7 18.2,29.3 19,26.3 16.5,24.3 19.7,24" fill="#f59e0b"/>`;
+  } else if (/atlet|juara|sepak|olahraga|petinju|bulutangkis|balap/.test(cat)) {
+    // 5. Champion Laurels & Gold Trophy Medal (Athlete)
+    motif = `<path d="M14 12h14v7a7 7 0 0 1-14 0Z" fill="#fde68a" stroke="${deep}" stroke-width="1.5"/>
+      <path d="M21 26v5M16 31h10" stroke="${deep}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14 14h-3a3 3 0 0 0 3 4M28 14h3a3 3 0 0 1-3 4" fill="none" stroke="${deep}" stroke-width="1.4"/>`;
+  } else if (/sultan|raja|ratu|pangeran|keraton|majapahit|bangsawan/.test(cat)) {
+    // 6. Heritage Royal Crown Crest (Sultan / Royalty)
+    motif = `<path d="M9 28l3-13 5 6 4-8 4 8 5-6 3 13Z" fill="#fde68a" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="10" y="28" width="22" height="3.5" rx="1.5" fill="${deep}"/>
+      <circle cx="21" cy="12" r="2" fill="#f59e0b"/>`;
+  } else if (/presiden|menteri|negarawan|pahlawan|politikus|pemimpin|gubernur/.test(cat)) {
+    // 7. Statesman Compass Shield Emblem (Leader / Hero)
+    motif = `<path d="M21 9l11 4.5v8.5c0 6.2-4.6 10.6-11 12.5-6.4-1.9-11-6.3-11-12.5v-8.5Z" fill="#ffffff" stroke="${deep}" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="21,14.5 23,19 28,19.4 24.2,22.6 25.4,27.3 21,24.8 16.6,27.3 17.8,22.6 14,19.4 19,19" fill="#f59e0b"/>`;
+  } else if (/sastra|penulis|penyair|jurnalis|wartawan|budaya/.test(cat)) {
+    // 8. Classic Fountain Nib & Ink Line (Writer / Journalist)
+    motif = `<path d="M21 9l8 12-5 10h-6l-5-10Z" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 9v10" stroke="${deep}" stroke-width="1.4"/>
+      <circle cx="21" cy="20.5" r="2.2" fill="#f59e0b"/>`;
+  } else if (/teknologi|inovator|pendiri|pengusaha|ekonom|komputer|antariksa/.test(cat)) {
+    // 9. Innovation Prism & Spark (Tech / Entrepreneur)
+    motif = `<polygon points="21,9 32,16.5 28,30 14,30 10,16.5" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 9v21M10 16.5l11 5.5 11-5.5" stroke="${deep}" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="21" cy="22" r="2.6" fill="#f59e0b"/>`;
+  } else if (/kreator|digital|tiktok|youtube|seni|desainer|pelukis/.test(cat)) {
+    // 10. Creative Spark & Ribbon Badge (Creator / Artist)
+    motif = `<circle cx="21" cy="21" r="11.5" fill="none" stroke="${deep}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+      <polygon points="21,10.5 23.9,17.4 31.5,18 25.7,23 27.5,30.5 21,26.5 14.5,30.5 16.3,23 10.5,18 18.1,17.4" fill="#fde68a" stroke="${deep}" stroke-width="1.45" stroke-linejoin="round"/>`;
+  } else if (/aktivis|perdamaian|filantropis|kemanusiaan|pendidik/.test(cat)) {
+    // 11. Botanical Olive Branch & Radiant Sun (Humanitarian / Educator)
+    motif = `<circle cx="21" cy="18" r="5.5" fill="#fde68a" stroke="#f59e0b" stroke-width="1.4"/>
+      <path d="M11 29c3-4 7-6 10-6s7 2 10 6" fill="none" stroke="${deep}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14 25c2-1 4 0 5 2M28 25c-2-1-4 0-5 2" stroke="${deep}" stroke-width="1.5" stroke-linecap="round"/>`;
   } else {
-    // Refined 2D stylized portrait silhouette bust with subtle celestial crown halo
+    // 12. Stylized 2D Portrait Bust with Celestial Spark
     motif = `<circle cx="21" cy="15.5" r="5.6" fill="#ffffff" stroke="${deep}" stroke-width="1.7"/>
       ${isF ? `<path d="M13 18c0-6 3.6-9.5 8-9.5s8 3.5 8 9.5c-1.8 1.5-3.4 2.2-5 2.5h-6c-1.6-.3-3.2-1-5-2.5Z" fill="${deep}" opacity="0.24"/>` : ''}
       <path d="M10.5 33.5c1.5-6.2 5.4-9.5 10.5-9.5s9 3.3 10.5 9.5Z" fill="${deep}" opacity="0.86"/>

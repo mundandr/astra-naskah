@@ -179,6 +179,8 @@ import {
   renderAstrolabeSkySvg,
   renderOracleMatrixSvg,
   renderElementalCompassMiniSvg,
+  renderMiniManazilPhaseSvg,
+  renderWeeklyRhythmAndMetersSvg,
   renderFigure2DVectorAvatar,
 } from './plugins/icon-art-studio/index.js';
 
@@ -2550,6 +2552,9 @@ function renderTwoSidedCollectibleCard(b) {
   const mzShortFact = b.manazil?.data
     ? `#${b.manazil.data.sidereal.num} ${b.manazil.data.sidereal.name} — ${b.manazil.data.ratingLabelId} (${b.manazil.data.sidereal.weatherId}, Nau’ ${b.manazil.data.sidereal.nauDaysMost} hr).`
     : '';
+  const tmLauhL = b.kitabB?.lauh?.data;
+  const stL = ev.stats || {};
+  const mzDataL = b.manazil?.data;
   const leftCompanionHtml = b.intent === 'profil'
     ? `<div class="card-left-companions">
         <div class="card-visual-mini cvm-teal">
@@ -2564,6 +2569,35 @@ function renderTwoSidedCollectibleCard(b) {
             })}
           </div>
           <div class="lmc-note">${gl(`Hari ${cleanLuckyDayL} ✦ ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
+        </div>
+        <div class="card-visual-mini cvm-indigo">
+          <div class="lmc-k">✦ CAKRAM MANĀZIL &amp; FASE BULAN LAHIR</div>
+          <div class="cvm-svg-wrap">
+            ${renderMiniManazilPhaseSvg({
+              moonIllumPct: mzDataL?.pos?.illuminationPct ?? ab.moon.illuminationPct,
+              manazilNum: mzDataL?.sidereal?.num ?? 1,
+              raqibNum: mzDataL?.raqib?.num ?? 15,
+              rating: mzDataL?.sidereal?.rating ?? 'mumtazij',
+              accent: '#818cf8',
+            })}
+          </div>
+          <div class="lmc-note">${gl(mzDataL ? `#${mzDataL.sidereal.num} ${mzDataL.sidereal.name} ✦ Raqīb #${mzDataL.raqib?.num || '-'}` : `${ab.moon.phaseLabel}`)}</div>
+        </div>
+        <div class="card-visual-mini cvm-amber">
+          <div class="lmc-k">✦ RITME 7 HARI &amp; METERAN SIKLUS</div>
+          <div class="cvm-svg-wrap">
+            ${renderWeeklyRhythmAndMetersSvg({
+              luckyDay: cleanLuckyDayL,
+              badDay: cleanBadDayL,
+              wukuNum: bp.wuku118.num || 1,
+              wukuName: bp.wuku118.name,
+              isHayat: Boolean(tmLauhL?.isHayat),
+              namaScore: stL.namaScore || 75,
+              rakamScore: stL.rakamScore || 68,
+              accent: ct.accent,
+            })}
+          </div>
+          <div class="lmc-note">${gl(`Baik: ${cleanLuckyDayL} ✦ Waspada: ${cleanBadDayL}`)}</div>
         </div>
       </div>`
     : b.intent === 'jodoh'
@@ -5384,7 +5418,7 @@ function loadFigureIntoMainCard(fig) {
     name: fig.fullName,
     famousName: fig.famousName && fig.famousName !== fig.fullName ? fig.famousName : '',
     mother: fig.motherName || '',
-    father: '',
+    father: fig.fatherName || '',
     gender: fig.gender || 'L',
     birthDate: fig.birthDate,
     afterAsar: false,

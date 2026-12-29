@@ -180,8 +180,14 @@ export function evaluateBundleSpectrum(b) {
   };
 }
 
-// Rich 20-Artwork 2D Google Flow & Celestial Gallery for Dynamic Yet Deterministic Front + Back Card Variation!
+// Pure 2D Flat-Editorial / Gouache Art Gallery for Front & Back Cards (ZERO 3D/Futuristic Renders, ZERO Text, ZERO Religious Symbols!)
 const CARD_BACKDROP_GALLERY = Object.freeze([
+  './assets/art/card-2d-samudra-senja.jpg',
+  './assets/art/card-2d-rimba-zamrud.jpg',
+  './assets/art/card-2d-lembayung-purnama.jpg',
+  './assets/art/card-2d-embun-pinus.jpg',
+  './assets/art/card-2d-padang-saffron.jpg',
+  './assets/art/card-2d-bunga-malam.jpg',
   './assets/themes/month-01-januari.jpg',
   './assets/themes/month-02-februari.jpg',
   './assets/themes/month-03-maret.jpg',
@@ -201,12 +207,6 @@ const CARD_BACKDROP_GALLERY = Object.freeze([
   './assets/covers/hijri-cover-1448.jpg',
   './assets/covers/hijri-cover-1449.jpg',
   './assets/covers/hijri-cover-1450.jpg',
-  './assets/art/art-topic-profil.jpg',
-  './assets/art/art-topic-jodoh.jpg',
-  './assets/art/art-topic-rezeki.jpg',
-  './assets/art/art-topic-haribaik.jpg',
-  './assets/art/art-topic-langitnyata.jpg',
-  './assets/art/art-topic-tanyacepat.jpg',
 ]);
 
 const CARD_SURFACE_PATTERNS = Object.freeze(['diamond', 'dots', 'meridian', 'chevron', 'waves', 'hex']);

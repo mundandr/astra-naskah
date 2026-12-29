@@ -1018,15 +1018,18 @@ export function getAllVerifiedFigures() {
 export function searchVerifiedFiguresLocal(query, limit = 10) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return [];
+  const qTokens = q.split(/\s+/).filter((t) => t.length >= 2);
   const all = getAllVerifiedFigures();
   const starts = [];
   const contains = [];
   for (const f of all) {
-    const fn = f.famousName.toLowerCase();
-    const fl = f.fullName.toLowerCase();
-    if (fn.startsWith(q) || fl.startsWith(q)) {
+    const fn = String(f.famousName || '').toLowerCase();
+    const fl = String(f.fullName || '').toLowerCase();
+    const al = Array.isArray(f.aliases) ? f.aliases.join(' ').toLowerCase() : '';
+    const hay = `${fn} ${fl} ${al} ${String(f.era || '').toLowerCase()} ${String(f.category || '').toLowerCase()}`;
+    if (fn.startsWith(q) || fl.startsWith(q) || (al && al.includes(q))) {
       starts.push(f);
-    } else if (fn.includes(q) || fl.includes(q) || String(f.era || '').toLowerCase().includes(q) || String(f.category || '').toLowerCase().includes(q)) {
+    } else if (hay.includes(q) || (qTokens.length >= 2 && qTokens.every((tk) => hay.includes(tk)))) {
       contains.push(f);
     }
     if (starts.length >= limit) break;
@@ -1177,12 +1180,107 @@ async function fetchJsonSafe(url, timeoutMs = 8000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal });
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: {
+        'Api-User-Agent': 'AstraNaskah/2.0 (https://mundandr.github.io/astra-naskah/)',
+      },
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * Extract true legal birth name from Indonesian/English Wikipedia intro sentence when Wikidata P1477 is absent!
+ * Example: "Nazril Irham (lahir 16 September 1981), dikenal secara profesional sebagai Ariel..." -> "Nazril Irham"
+ */
+export function extractBirthNameFromWikiIntro(extractText, fallbackName = '') {
+  const txt = String(extractText || '').trim();
+  if (!txt) return '';
+  const leadNameRe = `([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ.'’\\-]+(?:\\s+(?:bin|binti|al-|van|de|da|di|la|le|del|dos|das|[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ.'’\\-]+)){0,6})`;
+  const multiNameRe = `([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ.'’\\-]+(?:\\s+(?:bin|binti|al-|van|de|da|di|la|le|del|dos|das|[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ.'’\\-]+)){1,6})`;
+
+  const acceptCandidate = (raw) => {
+    const cand = String(raw || '').replace(/[,;:\s]+$/, '').trim();
+    if (cand.length < 4 || cand.length > 72) return '';
+    if (cand.toLowerCase() === String(fallbackName || '').toLowerCase()) return '';
+    // Guard against capturing generic non-name phrases like "Lahir di" or "Seorang penyanyi"
+    if (/^(?:Seorang|Salah|Dalam|Pada|Daftar|Grup|Band|Album|Lagu|Film|The|A|An)\b/i.test(cand)) return '';
+    return cand;
+  };
+
+  // Pattern 1: "Nazril Irham, lebih dikenal dengan nama panggung Ariel..." / "Real Name, better known as..."
+  const mCommaStage = txt.match(
+    new RegExp(`^${leadNameRe},\\s*(?:atau\\s+)?(?:yang\\s+)?(?:lebih\\s+dikenal|dikenal\\s+(?:sebagai|secara|dengan)|terkenal\\s+(?:sebagai|dengan)|better\\s+known|known\\s+(?:professionally|mononymously|popularly|commonly|simply|as)|commonly\\s+known|popularly\\s+known)`, 'i')
+  );
+  if (mCommaStage && mCommaStage[1]) {
+    const ok = acceptCandidate(mCommaStage[1]);
+    if (ok) return ok;
+  }
+
+  // Pattern 2: "Lestiani (lahir 5 Agustus 1999)" / "Nazril Irham (lahir ...)" / "Real Name (born ...)"
+  const mLeadParen = txt.match(
+    new RegExp(`^${leadNameRe}\\s*\\((?:lahir|born|kelahiran|nama\\s+lahir|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{3,4}|[A-Za-z]+\\s+\\d{1,2},?\\s+\\d{3,4})`, 'i')
+  );
+  if (mLeadParen && mLeadParen[1]) {
+    const ok = acceptCandidate(mLeadParen[1]);
+    if (ok) return ok;
+  }
+
+  // Pattern 3: Explicit phrase inside intro ("terlahir dengan nama X", "lahir dengan nama X", "nama asli X", "born X on ...")
+  const mExplicit = txt.match(
+    new RegExp(`(?:terlahir\\s+dengan\\s+nama|lahir\\s+dengan\\s+nama|nama\\s+aslinya\\s+(?:adalah\\s+)?|nama\\s+lahir(?:nya)?\\s+(?:adalah\\s+)?|bernama\\s+asli\\s+|born\\s+)${multiNameRe}`, 'i')
+  );
+  if (mExplicit && mExplicit[1]) {
+    const ok = acceptCandidate(mExplicit[1]);
+    if (ok) return ok;
+  }
+
+  return '';
+}
+
+async function resolveWikiQids(query) {
+  const qids = [];
+  const seen = new Set();
+  const pushId = (id) => {
+    if (id && /^Q\d+$/.test(id) && !seen.has(id)) {
+      seen.add(id);
+      qids.push(id);
+    }
+  };
+
+  // Stage 1: Indonesian Wikipedia search + Wikidata (id) — resolves stage names & band associations (e.g. "ariel peterpan" -> Q983087 -> Nazril Irham!)
+  const [wpIdRes, wdIdRes] = await Promise.allSettled([
+    fetchJsonSafe(`https://id.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageprops&ppprop=wikibase_item&format=json&origin=*`, 6500),
+    fetchJsonSafe(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=id&uselang=id&type=item&limit=5&format=json&origin=*`, 6500),
+  ]);
+
+  if (wdIdRes.status === 'fulfilled') {
+    for (const h of wdIdRes.value?.search || []) pushId(h.id);
+  }
+  if (wpIdRes.status === 'fulfilled') {
+    const pages = Object.values(wpIdRes.value?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+    for (const p of pages) pushId(p?.pageprops?.wikibase_item);
+  }
+
+  // Stage 2: English Wikipedia + Wikidata (en) fallback if needed (saves Wikimedia rate budget!)
+  if (qids.length < 3) {
+    const [wpEnRes, wdEnRes] = await Promise.allSettled([
+      fetchJsonSafe(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=5&prop=pageprops&ppprop=wikibase_item&format=json&origin=*`, 6500),
+      fetchJsonSafe(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=en&uselang=en&type=item&limit=5&format=json&origin=*`, 6500),
+    ]);
+    if (wpEnRes.status === 'fulfilled') {
+      const pages = Object.values(wpEnRes.value?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+      for (const p of pages) pushId(p?.pageprops?.wikibase_item);
+    }
+    if (wdEnRes.status === 'fulfilled') {
+      for (const h of wdEnRes.value?.search || []) pushId(h.id);
+    }
+  }
+  return qids.slice(0, 10);
 }
 
 export async function searchLiveVerifiedFigure(rawQuery) {
@@ -1191,46 +1289,33 @@ export async function searchLiveVerifiedFigure(rawQuery) {
     return { ok: false, error: 'Masukkan minimal 2 huruf nama tokoh atau artis.' };
   }
 
-  // 1. Check instant local curated verified pool first (case-insensitive substring match)
-  const qNorm = query.toLowerCase();
-  const localHit = EMPIRICAL_FIGURES.find(
-    (f) => f.famousName.toLowerCase() === qNorm || f.fullName.toLowerCase() === qNorm || f.famousName.toLowerCase().includes(qNorm)
-  );
+  // 1. Check local curated + extended 5,000+ pool (including stage-name aliases like "ariel peterpan")
+  const localHits = searchVerifiedFiguresLocal(query, 3);
+  const localHit = localHits[0] || null;
 
-  // 2. Live query Wikidata wbsearchentities (Indonesian first, fallback English)
+  // 2. Live query Wikipedia (ID + EN) & Wikidata in parallel so stage names / band names ALWAYS resolve to the real person!
   try {
-    let searchData = await fetchJsonSafe(
-      `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=id&uselang=id&type=item&limit=6&format=json&origin=*`
-    );
-    let hits = searchData?.search || [];
-    if (!hits.length) {
-      searchData = await fetchJsonSafe(
-        `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(query)}&language=en&uselang=en&type=item&limit=6&format=json&origin=*`
-      );
-      hits = searchData?.search || [];
-    }
-
-    if (!hits.length) {
+    const qidList = await resolveWikiQids(query);
+    if (!qidList.length) {
       if (localHit) return { ok: true, source: 'local-fallback', figure: localHit };
-      return { ok: false, error: `Tokoh "${query}" tidak ditemukan di database Wikidata publik.` };
+      return { ok: false, error: `Tokoh "${query}" tidak ditemukan di Wikipedia maupun Wikidata publik.` };
     }
 
-    const qids = hits.map((h) => h.id).join('|');
     const entData = await fetchJsonSafe(
-      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qids)}&props=labels|descriptions|claims|sitelinks&languages=id|en&format=json&origin=*`
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(qidList.join('|'))}&props=labels|descriptions|claims|sitelinks&languages=id|en&format=json&origin=*`
     );
     const entities = entData?.entities || {};
 
-    // Find the first candidate that is a Human (P31 = Q5) with a valid birth date (P569)
+    // Find the best Human (P31 = Q5) with a valid exact birth date (P569)
     let chosen = null;
-    for (const h of hits) {
-      const e = entities[h.id];
+    for (const qid of qidList) {
+      const e = entities[qid];
       if (!e?.claims) continue;
       const isHuman = (e.claims.P31 || []).some((c) => c?.mainsnak?.datavalue?.value?.id === 'Q5');
       const dobRaw = e.claims.P569?.[0]?.mainsnak?.datavalue?.value?.time;
       const dobIso = parseWikidataTimeToIso(dobRaw);
       if (isHuman && dobIso) {
-        chosen = { entity: e, qid: h.id, dobIso };
+        chosen = { entity: e, qid, dobIso };
         break;
       }
     }
@@ -1242,59 +1327,91 @@ export async function searchLiveVerifiedFigure(rawQuery) {
 
     const e = chosen.entity;
     const famousName = e.labels?.id?.value || e.labels?.en?.value || query;
-    const birthNameClaim = e.claims.P1477?.[0]?.mainsnak?.datavalue?.value?.text;
-    const fullName = birthNameClaim || famousName;
+    const birthNameClaim = e.claims.P1477?.[0]?.mainsnak?.datavalue?.value?.text || '';
     const desc = e.descriptions?.id?.value || e.descriptions?.en?.value || 'Tokoh Publik Tervalidasi Wikidata';
 
     // Gender (P21: Q6581072 = female, Q6581097 = male)
     const genderId = e.claims.P21?.[0]?.mainsnak?.datavalue?.value?.id;
     const gender = genderId === 'Q6581072' ? 'P' : 'L';
 
-    // Biological Mother (P25 -> fetch mother entity label!)
+    // Fetch Biological Mother (P25) & Father (P22) labels in ONE batched Wikidata request!
+    const motherQid = e.claims.P25?.[0]?.mainsnak?.datavalue?.value?.id || '';
+    const fatherQid = e.claims.P22?.[0]?.mainsnak?.datavalue?.value?.id || '';
     let motherName = '';
-    const motherQid = e.claims.P25?.[0]?.mainsnak?.datavalue?.value?.id;
-    if (motherQid) {
+    let fatherName = '';
+    const parentIds = [motherQid, fatherQid].filter(Boolean);
+    if (parentIds.length) {
       try {
-        const momData = await fetchJsonSafe(
-          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(motherQid)}&props=labels&languages=id|en&format=json&origin=*`
+        const pData = await fetchJsonSafe(
+          `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(parentIds.join('|'))}&props=labels&languages=id|en&format=json&origin=*`
         );
-        const mEnt = momData?.entities?.[motherQid];
-        motherName = mEnt?.labels?.id?.value || mEnt?.labels?.en?.value || '';
+        if (motherQid) {
+          const mEnt = pData?.entities?.[motherQid];
+          motherName = mEnt?.labels?.id?.value || mEnt?.labels?.en?.value || '';
+        }
+        if (fatherQid) {
+          const fEnt = pData?.entities?.[fatherQid];
+          fatherName = fEnt?.labels?.id?.value || fEnt?.labels?.en?.value || '';
+        }
       } catch {
-        motherName = '';
+        // leave empty cleanly
       }
     }
 
-    // Optional Wikipedia short bio summary (id.wikipedia -> fallback en.wikipedia)
+    // Fetch Wikipedia intro summary (id.wikipedia -> also en.wikipedia if birth name still needed) to resolve real birth name!
     let summary = desc;
+    let wikiBirthName = '';
     const wikiTitleId = e.sitelinks?.idwiki?.title;
     const wikiTitleEn = e.sitelinks?.enwiki?.title;
     try {
       if (wikiTitleId) {
         const w = await fetchJsonSafe(`https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitleId)}`);
-        if (w?.extract) summary = w.extract.slice(0, 320);
-      } else if (wikiTitleEn) {
-        const w = await fetchJsonSafe(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitleEn)}`);
-        if (w?.extract) summary = w.extract.slice(0, 320);
+        if (w?.extract) {
+          summary = w.extract.slice(0, 320);
+          wikiBirthName = extractBirthNameFromWikiIntro(w.extract, famousName);
+        }
+      }
+      if ((!wikiBirthName && !birthNameClaim.trim()) || summary === desc) {
+        if (wikiTitleEn) {
+          const wEn = await fetchJsonSafe(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitleEn)}`);
+          if (wEn?.extract) {
+            if (summary === desc) summary = wEn.extract.slice(0, 320);
+            if (!wikiBirthName) wikiBirthName = extractBirthNameFromWikiIntro(wEn.extract, famousName);
+          }
+        }
       }
     } catch {
       // keep Wikidata description cleanly
     }
 
+    // Priority for Real Full Legal Birth Name: Wikidata P1477 -> Wikipedia lead birth name -> Local verified entry -> Label
+    const fullName =
+      birthNameClaim.trim() ||
+      wikiBirthName ||
+      (localHit && localHit.birthDate === chosen.dobIso ? localHit.fullName : '') ||
+      famousName;
+    if (!motherName && localHit && localHit.birthDate === chosen.dobIso && localHit.motherName) {
+      motherName = localHit.motherName;
+    }
+    if (!fatherName && localHit && localHit.birthDate === chosen.dobIso && localHit.fatherName) {
+      fatherName = localHit.fatherName;
+    }
+
     const validationStatus = motherName
-      ? `Tervalidasi Wikidata 3/3 Lengkap (${chosen.qid})`
-      : `Tervalidasi Wikidata 2/3 (${chosen.qid} — Nama Ibu Tidak Tercatat Publik)`;
+      ? `Tervalidasi Wikipedia & Wikidata 3/3 Lengkap (${chosen.qid})`
+      : `Tervalidasi Wikipedia & Wikidata 2/3 (${chosen.qid} — Nama Ibu Tidak Tercatat Publik)`;
 
     return {
       ok: true,
       source: 'wikidata-live',
       figure: {
-        id: `wd-${chosen.qid}`,
+        id: `wd-${chosen.qid.toLowerCase()}`,
         category: 'Pencarian Internet',
         qid: chosen.qid,
         fullName,
         famousName,
         motherName,
+        fatherName,
         gender,
         birthDate: chosen.dobIso,
         era: `${chosen.dobIso.slice(0, 4)} • ${desc}`,
@@ -1312,7 +1429,7 @@ export async function searchLiveVerifiedFigure(rawQuery) {
     }
     return {
       ok: false,
-      error: `Koneksi ke Wikidata sedang terbatas (${err?.name === 'AbortError' ? 'timeout' : 'jaringan'}). Coba pilih dari 27 tokoh arsip atau periksa koneksi internet.`,
+      error: `Koneksi ke Wikipedia/Wikidata sedang terbatas (${err?.name === 'AbortError' ? 'timeout' : 'jaringan'}). Coba pilih dari 5.000+ tokoh arsip atau periksa koneksi internet.`,
     };
   }
 }

@@ -13,13 +13,13 @@ import {
 import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
 import { groupVisitorLogsByName } from '../src/core/visitor-log.js';
 import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDates, HAJAT_TYPES, QUIZ_QUESTIONS_BANK } from '../src/core/bonus-features.js';
-import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit } from '../src/core/empirical-cases.js';
+import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro } from '../src/core/empirical-cases.js';
 import {
   THREE_KITABS_PROFILE,
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, HERO_SCENIC_ART_TOTAL } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, HERO_SCENIC_ART_TOTAL } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -1220,6 +1220,32 @@ export function runAllGoldenTests() {
       throw new Error('Latar depan/belakang kartu masih statis sama antar topik!');
     }
     return `3 Mar 2026=${lun2026.shortLabel} (|β|=${lun2026.betaDeg}°) ✦ 12 Agt 2026=${sol2026.shortLabel} ✦ Latar Kartu Variatif & Deterministik OK`;
+  });
+
+  test('2D Editorial, Visualisasi Penuh & Pencarian Nama Asli', 'Zero latar 3D futuristik (art-topic-*), 2 visualisasi mini kartu depan (Manāzil + Ritme 7 Hari), 12 motif vektor 2D tokoh & ekstraktor nama lahir Wikipedia (Ariel → Nazril Irham)', () => {
+    for (let m = 1; m <= 12; m++) {
+      for (const intent of ['profil', 'jodoh', 'rencana', 'tanya-cepat', 'manazil-bulan']) {
+        const th = resolveCardTheme(m, m % 2 === 0 ? 'L' : 'P', (m % 5) + 1, { intent, seed: `TEST-${m}-${intent}` });
+        if (String(th.bgFile).includes('art-topic-') || String(th.backBgFile).includes('art-topic-')) {
+          throw new Error(`Latar 3D futuristik masih ditemukan pada kartu: ${th.bgFile} / ${th.backBgFile}`);
+        }
+      }
+    }
+    const mzMini = renderMiniManazilPhaseSvg({ moonIllumPct: 48, manazilNum: 12, raqibNum: 26, rating: 'nahs' });
+    const wkMini = renderWeeklyRhythmAndMetersSvg({ luckyDay: 'Khamis', badDay: 'Selasa', wukuNum: 30, wukuName: 'Watugunung', isHayat: true, namaScore: 84, rakamScore: 72 });
+    if (!mzMini.includes('<svg') || !mzMini.includes('#12') || !wkMini.includes('<svg') || !wkMini.includes('Watugunung')) {
+      throw new Error('Visualisasi mini pengisi kartu depan (Manazil / Ritme 7 Hari) tidak valid');
+    }
+    const avMusic = renderFigure2DVectorAvatar({ category: 'Musik & Seni', gender: 'L', name: 'Nazril Irham' });
+    const avSci = renderFigure2DVectorAvatar({ category: 'Sains & Nobel', gender: 'L', name: 'Albert Einstein' });
+    if (avMusic === avSci || !avMusic.includes('<svg') || !avSci.includes('<svg')) {
+      throw new Error('Motif vektor 2D tokoh tidak bervariasi antar bidang');
+    }
+    const parsedAriel = extractBirthNameFromWikiIntro('Nazril Irham, lebih dikenal dengan nama panggung Ariel adalah penyanyi berkebangsaan Indonesia.', 'Ariel');
+    assertEq(parsedAriel, 'Nazril Irham', 'Ekstraksi nama asli Ariel Peterpan (komma + dikenal)');
+    const parsedLesti = extractBirthNameFromWikiIntro('Lestiani (lahir 5 Agustus 1999), lebih dikenal dengan nama Lesti Kejora adalah penyanyi dangdut.', 'Lesti Kejora');
+    assertEq(parsedLesti, 'Lestiani', 'Ekstraksi nama asli Lesti Kejora (kurung lahir)');
+    return `0 Latar 3D Futuristik ✦ Mini Manāzil & Ritme 7 Hari OK ✦ 12 Motif Vektor 2D OK ✦ Ariel→${parsedAriel}, Lesti→${parsedLesti}`;
   });
 
   const passed = results.filter((r) => r.pass).length;

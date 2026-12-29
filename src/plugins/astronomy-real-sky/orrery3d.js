@@ -498,6 +498,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
   const rareEraEl = containerEl.querySelector('.orrery-rare-era');
   const rareTitleEl = containerEl.querySelector('.orrery-rare-title');
   const rareSubEl = containerEl.querySelector('.orrery-rare-sub');
+  const dragHintEl = containerEl.querySelector('.orrery-drag-hint');
   const elYearVal = containerEl.querySelector('.orrery-year-val');
   const elSliderYear = containerEl.querySelector('.orrery-slider-year');
   const elDriftVal = containerEl.querySelector('.orrery-drift-val');
@@ -1975,12 +1976,17 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     const targetPlEnv = manualFocusId ? 1 : 0;
     planetLensEnv += (targetPlEnv - planetLensEnv) * Math.min(1, dt * 4.8);
 
+    // Hide bottom drag hint cleanly whenever any Telescope Zoom Lens is active so ZERO bottom text overlap ever occurs!
+    if (dragHintEl) {
+      dragHintEl.classList.toggle('hidden', Boolean(manualFocusGalaxy || manualFocusId));
+    }
+
     if (galaxyZoomEnv > 0.02 && manualFocusGalaxy) {
       const gx = manualFocusGalaxy;
       const e = easeOutCubic(galaxyZoomEnv);
-      const lensR = Math.min(w, h) * 0.36 * (0.74 + 0.26 * e);
+      const lensR = Math.min(w, h) * 0.33 * (0.76 + 0.24 * e);
       const lx = w * 0.5;
-      const ly = h * 0.56;
+      const ly = h * 0.52;
 
       ctx.save();
       // Solid 94% opaque deep-space blackout mask so NOTHING behind ever bleeds through!
@@ -2240,7 +2246,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
                 : `${gx.name} ✦ ${gx.fact}`;
       ctx.font = '700 9.5px "JetBrains Mono", monospace';
       const dpw = Math.min(w - 28, ctx.measureText(deepPill).width + 22);
-      const dpy = Math.min(h - 30, ly + lensR + 14);
+      const dpy = Math.min(h - 18, ly + lensR + 22);
       ctx.fillStyle = 'rgba(6, 12, 26, 0.95)';
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.68)';
       ctx.lineWidth = 1;
@@ -2258,9 +2264,9 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       const isEarth = manualFocusId === 'earth';
       const isMoon = manualFocusId === 'moon';
       const e = easeOutCubic(planetLensEnv);
-      const lensR = Math.min(w, h) * 0.35 * (0.74 + 0.26 * e);
+      const lensR = Math.min(w, h) * 0.32 * (0.76 + 0.24 * e);
       const lx = w * 0.5;
-      const ly = h * 0.53;
+      const ly = h * 0.51;
 
       ctx.save();
       ctx.fillStyle = `rgba(2, 6, 18, ${(0.93 * e).toFixed(2)})`;
@@ -2436,7 +2442,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
             : `NASA LRO: Ø 3.474 km ✦ Jarak 384.400 km ✦ Iluminasi ${d.moon.illuminationPct}% (${d.moon.phaseLabel})`;
       ctx.font = '700 9.5px "JetBrains Mono", monospace';
       const nw = Math.min(w - 28, ctx.measureText(nasaLine).width + 22);
-      const ny = Math.min(h - 32, ly + lensR + 14);
+      const ny = Math.min(h - 18, ly + lensR + 22);
       ctx.fillStyle = 'rgba(6, 12, 26, 0.94)';
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
       ctx.lineWidth = 1;
