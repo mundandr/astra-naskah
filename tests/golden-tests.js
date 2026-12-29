@@ -102,6 +102,8 @@ import {
   FOUR_MAZHABS,
   PRAYER_JEWEL_PALETTE,
   RAMADAN_FRAME_STYLES,
+  POSTER_THEME_DESIGNS,
+  resolvePosterDesign,
   formatHijriGregorianSpan,
   formatHijriYearGregSpan,
   getStabiloLegendText,
@@ -1046,15 +1048,13 @@ export function runAllGoldenTests() {
       const col = PRAYER_JEWEL_PALETTE[k]?.text;
       if (!col || col === '#000000' || col === '#0f172a') throw new Error(`Kolom ${k} masih hitam polos: ${col}`);
     }
-    const c1448 = resolveYearlyHijriCover(1448);
-    const c1449 = resolveYearlyHijriCover(1449);
-    const c1450 = resolveYearlyHijriCover(1450);
-    if (!c1448.posterBg.includes('imsakiyah-bg-1448') || !c1449.posterBg.includes('imsakiyah-bg-1449') || !c1450.posterBg.includes('imsakiyah-bg-1450')) {
-      throw new Error('Poster 2K Google Flow tahunan belum terhubung');
+    const bgSet = new Set([1447, 1448, 1449, 1450, 1451].map((yr) => resolveYearlyHijriCover(yr).posterBg));
+    if (bgSet.size !== 5 || ![1, 2, 3, 4, 5].every((n) => bgSet.has(`./assets/covers/imsakiyah-bg-${n}.jpg`))) {
+      throw new Error('5 Latar 2K Google Flow tanpa bingkai belum terhubung (imsakiyah-bg-1..5)');
     }
     const cue = getLivePrayerReminderSnapshot(new Date('2026-03-05T09:15:00Z'), { name: 'Kab. Aceh Selatan', shortName: 'Aceh Selatan', lat: 3.2591, lon: 97.1811, tz: 7 }, 'syafii', 20);
     if (!cue?.text || !cue.times?.ashar) throw new Error('Live prayer cue gagal dibentuk');
-    return `8 Warna Jewel OK ✦ 3 Latar 2K Google Flow OK ✦ Cue: "${cue.text}"`;
+    return `8 Warna Jewel OK ✦ 5 Latar Borderless Google Flow OK ✦ Cue: "${cue.text}"`;
   });
 
   test('PDF/PNG Order & Amalan Guard', 'Urutan Cetak Kitab D (Manāzil) Strictly DI ATAS Sains Langit IAU + Bebas Arahan Bahasa Arab (Ayat Kursi & Dhuha)', () => {
@@ -1181,6 +1181,18 @@ export function runAllGoldenTests() {
       throw new Error('Stabilo peringatan tidak mencakup seluruh klausa pantangan!');
     }
     return `4 Bingkai Ramadan (${RAMADAN_FRAME_STYLES.map((f) => f.id).join(', ')}) ✦ Avatar 2D OK ✦ Stabilo Semantik Multi-Baris OK`;
+  });
+
+  test('5 Poster Borderless & Deep Space', '5 Desain Poster Google Flow Tanpa Bingkai + Ledakan Supernova (SN 1572/1604) & Tumbukan Planet Theia', () => {
+    assertEq(POSTER_THEME_DESIGNS.length, 5, 'Tepat 5 desain poster Google Flow tanpa bingkai');
+    const picked = resolvePosterDesign('lembayung-senja', 1448);
+    assertEq(picked.id, 'lembayung-senja', 'Pilihan desain poster manual aktif');
+    assertEq(picked.posterBg, './assets/covers/imsakiyah-bg-4.jpg', 'Latar borderless #4 tepat');
+    const evIds = new Set(COSMIC_CHRONICLE_EVENTS.map((e) => e.id));
+    if (!evIds.has('sn-1572-tycho') || !evIds.has('sn-1604-kepler') || !evIds.has('theia-moon-impact')) {
+      throw new Error('Peristiwa Supernova SN 1572/1604 atau Tumbukan Theia belum terdaftar');
+    }
+    return `5 Desain Borderless OK (${POSTER_THEME_DESIGNS.map((p) => p.id).join(', ')}) ✦ SN 1572/1604 + Theia Impact OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

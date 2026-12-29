@@ -37,11 +37,13 @@ const SOLAR_PLANETS = [
     id: 'mercury', name: 'Merkurius', orbitR: 42, baseAngle: 0.7, speed: 0.0042, size: 3.6,
     blurColor: 'rgba(148, 163, 184, 0.34)', coreLight: '#cbd5e1', coreDark: '#475569',
     yTilt: 2.5, moons: [], fact: 'Terdekat Matahari • 0 Satelit',
+    nasa: { diameter: '4.879 km', dist: '0,39 AU (57,9 jt km)', period: '88 hr', temp: '-180° s/d 430°C', moons: '0 satelit', probe: 'MESSENGER & BepiColombo', note: 'Planet terkecil & tercepat mengelilingi Matahari (47,4 km/dtk) penuh kawah purba.' },
   },
   {
     id: 'venus', name: 'Venus', orbitR: 62, baseAngle: 2.35, speed: 0.0026, size: 5.0,
     blurColor: 'rgba(253, 224, 160, 0.32)', coreLight: '#fef3c7', coreDark: '#b45309',
     yTilt: -3.2, moons: [], fact: 'Bintang Kejora • Rotasi Terbalik',
+    nasa: { diameter: '12.104 km', dist: '0,72 AU (108,2 jt km)', period: '225 hr', temp: '465°C (CO₂)', moons: '0 satelit', probe: 'Magellan & Akatsuki', note: 'Planet terpanas akibat efek rumah kaca tebal; berotasi terbalik (Matahari terbit dari Barat).' },
   },
   {
     id: 'mars', name: 'Mars', orbitR: 112, baseAngle: 4.0, speed: 0.0017, size: 4.8,
@@ -52,6 +54,7 @@ const SOLAR_PLANETS = [
       { name: 'Deimos', r: 16.5, speed: 1.15, size: 1.2, color: '#cbd5e1' },
     ],
     fact: 'Planet Merah • 2 Satelit (Phobos & Deimos)',
+    nasa: { diameter: '6.779 km', dist: '1,52 AU (228 jt km)', period: '687 hr', temp: '-65°C rata-rata', moons: '2 (Phobos, Deimos)', probe: 'Perseverance & Ingenuity', note: 'Rumah Olympus Mons (gunung tertinggi Tata Surya, 21,9 km) & bekas sungai purba.' },
   },
   {
     id: 'jupiter', name: 'Jupiter', orbitR: 138, baseAngle: 1.35, speed: 0.0009, size: 9.2,
@@ -64,6 +67,7 @@ const SOLAR_PLANETS = [
       { name: 'Callisto', r: 27, speed: 0.7, size: 1.6, color: '#94a3b8' },
     ],
     fact: 'Planet Terbesar • 95 Satelit (4 Galilea)',
+    nasa: { diameter: '139.820 km', dist: '5,20 AU (778 jt km)', period: '11,9 thn', temp: '-110°C (awan)', moons: '95 satelit (NASA)', probe: 'Juno & Europa Clipper', note: 'Raksasa gas pelindung Bumi; memiliki Bintik Merah Raksasa badai 300+ tahun.' },
   },
   {
     id: 'saturn', name: 'Saturnus', orbitR: 158, baseAngle: 5.15, speed: 0.00065, size: 7.8,
@@ -71,17 +75,20 @@ const SOLAR_PLANETS = [
     hasRing: true, yTilt: 6.8,
     moons: [{ name: 'Titan', r: 22, speed: 0.9, size: 1.8, color: '#fdba74' }],
     fact: 'Cincin Es Megah • 146 Satelit (Titan)',
+    nasa: { diameter: '116.460 km', dist: '9,58 AU (1,43 M km)', period: '29,5 thn', temp: '-140°C (awan)', moons: '146 satelit (NASA)', probe: 'Cassini–Huygens', note: 'Cincin es selebar 282.000 km; bulan Titan memiliki atmosfer tebal & danau metana cair.' },
   },
   {
     id: 'uranus', name: 'Uranus', orbitR: 192, baseAngle: 3.1, speed: 0.00042, size: 5.8,
     blurColor: 'rgba(125, 211, 252, 0.24)', coreLight: '#a5f3fc', coreDark: '#0369a1',
     yTilt: -8.0, moons: [], fact: 'Raksasa Es Miring 98° • 28 Satelit',
+    nasa: { diameter: '50.724 km', dist: '19,2 AU (2,87 M km)', period: '84 thn', temp: '-195°C (metana)', moons: '28 satelit (NASA)', probe: 'Voyager 2 (1986)', note: 'Berputar miring ekstrem 97,8° seperti menggelinding di orbitnya dengan 13 cincin redup.' },
   },
   {
     id: 'neptune', name: 'Neptunus', orbitR: 210, baseAngle: 0.2, speed: 0.00032, size: 5.5,
     blurColor: 'rgba(96, 165, 250, 0.24)', coreLight: '#93c5fd', coreDark: '#1e3a8a',
     yTilt: 7.4, moons: [{ name: 'Triton', r: 13, speed: -1.2, size: 1.4, color: '#e0f2fe' }],
     fact: 'Planet Terjauh • 16 Satelit (Triton)',
+    nasa: { diameter: '49.244 km', dist: '30,1 AU (4,50 M km)', period: '164,8 thn', temp: '-200°C (angin 2.100 km/j)', moons: '16 satelit (NASA)', probe: 'Voyager 2 (1989)', note: 'Planet pertama ditemukan lewat hitungan matematika (1846); angin supersonik terkuat di Tata Surya.' },
   },
   {
     id: 'pluto', name: 'Pluto', orbitR: 226, baseAngle: 4.7, speed: 0.00024, size: 3.4,
@@ -89,12 +96,16 @@ const SOLAR_PLANETS = [
     yTilt: 16.5, isPluto: true,
     moons: [{ name: 'Charon', r: 9.5, speed: 1.3, size: 1.5, color: '#cbd5e1' }],
     fact: 'Planet Kerdil (IAU 24 Agt 2006)',
+    nasa: { diameter: '2.377 km', dist: '39,5 AU (5,9 M km)', period: '248 thn', temp: '-232°C (es N₂)', moons: '5 (Charon, Styx, Nix...)', probe: 'New Horizons (2015)', note: 'Memiliki dataran es nitrogen berbentuk hati (Tombaugh Regio); resmi Planet Kerdil IAU 24 Agt 2006.' },
   },
 ];
 
-// Curated 18-Event Chronicle of Recorded Cosmic & Historical Events (Rotates 1× per ISO Week per Device!)
-// Designed to be extended cleanly via `./assets/data/cosmic-events.json` for latest real-world discoveries!
+// Curated 24-Event Chronicle of Recorded Cosmic & Historical Events (Rotates 1× per ISO Week per Device!)
+// Includes NASA Spaceflight, Historical Supernovae (1054, 1572, 1604), & Planetary Impacts (Theia, Shoemaker-Levy 9)!
 export const COSMIC_CHRONICLE_EVENTS = [
+  { id: 'sn-1572-tycho', kind: 'supernova', era: 'Nov 1572 M', title: 'Ledakan Supernova Tycho (SN 1572)', sub: 'Ledakan termonuklir bintang katai putih terang di Cassiopeia tercatat dalam sejarah astronomi', durationSec: 12 },
+  { id: 'theia-moon-impact', kind: 'planet-blast', era: '±4,5 Miliar Thn Lalu', title: 'Tumbukan Proto-Planet Theia (Pembentuk Bulan)', sub: 'Simulasi tumbukan planet purba Theia & Bumi muda yang melontarkan puing pembentuk Bulan (NASA)', durationSec: 13 },
+  { id: 'sn-1604-kepler', kind: 'supernova', era: 'Okt 1604 M', title: 'Ledakan Supernova Kepler (SN 1604)', sub: 'Supernova terakhir yang tampak mata telanjang di Galaksi Bima Sakti (rasi Ophiuchus)', durationSec: 12 },
   { id: 'mars-perseverance', kind: 'mars-rocket', era: '2020 – 2026', title: 'Roket Misi Mars (Perseverance & Antarplanet)', sub: 'Peluncuran roket dari Bumi menyusuri orbit transfer menuju Planet Merah Mars', durationSec: 13 },
   { id: 'jwst-telescope-launch', kind: 'telescope-rocket', era: '1990 & 2021', title: 'Roket Pembawa Teleskop (Hubble & James Webb)', sub: 'Roket meluncur melepas teleskop cermin emas menuju orbit Bumi & titik L2', durationSec: 13 },
   { id: 'apollo-iss-astronaut', kind: 'astronaut', era: '1969 & ISS', title: 'Astronot & Misi Manusia di Antariksa', sub: 'Astronot EVA melayang di orbit Bumi–Bulan — bukti keluasan ilmu ciptaan Allah', durationSec: 13 },
@@ -228,39 +239,73 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
   let manualFocusId = null;
   let manualFocusGalaxy = null;
   let galaxyZoomEnv = 0;
+  let planetLensEnv = 0;
   let hoveredPlanetId = null;
   let hoveredGalaxy = null;
   let hoveredPrecessionRing = false;
   let pointerPos = { x: -9999, y: -9999, active: false };
 
-  // Distant Extragalactic Galaxies anchored STRICTLY at the far outer edges of deep space (AND CLICKABLE TO ZOOM!)
+  // Distant Deep-Space Objects anchored STRICTLY at the far outer edges (Galaxies + Secret Black Holes + Supernova Nebulae — ALL CLICKABLE TO ZOOM!)
   const distantGalaxies = [
     {
-      id: 'm31',
+      id: 'm31', kind: 'galaxy', badge: 'ZOOM GALAKSI',
       name: 'Galaksi Andromeda (M31)',
       fact: '2,5 juta thn cahaya ✦ Spiral raksasa jauh di luar Bima Sakti',
-      zoomSub: '±1 triliun bintang ✦ Tetangga besar Bima Sakti dengan satelit M32 & M110 (klik lagi untuk keluar)',
-      edgeX: 0.09, edgeY: 0.18, phase: 0.2, rx: 25, ry: 8.5, tilt: -0.42,
+      zoomSub: 'NASA/Hubble: ±1 triliun bintang ✦ Diameter 152.000 thn cahaya • Satelit M32 & M110 (klik untuk keluar)',
+      edgeX: 0.08, edgeY: 0.17, phase: 0.2, rx: 24, ry: 8.5, tilt: -0.42,
       core: '#fef3c7', arm: 'rgba(147, 197, 253, 0.48)', armBright: '#93c5fd',
       companions: [{ dx: -0.62, dy: -0.34, r: 9, lbl: 'M110' }, { dx: 0.48, dy: 0.36, r: 6.5, lbl: 'M32' }],
     },
     {
-      id: 'm51',
+      id: 'm51', kind: 'galaxy', badge: 'ZOOM GALAKSI',
       name: 'Galaksi Pusaran (M51)',
       fact: '23 juta thn cahaya ✦ Galaksi spiral klasik (Whirlpool) di tepi jagat',
-      zoomSub: 'Lengan spiral simetris bertautan dengan galaksi pendamping NGC 5195 (klik lagi untuk keluar)',
-      edgeX: 0.91, edgeY: 0.20, phase: 2.3, rx: 20, ry: 10, tilt: 0.48,
+      zoomSub: 'NASA/JWST: Lengan spiral simetris bertautan gravitasi dgn NGC 5195 (klik untuk keluar)',
+      edgeX: 0.92, edgeY: 0.18, phase: 2.3, rx: 20, ry: 10, tilt: 0.48,
       core: '#f3e8ff', arm: 'rgba(192, 132, 252, 0.46)', armBright: '#d8b4fe',
       companions: [{ dx: 0.86, dy: -0.22, r: 10, lbl: 'NGC 5195' }],
     },
     {
-      id: 'lmc',
+      id: 'lmc', kind: 'galaxy', badge: 'ZOOM GALAKSI',
       name: 'Awan Magellan Besar (LMC)',
       fact: '163.000 thn cahaya ✦ Galaksi satelit jauh di tepi langit selatan',
-      zoomSub: 'Rumah Nebula Tarantula — pabrik bintang paling aktif di Gugus Lokal (klik lagi untuk keluar)',
-      edgeX: 0.89, edgeY: 0.80, phase: 4.4, rx: 22, ry: 11, tilt: -0.24,
+      zoomSub: 'NASA/Webb: Rumah Nebula Tarantula — pabrik bintang teraktif di Gugus Lokal (klik untuk keluar)',
+      edgeX: 0.91, edgeY: 0.80, phase: 4.4, rx: 22, ry: 11, tilt: -0.24,
       core: '#e0f2fe', arm: 'rgba(56, 189, 248, 0.44)', armBright: '#7dd3fc',
       companions: [{ dx: 0.34, dy: -0.18, r: 11, lbl: 'Nebula Tarantula', pink: true }],
+    },
+    // SECRET DEEP-SPACE GEMS: Black Holes & Supernova Nebulae at the farthest rim!
+    {
+      id: 'sgr-a', kind: 'blackhole', badge: '✦ LUBANG HITAM RAHASIA',
+      name: 'Lubang Hitam Sagittarius A* (Pusat Bima Sakti)',
+      fact: '✦ Permata Langit Dalam • 26.670 thn cahaya • 4,3 juta M☉ (EHT/NASA 2022)',
+      zoomSub: 'Event Horizon Telescope (2022): Massa 4,3 juta Matahari • Cakram akresi plasma & cincin foton Einstein',
+      edgeX: 0.08, edgeY: 0.80, phase: 1.1, rx: 14, ry: 14, tilt: -0.28,
+      core: '#02040a', arm: 'rgba(251, 146, 60, 0.62)', armBright: '#fde047', hasJet: false,
+    },
+    {
+      id: 'm87-star', kind: 'blackhole', badge: '✦ LUBANG HITAM SUPERMASIF',
+      name: 'Lubang Hitam M87* (Jet Relativistik)',
+      fact: '✦ Permata Langit Dalam • 55 juta thn cahaya • 6,5 miliar M☉ (EHT 2019)',
+      zoomSub: 'EHT & NASA Chandra: Foto lubang hitam pertama sejarah manusia • Jet plasma sepanjang 5.000 thn cahaya',
+      edgeX: 0.24, edgeY: 0.12, phase: 3.6, rx: 12, ry: 12, tilt: 0.46,
+      core: '#02040a', arm: 'rgba(249, 115, 22, 0.56)', armBright: '#fbbf24', hasJet: true,
+    },
+    {
+      id: 'crab-m1', kind: 'nebula', badge: '✦ NEBULA SUPERNOVA 1054 M',
+      name: 'Nebula Kepiting (M1 / Supernova SN 1054)',
+      fact: '✦ Ledakan Bintang 4 Jul 1054 M (Ibnu Butlan & Dinasti Song) • 6.500 thn cahaya',
+      zoomSub: 'NASA Hubble/Webb: Sisa ledakan bintang terang siang hari 1054 M • Inti pulsar berputar 30×/detik',
+      edgeX: 0.22, edgeY: 0.87, phase: 5.2, rx: 16, ry: 12, tilt: 0.18,
+      core: '#38bdf8', arm: 'rgba(244, 114, 182, 0.52)', armBright: '#67e8f9', subtype: 'crab',
+    },
+    {
+      id: 'eagle-m16', kind: 'nebula', badge: '✦ NEBULA JWST & HUBBLE',
+      name: 'Nebula Pilar Penciptaan (M16 / Eagle)',
+      fact: '✦ Permata Langit Dalam • 6.500 thn cahaya • Tempat kelahiran bintang baru',
+      zoomSub: 'NASA JWST (2022): Menara gas & debu antarbintang setinggi 5 tahun cahaya tempat lahirnya bintang muda',
+      edgeX: 0.77, edgeY: 0.12, phase: 2.9, rx: 16, ry: 12, tilt: -0.15,
+      core: '#fde68a', arm: 'rgba(45, 212, 191, 0.50)', armBright: '#fcd34d', subtype: 'pillars',
     },
   ];
 
@@ -412,7 +457,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
             <span class="orrery-rare-sub"></span>
           </div>
         </div>
-        <div class="orrery-drag-hint">Geser untuk putar ✦ Arahkan kursor ke garis emas kutub Bumi, planet, atau galaksi jauh ✦ Klik planet atau galaksi untuk zoom</div>
+        <div class="orrery-drag-hint">Geser putar ✦ Klik planet (data NASA), galaksi, lubang hitam, atau nebula supernova untuk zoom</div>
       </div>
 
       <div class="orrery-telemetry-strip" aria-label="Data Telemetri Langit 3D">
@@ -530,30 +575,21 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
 
   canvas.addEventListener('pointerup', () => {
     if (dragging && movedDist < 6) {
-      if (hoveredGalaxy) {
-        if (manualFocusGalaxy?.id === hoveredGalaxy.id) {
-          manualFocusGalaxy = null;
-          btnReset?.classList.add('hidden');
-        } else {
-          manualFocusGalaxy = hoveredGalaxy;
-          manualFocusId = null;
-          activeEvent = null;
-          btnReset?.classList.remove('hidden');
-        }
+      // If ANY Telescope Zoom Lens is currently open, a click cleanly exits zoom first (zero accidental behind-lens clicks!)
+      if (manualFocusGalaxy || manualFocusId) {
+        manualFocusGalaxy = null;
+        manualFocusId = null;
+        btnReset?.classList.add('hidden');
+      } else if (hoveredGalaxy) {
+        manualFocusGalaxy = hoveredGalaxy;
+        manualFocusId = null;
+        activeEvent = null;
+        btnReset?.classList.remove('hidden');
       } else if (hoveredPlanetId) {
         manualFocusGalaxy = null;
-        if (manualFocusId === hoveredPlanetId) {
-          manualFocusId = null;
-          btnReset?.classList.add('hidden');
-        } else {
-          manualFocusId = hoveredPlanetId;
-          activeEvent = null;
-          btnReset?.classList.remove('hidden');
-        }
-      } else if (manualFocusId || manualFocusGalaxy) {
-        manualFocusId = null;
-        manualFocusGalaxy = null;
-        btnReset?.classList.add('hidden');
+        manualFocusId = hoveredPlanetId;
+        activeEvent = null;
+        btnReset?.classList.remove('hidden');
       }
     }
     dragging = false;
@@ -807,46 +843,90 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       ctx.fill();
     }
 
-    // Distant Extragalactic Galaxies anchored STRICTLY at far outer viewport corners (NEVER crossing Solar System!)
+    // Distant Deep-Space Objects anchored STRICTLY at far outer viewport corners/rim (Galaxies, Black Holes, Supernova Nebulae!)
+    const isLensActive = Boolean(manualFocusGalaxy || manualFocusId);
     hoveredGalaxy = null;
     for (const gx of distantGalaxies) {
-      // Gentle subtle parallax drift clamped strictly inside outer corner margin!
-      const px = Math.max(26, Math.min(w - 26, gx.edgeX * w + Math.sin(yaw * 0.35 + gx.phase) * 14));
-      const py = Math.max(36, Math.min(h - 46, gx.edgeY * h + Math.cos(pitch * 0.4 + gx.phase) * 10));
+      const px = Math.max(24, Math.min(w - 24, gx.edgeX * w + Math.sin(yaw * 0.35 + gx.phase) * 12));
+      const py = Math.max(34, Math.min(h - 42, gx.edgeY * h + Math.cos(pitch * 0.4 + gx.phase) * 8));
       const grx = gx.rx;
       const gry = gx.ry;
-      // Gently breathe visibility so distant galaxies sometimes appear clearly and sometimes fade softly afar!
-      const breath = 0.32 + 0.58 * (0.5 + 0.5 * Math.sin(tick * 0.35 + gx.phase));
-      const distG = pointerPos.active ? Math.hypot(px - pointerPos.x, py - pointerPos.y) : 9999;
+      // Secret deep-space gems gently breathe in and out so explorers discover them!
+      const isSecret = gx.kind === 'blackhole' || gx.kind === 'nebula';
+      const breath = (isSecret ? 0.28 : 0.34) + 0.56 * (0.5 + 0.5 * Math.sin(tick * 0.42 + gx.phase));
+      const distG = (!isLensActive && pointerPos.active) ? Math.hypot(px - pointerPos.x, py - pointerPos.y) : 9999;
       const isGHot = distG < grx + 14;
       if (isGHot) hoveredGalaxy = { ...gx, sx: px, sy: py, grx };
 
       ctx.save();
-      ctx.globalAlpha = isGHot ? 0.96 : breath;
+      ctx.globalAlpha = isGHot ? 0.98 : breath;
       ctx.translate(px, py);
-      ctx.rotate(gx.tilt + tick * 0.012);
-      const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, grx * 1.15);
-      halo.addColorStop(0, isGHot ? '#ffffff' : gx.core);
-      halo.addColorStop(0.28, gx.arm);
-      halo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.scale(1, gry / grx);
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, grx * 1.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = isGHot ? 'rgba(254, 240, 138, 0.82)' : gx.arm;
-      ctx.lineWidth = isGHot ? 1.4 : 0.9;
-      for (let arm = 0; arm < 2; arm++) {
+
+      if (gx.kind === 'blackhole') {
+        // Subtle Black Hole gravitational lensing ring + glowing accretion disk at far rim!
+        ctx.rotate(gx.tilt + tick * 0.04);
+        const bhGlow = ctx.createRadialGradient(0, 0, grx * 0.35, 0, 0, grx * 1.45);
+        bhGlow.addColorStop(0, 'rgba(0,0,0,1)');
+        bhGlow.addColorStop(0.45, isGHot ? '#fde047' : gx.armBright);
+        bhGlow.addColorStop(0.7, gx.arm);
+        bhGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bhGlow;
         ctx.beginPath();
-        for (let k = 0; k <= 14; k++) {
-          const ang = arm * Math.PI + k * 0.38;
-          const rr = (k / 14) * grx * 0.95;
-          const ax = Math.cos(ang) * rr;
-          const ay = Math.sin(ang) * rr;
-          if (k === 0) ctx.moveTo(ax, ay);
-          else ctx.lineTo(ax, ay);
-        }
+        ctx.arc(0, 0, grx * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isGHot ? '#fef08a' : 'rgba(251, 146, 60, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, grx * 1.25, grx * 0.34, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = '#02040a';
+        ctx.beginPath();
+        ctx.arc(0, 0, grx * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (gx.kind === 'nebula') {
+        // Glowing Supernova / Star-Nursery Nebula cloud gem at rim!
+        const nebG = ctx.createRadialGradient(0, 0, 1, 0, 0, grx * 1.25);
+        nebG.addColorStop(0, isGHot ? '#ffffff' : gx.core);
+        nebG.addColorStop(0.45, gx.arm);
+        nebG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = nebG;
+        ctx.beginPath();
+        ctx.arc(0, 0, grx * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isGHot ? '#fef08a' : gx.armBright;
+        ctx.lineWidth = 0.9;
+        for (let k = 0; k < 5; k++) {
+          const ang = (k * Math.PI * 2) / 5 + tick * 0.03;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(Math.cos(ang + 0.4) * grx * 0.6, Math.sin(ang + 0.4) * gry * 0.6, Math.cos(ang) * grx, Math.sin(ang) * gry);
+          ctx.stroke();
+        }
+      } else {
+        ctx.rotate(gx.tilt + tick * 0.012);
+        const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, grx * 1.15);
+        halo.addColorStop(0, isGHot ? '#ffffff' : gx.core);
+        halo.addColorStop(0.28, gx.arm);
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.scale(1, gry / grx);
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, grx * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isGHot ? 'rgba(254, 240, 138, 0.82)' : gx.arm;
+        ctx.lineWidth = isGHot ? 1.4 : 0.9;
+        for (let arm = 0; arm < 2; arm++) {
+          ctx.beginPath();
+          for (let k = 0; k <= 14; k++) {
+            const ang = arm * Math.PI + k * 0.38;
+            const rr = (k / 14) * grx * 0.95;
+            const ax = Math.cos(ang) * rr;
+            const ay = Math.sin(ang) * rr;
+            if (k === 0) ctx.moveTo(ax, ay);
+            else ctx.lineTo(ax, ay);
+          }
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -873,20 +953,74 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     ctx.textAlign = 'left';
     ctx.fillText('Voyager 1', pVoy.sx + 5, pVoy.sy + 2.5);
 
-    // Optional Rare Supernova SN 1054 Star Burst in Taurus!
+    // Historical Supernova Star Burst (SN 1054 / SN 1572 Tycho / SN 1604 Kepler) OR Planetary Blast (Theia Impact)!
     if (activeEvent?.spec?.kind === 'supernova') {
-      const snFrac = activeEvent.elapsed / activeEvent.spec.durationSec;
-      const snGlow = Math.sin(Math.min(1, snFrac) * Math.PI);
-      const snRad = (74 * Math.PI) / 180;
-      const pSn = project3D(ringR * Math.cos(snRad), 10, ringR * Math.sin(snRad), yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
-      const sg = ctx.createRadialGradient(pSn.sx, pSn.sy, 2, pSn.sx, pSn.sy, 32 * snGlow + 6);
+      const snFrac = Math.min(1, activeEvent.elapsed / activeEvent.spec.durationSec);
+      const snGlow = Math.sin(snFrac * Math.PI);
+      const snLon = activeEvent.spec.id === 'sn-1604-kepler' ? 256 : activeEvent.spec.id === 'sn-1572-tycho' ? 22 : 74;
+      const snRad = (snLon * Math.PI) / 180;
+      const pSn = project3D(ringR * Math.cos(snRad), 12, ringR * Math.sin(snRad), yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
+      // Expanding supernova shockwave shell + bright diffraction spikes!
+      ctx.save();
+      const shockR = 8 + snFrac * 58;
+      ctx.strokeStyle = `rgba(103, 232, 249, ${(snGlow * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pSn.sx, pSn.sy, shockR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(244, 114, 182, ${(snGlow * 0.65).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(pSn.sx, pSn.sy, shockR * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const sg = ctx.createRadialGradient(pSn.sx, pSn.sy, 2, pSn.sx, pSn.sy, 38 * snGlow + 8);
       sg.addColorStop(0, `rgba(255,255,255,${snGlow.toFixed(2)})`);
-      sg.addColorStop(0.4, `rgba(56,189,248,${(snGlow * 0.75).toFixed(2)})`);
+      sg.addColorStop(0.35, `rgba(253,224,71,${(snGlow * 0.85).toFixed(2)})`);
+      sg.addColorStop(0.65, `rgba(56,189,248,${(snGlow * 0.65).toFixed(2)})`);
       sg.addColorStop(1, 'rgba(192,132,252,0)');
       ctx.fillStyle = sg;
       ctx.beginPath();
-      ctx.arc(pSn.sx, pSn.sy, 32 * snGlow + 6, 0, Math.PI * 2);
+      ctx.arc(pSn.sx, pSn.sy, 38 * snGlow + 8, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    } else if (activeEvent?.spec?.kind === 'planet-blast') {
+      const bf = Math.min(1, activeEvent.elapsed / activeEvent.spec.durationSec);
+      const pE = project3D(earth3D.x, earth3D.y, earth3D.z, yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
+      ctx.save();
+      if (bf < 0.38) {
+        // Approaching proto-planet Theia colliding into young Earth!
+        const t = easeOutCubic(bf / 0.38);
+        const th3D = { x: earth3D.x + (1 - t) * 84, y: earth3D.y + (1 - t) * 28, z: earth3D.z - (1 - t) * 44 };
+        const pTh = project3D(th3D.x, th3D.y, th3D.z, yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
+        const tg = ctx.createRadialGradient(pTh.sx, pTh.sy, 1, pTh.sx, pTh.sy, 9);
+        tg.addColorStop(0, '#fed7aa'); tg.addColorStop(1, '#c2410c');
+        ctx.fillStyle = tg;
+        ctx.beginPath(); ctx.arc(pTh.sx, pTh.sy, 7.5 * pTh.scale, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = '#fdba74';
+        ctx.fillText('Proto-Planet Theia', pTh.sx + 10, pTh.sy - 6);
+      } else {
+        // Cataclysmic molten debris ring & planetary blast shockwave!
+        const ex = (bf - 0.38) / 0.62;
+        const fade = Math.max(0, 1 - ex * 0.85);
+        const ringPx = (14 + ex * 52) * pE.scale;
+        const blast = ctx.createRadialGradient(pE.sx, pE.sy, 2, pE.sx, pE.sy, ringPx);
+        blast.addColorStop(0, `rgba(255,255,255,${(fade * 0.95).toFixed(2)})`);
+        blast.addColorStop(0.35, `rgba(251,146,60,${(fade * 0.82).toFixed(2)})`);
+        blast.addColorStop(0.75, `rgba(239,68,68,${(fade * 0.42).toFixed(2)})`);
+        blast.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = blast;
+        ctx.beginPath(); ctx.arc(pE.sx, pE.sy, ringPx, 0, Math.PI * 2); ctx.fill();
+
+        // Glowing ejecta ring forming the Moon!
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(fade * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(pE.sx, pE.sy, ringPx * 1.15, ringPx * 0.42, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // 2. Ecliptic Ring & Earth Orbit
@@ -952,12 +1086,12 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       ctx.fillText(c.short, pos.sx, pos.sy - 13);
     }
 
-    // 4. Solar System Planets + Pluto (Collect Focused Callouts to Draw LAST above Sun!)
+    // 4. Solar System Planets + Pluto (Disable hover capture whenever ANY Telescope Zoom Lens is open -> ZERO bleed-through!)
     let bestHoverId = null;
     let bestHoverDist = 28;
     const projPlanets = planetPositions.map((item) => {
       const pp = project3D(item.x, item.y, item.z, yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
-      if (pointerPos.active) {
+      if (!isLensActive && pointerPos.active) {
         const dist = Math.hypot(pp.sx - pointerPos.x, pp.sy - pointerPos.y);
         if (dist < bestHoverDist) {
           bestHoverDist = dist;
@@ -971,12 +1105,12 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     const pEarth = project3D(earth3D.x, earth3D.y, earth3D.z, yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
     const pMoon = project3D(moon3D.x, moon3D.y, moon3D.z, yaw, pitch, cx, cy, fov, camZoom, camPanX, camPanY);
 
-    if (pointerPos.active) {
+    if (!isLensActive && pointerPos.active) {
       if (Math.hypot(pEarth.sx - pointerPos.x, pEarth.sy - pointerPos.y) < 22) bestHoverId = 'earth';
       if (Math.hypot(pMoon.sx - pointerPos.x, pMoon.sy - pointerPos.y) < 16) bestHoverId = 'moon';
     }
     hoveredPlanetId = bestHoverId;
-    canvas.style.cursor = (hoveredPlanetId || hoveredGalaxy || manualFocusGalaxy) ? 'pointer' : (dragging ? 'grabbing' : 'grab');
+    canvas.style.cursor = (hoveredPlanetId || hoveredGalaxy || isLensActive) ? 'pointer' : (dragging ? 'grabbing' : 'grab');
 
     const deferredCallouts = [];
 
@@ -1200,7 +1334,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
             if (dPt < minRingDist) minRingDist = dPt;
           }
         }
-        hoveredPrecessionRing = pointerPos.active && minRingDist < 16;
+        hoveredPrecessionRing = !isLensActive && pointerPos.active && minRingDist < 16;
 
         ctx.strokeStyle = hoveredPrecessionRing ? 'rgba(254, 240, 138, 0.98)' : 'rgba(251, 191, 36, 0.68)';
         ctx.lineWidth = hoveredPrecessionRing ? 1.8 : 1.15;
@@ -1693,7 +1827,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       ctx.fillText('Astronot EVA', pa.sx + 13, pa.sy - 8);
     }
 
-    if (hoveredGalaxy && !manualFocusGalaxy) {
+    if (hoveredGalaxy && !isLensActive) {
       deferredCallouts.push({
         sx: hoveredGalaxy.sx,
         sy: hoveredGalaxy.sy,
@@ -1704,35 +1838,97 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       });
     }
 
-    // 7C. DEEP-SPACE TELESCOPE GALAXY ZOOM LENS (Smooth Animated Magnification when User Clicks Any Galaxy!)
+    // 8. SMART RADIAL LEADER-LINE CALLOUTS (`tarikan garis`) — DRAWN ONLY WHEN NO TELESCOPE ZOOM LENS IS OPEN (ZERO BLEED-THROUGH!)
+    if (!isLensActive) {
+      for (const c of deferredCallouts) {
+        const labelText = `${c.title} ✦ ${c.sub}`;
+        ctx.save();
+        ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+        const tw = ctx.measureText(labelText).width;
+        const boxW = Math.min(w - 28, tw + 18);
+        const boxH = 22;
+
+        let elbowX, elbowY, boxX, boxY, lineEndX;
+        if (c.isGalaxy) {
+          const onLeft = c.sx < w * 0.5;
+          const onTop = c.sy < h * 0.5;
+          const clearGap = (c.pr || 24) + 18;
+          elbowX = c.sx + (onLeft ? clearGap : -clearGap);
+          elbowY = Math.max(54, Math.min(h - 46, c.sy + (onTop ? 26 : -26)));
+          boxX = onLeft
+            ? Math.min(w - boxW - 10, elbowX + 8)
+            : Math.max(10, elbowX - boxW - 8);
+          boxY = Math.max(50, Math.min(h - boxH - 28, elbowY - boxH / 2));
+          lineEndX = onLeft ? boxX : boxX + boxW;
+        } else {
+          const goRight = c.sx >= pSun.sx;
+          const goUp = c.sy <= pSun.sy + 30;
+          elbowX = c.sx + (goRight ? 32 : -32);
+          elbowY = Math.max(54, Math.min(h - 46, c.sy + (goUp ? -46 : 46)));
+          boxX = Math.max(10, Math.min(w - boxW - 10, goRight ? elbowX + 10 : elbowX - boxW - 10));
+          boxY = Math.max(52, Math.min(h - boxH - 28, elbowY - boxH / 2));
+          lineEndX = goRight ? boxX : boxX + boxW;
+        }
+
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(c.sx, c.sy);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(lineEndX, boxY + boxH / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(c.sx, c.sy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(6, 12, 26, 0.95)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'left';
+        ctx.fillText(labelText, boxX + 9, boxY + 14.5, boxW - 18);
+        ctx.restore();
+      }
+    }
+
+    // 9. TOPMOST OPAQUE TELESCOPE ZOOM LENS (Galaxies + Black Holes + Supernova Nebulae + ALL NASA Planets — 100% ZERO BLEED-THROUGH!)
     const targetGalEnv = manualFocusGalaxy ? 1 : 0;
-    galaxyZoomEnv += (targetGalEnv - galaxyZoomEnv) * Math.min(1, dt * 4.5);
+    galaxyZoomEnv += (targetGalEnv - galaxyZoomEnv) * Math.min(1, dt * 4.8);
+    const targetPlEnv = manualFocusId ? 1 : 0;
+    planetLensEnv += (targetPlEnv - planetLensEnv) * Math.min(1, dt * 4.8);
+
     if (galaxyZoomEnv > 0.02 && manualFocusGalaxy) {
       const gx = manualFocusGalaxy;
       const e = easeOutCubic(galaxyZoomEnv);
-      const lensR = Math.min(w, h) * 0.37 * (0.72 + 0.28 * e);
+      const lensR = Math.min(w, h) * 0.36 * (0.74 + 0.26 * e);
       const lx = w * 0.5;
-      const ly = h * 0.54;
+      const ly = h * 0.56;
 
       ctx.save();
-      // Gently dim solar system behind deep-space telescope viewport
-      ctx.fillStyle = `rgba(3, 7, 18, ${(0.76 * e).toFixed(2)})`;
+      // Solid 94% opaque deep-space blackout mask so NOTHING behind ever bleeds through!
+      ctx.fillStyle = `rgba(2, 6, 18, ${(0.94 * e).toFixed(2)})`;
       ctx.fillRect(0, 0, w, h);
 
-      // Circular Telescope Lens Viewport
       ctx.save();
       ctx.beginPath();
       ctx.arc(lx, ly, lensR, 0, Math.PI * 2);
       ctx.clip();
 
       const deepGrad = ctx.createRadialGradient(lx, ly, 4, lx, ly, lensR);
-      deepGrad.addColorStop(0, '#131d3b');
-      deepGrad.addColorStop(0.65, '#070e24');
+      deepGrad.addColorStop(0, gx.kind === 'blackhole' ? '#1a0e08' : '#121c3a');
+      deepGrad.addColorStop(0.65, '#060c1f');
       deepGrad.addColorStop(1, '#020510');
       ctx.fillStyle = deepGrad;
       ctx.fillRect(lx - lensR, ly - lensR, lensR * 2, lensR * 2);
 
-      // Distant field stars inside lens
+      // Distant field stars strictly inside deep-space lens
       for (let k = 0; k < 56; k++) {
         const ang = k * 2.39996;
         const dist = Math.sqrt((k + 0.5) / 56) * lensR * 0.96;
@@ -1744,95 +1940,224 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
         ctx.fill();
       }
 
-      // Magnified Luminous Multi-Arm Rotating Spiral Galaxy!
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(gx.tilt + tick * 0.055);
-      const scaleY = gx.id === 'm31' ? 0.44 : gx.id === 'm51' ? 0.82 : 0.68;
-      ctx.scale(1, scaleY);
+      if (gx.kind === 'blackhole') {
+        // SUPERMASSIVE BLACK HOLE: Gravitational Lensing Einstein Ring + Glowing Doppler Accretion Disk + Event Horizon Shadow!
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(gx.tilt * 0.4);
+        const ehR = lensR * 0.25;
 
-      const outerR = lensR * 0.82;
-      const nebHalo = ctx.createRadialGradient(0, 0, 4, 0, 0, outerR);
-      nebHalo.addColorStop(0, '#ffffff');
-      nebHalo.addColorStop(0.18, gx.core);
-      nebHalo.addColorStop(0.48, gx.arm);
-      nebHalo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = nebHalo;
-      ctx.beginPath();
-      ctx.arc(0, 0, outerR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 4 Logarithmic Spiral Arms + Star-Forming Clusters!
-      const armCount = gx.id === 'lmc' ? 2 : 4;
-      for (let arm = 0; arm < armCount; arm++) {
-        ctx.strokeStyle = arm % 2 === 0 ? gx.armBright : gx.arm;
-        ctx.lineWidth = arm % 2 === 0 ? 2.6 : 1.5;
-        ctx.globalAlpha = arm % 2 === 0 ? 0.72 : 0.45;
-        ctx.beginPath();
-        for (let step = 0; step <= 32; step++) {
-          const frac = step / 32;
-          const a = (arm * Math.PI * 2) / armCount + frac * 4.4;
-          const rr = 6 + frac * outerR * 0.92;
-          const px = Math.cos(a) * rr;
-          const py = Math.sin(a) * rr;
-          if (step === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        // Relativistic Polar Plasma Jets (for M87*!)
+        if (gx.hasJet) {
+          for (const dir of [-1, 1]) {
+            const jg = ctx.createLinearGradient(0, 0, 0, dir * lensR * 0.92);
+            jg.addColorStop(0, 'rgba(186, 230, 253, 0.92)');
+            jg.addColorStop(0.35, 'rgba(56, 189, 248, 0.55)');
+            jg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = jg;
+            ctx.beginPath();
+            ctx.moveTo(-4, 0); ctx.lineTo(-15, dir * lensR * 0.92); ctx.lineTo(15, dir * lensR * 0.92); ctx.lineTo(4, 0);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
+
+        // Gravitationally Lensed Upper & Lower Photon Halo (warped light from behind the black hole!)
+        const lensHalo = ctx.createRadialGradient(0, 0, ehR * 0.95, 0, 0, ehR * 2.55);
+        lensHalo.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
+        lensHalo.addColorStop(0.28, 'rgba(251, 146, 60, 0.78)');
+        lensHalo.addColorStop(0.62, 'rgba(194, 65, 12, 0.28)');
+        lensHalo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lensHalo;
+        ctx.beginPath();
+        ctx.arc(0, 0, ehR * 2.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling Accretion Disk (back half)
+        for (let ring = 0; ring < 4; ring++) {
+          ctx.strokeStyle = ring === 0 ? 'rgba(255, 251, 235, 0.92)' : ring === 1 ? 'rgba(253, 224, 71, 0.76)' : 'rgba(249, 115, 22, 0.52)';
+          ctx.lineWidth = 4.2 - ring * 0.75;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, ehR * (1.7 + ring * 0.36), ehR * (0.42 + ring * 0.08), 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Pure Pitch-Black Event Horizon Shadow + Razor-Thin Photon Ring
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(0, 0, ehR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.95)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, ehR * 1.03, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Luminous star-forming H-II knots along the arms!
-        ctx.globalAlpha = 0.85;
-        for (let k = 4; k <= 28; k += 4) {
-          const frac = k / 32;
-          const a = (arm * Math.PI * 2) / armCount + frac * 4.4 + (k % 3 - 1) * 0.08;
-          const rr = 8 + frac * outerR * 0.88;
-          ctx.fillStyle = k % 8 === 0 ? '#f472b6' : '#e0f2fe';
+        // Bright Foreground Accretion Disk (front half crossing in front of shadow!)
+        for (let ring = 0; ring < 4; ring++) {
+          const rotPulse = 0.78 + 0.22 * Math.sin(tick * 2.4 + ring);
+          ctx.strokeStyle = ring === 0 ? `rgba(255, 255, 240, ${rotPulse.toFixed(2)})` : ring === 1 ? 'rgba(253, 224, 71, 0.88)' : 'rgba(251, 146, 60, 0.62)';
+          ctx.lineWidth = 4.5 - ring * 0.75;
           ctx.beginPath();
-          ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.8 + (1 - frac) * 1.6, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, ehR * (1.72 + ring * 0.36), ehR * (0.42 + ring * 0.08), 0, 0, Math.PI);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (gx.kind === 'nebula') {
+        // SUPERNOVA REMNANT (M1 Crab Nebula) OR STAR-NURSERY PILLARS (M16 Eagle Nebula)!
+        ctx.save();
+        ctx.translate(lx, ly);
+        if (gx.subtype === 'crab') {
+          const ng = ctx.createRadialGradient(0, 0, 3, 0, 0, lensR * 0.78);
+          ng.addColorStop(0, '#ffffff');
+          ng.addColorStop(0.24, 'rgba(56, 189, 248, 0.85)');
+          ng.addColorStop(0.58, 'rgba(244, 114, 182, 0.56)');
+          ng.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ng;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, lensR * 0.76, lensR * 0.60, 0.25, 0, Math.PI * 2);
           ctx.fill();
+          // Filamentary glowing shock web
+          for (let f = 0; f < 16; f++) {
+            const ang = (f * Math.PI * 2) / 16 + tick * 0.02;
+            const len = lensR * (0.48 + (f % 3) * 0.11);
+            ctx.strokeStyle = f % 2 === 0 ? 'rgba(251, 113, 133, 0.76)' : 'rgba(103, 232, 249, 0.72)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(Math.cos(ang + 0.35) * len * 0.5, Math.sin(ang + 0.35) * len * 0.5, Math.cos(ang - 0.35) * len * 0.8, Math.sin(ang - 0.35) * len * 0.8, Math.cos(ang) * len, Math.sin(ang) * len);
+            ctx.stroke();
+          }
+          // Rapidly pulsing central Neutron Star / Pulsar (30×/sec slowed aesthetically!)
+          const pPulse = 4 + 3.5 * Math.abs(Math.sin(tick * 7.5));
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 0, pPulse, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText('Pulsar SN 1054 (30 Hz)', 0, lensR * 0.74);
+        } else {
+          // Pillars of Creation (M16 Eagle Nebula — JWST golden-teal towering star-forming columns!)
+          const bgN = ctx.createRadialGradient(0, -lensR * 0.25, 10, 0, 0, lensR * 0.9);
+          bgN.addColorStop(0, 'rgba(45, 212, 191, 0.52)');
+          bgN.addColorStop(0.55, 'rgba(14, 116, 144, 0.28)');
+          bgN.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = bgN;
+          ctx.fillRect(-lensR, -lensR, lensR * 2, lensR * 2);
+          const pillars = [
+            { x: -lensR * 0.30, topY: -lensR * 0.42, w: lensR * 0.22 },
+            { x: lensR * 0.04, topY: -lensR * 0.24, w: lensR * 0.19 },
+            { x: lensR * 0.32, topY: -lensR * 0.08, w: lensR * 0.16 },
+          ];
+          for (const pl of pillars) {
+            const pg = ctx.createLinearGradient(pl.x, pl.topY, pl.x, lensR * 0.85);
+            pg.addColorStop(0, '#fde68a');
+            pg.addColorStop(0.25, '#b45309');
+            pg.addColorStop(0.7, '#451a03');
+            pg.addColorStop(1, '#1c1917');
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.moveTo(pl.x - pl.w * 0.7, lensR * 0.88);
+            ctx.quadraticCurveTo(pl.x - pl.w * 0.55, pl.topY + 18, pl.x, pl.topY);
+            ctx.quadraticCurveTo(pl.x + pl.w * 0.55, pl.topY + 18, pl.x + pl.w * 0.75, lensR * 0.88);
+            ctx.closePath();
+            ctx.fill();
+            // Newborn golden star glowing at pillar tip!
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath(); ctx.arc(pl.x, pl.topY - 3, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText('Pilar Penciptaan • NASA JWST', 0, lensR * 0.78);
+        }
+        ctx.restore();
+      } else {
+        // Magnified Luminous Multi-Arm Rotating Spiral Galaxy!
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(gx.tilt + tick * 0.055);
+        const scaleY = gx.id === 'm31' ? 0.44 : gx.id === 'm51' ? 0.82 : 0.68;
+        ctx.scale(1, scaleY);
+
+        const outerR = lensR * 0.80;
+        const nebHalo = ctx.createRadialGradient(0, 0, 4, 0, 0, outerR);
+        nebHalo.addColorStop(0, '#ffffff');
+        nebHalo.addColorStop(0.18, gx.core);
+        nebHalo.addColorStop(0.48, gx.arm);
+        nebHalo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = nebHalo;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const armCount = gx.id === 'lmc' ? 2 : 4;
+        for (let arm = 0; arm < armCount; arm++) {
+          ctx.strokeStyle = arm % 2 === 0 ? gx.armBright : gx.arm;
+          ctx.lineWidth = arm % 2 === 0 ? 2.6 : 1.5;
+          ctx.globalAlpha = arm % 2 === 0 ? 0.72 : 0.45;
+          ctx.beginPath();
+          for (let step = 0; step <= 32; step++) {
+            const frac = step / 32;
+            const a = (arm * Math.PI * 2) / armCount + frac * 4.4;
+            const rr = 6 + frac * outerR * 0.92;
+            const px = Math.cos(a) * rr;
+            const py = Math.sin(a) * rr;
+            if (step === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          ctx.globalAlpha = 0.85;
+          for (let k = 4; k <= 28; k += 4) {
+            const frac = k / 32;
+            const a = (arm * Math.PI * 2) / armCount + frac * 4.4 + (k % 3 - 1) * 0.08;
+            const rr = 8 + frac * outerR * 0.88;
+            ctx.fillStyle = k % 8 === 0 ? '#f472b6' : '#e0f2fe';
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.8 + (1 - frac) * 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        const coreG = ctx.createRadialGradient(0, 0, 1, 0, 0, outerR * 0.28);
+        coreG.addColorStop(0, '#ffffff');
+        coreG.addColorStop(0.45, '#fef08a');
+        coreG.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = coreG;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        for (const comp of gx.companions || []) {
+          const cxC = lx + comp.dx * lensR * 0.72;
+          const cyC = ly + comp.dy * lensR * 0.72;
+          const cg = ctx.createRadialGradient(cxC, cyC, 1, cxC, cyC, comp.r * 1.7);
+          cg.addColorStop(0, comp.pink ? '#fbcfe8' : '#ffffff');
+          cg.addColorStop(0.45, comp.pink ? 'rgba(244, 114, 182, 0.72)' : 'rgba(186, 230, 253, 0.55)');
+          cg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(cxC, cyC, comp.r * 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '700 9px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde68a';
+          ctx.textAlign = 'center';
+          ctx.fillText(comp.lbl, cxC, cyC - comp.r - 4);
         }
       }
 
-      // Blazing Galactic Bulge Core
-      ctx.globalAlpha = 1;
-      const coreG = ctx.createRadialGradient(0, 0, 1, 0, 0, outerR * 0.28);
-      coreG.addColorStop(0, '#ffffff');
-      coreG.addColorStop(0.45, '#fef08a');
-      coreG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-      ctx.fillStyle = coreG;
-      ctx.beginPath();
-      ctx.arc(0, 0, outerR * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.restore(); // end deep-space lens clip
 
-      // Real Satellite Companion Galaxies / Nebulae (M32, M110, NGC 5195, Tarantula Nebula!)
-      for (const comp of gx.companions || []) {
-        const cxC = lx + comp.dx * lensR * 0.72;
-        const cyC = ly + comp.dy * lensR * 0.72;
-        const cg = ctx.createRadialGradient(cxC, cyC, 1, cxC, cyC, comp.r * 1.7);
-        cg.addColorStop(0, comp.pink ? '#fbcfe8' : '#ffffff');
-        cg.addColorStop(0.45, comp.pink ? 'rgba(244, 114, 182, 0.72)' : 'rgba(186, 230, 253, 0.55)');
-        cg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(cxC, cyC, comp.r * 1.7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = '700 9px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#fde68a';
-        ctx.textAlign = 'center';
-        ctx.fillText(comp.lbl, cxC, cyC - comp.r - 4);
-      }
-
-      ctx.restore(); // end lens clip
-
-      // Golden Telescope Reticle Rim & Crosshair Ticks
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
       ctx.arc(lx, ly, lensR, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.44)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 5]);
       ctx.beginPath();
@@ -1840,82 +2165,185 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
-    }
+    } else if (planetLensEnv > 0.02 && manualFocusId) {
+      // NASA PLANETARY TELESCOPE ZOOM LENS (100% Opaque — ZERO Bleed-Through — Authentic NASA Fact Sheet Telemetry!)
+      const plObj = SOLAR_PLANETS.find((x) => x.id === manualFocusId);
+      const isEarth = manualFocusId === 'earth';
+      const isMoon = manualFocusId === 'moon';
+      const e = easeOutCubic(planetLensEnv);
+      const lensR = Math.min(w, h) * 0.35 * (0.74 + 0.26 * e);
+      const lx = w * 0.5;
+      const ly = h * 0.53;
 
-    // 8. SMART RADIAL LEADER-LINE CALLOUTS (`tarikan garis`) — NEVER OVERLAPS GALAXY IMAGE OR SUN!
-    for (const c of deferredCallouts) {
-      const labelText = `${c.title} ✦ ${c.sub}`;
       ctx.save();
-      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
-      const tw = ctx.measureText(labelText).width;
-      const boxW = Math.min(w - 28, tw + 18);
-      const boxH = 22;
+      ctx.fillStyle = `rgba(2, 6, 18, ${(0.93 * e).toFixed(2)})`;
+      ctx.fillRect(0, 0, w, h);
 
-      let elbowX, elbowY, boxX, boxY, lineEndX;
-      if (c.isGalaxy) {
-        // Place galaxy label strictly AWAY from the galaxy spiral (inward from left/right corner — ZERO overlap!)
-        const onLeft = c.sx < w * 0.5;
-        const onTop = c.sy < h * 0.5;
-        const clearGap = (c.pr || 24) + 18;
-        elbowX = c.sx + (onLeft ? clearGap : -clearGap);
-        elbowY = Math.max(54, Math.min(h - 46, c.sy + (onTop ? 26 : -26)));
-        boxX = onLeft
-          ? Math.min(w - boxW - 10, elbowX + 8)
-          : Math.max(10, elbowX - boxW - 8);
-        boxY = Math.max(50, Math.min(h - boxH - 28, elbowY - boxH / 2));
-        lineEndX = onLeft ? boxX : boxX + boxW;
-      } else {
-        // Extend radially outward AWAY from the Sun so the callout box NEVER sits over the Sun!
-        const goRight = c.sx >= pSun.sx;
-        const goUp = c.sy <= pSun.sy + 30;
-        elbowX = c.sx + (goRight ? 32 : -32);
-        elbowY = Math.max(54, Math.min(h - 46, c.sy + (goUp ? -46 : 46)));
-        boxX = Math.max(10, Math.min(w - boxW - 10, goRight ? elbowX + 10 : elbowX - boxW - 10));
-        boxY = Math.max(52, Math.min(h - boxH - 28, elbowY - boxH / 2));
-        lineEndX = goRight ? boxX : boxX + boxW;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(lx, ly, lensR, 0, Math.PI * 2);
+      ctx.clip();
+
+      const spaceG = ctx.createRadialGradient(lx, ly, 4, lx, ly, lensR);
+      spaceG.addColorStop(0, '#0f1b38');
+      spaceG.addColorStop(1, '#020510');
+      ctx.fillStyle = spaceG;
+      ctx.fillRect(lx - lensR, ly - lensR, lensR * 2, lensR * 2);
+
+      // Subtle starfield inside planet telescope
+      for (let k = 0; k < 38; k++) {
+        const ang = k * 2.39996;
+        const dist = Math.sqrt((k + 0.5) / 38) * lensR * 0.95;
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.45)';
+        ctx.beginPath();
+        ctx.arc(lx + Math.cos(ang) * dist, ly + Math.sin(ang) * dist, 1.0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Glowing elbow leader line (`tarikan garis`)
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(c.sx, c.sy);
-      ctx.lineTo(elbowX, elbowY);
-      ctx.lineTo(lineEndX, boxY + boxH / 2);
-      ctx.stroke();
+      const pr = lensR * 0.42;
+      if (isMoon) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(lx, ly, pr, 0, Math.PI * 2); ctx.clip();
+        if (nasaMoonReady && nasaMoonImg) {
+          ctx.drawImage(nasaMoonImg, lx - pr, ly - pr, pr * 2, pr * 2);
+        } else {
+          ctx.fillStyle = '#cbd5e1'; ctx.fillRect(lx - pr, ly - pr, pr * 2, pr * 2);
+        }
+        ctx.restore();
+      } else if (isEarth) {
+        const eg = ctx.createRadialGradient(lx - pr * 0.3, ly - pr * 0.3, 4, lx, ly, pr);
+        eg.addColorStop(0, '#7dd3fc'); eg.addColorStop(0.55, '#2563eb'); eg.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(lx, ly, pr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.72)';
+        ctx.beginPath(); ctx.arc(lx - pr * 0.16, ly - pr * 0.08, pr * 0.46, 0.2, 2.5); ctx.fill();
+        ctx.beginPath(); ctx.arc(lx + pr * 0.25, ly + pr * 0.18, pr * 0.32, 2.8, 5.4); ctx.fill();
+        // Orbiting ISS around zoomed Earth
+        const ia = tick * 1.4;
+        const ix = lx + pr * 1.38 * Math.cos(ia);
+        const iy = ly + pr * 0.55 * Math.sin(ia);
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+        ctx.beginPath(); ctx.ellipse(lx, ly, pr * 1.38, pr * 0.55, -0.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(ix, iy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 8.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#bae6fd'; ctx.textAlign = 'center';
+        ctx.fillText('ISS 408 km', ix, iy - 7);
+      } else if (plObj) {
+        // Back rings for Saturn / Uranus
+        if (plObj.hasRing || plObj.id === 'uranus') {
+          const isUr = plObj.id === 'uranus';
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(isUr ? 1.42 : -0.32);
+          ctx.strokeStyle = isUr ? 'rgba(165, 243, 252, 0.58)' : 'rgba(253, 230, 138, 0.84)';
+          ctx.lineWidth = isUr ? 2.4 : 7;
+          ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.95, pr * 0.52, 0, Math.PI, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        // Magnified Planet Sphere
+        const pg = ctx.createRadialGradient(lx - pr * 0.32, ly - pr * 0.32, 3, lx, ly, pr);
+        pg.addColorStop(0, plObj.coreLight); pg.addColorStop(1, plObj.coreDark);
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(lx, ly, pr, 0, Math.PI * 2); ctx.fill();
 
-      // Anchor dot on planet / galaxy
-      ctx.fillStyle = '#fde047';
+        // Planet-specific authentic NASA surface traits!
+        if (plObj.id === 'jupiter') {
+          ctx.fillStyle = 'rgba(180, 83, 9, 0.42)';
+          ctx.fillRect(lx - pr * 0.9, ly - pr * 0.34, pr * 1.8, pr * 0.16);
+          ctx.fillRect(lx - pr * 0.92, ly + pr * 0.12, pr * 1.84, pr * 0.18);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+          ctx.beginPath(); ctx.ellipse(lx + pr * 0.25, ly + pr * 0.21, pr * 0.24, pr * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (plObj.id === 'mars') {
+          // North polar ice cap!
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+          ctx.beginPath(); ctx.ellipse(lx, ly - pr * 0.82, pr * 0.36, pr * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (plObj.id === 'pluto') {
+          // Iconic Tombaugh Regio heart!
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+          ctx.beginPath(); ctx.arc(lx + pr * 0.15, ly + pr * 0.05, pr * 0.28, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Front rings for Saturn / Uranus
+        if (plObj.hasRing || plObj.id === 'uranus') {
+          const isUr = plObj.id === 'uranus';
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(isUr ? 1.42 : -0.32);
+          ctx.strokeStyle = isUr ? 'rgba(165, 243, 252, 0.65)' : 'rgba(253, 230, 138, 0.90)';
+          ctx.lineWidth = isUr ? 2.4 : 7.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.95, pr * 0.52, 0, 0, Math.PI); ctx.stroke();
+          if (!isUr) {
+            ctx.strokeStyle = 'rgba(120, 82, 34, 0.65)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.56, pr * 0.42, 0, 0, Math.PI); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Orbiting Natural Moons inside NASA Telescope Lens
+        for (let mi = 0; mi < (plObj.moons || []).length; mi++) {
+          const m = plObj.moons[mi];
+          const ma = tick * m.speed * 1.4 + mi * 1.6;
+          const mr = pr * (1.28 + mi * 0.24);
+          const mx = lx + mr * Math.cos(ma);
+          const my = ly + mr * 0.42 * Math.sin(ma);
+          ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.ellipse(lx, ly, mr, mr * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = m.color;
+          ctx.beginPath(); ctx.arc(mx, my, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '700 8.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+          ctx.fillText(m.name, mx, my - 6);
+        }
+      }
+
+      ctx.restore(); // end planet lens clip
+
+      // Crisp Telescope Rim
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.88)';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.arc(lx, ly, lensR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.arc(lx, ly, lensR + 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Clean NASA Fact Sheet Telemetry Bar right below the telescope circle!
+      const nasaLine = plObj?.nasa
+        ? `NASA: Ø ${plObj.nasa.diameter} ✦ ${plObj.nasa.dist} ✦ Orbit ${plObj.nasa.period} ✦ ${plObj.nasa.temp} ✦ ${plObj.nasa.moons} ✦ Wahana: ${plObj.nasa.probe}`
+        : isEarth
+          ? 'NASA: Ø 12.742 km ✦ 1,00 AU (149,6 jt km) ✦ Kemiringan 23,44° ✦ 1 Bulan ✦ Stasiun ISS & DSCOVR'
+          : `NASA LRO: Ø 3.474 km ✦ Jarak 384.400 km ✦ Iluminasi ${d.moon.illuminationPct}% (${d.moon.phaseLabel})`;
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const nw = Math.min(w - 28, ctx.measureText(nasaLine).width + 22);
+      const ny = Math.min(h - 32, ly + lensR + 14);
+      ctx.fillStyle = 'rgba(6, 12, 26, 0.94)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(c.sx, c.sy, 2.6, 0, Math.PI * 2);
+      ctx.roundRect(lx - nw / 2, ny - 13, nw, 22, 8);
       ctx.fill();
-
-      // Clean dark glass callout badge (topmost z-order — 100% readable above Sun & never over galaxy!)
-      ctx.fillStyle = 'rgba(6, 12, 26, 0.95)';
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 7);
-      ctx.fill();
       ctx.stroke();
-
-      ctx.fillStyle = '#fef08a';
-      ctx.textAlign = 'left';
-      ctx.fillText(labelText, boxX + 9, boxY + 14.5, boxW - 18);
+      ctx.fillStyle = '#bae6fd';
+      ctx.textAlign = 'center';
+      ctx.fillText(nasaLine, lx, ny + 1, nw - 16);
       ctx.restore();
     }
 
     // Update TOP-CENTER Editorial Cinema Bar
     if (manualFocusGalaxy) {
-      setCinemaRibbon('ZOOM GALAKSI', manualFocusGalaxy.name, manualFocusGalaxy.zoomSub || manualFocusGalaxy.fact);
+      setCinemaRibbon(manualFocusGalaxy.badge || 'ZOOM LANGIT DALAM', manualFocusGalaxy.name, manualFocusGalaxy.zoomSub || manualFocusGalaxy.fact);
     } else if (manualFocusId) {
       const pMeta = SOLAR_PLANETS.find((x) => x.id === manualFocusId);
       if (pMeta) {
-        setCinemaRibbon('ZOOM PLANET', pMeta.name, pMeta.isPluto ? getPlutoFactForYear(simYear) : pMeta.fact);
+        setCinemaRibbon('DATA NASA • ZOOM PLANET', pMeta.name, pMeta.nasa ? `${pMeta.nasa.note} (klik untuk keluar)` : pMeta.fact);
       } else if (manualFocusId === 'earth') {
-        setCinemaRibbon('ZOOM BUMI', 'Bumi & Stasiun ISS', 'Poros miring 23,4° — pemicu presesi 25.772 tahun');
+        setCinemaRibbon('DATA NASA • ZOOM BUMI', 'Bumi & Stasiun ISS', 'Poros miring 23,44° pemicu presesi 25.772 thn (klik untuk keluar)');
       } else if (manualFocusId === 'moon') {
-        setCinemaRibbon('NASA LRO', 'Bulan Nyata', `${d.moon.phaseLabel} (${d.moon.illuminationPct}%)`);
+        setCinemaRibbon('NASA LRO • ZOOM BULAN', 'Bulan Nyata', `${d.moon.phaseLabel} (${d.moon.illuminationPct}%) — tekstur Lunar Reconnaissance Orbiter (klik untuk keluar)`);
       }
     } else if (activeEvent) {
       setCinemaRibbon(activeEvent.spec.era || 'FENOMENA PEKAN INI', activeEvent.spec.title, activeEvent.spec.sub);

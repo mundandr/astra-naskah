@@ -88,27 +88,31 @@ export const CALC_METHODS = Object.freeze({
   5:  { id: 5,  label: 'Mesir / Egyptian Authority (19.5° / 17.5°)', fajrDeg: 19.5, ishaDeg: 17.5, ishaMinAfterMaghrib: 0, ihtiyat: 1, syuruqIhtiyat: -1, dhuhaDeg: 4.5 },
 });
 
-// Yearly Distinct 2D Google Flow Covers + 2K Full-Bleed Portrait Poster Backdrops (Zero Text, Zero Religious Symbols!)
+// 5 Yearly Distinct Borderless Full-Bleed 2K Google Flow Poster Designs (ZERO Borders, ZERO Text, ZERO Religious Symbols!)
 export const YEARLY_HIJRI_COVERS = Object.freeze([
   {
+    id: 'nilam-samudra',
+    shortName: '1. Nilam Samudra',
     yearMod: 0, baseYear: 1447,
-    file: './assets/covers/hijri-cover-1447.jpg',
+    file: './assets/covers/imsakiyah-bg-2.jpg',
     headerScenic: './assets/covers/hijri-cover-1447.jpg',
-    posterBg: './assets/covers/imsakiyah-bg-1449.jpg',
+    posterBg: './assets/covers/imsakiyah-bg-2.jpg',
     autoTutorLogo: './assets/brand/autotutor-logo-blue.png',
-    title: 'Senja Nilam Nusantara & Bintang',
-    accent: '#0284c7',
-    headerDark: '#0d2247',
-    headerMid: '#1a3d78',
-    headerGlassRgb: '13, 34, 71',
-    borderGold: '#c8a055',
+    title: 'Senja Nilam Samudra Mutiara',
+    accent: '#1e3a8a',
+    headerDark: '#0e224b',
+    headerMid: '#1b3e7c',
+    headerGlassRgb: '14, 34, 75',
+    borderGold: '#cca357',
     isDarkTop: true,
   },
   {
+    id: 'zamrud-fajar',
+    shortName: '2. Zamrud Fajar',
     yearMod: 1, baseYear: 1448,
-    file: './assets/covers/hijri-cover-1448.jpg',
+    file: './assets/covers/imsakiyah-bg-1.jpg',
     headerScenic: './assets/covers/hijri-cover-1448.jpg',
-    posterBg: './assets/covers/imsakiyah-bg-1448.jpg',
+    posterBg: './assets/covers/imsakiyah-bg-1.jpg',
     autoTutorLogo: './assets/brand/autotutor-logo-green.png',
     title: 'Fajar Zamrud Pegunungan Nusantara',
     accent: '#047857',
@@ -119,26 +123,30 @@ export const YEARLY_HIJRI_COVERS = Object.freeze([
     isDarkTop: false,
   },
   {
+    id: 'aurora-teal',
+    shortName: '3. Aurora Teal',
     yearMod: 2, baseYear: 1449,
-    file: './assets/covers/hijri-cover-1449.jpg',
+    file: './assets/covers/imsakiyah-bg-5.jpg',
     headerScenic: './assets/covers/hijri-cover-1449.jpg',
-    posterBg: './assets/covers/imsakiyah-bg-1449.jpg',
+    posterBg: './assets/covers/imsakiyah-bg-5.jpg',
     autoTutorLogo: './assets/brand/autotutor-logo-blue.png',
-    title: 'Senja Nilam & Cahaya Mutiara Laut',
-    accent: '#1e3a8a',
-    headerDark: '#0e224b',
-    headerMid: '#1b3e7c',
-    headerGlassRgb: '14, 34, 75',
-    borderGold: '#cca357',
+    title: 'Cahaya Langit Teal & Bintang Fajar',
+    accent: '#0f766e',
+    headerDark: '#0d363b',
+    headerMid: '#15545c',
+    headerGlassRgb: '13, 54, 59',
+    borderGold: '#c9a14e',
     isDarkTop: true,
   },
   {
+    id: 'embun-sage',
+    shortName: '4. Embun Sage',
     yearMod: 3, baseYear: 1450,
-    file: './assets/covers/hijri-cover-1450.jpg',
+    file: './assets/covers/imsakiyah-bg-3.jpg',
     headerScenic: './assets/covers/hijri-cover-1450.jpg',
-    posterBg: './assets/covers/imsakiyah-bg-1450.jpg',
+    posterBg: './assets/covers/imsakiyah-bg-3.jpg',
     autoTutorLogo: './assets/brand/autotutor-logo-green.png',
-    title: 'Botani Sage & Fajar Melati Emas',
+    title: 'Embun Sage & Daun Melati Pagi',
     accent: '#3b644e',
     headerDark: '#234536',
     headerMid: '#34604d',
@@ -146,7 +154,33 @@ export const YEARLY_HIJRI_COVERS = Object.freeze([
     borderGold: '#bd9443',
     isDarkTop: false,
   },
+  {
+    id: 'lembayung-senja',
+    shortName: '5. Lembayung Senja',
+    yearMod: 4, baseYear: 1451,
+    file: './assets/covers/imsakiyah-bg-4.jpg',
+    headerScenic: './assets/covers/hijri-cover-1447.jpg',
+    posterBg: './assets/covers/imsakiyah-bg-4.jpg',
+    autoTutorLogo: './assets/brand/autotutor-logo-green.png',
+    title: 'Lembayung Senja Bukit Emas',
+    accent: '#9a3412',
+    headerDark: '#5c2416',
+    headerMid: '#8a3922',
+    headerGlassRgb: '92, 36, 22',
+    borderGold: '#d49a45',
+    isDarkTop: false,
+  },
 ]);
+
+export const POSTER_THEME_DESIGNS = YEARLY_HIJRI_COVERS;
+
+export function resolvePosterDesign(posterDesignId = 'auto', hijriYear = 1448) {
+  if (posterDesignId && posterDesignId !== 'auto') {
+    const found = YEARLY_HIJRI_COVERS.find((c) => c.id === posterDesignId);
+    if (found) return { ...found, hijriYear: Number(hijriYear) || 1448 };
+  }
+  return resolveYearlyHijriCover(hijriYear);
+}
 
 export function formatHijriGregorianSpan(rows = []) {
   if (!Array.isArray(rows) || !rows.length) return '';
@@ -971,30 +1005,41 @@ function roundRectBox(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Crisp Minimalist 2D Vector Icons for Poster Canvas & PDF (ZERO blurry system emoji!)
-function drawVectorAstrolabeLogo(ctx, cx, cy, r = 24, ringColor = '#fde68a', starColor = '#ffffff') {
+// Official Tilted (18°) ASTRA NASKAH Compass-Star Logo (Outer Dashed Blue Ring + Inner Sky Circle + Tilted Gold Outlined Star + Blue Core — NEVER Upright '+'!)
+function drawVectorAstrolabeLogo(ctx, cx, cy, r = 24, ringColor = '#60a5fa', starColor = '#f59e0b') {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.fillStyle = 'rgba(7, 17, 36, 0.72)';
+  // Subtle dark frosted medallion disc for crisp legibility on poster header & footer
+  ctx.fillStyle = 'rgba(7, 17, 36, 0.80)';
   ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = ringColor;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
 
-  ctx.setLineDash([2.5, 2.5]);
-  ctx.strokeStyle = 'rgba(254, 243, 199, 0.65)';
-  ctx.lineWidth = 1;
+  // Outer dashed royal-blue ring
+  ctx.setLineDash([Math.max(2, r * 0.14), Math.max(2, r * 0.14)]);
+  ctx.strokeStyle = ringColor;
+  ctx.lineWidth = Math.max(1.2, r * 0.085);
   ctx.beginPath();
-  ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2);
+  ctx.arc(0, 0, r * 0.89, 0, Math.PI * 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 4-point crisp astrolabe star
-  ctx.fillStyle = starColor;
+  // Inner solid sky-cyan circle
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = Math.max(1.05, r * 0.072);
   ctx.beginPath();
-  const outer = r * 0.66;
+  ctx.arc(0, 0, r * 0.59, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Official Tilted 18° Outlined Gold 4-Point Compass Star (NOT upright '+'!)
+  ctx.save();
+  ctx.rotate((18 * Math.PI) / 180);
+  ctx.strokeStyle = starColor;
+  ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+  ctx.lineWidth = Math.max(1.3, r * 0.092);
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const outer = r * 0.86;
   const inner = r * 0.21;
   for (let i = 0; i < 8; i++) {
     const rad = (i * Math.PI) / 4 - Math.PI / 2;
@@ -1006,9 +1051,13 @@ function drawVectorAstrolabeLogo(ctx, cx, cy, r = 24, ringColor = '#fde68a', sta
   }
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#38bdf8';
+  ctx.stroke();
+  ctx.restore();
+
+  // Solid cyan-blue core center dot
+  ctx.fillStyle = '#0ea5e9';
   ctx.beginPath();
-  ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+  ctx.arc(0, 0, Math.max(2, r * 0.16), 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -1054,7 +1103,7 @@ function drawVectorScalesIcon(ctx, x, y, size = 13, color = '#b8872d') {
   ctx.restore();
 }
 
-const ASTROLABE_INLINE_SVG = `<svg viewBox="0 0 44 44" width="38" height="38" xmlns="http://www.w3.org/2000/svg"><circle cx="22" cy="22" r="20" fill="rgba(7,17,36,0.75)" stroke="#fde68a" stroke-width="1.6"/><circle cx="22" cy="22" r="15" fill="none" stroke="rgba(254,243,199,0.6)" stroke-width="1" stroke-dasharray="2.5 2.5"/><polygon points="22,7 25.2,18.8 37,22 25.2,25.2 22,37 18.8,25.2 7,22 18.8,18.8" fill="#ffffff"/><circle cx="22" cy="22" r="3" fill="#38bdf8"/></svg>`;
+const ASTROLABE_INLINE_SVG = `<svg viewBox="0 0 48 48" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="23" fill="rgba(7,17,36,0.82)"/><circle cx="24" cy="24" r="20.2" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="3.2 3.2"/><circle cx="24" cy="24" r="13.6" fill="none" stroke="#38bdf8" stroke-width="1.55"/><polygon points="24,4 27.2,20.8 44,24 27.2,27.2 24,44 20.8,27.2 4,24 20.8,20.8" fill="rgba(253,224,71,0.14)" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" transform="rotate(18 24 24)"/><circle cx="24" cy="24" r="3.2" fill="#0ea5e9"/></svg>`;
 const PIN_INLINE_SVG = `<svg viewBox="0 0 18 18" width="12" height="12" style="vertical-align:-2px;margin-right:3px" xmlns="http://www.w3.org/2000/svg"><path d="M9 1.5a5 5 0 0 0-5 5c0 3.7 5 9.8 5 9.8s5-6.1 5-9.8a5 5 0 0 0-5-5Z" fill="none" stroke="#fde68a" stroke-width="1.7"/><circle cx="9" cy="6.5" r="1.8" fill="#fde68a"/></svg>`;
 const SCALES_INLINE_SVG = `<svg viewBox="0 0 18 18" width="13" height="13" style="flex-shrink:0;margin-top:1px" xmlns="http://www.w3.org/2000/svg"><path d="M9 2v13M5 15h8M3 5.5h12M3 5.5l-1.5 4h3L3 5.5Zm12 0l-1.5 4h3L15 5.5Z" fill="none" stroke="#b8872d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -1072,9 +1121,9 @@ export function getStabiloLegendText(hijriMonth = 9) {
   return `Keterangan Stabilo Kuning: ★ Bidh = Puasa Sunnah Ayyamul Bidh (tgl 13–15 Hijriah, hari purnama).${extra}`;
 }
 
-export function triggerImsakiyahPdfPrint(schedule, offsets = [], { offsetScopeTitle = 'WILAYAH SEKITAR', frameStyleId = 'lentera-ramadan' } = {}) {
+export function triggerImsakiyahPdfPrint(schedule, offsets = [], { offsetScopeTitle = 'WILAYAH SEKITAR', frameStyleId = 'lentera-ramadan', posterDesignId = 'auto' } = {}) {
   if (!schedule?.rows?.length) return;
-  const cov = schedule.cover || resolveYearlyHijriCover(schedule.hijriYear);
+  const cov = resolvePosterDesign(posterDesignId, schedule.hijriYear);
   const frameStyle = RAMADAN_FRAME_STYLES.find((f) => f.id === frameStyleId) || RAMADAN_FRAME_STYLES[0];
   const posterBgUrl = new URL(cov.posterBg || cov.file, window.location.href).href;
   const headerScenicUrl = new URL(cov.headerScenic || cov.file, window.location.href).href;
@@ -1344,9 +1393,9 @@ export function triggerImsakiyahPdfPrint(schedule, offsets = [], { offsetScopeTi
  * - Crisp vector pin & scales icons (ZERO blurry emoji!), fixed-column aligned dates, hanging-indent Kaidah note!
  * - Nearby peer village (Desa/Gampong in same Kecamatan) / Kecamatan / Kab offsets!
  */
-export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScopeTitle = 'WILAYAH SEKITAR', frameStyleId = 'lentera-ramadan' } = {}) {
+export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScopeTitle = 'WILAYAH SEKITAR', frameStyleId = 'lentera-ramadan', posterDesignId = 'auto' } = {}) {
   if (!schedule?.rows?.length) return;
-  const cov = schedule.cover || resolveYearlyHijriCover(schedule.hijriYear);
+  const cov = resolvePosterDesign(posterDesignId, schedule.hijriYear);
   const frameStyle = RAMADAN_FRAME_STYLES.find((f) => f.id === frameStyleId) || RAMADAN_FRAME_STYLES[0];
   const hdrDark = cov.headerDark || '#0d3d2e';
   const hdrMid = cov.headerMid || '#185c46';
@@ -1472,10 +1521,10 @@ export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScope
   ctx.stroke();
   ctx.restore();
 
-  // Left Medallion: Crisp Vector ASTRA NASKAH Astrolabe Logo
+  // Left Medallion: Official Tilted 18° ASTRA NASKAH Compass-Star Logo
   const leftLogoX = PAD_X + 62;
   const logoCenterY = heroY + heroH / 2 - 8;
-  drawVectorAstrolabeLogo(ctx, leftLogoX, logoCenterY, 31, '#fde68a', '#ffffff');
+  drawVectorAstrolabeLogo(ctx, leftLogoX, logoCenterY, 31, '#60a5fa', '#fbbf24');
   ctx.fillStyle = '#fde68a';
   ctx.font = '800 10.5px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
@@ -1770,8 +1819,8 @@ export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScope
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  // Left: Astra Naskah mini astrolabe + URL
-  drawVectorAstrolabeLogo(ctx, tableX + 26, footY + footH / 2, 13, '#fde68a', '#ffffff');
+  // Left: Official Tilted 18° Astra Naskah mini logo + URL
+  drawVectorAstrolabeLogo(ctx, tableX + 26, footY + footH / 2, 14, '#60a5fa', '#fbbf24');
   ctx.textAlign = 'left';
   ctx.fillStyle = '#fde68a';
   ctx.font = '800 13px "JetBrains Mono", monospace';

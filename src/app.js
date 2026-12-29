@@ -2532,19 +2532,24 @@ function renderTwoSidedCollectibleCard(b) {
     accent: ct.accent,
   });
 
-  // Rich Left-Column Companion Cards below the Front Diagram (eliminates dead blank space under Radar/Chart!)
+  // Rich Left-Column Direct Key Facts From the 4 Isolated Kitabs (Zero preachy summary — pure verbatim essentials!)
   const tmNagaL = b.kitabB?.nagaJekian?.data;
-  const tmLauhL = b.kitabB?.lauh?.data;
+  const tmDayL = b.kitabB?.dailyOmens?.data;
   const tmPersL = b.kitabB?.personalProfile?.data;
-  const peakRowL = [...bp.palSrigati96].sort((x, y) => y.numericScore - x.numericScore)[0];
-  const lowRowL = [...bp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
+  const b12DetL = b12.details || {};
   const cleanLuckyDayL = cleanPlainCardCopy(b12Sec.luckyDay).split('.')[0].trim();
   const cleanBadDayL = cleanPlainCardCopy(b12Sec.badDay).split('.')[0].trim();
   const cleanWijiShort = bp.wiji92.wiji.split('(')[0].trim();
-  const cleanWijiDesc = (bp.wiji92.wiji.match(/\(([^)]+)\)/)?.[1] || 'ikhtiar serasi').trim();
-  const lauhGoodNote = tmLauhL?.isHayat ? 'Lauh al-Hayat (terbuka & hidup)' : 'butuh ketekunan ekstra';
-  const rakamWarnNote = bp.pancasuda104?.div7?.name ? `${bp.pancasuda104.div7.name} (${plainMeaningAfterDash(bp.pancasuda104.div7.text).split('.')[0]})` : '';
-  const badHealthNote = tmPersL?.celakaText ? `jaga area ${tmPersL.celakaText}` : `fase hemat usia ${lowRowL.ageStart}–${lowRowL.ageEnd} thn`;
+  const b12PantangShort = (b12DetL.enemy || b12DetL.clothing || `Hari waspada ${cleanBadDayL}`).split('.')[0].trim();
+  const tmNoteShort = tmPersL?.celakaText
+    ? `Titik rawan Mod 9: ${tmPersL.celakaText}${tmDayL?.jafarDay ? ` ✦ Tgl lahir: ${tmDayL.jafarDay.split('.')[0].trim()}` : ''}.`
+    : (tmDayL?.jafarDay || 'Lihat rincian Tajul Muluk di sisi belakang.');
+  const baNabiShort = bp.nabi116?.desc
+    ? `${bp.nabi116.nabi}: ${bp.nabi116.desc.split('.').slice(0, 2).join('.').trim()}.`
+    : `Wuku ${bp.wuku118.name} ✦ ${bp.pancasuda104?.div7?.name || '-'}.`;
+  const mzShortFact = b.manazil?.data
+    ? `#${b.manazil.data.sidereal.num} ${b.manazil.data.sidereal.name} — ${b.manazil.data.ratingLabelId} (${b.manazil.data.sidereal.weatherId}, Nau’ ${b.manazil.data.sidereal.nauDaysMost} hr).`
+    : '';
   const leftCompanionHtml = b.intent === 'profil'
     ? `<div class="card-left-companions">
         <div class="card-visual-mini cvm-teal">
@@ -2561,15 +2566,23 @@ function renderTwoSidedCollectibleCard(b) {
           <div class="lmc-note">${gl(`Hari ${cleanLuckyDayL} ✦ ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
         </div>
         <div class="left-summary-card">
-          <div class="lmc-k">✦ KESIMPULAN CEPAT: UNTUNG &amp; WASPADA</div>
-          <div class="lsc-row lsc-good">
-            <strong>✦ Peluang &amp; Keuntungan Utama</strong>
-            ${gl(`Cocok menggarap langkah besar pada hari ${cleanLuckyDayL} melalui jalur ${cleanWijiShort} (${cleanWijiDesc}). Puncak lapang rezeki terbaca di usia ${peakRowL.ageStart}–${peakRowL.ageEnd} thn (${peakRowL.score}/9) dengan dukungan ${lauhGoodNote}.`)}
+          <div class="lmc-k">✦ CATATAN PENTING DARI 4 KITAB</div>
+          <div class="lsc-row lsc-fact is-b12">
+            <strong>Kitab A (Bintang 12 ✦ Pantangan &amp; Musuh)</strong>
+            ${gl(`${b12PantangShort}. Hari waspada: ${cleanBadDayL}.`)}
           </div>
-          <div class="lsc-row lsc-warn">
-            <strong>⚠ Risiko &amp; Hal Perlu Dijaga</strong>
-            ${gl(`Tahan keputusan nekat pada hari ${cleanBadDayL}; waspadai ujian ${rakamWarnNote || `Wuku ${bp.wuku118.name}`}, ${badHealthNote}, serta hindari tergesa saat menaruh kepercayaan pada orang baru.`)}
+          <div class="lsc-row lsc-fact is-tm">
+            <strong>Kitab B (Tajul Muluk ✦ Hlm. 17 &amp; 122)</strong>
+            ${gl(tmNoteShort)}
           </div>
+          <div class="lsc-row lsc-fact is-ba">
+            <strong>Kitab C (Betaljemur ✦ No. 116 &amp; Wuku)</strong>
+            ${gl(`${baNabiShort} Wuku ${bp.wuku118.name}.`)}
+          </div>
+          ${mzShortFact ? `<div class="lsc-row lsc-fact is-mz">
+            <strong>Kitab D (Manāzil Al-Bīrūnī ✦ Hlm. 351)</strong>
+            ${gl(mzShortFact)}
+          </div>` : ''}
         </div>
       </div>`
     : b.intent === 'jodoh'

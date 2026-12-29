@@ -15,6 +15,8 @@ import {
   FOUR_MAZHABS,
   CALC_METHODS,
   RAMADAN_FRAME_STYLES,
+  POSTER_THEME_DESIGNS,
+  resolvePosterDesign,
   resolveYearlyHijriCover,
   getStabiloLegendText,
   formatHijriGregorianSpan,
@@ -50,6 +52,7 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
     mazhabId: 'syafii',
     methodId: 20,
     frameStyleId: 'lentera-ramadan',
+    posterDesignId: 'auto',
     cityOverride: null,
     schedule: null,
     loadingSchedule: false,
@@ -290,18 +293,30 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
           .join('')
       : `<tr><td colspan="10" class="muted" style="padding:18px;text-align:center">${local.loadingSchedule ? 'Menghitung & menyinkronkan jadwal online Aladhan...' : 'Memuat jadwal...'}</td></tr>`;
 
+    const activeCover = resolvePosterDesign(local.posterDesignId, local.hijriYear);
     return `
       <div class="hcal-imsak-toolbar">
         <div class="hcal-imsak-pickers">
-          <button type="button" class="btn ${isRamadan ? 'btn-primary' : 'btn-outline-sky'}" id="btn-pick-ramadan" style="padding:6px 12px;font-size:0.75rem">🌙 Ramadan ${local.hijriYear} H (30 Hari)</button>
-          <select id="hcal-imsak-month-sel" style="padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-strong);color:var(--text);font-size:0.76rem">
-            ${HIJRI_MONTHS_12.map((m) => `<option value="${m.num}" ${m.num === local.hijriMonth ? 'selected' : ''}>${m.num}. ${esc(m.name)} ${local.hijriYear} H</option>`).join('')}
-          </select>
+          <button type="button" class="btn ${isRamadan ? 'btn-primary' : 'btn-outline-sky'}" id="btn-pick-ramadan" style="padding:6px 12px;font-size:0.75rem">🌙 Ramadan ${local.hijriYear} H${isRamadan && sch?.rows?.length ? ` (${sch.rows.length} Hari)` : ''}</button>
+          <div class="hcal-month-spotlight" title="Pastikan bulan Hijriah sudah sesuai sebelum cetak PDF atau unduh PNG!">
+            <span class="hcal-month-attn-badge">✦ Pilih Bulan</span>
+            <select id="hcal-imsak-month-sel" class="hcal-month-select-anim" aria-label="Pilih Bulan Hijriah Sebelum Cetak">
+              ${HIJRI_MONTHS_12.map((m) => `<option value="${m.num}" ${m.num === local.hijriMonth ? 'selected' : ''}>${m.num}. ${esc(m.name)} ${local.hijriYear} H</option>`).join('')}
+            </select>
+          </div>
         </div>
         <div class="hcal-export-btns">
           <button id="btn-hcal-print-pdf" type="button" class="btn btn-primary" ${!sch ? 'disabled' : ''} style="padding:7px 14px;font-size:0.76rem">🖨 Cetak / Simpan PDF (A4)</button>
           <button id="btn-hcal-export-png" type="button" class="btn btn-outline-sky" ${!sch || local.exportingPng ? 'disabled' : ''} style="padding:7px 14px;font-size:0.76rem">${local.exportingPng ? 'Menyusun Poster...' : '🖼 Unduh Poster PNG'}</button>
         </div>
+      </div>
+
+      <div class="hcal-frame-row" role="radiogroup" aria-label="Pilih 5 Desain Latar Poster Tahun Ini">
+        <span class="hcal-frame-lbl">✦ 5 Latar Poster:</span>
+        <button type="button" class="hcal-frame-pill ${local.posterDesignId === 'auto' ? 'active' : ''}" data-hcal-poster="auto" title="Mengikuti edisi tahun Hijriah otomatis">Otomatis (${local.hijriYear} H)</button>
+        ${POSTER_THEME_DESIGNS.map(
+          (pd) => `<button type="button" class="hcal-frame-pill ${local.posterDesignId === pd.id ? 'active' : ''}" data-hcal-poster="${esc(pd.id)}" title="${esc(pd.title)} (Tanpa Bingkai Ganda)">${esc(pd.shortName)}</button>`
+        ).join('')}
       </div>
 
       <div class="hcal-frame-row" role="radiogroup" aria-label="Pilih Bingkai Poster Ramadan & Imsakiyah">
@@ -368,7 +383,7 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
       }
 
       <div class="muted" style="font-size:0.72rem;line-height:1.5;text-align:justify">
-        <strong>Catatan Resmi:</strong> Jadwal ${esc(monthMeta.name)} ${local.hijriYear} H memakai sampul edisi tahunan <strong>${esc(resolveYearlyHijriCover(local.hijriYear).title)}</strong>. Penetapan resmi 1 Ramadan, 1 Syawal &amp; 1 Dzulhijjah di Indonesia tetap mengikuti Sidang Isbat Kemenag RI (kriteria Neo-MABIMS tinggi hilal ≥ 3° &amp; elongasi ≥ 6,4°).
+        <strong>Catatan Resmi:</strong> Jadwal ${esc(monthMeta.name)} ${local.hijriYear} H memakai desain latar tanpa bingkai ganda <strong>${esc(activeCover.title)}</strong>. Penetapan resmi 1 Ramadan, 1 Syawal &amp; 1 Dzulhijjah di Indonesia tetap mengikuti Sidang Isbat Kemenag RI (kriteria Neo-MABIMS tinggi hilal ≥ 3° &amp; elongasi ≥ 6,4°).
       </div>
     `;
   }
@@ -377,7 +392,7 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
     if (!bodyEl) return;
     const city = getCity();
     const yearData = buildHijriYear12Months(local.hijriYear);
-    const cover = yearData.cover;
+    const cover = resolvePosterDesign(local.posterDesignId, local.hijriYear);
     const gregYrSpan = formatHijriYearGregSpan(yearData);
 
     bodyEl.innerHTML = `
@@ -479,6 +494,13 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
       ensureScheduleLoaded(Number(e.target.value) || 9);
     });
 
+    bodyEl.querySelectorAll('[data-hcal-poster]').forEach((btn) => {
+      btn.onclick = () => {
+        local.posterDesignId = btn.dataset.hcalPoster || 'auto';
+        render();
+      };
+    });
+
     bodyEl.querySelectorAll('[data-hcal-frame]').forEach((btn) => {
       btn.onclick = () => {
         local.frameStyleId = btn.dataset.hcalFrame || 'lentera-ramadan';
@@ -498,7 +520,7 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
         methodId: local.methodId,
         maxCities: 10,
       });
-      triggerImsakiyahPdfPrint(local.schedule, offsets, { offsetScopeTitle: peerInfo.scopeTitle, frameStyleId: local.frameStyleId });
+      triggerImsakiyahPdfPrint(local.schedule, offsets, { offsetScopeTitle: peerInfo.scopeTitle, frameStyleId: local.frameStyleId, posterDesignId: local.posterDesignId });
     });
 
     bodyEl.querySelector('#btn-hcal-export-png')?.addEventListener('click', async () => {
@@ -515,7 +537,7 @@ export function createHijriCalendarController(bodyEl, { getActiveCity, onCityCha
         methodId: local.methodId,
         maxCities: 10,
       });
-      await exportImsakiyahAsPng(local.schedule, offsets, { offsetScopeTitle: peerInfo.scopeTitle, frameStyleId: local.frameStyleId });
+      await exportImsakiyahAsPng(local.schedule, offsets, { offsetScopeTitle: peerInfo.scopeTitle, frameStyleId: local.frameStyleId, posterDesignId: local.posterDesignId });
       local.exportingPng = false;
       render();
     });
