@@ -54,11 +54,13 @@ import {
   computeLocalSolarDay,
   computeNakshatra,
   computeSolunarAspect,
+  detectEclipseForDate,
   INDONESIA_CITIES,
   IAU_13_BOUNDARIES_TROPICAL_J2000,
   BINTANG_13_AUTHORITATIVE_SOURCES,
 } from '../src/plugins/astronomy-real-sky/index.js';
 import { TOTAL_ANTI_SYIRIK_QUOTES, drawRandomAntiSyirikQuote } from '../src/core/anti-syirik-vault.js';
+import { resolveCardTheme } from '../src/core/card-themes.js';
 import { buildVariantCardSpecs, resolveCanonicalRootKey } from '../src/core/variant-cards.js';
 import { mergeReviewsWithProgressiveReplacement, STARTER_REVIEWS } from '../src/core/reviews-engine.js';
 import { getLang, setLang, t } from '../src/core/i18n.js';
@@ -1193,6 +1195,31 @@ export function runAllGoldenTests() {
       throw new Error('Peristiwa Supernova SN 1572/1604 atau Tumbukan Theia belum terdaftar');
     }
     return `5 Desain Borderless OK (${POSTER_THEME_DESIGNS.map((p) => p.id).join(', ')}) ✦ SN 1572/1604 + Theia Impact OK`;
+  });
+
+  test('Gerhana Riil & Variasi Latar Kartu', 'Deteksi Astronomis Gerhana Bulan (3 Mar 2026, 7 Sep 2025) & Matahari (12 Agt 2026), 0 False-Positive (24 Agt 1998) + Variasi Latar Depan/Belakang Kartu', () => {
+    const lun2026 = detectEclipseForDate('2026-03-03', 7);
+    if (!lun2026 || lun2026.kind !== 'lunar' || lun2026.severity !== 'total') {
+      throw new Error(`Gerhana Bulan Total 2026-03-03 tidak terdeteksi tepat: ${JSON.stringify(lun2026)}`);
+    }
+    const lun2025 = detectEclipseForDate('2025-09-07', 7);
+    if (!lun2025 || lun2025.kind !== 'lunar') {
+      throw new Error(`Gerhana Bulan 2025-09-07 tidak terdeteksi: ${JSON.stringify(lun2025)}`);
+    }
+    const sol2026 = detectEclipseForDate('2026-08-12', 7);
+    if (!sol2026 || sol2026.kind !== 'solar') {
+      throw new Error(`Gerhana Matahari 2026-08-12 tidak terdeteksi: ${JSON.stringify(sol2026)}`);
+    }
+    const normalDay = detectEclipseForDate('1998-08-24', 7);
+    if (normalDay !== null) {
+      throw new Error(`False positive gerhana pada 1998-08-24: ${JSON.stringify(normalDay)}`);
+    }
+    const tProfil = resolveCardTheme(8, 'L', 3, { intent: 'profil', seed: 'AN-P-0EBD6B' });
+    const tJodoh = resolveCardTheme(8, 'L', 4, { intent: 'jodoh', seed: 'AN-J-99A1B2' });
+    if (tProfil.bgFile === tJodoh.bgFile || tProfil.backBgFile === tJodoh.backBgFile) {
+      throw new Error('Latar depan/belakang kartu masih statis sama antar topik!');
+    }
+    return `3 Mar 2026=${lun2026.shortLabel} (|β|=${lun2026.betaDeg}°) ✦ 12 Agt 2026=${sol2026.shortLabel} ✦ Latar Kartu Variatif & Deterministik OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

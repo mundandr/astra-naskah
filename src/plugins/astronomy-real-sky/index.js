@@ -252,16 +252,124 @@ export function computeLunarPosition(jd) {
     0.185116 * Math.sin(M) -
     0.114332 * Math.sin(2 * F);
 
+  const latDeg =
+    5.128122 * Math.sin(F) +
+    0.280602 * Math.sin(Mp + F) +
+    0.277693 * Math.sin(Mp - F) +
+    0.173237 * Math.sin(2 * D - F) +
+    0.055413 * Math.sin(2 * D - Mp + F) +
+    0.046271 * Math.sin(2 * D - Mp - F) +
+    0.032573 * Math.sin(2 * D + F);
+
   const phaseAngle = norm360(lon - computeSolarPosition(jd).tropicalLon);
   const illumination = (1 - Math.cos(phaseAngle * DEG2RAD)) / 2;
   const isWaxing = phaseAngle < 180;
   return {
     tropicalLon: norm360(lon),
+    latitudeDeg: Number(latDeg.toFixed(3)),
     phaseAngle,
     illuminationPct: Math.round(illumination * 100),
     isWaxing,
     phaseLabel: isWaxing ? 'Bulan Naik / Waxing (Cahaya Menguat)' : 'Bulan Turun / Waning (Cahaya Melemah)',
   };
+}
+
+/**
+ * Exact Astronomical Lunar & Solar Eclipse Detector (Jean Meeus Ch. 47 & Ch. 54 syzygy + lunar node latitude |β|).
+ * Scans the local 24h window around `isoDate` to pinpoint exact New/Full Moon syzygy and classify real eclipses!
+ */
+export function detectEclipseForDate(isoDate, tz = 7) {
+  const jdNoon = toJulianDate(isoDate, '12:00', tz);
+  const signedElong = (jd, targetDeg) => {
+    const sunLon = computeSolarPosition(jd).tropicalLon;
+    const moonLon = computeLunarPosition(jd).tropicalLon;
+    let diff = norm360(moonLon - sunLon - targetDeg);
+    if (diff > 180) diff -= 360;
+    return diff;
+  };
+
+  for (const kind of ['lunar', 'solar']) {
+    const targetDeg = kind === 'lunar' ? 180 : 0;
+    // Sample 13 points across ±0.65 days (~31 hours centered on local noon) to find zero crossing
+    const steps = 12;
+    const span = 1.3;
+    const startJd = jdNoon - span / 2;
+    let prevJd = startJd;
+    let prevDiff = signedElong(prevJd, targetDeg);
+    let syzygyJd = null;
+
+    for (let i = 1; i <= steps; i++) {
+      const curJd = startJd + (i * span) / steps;
+      const curDiff = signedElong(curJd, targetDeg);
+      if (Math.abs(curDiff - prevDiff) < 60 && ((prevDiff <= 0 && curDiff >= 0) || (prevDiff >= 0 && curDiff <= 0))) {
+        // Refine root with 3 secant steps (< 1 minute precision)
+        let a = prevJd, b = curJd, fa = prevDiff, fb = curDiff;
+        for (let k = 0; k < 3; k++) {
+          const frac = Math.abs(fb - fa) > 1e-6 ? -fa / (fb - fa) : 0.5;
+          const mid = a + Math.max(0, Math.min(1, frac)) * (b - a);
+          const fm = signedElong(mid, targetDeg);
+          if ((fa <= 0 && fm >= 0) || (fa >= 0 && fm <= 0)) { b = mid; fb = fm; }
+          else { a = mid; fa = fm; }
+        }
+        syzygyJd = (a + b) / 2;
+        break;
+      }
+      prevJd = curJd;
+      prevDiff = curDiff;
+    }
+
+    if (syzygyJd !== null && Math.abs(syzygyJd - jdNoon) <= 0.62) {
+      const moonAtSyz = computeLunarPosition(syzygyJd);
+      const absBeta = Math.abs(moonAtSyz.latitudeDeg);
+
+      if (kind === 'lunar' && absBeta <= 1.56) {
+        const severity = absBeta <= 0.48 ? 'total' : absBeta <= 1.00 ? 'partial' : 'penumbral';
+        const labelId =
+          severity === 'total'
+            ? 'Gerhana Bulan Total (Blood Moon / Khusūf Kullī)'
+            : severity === 'partial'
+              ? 'Gerhana Bulan Sebagian (Khusūf Juz’ī)'
+              : 'Gerhana Bulan Penumbra';
+        const shortLabel =
+          severity === 'total'
+            ? '🩸 Gerhana Bulan Total'
+            : severity === 'partial'
+              ? '🌗 Gerhana Bulan Sebagian'
+              : '🌕 Gerhana Penumbra';
+        return {
+          kind: 'lunar',
+          severity,
+          labelId,
+          shortLabel,
+          betaDeg: Number(absBeta.toFixed(2)),
+          syzygyJd,
+          detailId: `Purnama berpapasan dekat simpul orbit Bulan (lintang ekliptika |β| = ${absBeta.toFixed(2)}° ≤ 1,56°), sehingga Bulan memasuki bayangan Bumi.`,
+        };
+      }
+
+      if (kind === 'solar' && absBeta <= 1.55) {
+        const severity = absBeta <= 0.99 ? 'central' : 'partial';
+        const labelId =
+          severity === 'central'
+            ? 'Gerhana Matahari Total / Cincin (Kusūf)'
+            : 'Gerhana Matahari Sebagian';
+        const shortLabel =
+          severity === 'central'
+            ? '🌑 Gerhana Matahari'
+            : '🌒 Gerhana Matahari Sebagian';
+        return {
+          kind: 'solar',
+          severity,
+          labelId,
+          shortLabel,
+          betaDeg: Number(absBeta.toFixed(2)),
+          syzygyJd,
+          detailId: `Bulan Baru sejajar dengan simpul orbit (|β| = ${absBeta.toFixed(2)}° ≤ 1,55°), bayangan Bulan menyapu permukaan Bumi (korona Matahari tampak di jalur totalitas).`,
+        };
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -505,6 +613,7 @@ export function runAstronomyOverlay({ isoDate, timeStr = '12:00', city = INDONES
   const moonIau13 = longitudeToIau13(moon.tropicalLon, jd);
 
   const solunarAspect = computeSolunarAspect(sun.tropicalLon, moon.tropicalLon);
+  const eclipse = detectEclipseForDate(isoDate, tz);
 
   const localSolar = computeLocalSolarDay(isoDate, lat, lon, tz);
   const solarMangsa = getSolarPranataMangsa(isoDate);
@@ -561,7 +670,9 @@ export function runAstronomyOverlay({ isoDate, timeStr = '12:00', city = INDONES
         illuminationPct: moon.illuminationPct,
         isWaxing: moon.isWaxing,
         phaseLabel: moon.phaseLabel,
+        latitudeDeg: moon.latitudeDeg,
       },
+      eclipse,
       solunarAspect,
       localSolar,
       solarMangsa,

@@ -180,24 +180,82 @@ export function evaluateBundleSpectrum(b) {
   };
 }
 
+// Rich 20-Artwork 2D Google Flow & Celestial Gallery for Dynamic Yet Deterministic Front + Back Card Variation!
+const CARD_BACKDROP_GALLERY = Object.freeze([
+  './assets/themes/month-01-januari.jpg',
+  './assets/themes/month-02-februari.jpg',
+  './assets/themes/month-03-maret.jpg',
+  './assets/themes/month-04-april.jpg',
+  './assets/themes/month-05-mei.jpg',
+  './assets/themes/month-06-juni.jpg',
+  './assets/themes/month-07-juli.jpg',
+  './assets/themes/month-08-agustus.jpg',
+  './assets/themes/month-09-september.jpg',
+  './assets/themes/month-10-oktober.jpg',
+  './assets/themes/month-11-november.jpg',
+  './assets/themes/month-12-desember.jpg',
+  './assets/themes/default-cosmic-astrolabe.jpg',
+  './assets/themes/event-ophiuchus.jpg',
+  './assets/themes/event-new-year-horizon.jpg',
+  './assets/covers/hijri-cover-1447.jpg',
+  './assets/covers/hijri-cover-1448.jpg',
+  './assets/covers/hijri-cover-1449.jpg',
+  './assets/covers/hijri-cover-1450.jpg',
+  './assets/art/art-topic-profil.jpg',
+  './assets/art/art-topic-jodoh.jpg',
+  './assets/art/art-topic-rezeki.jpg',
+  './assets/art/art-topic-haribaik.jpg',
+  './assets/art/art-topic-langitnyata.jpg',
+  './assets/art/art-topic-tanyacepat.jpg',
+]);
+
+const CARD_SURFACE_PATTERNS = Object.freeze(['diamond', 'dots', 'meridian', 'chevron', 'waves', 'hex']);
+
+function quickSeedInt(str) {
+  let h = 2166136261;
+  const s = String(str || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 /**
  * Resolve combined Card Visual Theme:
  * - Spectrum Color Aura (Level 5 Biru .. Level 1 Merah)
- * - Monthly Google Flow Art Cover (1..12)
- * - Subtle Gender Corner Frame Style (NO clunky "Edisi Tegas" pill!)
+ * - Dynamic Yet 100% Deterministic Front & Back 2D Artworks varying by (Month + Topic + Serial/Person + Gender)!
+ * - 6 Distinct Subtle Geometric Surface Micro-Patterns (never identical diamond grid on every card!)
  */
-export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4) {
+export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4, { intent = 'profil', seed = '' } = {}) {
   const m = Math.min(12, Math.max(1, Number(monthNum) || 12));
   const mo = MONTHLY_ART_EDITIONS[m] || MONTHLY_ART_EDITIONS[12];
   const sp = FORTUNE_SPECTRUM[spectrumLevel] || FORTUNE_SPECTRUM[4];
   const isFemale = String(gender || 'L').toUpperCase() === 'P';
 
+  const intentOffsets = {
+    profil: 0,
+    jodoh: 3,
+    rezeki: 6,
+    'hari-baik': 9,
+    'manazil-bulan': 13,
+    'langit-nyata': 14,
+    'tanya-cepat': 17,
+    'nama-anak': 15,
+  };
+  const h = quickSeedInt(`${seed}|${intent}|${m}|${isFemale ? 'P' : 'L'}|${spectrumLevel}`);
+  const frontIdx = ((m - 1) + (intentOffsets[intent] || 0) + (seed ? (h % 5) : 0)) % CARD_BACKDROP_GALLERY.length;
+  let backIdx = (frontIdx + 7 + (h % 11)) % CARD_BACKDROP_GALLERY.length;
+  if (backIdx === frontIdx) backIdx = (backIdx + 1) % CARD_BACKDROP_GALLERY.length;
+  const patternId = CARD_SURFACE_PATTERNS[(h + (intentOffsets[intent] || 0)) % CARD_SURFACE_PATTERNS.length];
+
   return {
     month: mo.month,
     monthName: mo.monthName,
     edition: mo.edition,
-    bgFile: mo.bgFile,
-    backBgFile: './assets/art/art-card-back-ornate.jpg',
+    bgFile: CARD_BACKDROP_GALLERY[frontIdx] || mo.bgFile,
+    backBgFile: CARD_BACKDROP_GALLERY[backIdx] || './assets/art/art-card-back-ornate.jpg',
+    patternId,
     genderCode: isFemale ? 'P' : 'L',
     genderDisplay: isFemale ? 'Perempuan' : 'Laki-laki',
     ornamentStyle: isFemale ? 'filigree' : 'geometric',

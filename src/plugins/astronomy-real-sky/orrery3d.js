@@ -480,6 +480,8 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           <button type="button" class="orrery-chip" data-year="2006">2006 M (Pluto IAU)</button>
           <button type="button" class="orrery-chip" data-year="${baseYear}">Tahun Pilihan (${baseYear})</button>
           <button type="button" class="orrery-chip" data-year="13000">13.000 M</button>
+          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-03-03" title="Simulasi Gerhana Bulan Total nyata (Blood Moon, 3 Maret 2026)">🩸 Gerhana Bulan (3 Mar 2026)</button>
+          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-08-12" title="Simulasi Gerhana Matahari Total nyata (12 Agustus 2026)">🌑 Gerhana Matahari (12 Agt 2026)</button>
         </div>
       </div>
     </div>
@@ -540,7 +542,15 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       elIauVal.textContent = realConst.name;
       elIauVal.style.color = realConst.isOphiuchus ? '#d8b4fe' : '#38bdf8';
     }
-    if (elMoonVal) elMoonVal.textContent = `${d.moon.phaseLabel.split(' ')[0]} ${d.moon.phaseLabel.split(' ')[1] || ''} (${d.moon.illuminationPct}%)`;
+    if (elMoonVal) {
+      if (d.eclipse) {
+        elMoonVal.textContent = d.eclipse.shortLabel;
+        elMoonVal.style.color = d.eclipse.kind === 'lunar' ? '#fca5a5' : '#fde047';
+      } else {
+        elMoonVal.textContent = `${d.moon.phaseLabel.split(' ')[0]} ${d.moon.phaseLabel.split(' ')[1] || ''} (${d.moon.illuminationPct}%)`;
+        elMoonVal.style.color = '';
+      }
+    }
   }
 
   let dragging = false;
@@ -652,6 +662,18 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     btn.addEventListener('click', () => {
       demoAnimating = false;
       btnDemo.textContent = '▶ Demo Presesi';
+      if (btn.dataset.eclipseDate) {
+        activeIso = btn.dataset.eclipseDate;
+        activeYear = Number(activeIso.slice(0, 4)) || 2026;
+        simYear = activeYear;
+        slider.value = String(simYear);
+        astro = runAstronomyOverlay({ isoDate: activeIso, timeStr: '12:00', city });
+        manualFocusGalaxy = null;
+        manualFocusId = astro.data.eclipse?.kind === 'lunar' ? 'moon' : null;
+        btnReset?.classList.toggle('hidden', !manualFocusId);
+        updateHud();
+        return;
+      }
       simYear = Number(btn.dataset.year);
       slider.value = String(simYear);
       updateHud();
@@ -1303,10 +1325,31 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
         ctx.arc(body.p.sx, body.p.sy, r, 0, Math.PI * 2);
         ctx.fill();
 
+        // REAL SOLAR ECLIPSE (Kusūf): Blazing Pearly Solar Corona + Dark Moon Silhouette + Diamond Ring!
+        if (d.eclipse?.kind === 'solar') {
+          ctx.save();
+          const corona = ctx.createRadialGradient(body.p.sx, body.p.sy, r * 0.88, body.p.sx, body.p.sy, r * 2.55);
+          corona.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          corona.addColorStop(0.28, 'rgba(186, 230, 253, 0.62)');
+          corona.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = corona;
+          ctx.beginPath(); ctx.arc(body.p.sx, body.p.sy, r * 2.55, 0, Math.PI * 2); ctx.fill();
+          const off = d.eclipse.severity === 'partial' ? r * 0.36 : 0;
+          ctx.fillStyle = '#030712';
+          ctx.beginPath(); ctx.arc(body.p.sx + off, body.p.sy - off * 0.4, r * 0.93, 0, Math.PI * 2); ctx.fill();
+          // Diamond ring flare on rim!
+          const dx = body.p.sx + r * 0.72, dy = body.p.sy - r * 0.62;
+          const dm = ctx.createRadialGradient(dx, dy, 0.5, dx, dy, r * 0.65);
+          dm.addColorStop(0, '#ffffff'); dm.addColorStop(0.4, 'rgba(253, 224, 71, 0.85)'); dm.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = dm;
+          ctx.beginPath(); ctx.arc(dx, dy, r * 0.65, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
         ctx.font = '700 9.5px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = d.eclipse?.kind === 'solar' ? '#fef08a' : '#fde68a';
         ctx.textAlign = 'center';
-        ctx.fillText('MATAHARI', body.p.sx, body.p.sy + r + 12);
+        ctx.fillText(d.eclipse?.kind === 'solar' ? 'MATAHARI (GERHANA!)' : 'MATAHARI', body.p.sx, body.p.sy + r + 12);
       } else if (body.id === 'earth') {
         const r = Math.max(8.5, 13 * body.p.scale);
         const precRad = (driftDeg * Math.PI) / 180;
@@ -1491,11 +1534,31 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           }
 
           const frac = (d.moon.illuminationPct || 50) / 100;
-          ctx.fillStyle = 'rgba(7, 13, 28, 0.72)';
-          ctx.beginPath();
-          ctx.arc(body.p.sx + ox, body.p.sy, r + 1, Math.PI / 2, -Math.PI / 2);
-          ctx.ellipse(body.p.sx + ox, body.p.sy, Math.abs(r * (2 * frac - 1)), r + 1, 0, -Math.PI / 2, Math.PI / 2, frac > 0.5);
-          ctx.fill();
+          if (d.eclipse?.kind === 'lunar') {
+            // REAL ASTRONOMICAL LUNAR ECLIPSE: Earth's Crimson-Copper Umbral Shadow (Blood Moon)!
+            if (d.eclipse.severity === 'total') {
+              const bloodG = ctx.createRadialGradient(body.p.sx + ox - r * 0.25, body.p.sy - r * 0.25, 1, body.p.sx + ox, body.p.sy, r);
+              bloodG.addColorStop(0, 'rgba(234, 88, 12, 0.72)');
+              bloodG.addColorStop(0.55, 'rgba(185, 28, 28, 0.80)');
+              bloodG.addColorStop(1, 'rgba(69, 10, 10, 0.90)');
+              ctx.fillStyle = bloodG;
+              ctx.fillRect(body.p.sx + ox - r, body.p.sy - r, r * 2, r * 2);
+            } else if (d.eclipse.severity === 'partial') {
+              ctx.fillStyle = 'rgba(127, 29, 29, 0.84)';
+              ctx.beginPath();
+              ctx.arc(body.p.sx + ox + r * 0.45, body.p.sy + r * 0.15, r * 1.05, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = 'rgba(146, 64, 14, 0.42)';
+              ctx.fillRect(body.p.sx + ox - r, body.p.sy - r, r * 2, r * 2);
+            }
+          } else {
+            ctx.fillStyle = 'rgba(7, 13, 28, 0.72)';
+            ctx.beginPath();
+            ctx.arc(body.p.sx + ox, body.p.sy, r + 1, Math.PI / 2, -Math.PI / 2);
+            ctx.ellipse(body.p.sx + ox, body.p.sy, Math.abs(r * (2 * frac - 1)), r + 1, 0, -Math.PI / 2, Math.PI / 2, frac > 0.5);
+            ctx.fill();
+          }
           ctx.restore();
         };
 
@@ -1509,13 +1572,21 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           ctx.lineTo(body.p.sx, body.p.sy + r * 1.15);
           ctx.stroke();
         } else {
+          if (d.eclipse?.kind === 'lunar') {
+            // Crimson Blood Moon Halo around Moon in 3D orbit!
+            const bh = ctx.createRadialGradient(body.p.sx, body.p.sy, r * 0.8, body.p.sx, body.p.sy, r * 2.2);
+            bh.addColorStop(0, 'rgba(220, 38, 38, 0.65)');
+            bh.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = bh;
+            ctx.beginPath(); ctx.arc(body.p.sx, body.p.sy, r * 2.2, 0, Math.PI * 2); ctx.fill();
+          }
           drawMoonHalf(0);
         }
 
         ctx.font = '600 8.5px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fca5a5' : '#e2e8f0';
         ctx.textAlign = 'center';
-        ctx.fillText('BULAN', body.p.sx, body.p.sy - r - 6);
+        ctx.fillText(d.eclipse?.kind === 'lunar' ? 'BULAN (GERHANA!)' : 'BULAN', body.p.sx, body.p.sy - r - 6);
       }
     }
 
@@ -2032,10 +2103,6 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           const pPulse = 4 + 3.5 * Math.abs(Math.sin(tick * 7.5));
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(0, 0, pPulse, 0, Math.PI * 2); ctx.fill();
-          ctx.font = '700 9px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#fde68a';
-          ctx.textAlign = 'center';
-          ctx.fillText('Pulsar SN 1054 (30 Hz)', 0, lensR * 0.74);
         } else {
           // Pillars of Creation (M16 Eagle Nebula — JWST golden-teal towering star-forming columns!)
           const bgN = ctx.createRadialGradient(0, -lensR * 0.25, 10, 0, 0, lensR * 0.9);
@@ -2062,14 +2129,9 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
             ctx.quadraticCurveTo(pl.x + pl.w * 0.55, pl.topY + 18, pl.x + pl.w * 0.75, lensR * 0.88);
             ctx.closePath();
             ctx.fill();
-            // Newborn golden star glowing at pillar tip!
             ctx.fillStyle = '#fef9c3';
             ctx.beginPath(); ctx.arc(pl.x, pl.topY - 3, 3.2, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.font = '700 9px "JetBrains Mono", monospace';
-          ctx.fillStyle = '#fde68a';
-          ctx.textAlign = 'center';
-          ctx.fillText('Pilar Penciptaan • NASA JWST', 0, lensR * 0.78);
         }
         ctx.restore();
       } else {
@@ -2164,6 +2226,31 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       ctx.arc(lx, ly, lensR + 7, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Clean Unclipped Telemetry Pill BELOW Telescope Rim (NEVER clipped by the circular lens!)
+      const deepPill =
+        gx.id === 'eagle-m16'
+          ? 'Pilar Penciptaan (M16) ✦ NASA Hubble & JWST • 6.500 thn cahaya'
+          : gx.id === 'crab-m1'
+            ? 'Pulsar SN 1054 (30 Hz) ✦ Sisa Ledakan 4 Jul 1054 M • 6.500 thn cahaya'
+            : gx.id === 'sgr-a'
+              ? 'Sagittarius A* ✦ 4,3 Juta Massa Matahari • Foto EHT/NASA 2022'
+              : gx.id === 'm87-star'
+                ? 'M87* Supermasif ✦ 6,5 Miliar Massa Matahari • Jet Relativistik 5.000 tc'
+                : `${gx.name} ✦ ${gx.fact}`;
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      const dpw = Math.min(w - 28, ctx.measureText(deepPill).width + 22);
+      const dpy = Math.min(h - 30, ly + lensR + 14);
+      ctx.fillStyle = 'rgba(6, 12, 26, 0.95)';
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.68)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(lx - dpw / 2, dpy - 12.5, dpw, 21, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.fillText(deepPill, lx, dpy + 1.5, dpw - 16);
       ctx.restore();
     } else if (planetLensEnv > 0.02 && manualFocusId) {
       // NASA PLANETARY TELESCOPE ZOOM LENS (100% Opaque — ZERO Bleed-Through — Authentic NASA Fact Sheet Telemetry!)
@@ -2209,7 +2296,35 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
         } else {
           ctx.fillStyle = '#cbd5e1'; ctx.fillRect(lx - pr, ly - pr, pr * 2, pr * 2);
         }
+        // Real Astronomical Lunar Eclipse inside NASA Moon Telescope Zoom!
+        if (d.eclipse?.kind === 'lunar') {
+          if (d.eclipse.severity === 'total') {
+            const bgE = ctx.createRadialGradient(lx - pr * 0.28, ly - pr * 0.28, 4, lx, ly, pr);
+            bgE.addColorStop(0, 'rgba(249, 115, 22, 0.65)');
+            bgE.addColorStop(0.5, 'rgba(185, 28, 28, 0.78)');
+            bgE.addColorStop(1, 'rgba(69, 10, 10, 0.90)');
+            ctx.fillStyle = bgE;
+            ctx.fillRect(lx - pr, ly - pr, pr * 2, pr * 2);
+          } else if (d.eclipse.severity === 'partial') {
+            const sweep = Math.sin(tick * 0.35) * pr * 0.14;
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.84)';
+            ctx.beginPath();
+            ctx.arc(lx + pr * 0.42 + sweep, ly + pr * 0.14, pr * 1.08, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(146, 64, 14, 0.40)';
+            ctx.fillRect(lx - pr, ly - pr, pr * 2, pr * 2);
+          }
+        }
         ctx.restore();
+        if (d.eclipse?.kind === 'lunar') {
+          // Soft Blood Moon atmospheric refraction glow!
+          const rimG = ctx.createRadialGradient(lx, ly, pr * 0.92, lx, ly, pr * 1.48);
+          rimG.addColorStop(0, 'rgba(220, 38, 38, 0.55)');
+          rimG.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = rimG;
+          ctx.beginPath(); ctx.arc(lx, ly, pr * 1.48, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (isEarth) {
         const eg = ctx.createRadialGradient(lx - pr * 0.3, ly - pr * 0.3, 4, lx, ly, pr);
         eg.addColorStop(0, '#7dd3fc'); eg.addColorStop(0.55, '#2563eb'); eg.addColorStop(1, '#1e3a8a');
@@ -2316,7 +2431,9 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
         ? `NASA: Ø ${plObj.nasa.diameter} ✦ ${plObj.nasa.dist} ✦ Orbit ${plObj.nasa.period} ✦ ${plObj.nasa.temp} ✦ ${plObj.nasa.moons} ✦ Wahana: ${plObj.nasa.probe}`
         : isEarth
           ? 'NASA: Ø 12.742 km ✦ 1,00 AU (149,6 jt km) ✦ Kemiringan 23,44° ✦ 1 Bulan ✦ Stasiun ISS & DSCOVR'
-          : `NASA LRO: Ø 3.474 km ✦ Jarak 384.400 km ✦ Iluminasi ${d.moon.illuminationPct}% (${d.moon.phaseLabel})`;
+          : d.eclipse?.kind === 'lunar'
+            ? `GERHANA BULAN NYATA (${activeIso}): ${d.eclipse.labelId} ✦ |β| = ${d.eclipse.betaDeg}° ✦ NASA LRO`
+            : `NASA LRO: Ø 3.474 km ✦ Jarak 384.400 km ✦ Iluminasi ${d.moon.illuminationPct}% (${d.moon.phaseLabel})`;
       ctx.font = '700 9.5px "JetBrains Mono", monospace';
       const nw = Math.min(w - 28, ctx.measureText(nasaLine).width + 22);
       const ny = Math.min(h - 32, ly + lensR + 14);
@@ -2343,8 +2460,18 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       } else if (manualFocusId === 'earth') {
         setCinemaRibbon('DATA NASA • ZOOM BUMI', 'Bumi & Stasiun ISS', 'Poros miring 23,44° pemicu presesi 25.772 thn (klik untuk keluar)');
       } else if (manualFocusId === 'moon') {
-        setCinemaRibbon('NASA LRO • ZOOM BULAN', 'Bulan Nyata', `${d.moon.phaseLabel} (${d.moon.illuminationPct}%) — tekstur Lunar Reconnaissance Orbiter (klik untuk keluar)`);
+        setCinemaRibbon(
+          d.eclipse?.kind === 'lunar' ? `🩸 GERHANA BULAN • ${activeIso}` : 'NASA LRO • ZOOM BULAN',
+          d.eclipse?.kind === 'lunar' ? d.eclipse.labelId : 'Bulan Nyata',
+          d.eclipse?.kind === 'lunar' ? `${d.eclipse.detailId} (klik untuk keluar)` : `${d.moon.phaseLabel} (${d.moon.illuminationPct}%) — tekstur Lunar Reconnaissance Orbiter (klik untuk keluar)`
+        );
       }
+    } else if (d.eclipse) {
+      setCinemaRibbon(
+        d.eclipse.kind === 'lunar' ? `🩸 GERHANA BULAN • ${activeIso}` : `🌑 GERHANA MATAHARI • ${activeIso}`,
+        d.eclipse.labelId,
+        d.eclipse.detailId
+      );
     } else if (activeEvent) {
       setCinemaRibbon(activeEvent.spec.era || 'FENOMENA PEKAN INI', activeEvent.spec.title, activeEvent.spec.sub);
     } else {

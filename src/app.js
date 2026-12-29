@@ -2069,7 +2069,7 @@ function computeIsolatedBundle(formOverride = null, { intentOverride = null, var
         : birthCal.gregorian.month;
 
   bundle.evaluation = evalResult;
-  bundle.cardTheme = resolveCardTheme(monthForCard, f.gender, evalResult.level);
+  bundle.cardTheme = resolveCardTheme(monthForCard, f.gender, evalResult.level, { intent: activeIntent, seed: cardSerial });
   bundle.atelierVariant = resolveCardAtelierVariant({
     serialCode: cardSerial,
     category: activeIntent,
@@ -2214,9 +2214,9 @@ function renderTwoSidedCollectibleCard(b) {
         <p class="hb-desc">${gl(`${b.manazil.data.sidereal.star.split('(')[0].trim()} ✦ ${mzShortLuck} ✦ ${b.manazil.data.sidereal.weatherId} (${b.manazil.data.pos.illuminationPct}%).`)}</p>
       </div>` : ''}
       <div class="heirloom-block hb-astro">
-        ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: 'IAU 13 Rasi' })}
-        <div class="hb-headline">${gl(ab.sun.iau13.name)}</div>
-        <p class="hb-desc">${gl(`Zodiak kalender umum: ${ab.sun.tropicalSign.latin}, posisi Matahari asli bergeser Δ ${ab.ayanamsaDeg}° oleh presesi Bumi.`)}</p>
+        ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: ab.eclipse ? ab.eclipse.shortLabel : 'IAU 13 Rasi' })}
+        <div class="hb-headline">${gl(ab.sun.iau13.name)}${ab.eclipse ? ` <span class="eclipse-mini-badge">${esc(ab.eclipse.shortLabel)}</span>` : ''}</div>
+        <p class="hb-desc">${gl(`Zodiak kalender umum: ${ab.sun.tropicalSign.latin}, posisi Matahari asli bergeser Δ ${ab.ayanamsaDeg}° oleh presesi Bumi.${ab.eclipse ? ` Pada tanggal ini tercatat ${ab.eclipse.labelId} (|β| = ${ab.eclipse.betaDeg}°).` : ''}`)}</p>
       </div>
     `;
 
@@ -2565,8 +2565,31 @@ function renderTwoSidedCollectibleCard(b) {
           </div>
           <div class="lmc-note">${gl(`Hari ${cleanLuckyDayL} ✦ ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
         </div>
-        <div class="left-summary-card">
-          <div class="lmc-k">✦ CATATAN PENTING DARI 4 KITAB</div>
+      </div>`
+    : b.intent === 'jodoh'
+      ? `<div class="card-left-companions">
+          <div class="left-mini-card lmc-mujur">
+            <div class="lmc-k">✦ RINGKAS 4 KITAB</div>
+            <div class="lmc-v">${ev.stats.good || 0} Baik ✦ ${ev.stats.warn || 0} Waspada</div>
+            <div class="lmc-note">Utamakan musyawarah, komunikasi lembut, dan doa keluarga.</div>
+          </div>
+          ${b.manazilCouple ? `<div class="left-mini-card lmc-manazil">
+            <div class="lmc-k">✦ SUDUT BULAN LAHIR</div>
+            <div class="lmc-v">${gl(`${b.manazilCouple.aspectId} (Δ ${b.manazilCouple.sepDeg}°)`)}</div>
+            <div class="lmc-note">${gl(`#${b.manazilCouple.r1.sidereal.num} ${b.manazilCouple.r1.sidereal.name} ✦ #${b.manazilCouple.r2.sidereal.num} ${b.manazilCouple.r2.sidereal.name}`)}</div>
+          </div>` : ''}
+        </div>`
+      : '';
+
+  // Full-Width 2×2 Notes Section BELOW Split (With Clear Ornamental Divider — Zero Empty Right-Hand Void!)
+  const fullWidthNotesBandHtml = b.intent === 'profil'
+    ? `<section class="card-notes-band" aria-label="Catatan Penting 4 Kitab">
+        <div class="card-notes-divider">
+          <span class="cnd-line"></span>
+          <span class="cnd-pill">✦ CATATAN PENTING DARI 4 KITAB</span>
+          <span class="cnd-line"></span>
+        </div>
+        <div class="card-notes-grid-2x2">
           <div class="lsc-row lsc-fact is-b12">
             <strong>Kitab A (Bintang 12 ✦ Pantangan &amp; Musuh)</strong>
             ${gl(`${b12PantangShort}. Hari waspada: ${cleanBadDayL}.`)}
@@ -2584,21 +2607,10 @@ function renderTwoSidedCollectibleCard(b) {
             ${gl(mzShortFact)}
           </div>` : ''}
         </div>
-      </div>`
-    : b.intent === 'jodoh'
-      ? `<div class="card-left-companions">
-          <div class="left-mini-card lmc-mujur">
-            <div class="lmc-k">✦ RINGKAS 4 KITAB</div>
-            <div class="lmc-v">${ev.stats.good || 0} Baik ✦ ${ev.stats.warn || 0} Waspada</div>
-            <div class="lmc-note">Utamakan musyawarah, komunikasi lembut, dan doa keluarga.</div>
-          </div>
-          ${b.manazilCouple ? `<div class="left-mini-card lmc-manazil">
-            <div class="lmc-k">✦ SUDUT BULAN LAHIR</div>
-            <div class="lmc-v">${gl(`${b.manazilCouple.aspectId} (Δ ${b.manazilCouple.sepDeg}°)`)}</div>
-            <div class="lmc-note">${gl(`#${b.manazilCouple.r1.sidereal.num} ${b.manazilCouple.r1.sidereal.name} ✦ #${b.manazilCouple.r2.sidereal.num} ${b.manazilCouple.r2.sidereal.name}`)}</div>
-          </div>` : ''}
-        </div>`
-      : '';
+      </section>`
+    : '';
+
+  const cardPatCls = `card-pat-${ct.patternId || 'diamond'}`;
 
   const kickerParts = [
     'ASTRA NASKAH',
@@ -2607,7 +2619,7 @@ function renderTwoSidedCollectibleCard(b) {
   ];
 
   return `
-    <article class="card-face card-front-face ${isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars}">
+    <article class="card-face card-front-face ${cardPatCls} ${isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars}">
       ${atelierFrameSvg}
 
       <div class="card-front-banner">
@@ -2659,6 +2671,8 @@ function renderTwoSidedCollectibleCard(b) {
                </div>`
         }
 
+        ${fullWidthNotesBandHtml}
+
         <div class="card-footer-seal">
           <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">Khasanah 4 Kitab Klasik — takdir milik Tuhan Yang Maha Esa.</span></span>
           <span class="font-mono">Hal. 1/2 ✦ ${esc(cardSerial)}</span>
@@ -2666,7 +2680,7 @@ function renderTwoSidedCollectibleCard(b) {
       </div>
     </article>
 
-    <article class="card-face card-back-face ${!isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars};background-image:url('${ct.backBgFile}')">
+    <article class="card-face card-back-face ${cardPatCls} ${!isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars};background-image:url('${ct.backBgFile}')">
       <div class="card-back-scrim"></div>
       ${atelierFrameSvg}
 
