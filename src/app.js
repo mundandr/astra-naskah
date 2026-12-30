@@ -693,13 +693,15 @@ function updateLiveClock() {
   if (elCue) {
     try {
       const prayerCity = state.hijriActiveCity || resolveSelectedCity(state.form);
-      const cue = getLivePrayerReminderSnapshot(new Date(), prayerCity, 'syafii', 20);
+      const cue = getLivePrayerReminderSnapshot(new Date(), prayerCity, 'syafii', 20, isEn ? 'en' : 'id');
       if (cue?.text) {
         elCue.textContent = `✦ ${cue.text}`;
         elCue.classList.remove('hidden');
         elCue.classList.toggle('is-urgent', Boolean(cue.urgent));
         elCue.classList.toggle('is-fasting', Boolean(cue.isFastingDay));
-        elCue.title = `${cue.cityShort} • Subuh ${cue.times.subuh} • Dzuhur ${cue.times.dzuhur} • Ashar ${cue.times.ashar} • Maghrib ${cue.times.maghrib} • Isya ${cue.times.isya}`;
+        elCue.title = isEn
+          ? `${cue.cityShort} • Fajr ${cue.times.subuh} • Dhuhr ${cue.times.dzuhur} • Asr ${cue.times.ashar} • Maghrib ${cue.times.maghrib} • Isha ${cue.times.isya}`
+          : `${cue.cityShort} • Subuh ${cue.times.subuh} • Dzuhur ${cue.times.dzuhur} • Ashar ${cue.times.ashar} • Maghrib ${cue.times.maghrib} • Isya ${cue.times.isya}`;
       }
     } catch {
       // ignore gracefully
@@ -905,6 +907,8 @@ function applyLanguageUi() {
   setTxt('live-k-now', t('liveNow'));
   setTxt('live-k-jawa', t('liveJawa'));
   setTxt('live-k-hijri', t('liveHijri'));
+  const hijriChip = document.querySelector('#btn-open-hijri-cal .live-cal-chip');
+  if (hijriChip) hijriChip.textContent = lang === 'en' ? '12 Mo & Fasting ↗' : '12 Bln & Puasa ↗';
   setTxt('live-k-sources', t('liveSources'));
   setTxt('live-sources-val', t('liveSourcesVal'));
   setTxt('glossary-sum-title', t('glossaryTitle'));
@@ -926,9 +930,10 @@ function applyLanguageUi() {
 
   setTxt('btn-side-front', t('sideFront'));
   setTxt('btn-side-back', t('sideBack'));
-  setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">✦ +Doa</span>`);
+  const doaPill = lang === 'en' ? '✦ +Prayers' : '✦ +Doa';
+  setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
   setHtml('btn-export-png-card', `${uiIcon('layers', 14)} <span>${esc(t('btnPngCard'))}</span>`);
-  setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span><span class="btn-doa-tag">✦ +Doa</span>`);
+  setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
   setHtml('btn-change-topic', `${uiIcon('up', 14)} <span>${esc(t('btnChangeTopic'))}</span>`);
   const railLeftCap = document.querySelector('.rail-left .rail-caption');
   if (railLeftCap) railLeftCap.textContent = lang === 'en' ? 'CARD SIDE' : 'SISI KARTU';
@@ -970,6 +975,10 @@ function applyLanguageUi() {
   renderKitabAdabView();
   renderReviewsSection();
   if (state.quizArenaCtrl?.refreshLanguage) state.quizArenaCtrl.refreshLanguage();
+  // Also re-translate open Renungan modal live if open!
+  if (state.activeRenunganStory && $('modal-renungan') && !$('modal-renungan').classList.contains('hidden')) {
+    loadRenunganModule().then((mod) => renderRenunganModalContent(mod, state.activeRenunganStory));
+  }
 }
 
 function renderIntentGrid() {
@@ -6952,6 +6961,8 @@ async function openRenunganModal(slotIndex = null) {
   renderRenunganModalContent(mod, activeStory);
 }
 
+let _lastRenunganScrolledCue = '';
+
 function updateRenunganAudioUi(audioSt) {
   const wave = $('renungan-wave-viz');
   const progFill = $('renungan-prog-fill');
@@ -6959,15 +6970,18 @@ function updateRenunganAudioUi(audioSt) {
   const stopBtn = $('btn-renungan-stop');
   const statusEl = $('renungan-audio-status');
   const artCard = document.querySelector('.renungan-portrait-showcase');
+  const scrollBody = document.querySelector('.renungan-scroll-body');
   const isEn = getLang() === 'en';
   const isActive = Boolean(audioSt.playing && !audioSt.paused);
 
   if (wave) wave.classList.toggle('is-speaking', isActive);
   if (artCard) artCard.classList.toggle('is-narrating', isActive);
   if (progFill) {
-    const pct = audioSt.playing && audioSt.totalChunks > 0
-      ? Math.min(100, Math.round(((audioSt.chunkIndex + 1) / audioSt.totalChunks) * 100))
-      : 0;
+    const pct = audioSt.finished
+      ? 100
+      : audioSt.playing && audioSt.totalChunks > 0
+        ? Math.min(100, Math.round(((audioSt.chunkIndex + 1) / audioSt.totalChunks) * 100))
+        : 0;
     progFill.style.width = `${pct}%`;
   }
   if (playBtn) {
@@ -6977,6 +6991,50 @@ function updateRenunganAudioUi(audioSt) {
       : `<svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5.5 3.6a.9.9 0 0 1 1.35-.78l10 6.4a.9.9 0 0 1 0 1.56l-10 6.4A.9.9 0 0 1 5.5 16.4V3.6Z"/></svg><span>${audioSt.paused ? (isEn ? 'Resume' : 'Lanjut') : (isEn ? 'Listen' : 'Dengarkan')}</span>`;
   }
   if (stopBtn) stopBtn.classList.toggle('hidden', !audioSt.playing);
+
+  // Live Synchronized Text Highlight + Auto-Scroll Choreography (Up on Name/Start/End, Follow Down on Sentences & Hikmah!)
+  const modalBody = $('renungan-modal-body');
+  if (modalBody) {
+    modalBody.querySelectorAll('.is-cue-active, .is-cue-read').forEach((el) => {
+      el.classList.remove('is-cue-active', 'is-cue-read');
+    });
+    if (audioSt.playing && audioSt.activeCueId) {
+      // Mark previously read sentences softly
+      modalBody.querySelectorAll('[data-cue-idx]').forEach((el) => {
+        const idx = Number(el.dataset.cueIdx);
+        if (idx < audioSt.chunkIndex) el.classList.add('is-cue-read');
+      });
+      const activeEl = $(audioSt.activeCueId);
+      if (activeEl) {
+        activeEl.classList.add('is-cue-active');
+        const cueKey = `${audioSt.activeCueId}|${audioSt.chunkIndex}`;
+        if (scrollBody && _lastRenunganScrolledCue !== cueKey) {
+          _lastRenunganScrolledCue = cueKey;
+          if (audioSt.activeCueType === 'name' || audioSt.activeCueType === 'headline') {
+            // Smoothly scroll back UP to the top when announcing the figure's name & title!
+            scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            // Smoothly center the currently spoken sentence or Hikmah box inside the scroll container!
+            const sbRect = scrollBody.getBoundingClientRect();
+            const elRect = activeEl.getBoundingClientRect();
+            const desiredTop = scrollBody.scrollTop + (elRect.top - sbRect.top) - Math.max(76, sbRect.height * 0.34);
+            scrollBody.scrollTo({ top: Math.max(0, desiredTop), behavior: 'smooth' });
+          }
+        }
+      }
+    } else if (audioSt.finished && scrollBody && _lastRenunganScrolledCue !== 'done') {
+      // Narration finished: gently glide back up to the top so portrait & title greet the reader again!
+      _lastRenunganScrolledCue = 'done';
+      setTimeout(() => {
+        if ($('modal-renungan') && !$('modal-renungan').classList.contains('hidden')) {
+          scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 900);
+    } else if (!audioSt.playing && !audioSt.finished) {
+      _lastRenunganScrolledCue = '';
+    }
+  }
+
   if (statusEl) {
     const voiceLabel = audioSt.gender === 'male'
       ? (isEn ? 'Male Voice' : 'Suara Pria')
@@ -6986,13 +7044,20 @@ function updateRenunganAudioUi(audioSt) {
     } else if (audioSt.playing && audioSt.paused) {
       statusEl.textContent = isEn ? `Paused ✦ ${voiceLabel}` : `Dijeda ✦ ${voiceLabel}`;
     } else if (audioSt.playing) {
-      statusEl.textContent = isEn
-        ? `Narrating ✦ ${voiceLabel} • Part ${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks}`
-        : `Membacakan ✦ ${voiceLabel} • Bagian ${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks}`;
+      const phase = audioSt.activeCueType === 'name'
+        ? (isEn ? 'Introducing Figure' : 'Memperkenalkan Tokoh')
+        : audioSt.activeCueType === 'headline'
+          ? (isEn ? 'Reading Title' : 'Membacakan Judul')
+          : audioSt.activeCueType === 'lesson'
+            ? (isEn ? 'Reading Reflection' : 'Membacakan Hikmah')
+            : (isEn ? `Sentence ${Math.max(1, audioSt.chunkIndex - 1)}/${Math.max(1, audioSt.totalChunks - 3)}` : `Kalimat ${Math.max(1, audioSt.chunkIndex - 1)}/${Math.max(1, audioSt.totalChunks - 3)}`);
+      statusEl.textContent = `${voiceLabel} ✦ ${phase}`;
+    } else if (audioSt.finished) {
+      statusEl.textContent = isEn ? `Completed ✦ Tap Listen to replay` : `Selesai dibacakan ✦ Klik Dengarkan untuk mengulang`;
     } else {
       statusEl.textContent = isEn
-        ? `${voiceLabel} (${audioSt.speed || 1}×) ready ✦ Tap Listen`
-        : `${voiceLabel} (${audioSt.speed || 1}×) siap ✦ Klik Dengarkan`;
+        ? `${voiceLabel} (${audioSt.speed || 1}×) ready ✦ Tap Listen or click any sentence`
+        : `${voiceLabel} (${audioSt.speed || 1}×) siap ✦ Klik Dengarkan atau sentuh kalimat mana saja`;
     }
   }
   document.querySelectorAll('[data-renungan-voice]').forEach((b) => {
@@ -7038,6 +7103,12 @@ function renderRenunganModalContent(mod, story) {
   const factNote = isEn ? story.factNoteEn : story.factNoteId;
   const svgArt = mod.renderRenunganCaricatureSvg(story);
   const directImgSrc = story.preferredFlowImage || (story.hasFlowMonthImage ? story.flowMonthImage : '');
+  const displaySentences = mod.splitDisplaySentences(isEn ? story.storyEn : story.storyId);
+  const proseSentencesHtml = displaySentences
+    .map((sent, i) => `<span id="renungan-cue-s${i}" class="renungan-cue-sent" data-cue-idx="${i + 2}" title="${isEn ? 'Click to listen from this sentence' : 'Klik untuk dengar mulai dari kalimat ini'}">${esc(sent)}</span>`)
+    .join(' ');
+  const lessonCueIdx = displaySentences.length + 2;
+  _lastRenunganScrolledCue = '';
 
   body.innerHTML = `
     <!-- ZONE 1: DEDICATED HAIRLINE TOP BAR (NEVER OVERLAPS PROSE!) -->
@@ -7056,26 +7127,28 @@ function renderRenunganModalContent(mod, story) {
     <!-- ZONE 2: DEDICATED SCROLLABLE BODY WITH ULTRA-SLIM SCROLLBAR (ZERO FOOTER COLLISION!) -->
     <div class="renungan-scroll-body">
       <div class="renungan-editorial-layout">
-        <!-- LEFT PORTRAIT SHOWCASE (Astra Naskah Signature Half-Bust Artwork + Velvet Nameplate) -->
-        <aside class="renungan-portrait-showcase">
-          <div class="renungan-art-stage">
-            <div class="renungan-svg-fallback">${svgArt}</div>
-            ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
-            <div class="renungan-art-vignette" aria-hidden="true"></div>
-            <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
-            <span class="renungan-brand-seal" aria-hidden="true">✦ ASTRA NASKAH</span>
-          </div>
-          <div class="renungan-velvet-plate">
-            <div class="renungan-plate-ornament" aria-hidden="true">✦</div>
-            <h4 class="renungan-plate-primary">${esc(nameParts.primary)}</h4>
-            ${nameParts.paren ? `<p class="renungan-plate-paren">${esc(nameParts.paren)}</p>` : ''}
-            <div class="renungan-plate-era">${esc(story.era)}</div>
+        <!-- LEFT PORTRAIT SHOWCASE (Sticky Half-Bust Artwork + Compact Velvet Nameplate Directly Underneath!) -->
+        <aside class="renungan-portrait-col">
+          <div class="renungan-portrait-showcase">
+            <div class="renungan-art-stage">
+              <div class="renungan-svg-fallback">${svgArt}</div>
+              ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
+              <div class="renungan-art-vignette" aria-hidden="true"></div>
+              <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
+              <span class="renungan-brand-seal" aria-hidden="true">✦ ASTRA NASKAH</span>
+            </div>
+            <div id="renungan-cue-name" class="renungan-velvet-plate" data-cue-idx="0">
+              <div class="renungan-plate-ornament" aria-hidden="true">✦</div>
+              <h4 class="renungan-plate-primary">${esc(nameParts.primary)}</h4>
+              ${nameParts.paren ? `<p class="renungan-plate-paren">${esc(nameParts.paren)}</p>` : ''}
+              <div class="renungan-plate-era">${esc(story.era)}</div>
+            </div>
           </div>
         </aside>
 
         <!-- RIGHT LUXURY EDITORIAL READING & SMOOTH ACOUSTIC WAVE AUDIO STUDIO -->
         <div class="renungan-reading-pane">
-          <h3 id="renungan-modal-title" class="renungan-editorial-title">${esc(isEn ? story.headlineEn : story.headlineId)}</h3>
+          <h3 id="renungan-modal-title" class="renungan-editorial-title" data-cue-idx="1">${esc(isEn ? story.headlineEn : story.headlineId)}</h3>
 
           <!-- Studio Audio Capsule with Smooth Layered SVG Harmonic Wave -->
           <div class="renungan-studio-player">
@@ -7092,7 +7165,7 @@ function renderRenunganModalContent(mod, story) {
               <div class="renungan-speed-group" role="group" aria-label="${isEn ? 'Playback Speed' : 'Kecepatan Suara'}">
                 ${[0.9, 1.0, 1.1].map((sp) => `<button type="button" class="renungan-spd-btn ${Number(audioSt.speed || 1) === sp ? 'active' : ''}" data-renungan-speed="${sp}">${sp}×</button>`).join('')}
               </div>
-              <!-- Smooth Animated SVG Acoustic Wave Ribbon (Replaces blocky vertical ticks!) -->
+              <!-- Smooth Animated SVG Acoustic Wave Ribbon -->
               <div id="renungan-wave-viz" class="renungan-acoustic-ribbon" aria-hidden="true">
                 <svg viewBox="0 0 140 28" class="acoustic-svg" preserveAspectRatio="none">
                   <path class="ac-wave ac-w1" d="M0 14 Q17.5 4 35 14 T70 14 T105 14 T140 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
@@ -7105,11 +7178,11 @@ function renderRenunganModalContent(mod, story) {
             <div id="renungan-audio-status" class="renungan-audio-status"></div>
           </div>
 
-          <!-- Editorial Drop-Cap Prose -->
-          <p class="renungan-editorial-prose">${esc(isEn ? story.storyEn : story.storyId)}</p>
+          <!-- Synchronized Drop-Cap Editorial Prose (Highlights & Auto-Scrolls Sentence by Sentence!) -->
+          <p class="renungan-editorial-prose">${proseSentencesHtml}</p>
 
-          <!-- Illuminated Pull-Quote Hikmah Card -->
-          <blockquote class="renungan-hikmah-card">
+          <!-- Illuminated Pull-Quote Hikmah Card (Lights up & Scrolls into view when narrated!) -->
+          <blockquote id="renungan-cue-lesson" class="renungan-hikmah-card" data-cue-idx="${lessonCueIdx}">
             <span class="renungan-quote-glyph" aria-hidden="true">“</span>
             <div class="renungan-hikmah-inner">
               <span class="renungan-hikmah-kicker">✦ ${isEn ? 'TIMELESS REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
@@ -7194,6 +7267,14 @@ function renderRenunganModalContent(mod, story) {
   });
   $('btn-renungan-stop')?.addEventListener('click', () => {
     state.renunganAudio?.stop();
+  });
+
+  // Tap any sentence (or title/hikmah) to jump narration directly there with live highlight & auto-scroll!
+  body.querySelectorAll('.renungan-cue-sent').forEach((seg) => {
+    seg.addEventListener('click', () => {
+      const idx = Number(seg.dataset.cueIdx);
+      if (Number.isFinite(idx)) state.renunganAudio?.speakStory(story, getLang(), null, idx);
+    });
   });
 
   // Strictly Time-Locked Navigation (ONLY indices 0..maxUnlockedIdx allowed!)

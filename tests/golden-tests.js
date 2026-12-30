@@ -19,6 +19,8 @@ import {
   GOOGLE_FLOW_CARICATURE_PROMPTS_12,
   AVAILABLE_FLOW_MONTHS,
   isWeekSlotUnlocked,
+  splitDisplaySentences,
+  buildNarrationCues,
   getWeeklySlotIndex,
   getCurrentWeeklyReflection,
   getReflectionByIndex,
@@ -1665,9 +1667,19 @@ export function runAllGoldenTests() {
     if (isWeekSlotUnlocked(10, new Date('2026-03-02T10:00:00Z')) !== false || isWeekSlotUnlocked(8, new Date('2026-03-02T10:00:00Z')) !== true) {
       throw new Error('Kunci kartu pekan mendatang (time-lock) gagal!');
     }
+    const sents = splitDisplaySentences('Wafat 6 Agustus 2019, K.H. Maimoen Zubair dimakamkan di Ma’la. Pada Juli 2023 jasad utuh.');
+    assertEq(sents.length, 2, 'splitDisplaySentences tidak boleh memecah singkatan K.H.');
     const mbahMoen = getReflectionByIndex(47);
     if (!mbahMoen.storyId.includes('Ma’la') || !mbahMoen.storyId.includes('Khadijah') || !mbahMoen.storyId.includes('utuh')) {
       throw new Error('Slot #48 Mbah Moen harus memuat kisah masyhur Ma’la Makkah (jasad utuh dekat Bunda Khadijah RA)!');
+    }
+    const cues48 = buildNarrationCues(mbahMoen, 'id');
+    if (cues48.length < 5 || cues48[0].targetId !== 'renungan-cue-name' || cues48[cues48.length - 1].targetId !== 'renungan-cue-lesson') {
+      throw new Error('Timeline sinkronisasi audio (Nama -> Judul -> Kalimat -> Hikmah) gagal!');
+    }
+    const enCue = getLivePrayerReminderSnapshot(new Date('2026-12-30T13:17:00Z'), { name: 'Jakarta', shortName: 'Jakarta', lat: -6.2088, lon: 106.8456, tz: 7 }, 'syafii', 20, 'en');
+    if (!enCue?.text || /Usai|Subuh|Menuju|besok/i.test(enCue.text)) {
+      throw new Error(`Prayer cue mode EN masih berbahasa Indonesia: ${enCue?.text}`);
     }
     const splitM = splitFigureTitleLines(mbahMoen.figureName);
     assertEq(splitM.primary, 'K.H. Maimoen Zubair', 'Nama utama Mbah Moen di baris 1');

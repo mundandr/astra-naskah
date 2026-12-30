@@ -668,10 +668,11 @@ export async function fetchHijriMonthScheduleOnline({
 // =========================================================================
 // LIVE REAL-TIME PRAYER & FASTING MICRO-REMINDER (FOR TOP "WAKTU SEKARANG" TILE!)
 // =========================================================================
-export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null, mazhabId = 'syafii', methodId = 20) {
+export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null, mazhabId = 'syafii', methodId = 20, lang = 'id') {
+  const isEn = lang === 'en';
   const loc = city && Number.isFinite(Number(city.lat))
     ? city
-    : { name: 'Indonesia Barat (Acuan WIB)', shortName: 'Acuan WIB', lat: -6.2088, lon: 106.8456, tz: 7 };
+    : { name: isEn ? 'Western Indonesia (WIB Ref)' : 'Indonesia Barat (Acuan WIB)', shortName: isEn ? 'WIB Ref' : 'Acuan WIB', lat: -6.2088, lon: 106.8456, tz: 7 };
   const tz = Number.isFinite(Number(loc.tz)) ? Number(loc.tz) : 7;
 
   // Compute local wall-clock date & minutes in city's timezone (or device timezone if aligned)
@@ -702,22 +703,28 @@ export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null,
 
   const schedule = [
     { key: 'imsak', label: 'Imsak', time: times.imsak, min: rm.imsak, fastingOnly: true },
-    { key: 'subuh', label: 'Subuh', time: times.subuh, min: rm.subuh, fastingOnly: false },
-    { key: 'dzuhur', label: 'Dzuhur', time: times.dzuhur, min: rm.dzuhur, fastingOnly: false },
-    { key: 'ashar', label: 'Ashar', time: times.ashar, min: rm.ashar, fastingOnly: false },
-    { key: 'maghrib', label: isFastingDay ? 'Berbuka (Maghrib)' : 'Maghrib', time: times.maghrib, min: rm.maghrib, fastingOnly: false },
-    { key: 'isya', label: 'Isya', time: times.isya, min: rm.isya, fastingOnly: false },
+    { key: 'subuh', label: isEn ? 'Fajr' : 'Subuh', time: times.subuh, min: rm.subuh, fastingOnly: false },
+    { key: 'dzuhur', label: isEn ? 'Dhuhr' : 'Dzuhur', time: times.dzuhur, min: rm.dzuhur, fastingOnly: false },
+    { key: 'ashar', label: isEn ? 'Asr' : 'Ashar', time: times.ashar, min: rm.ashar, fastingOnly: false },
+    { key: 'maghrib', label: isFastingDay ? (isEn ? 'Iftar (Maghrib)' : 'Berbuka (Maghrib)') : 'Maghrib', time: times.maghrib, min: rm.maghrib, fastingOnly: false },
+    { key: 'isya', label: isEn ? 'Isha' : 'Isya', time: times.isya, min: rm.isya, fastingOnly: false },
   ].filter((x) => !x.fastingOnly || isFastingDay);
 
   // 1. Check if we JUST entered a prayer / imsak / berbuka window (0..12 min after start)
   for (const slot of schedule) {
     const elapsed = nowMin - slot.min;
     if (elapsed >= 0 && elapsed <= 12) {
-      const text = slot.key === 'imsak'
-        ? `Masuk waktu Imsak (${slot.time})`
-        : slot.key === 'maghrib' && isFastingDay
-          ? `Masuk waktu Berbuka • Maghrib ${slot.time}`
-          : `Masuk waktu ${slot.label} (${slot.time})`;
+      const text = isEn
+        ? (slot.key === 'imsak'
+            ? `Imsak time started (${slot.time})`
+            : slot.key === 'maghrib' && isFastingDay
+              ? `Time for Iftar • Maghrib ${slot.time}`
+              : `${slot.label} prayer time (${slot.time})`)
+        : (slot.key === 'imsak'
+            ? `Masuk waktu Imsak (${slot.time})`
+            : slot.key === 'maghrib' && isFastingDay
+              ? `Masuk waktu Berbuka • Maghrib ${slot.time}`
+              : `Masuk waktu ${slot.label} (${slot.time})`);
       return {
         text,
         urgent: true,
@@ -734,9 +741,13 @@ export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null,
   if (upcoming) {
     const diff = upcoming.min - nowMin;
     if (diff <= 35) {
-      const text = upcoming.key === 'maghrib' && isFastingDay
-        ? `Sebentar lagi Berbuka (${diff} mnt • ${upcoming.time})`
-        : `Sebentar lagi masuk ${upcoming.label} (${diff} mnt)`;
+      const text = isEn
+        ? (upcoming.key === 'maghrib' && isFastingDay
+            ? `Iftar coming up (${diff} min • ${upcoming.time})`
+            : `${upcoming.label} coming up in ${diff} min`)
+        : (upcoming.key === 'maghrib' && isFastingDay
+            ? `Sebentar lagi Berbuka (${diff} mnt • ${upcoming.time})`
+            : `Sebentar lagi masuk ${upcoming.label} (${diff} mnt)`);
       return {
         text,
         urgent: true,
@@ -748,12 +759,16 @@ export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null,
     }
     const hrs = Math.floor(diff / 60);
     const remM = diff % 60;
-    const eta = hrs > 0 ? `${hrs}j ${remM}m` : `${remM} mnt`;
+    const eta = isEn
+      ? (hrs > 0 ? `${hrs}h ${remM}m` : `${remM} min`)
+      : (hrs > 0 ? `${hrs}j ${remM}m` : `${remM} mnt`);
     if (isFastingDay && nowMin >= rm.subuh && nowMin < rm.maghrib) {
-      const fastPrefix = fasting.kind === 'wajib' ? 'Puasa Ramadan' : (fasting.tags[0]?.label || 'Hari Puasa');
-      const nextPart = upcoming.key === 'maghrib'
-        ? `Berbuka ${times.maghrib} (${eta})`
-        : `${upcoming.label} ${upcoming.time} • Buka ${times.maghrib}`;
+      const fastPrefix = isEn
+        ? (fasting.kind === 'wajib' ? 'Ramadan Fast' : 'Fasting Day')
+        : (fasting.kind === 'wajib' ? 'Puasa Ramadan' : (fasting.tags[0]?.label || 'Hari Puasa'));
+      const nextPart = isEn
+        ? (upcoming.key === 'maghrib' ? `Iftar ${times.maghrib} (${eta})` : `${upcoming.label} ${upcoming.time} • Iftar ${times.maghrib}`)
+        : (upcoming.key === 'maghrib' ? `Berbuka ${times.maghrib} (${eta})` : `${upcoming.label} ${upcoming.time} • Buka ${times.maghrib}`);
       return {
         text: `${fastPrefix} • ${nextPart}`,
         urgent: false,
@@ -764,7 +779,7 @@ export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null,
       };
     }
     return {
-      text: `Menuju ${upcoming.label} ${upcoming.time} (${eta})`,
+      text: isEn ? `Next ${upcoming.label} at ${upcoming.time} (${eta})` : `Menuju ${upcoming.label} ${upcoming.time} (${eta})`,
       urgent: false,
       isFastingDay,
       fastingTag: fasting.tags[0]?.label || '',
@@ -774,10 +789,10 @@ export function getLivePrayerReminderSnapshot(nowDate = new Date(), city = null,
   }
 
   // After Isya -> next is Imsak/Subuh tomorrow
-  const nextLabel = isFastingDay ? 'Imsak' : 'Subuh';
+  const nextLabel = isFastingDay ? 'Imsak' : (isEn ? 'Fajr' : 'Subuh');
   const nextTime = isFastingDay ? times.imsak : times.subuh;
   return {
-    text: `Usai Isya • ${nextLabel} besok ±${nextTime}`,
+    text: isEn ? `After Isha • Tomorrow's ${nextLabel} ±${nextTime}` : `Usai Isya • ${nextLabel} besok ±${nextTime}`,
     urgent: false,
     isFastingDay,
     fastingTag: fasting.tags[0]?.label || '',

@@ -42,8 +42,14 @@ export const GOOGLE_FLOW_CARICATURE_PROMPTS_12 = [
 // Exact likeness-audited Astra Naskah Signature artworks (ONLY shown on matching figures — ZERO wrong-face mismatch!)
 export const VERIFIED_LIKENESS_ART_MAP = Object.freeze({
   1:  './assets/renungan/renungan-w01.jpg', // B.J. Habibie (Astra Naskah Signature)
+  2:  './assets/renungan/renungan-w02.jpg', // Mohammad Hatta / Bung Hatta (Astra Naskah Signature)
   5:  './assets/renungan/renungan-w05.jpg', // Buya Hamka (Astra Naskah Signature)
+  7:  './assets/renungan/renungan-w07.jpg', // K.H. Ahmad Dahlan (Astra Naskah Signature)
+  8:  './assets/renungan/renungan-w08.jpg', // K.H. Hasyim Asy'ari (Astra Naskah Signature)
   9:  './assets/renungan/renungan-w09.jpg', // Cut Nyak Dhien (Astra Naskah Signature)
+  13: './assets/renungan/renungan-w13.jpg', // R.A. Kartini (Astra Naskah Signature)
+  15: './assets/renungan/renungan-w15.jpg', // Jenderal Soedirman (Astra Naskah Signature)
+  17: './assets/renungan/renungan-w17.jpg', // Ki Hajar Dewantara (Astra Naskah Signature)
   21: './assets/renungan/renungan-w21.jpg', // K.H. Abdurrahman Wahid / Gus Dur (Astra Naskah Signature)
   25: './assets/renungan/renungan-m07.jpg', // Abu Rayhan al-Biruni (Astrolabe Parapet)
   29: './assets/renungan/renungan-m08.jpg', // Albert Einstein (Attic Chalkboard Desk)
@@ -990,14 +996,84 @@ function pickBestVoice(voices, lang = 'id', gender = 'female') {
   return { voice: pool[0] || null, exactGenderMatch: false };
 }
 
+/**
+ * Split display story prose cleanly into sentences WITHOUT breaking Indonesian honorific abbreviations
+ * such as "K.H.", "R.A.", "B.J.", "dr.", "Dr.", "Prof.", "H.", "Tgk.", "M.H.", "S.H.".
+ */
+export function splitDisplaySentences(text) {
+  const s = String(text || '').trim();
+  if (!s) return [];
+  // Protect known honorific/abbreviation dots with temporary marker before splitting sentences
+  const protectedStr = s.replace(
+    /\b(K\.H|R\.A|B\.J|M\.H|S\.H|Prof|Dr|dr|Ir|H|Hj|Tgk|No|dkk)\./g,
+    (m) => m.replace(/\./g, '\uE000')
+  );
+  const parts = protectedStr
+    .split(/(?<=[.!?]["”’']?)\s+(?=[A-Z“"‘'0-9])/)
+    .map((p) => p.replace(/\uE000/g, '.').trim())
+    .filter(Boolean);
+  return parts.length ? parts : [s];
+}
+
+/**
+ * Build synchronized cue timeline matching visual DOM targets (Name -> Headline -> Each Sentence -> Hikmah)
+ * so text highlights and modal auto-scrolls smoothly in lockstep with live voice narration!
+ */
+export function buildNarrationCues(story, lang = 'id') {
+  if (!story) return [];
+  const isEn = lang === 'en';
+  const headline = isEn ? story.headlineEn : story.headlineId;
+  const storyText = isEn ? story.storyEn : story.storyId;
+  const lesson = isEn ? story.lessonEn : story.lessonId;
+  const sentences = splitDisplaySentences(storyText);
+
+  const cues = [
+    {
+      idx: 0,
+      type: 'name',
+      targetId: 'renungan-cue-name',
+      displayText: story.figureName,
+      speechText: sanitizeSpeechText(isEn ? `${story.figureName}.` : `Kisah renungan ${story.figureName}.`, lang),
+    },
+    {
+      idx: 1,
+      type: 'headline',
+      targetId: 'renungan-modal-title',
+      displayText: headline,
+      speechText: sanitizeSpeechText(`${headline}.`, lang),
+    },
+  ];
+  sentences.forEach((sent, i) => {
+    cues.push({
+      idx: cues.length,
+      type: 'sentence',
+      sentenceIndex: i,
+      targetId: `renungan-cue-s${i}`,
+      displayText: sent,
+      speechText: sanitizeSpeechText(sent, lang),
+    });
+  });
+  cues.push({
+    idx: cues.length,
+    type: 'lesson',
+    targetId: 'renungan-cue-lesson',
+    displayText: lesson,
+    speechText: sanitizeSpeechText(isEn ? `Reflection: ${lesson}` : `Hikmah dan renungan untuk kita: ${lesson}`, lang),
+  });
+  return cues;
+}
+
 export function createRenunganAudioPlayer({ onStateChange } = {}) {
   let state = {
     supported: typeof window !== 'undefined' && 'speechSynthesis' in window,
     playing: false,
     paused: false,
+    finished: false,
     gender: 'female', // 'female' | 'male'
     speed: 1.0, // 0.9 | 1.0 | 1.1
     activeVoiceName: '',
+    activeCueId: '',
+    activeCueType: '',
     chunkIndex: 0,
     totalChunks: 0,
   };
@@ -1017,7 +1093,16 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     if (state.supported) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
-    state = { ...state, playing: false, paused: false, chunkIndex: 0, totalChunks: 0 };
+    state = {
+      ...state,
+      playing: false,
+      paused: false,
+      finished: false,
+      activeCueId: '',
+      activeCueType: '',
+      chunkIndex: 0,
+      totalChunks: 0,
+    };
     emit();
   };
 
@@ -1032,18 +1117,15 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     emit();
   };
 
-  const speakStory = (story, lang = 'id', genderOverride = null) => {
+  const speakStory = (story, lang = 'id', genderOverride = null, startCueIdx = 0) => {
     if (genderOverride) setGender(genderOverride);
     if (!state.supported || !story) return false;
     stop();
     const token = ++runToken;
     const isEn = lang === 'en';
-    const rawNarration = isEn
-      ? `${story.figureName}. ${story.headlineEn}. ${story.storyEn} Reflection: ${story.lessonEn}`
-      : `Kisah renungan ${story.figureName}. ${story.headlineId}. ${story.storyId} Hikmah untuk kita: ${story.lessonId}`;
-    const speechReady = sanitizeSpeechText(rawNarration, lang);
-    const chunks = splitNarrationChunks(speechReady);
-    if (!chunks.length) return false;
+    const cues = buildNarrationCues(story, lang);
+    if (!cues.length) return false;
+    const safeStart = Math.max(0, Math.min(cues.length - 1, Number(startCueIdx) || 0));
 
     const voices = window.speechSynthesis.getVoices() || [];
     const picked = pickBestVoice(voices, lang, state.gender);
@@ -1060,48 +1142,80 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
       ...state,
       playing: true,
       paused: false,
+      finished: false,
       activeVoiceName: picked?.voice?.name || (state.gender === 'male' ? 'Narator Pria' : 'Narator Wanita'),
-      chunkIndex: 0,
-      totalChunks: chunks.length,
+      activeCueId: cues[safeStart].targetId,
+      activeCueType: cues[safeStart].type,
+      chunkIndex: safeStart,
+      totalChunks: cues.length,
     };
     emit();
 
-    const speakNext = (idx) => {
+    const speakCue = (idx) => {
       if (token !== runToken) return;
-      if (idx >= chunks.length) {
-        state = { ...state, playing: false, paused: false, chunkIndex: chunks.length };
+      if (idx >= cues.length) {
+        state = {
+          ...state,
+          playing: false,
+          paused: false,
+          finished: true,
+          activeCueId: '',
+          activeCueType: 'done',
+          chunkIndex: cues.length,
+        };
         emit();
         return;
       }
-      const u = new SpeechSynthesisUtterance(chunks[idx]);
-      u.lang = isEn ? 'en-US' : 'id-ID';
-      if (picked?.voice) u.voice = picked.voice;
-      u.pitch = pitch;
-      u.rate = rate;
-      u.volume = 1.0;
-      u.onstart = () => {
+      const cue = cues[idx];
+      // Guard against long single sentences exceeding Chromium's ~15s TTS buffer by sub-chunking silently inside the same cue!
+      const subParts = splitNarrationChunks(cue.speechText);
+      const speakSub = (subIdx) => {
         if (token !== runToken) return;
-        state = { ...state, playing: true, paused: false, chunkIndex: idx };
-        emit();
+        if (subIdx >= subParts.length) {
+          speakCue(idx + 1);
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(subParts[subIdx]);
+        u.lang = isEn ? 'en-US' : 'id-ID';
+        if (picked?.voice) u.voice = picked.voice;
+        u.pitch = pitch;
+        u.rate = rate;
+        u.volume = 1.0;
+        u.onstart = () => {
+          if (token !== runToken) return;
+          if (subIdx === 0) {
+            state = {
+              ...state,
+              playing: true,
+              paused: false,
+              finished: false,
+              activeCueId: cue.targetId,
+              activeCueType: cue.type,
+              chunkIndex: idx,
+            };
+            emit();
+          }
+        };
+        u.onend = () => {
+          if (token !== runToken) return;
+          speakSub(subIdx + 1);
+        };
+        u.onerror = () => {
+          if (token !== runToken) return;
+          state = { ...state, playing: false, paused: false, activeCueId: '', activeCueType: '' };
+          emit();
+        };
+        try {
+          window.speechSynthesis.speak(u);
+        } catch {
+          state = { ...state, playing: false, paused: false, activeCueId: '', activeCueType: '' };
+          emit();
+        }
       };
-      u.onend = () => {
-        if (token !== runToken) return;
-        speakNext(idx + 1);
-      };
-      u.onerror = () => {
-        if (token !== runToken) return;
-        state = { ...state, playing: false, paused: false };
-        emit();
-      };
-      try {
-        window.speechSynthesis.speak(u);
-      } catch {
-        state = { ...state, playing: false, paused: false };
-        emit();
-      }
+      speakSub(0);
     };
 
-    speakNext(0);
+    speakCue(safeStart);
     return true;
   };
 
