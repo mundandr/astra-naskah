@@ -1533,7 +1533,7 @@ export function buildEditorialPdfHtml(bundle) {
       </div>
       <div class="mh-crest">
         ${burujCrestSvg}
-        <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name)}</span>
+        <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name.split('(')[0].trim())}</span>
       </div>
     </header>
 
@@ -2308,7 +2308,7 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   ctx.fillStyle = '#fde68a';
   ctx.font = '800 11.4px "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`${b12.burj.element.toUpperCase()} ✦ ${b12.burj.name.toUpperCase()}`, crestX + crestSize / 2, crestY + crestSize + 22);
+  ctx.fillText(`${b12.burj.element.toUpperCase()} ✦ ${b12.burj.name.split('(')[0].trim().toUpperCase()}`, crestX + crestSize / 2, crestY + crestSize + 22);
   ctx.textAlign = 'left';
 
   // ── 2. SLIM 1-LINE 5-TIER SPECTRUM BAR ──

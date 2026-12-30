@@ -1048,16 +1048,6 @@ function renderDualScriptInnerHtml(slotKey) {
 
   return `
     <div class="dual-script-grid">
-      <div class="jawi-live-pill pill-b12">
-        <span class="icon-lead" style="color:#60a5fa">${uiIcon('book', 14)}</span>
-        <div class="jawi-live-body">
-          <div class="jawi-live-top">
-            <span class="jawi-live-label">${esc(b12Title)}</span>
-            <span id="status-${slotKey}-b12" class="jawi-live-status">${esc(b12Status)}</span>
-          </div>
-          <input id="f-${slotKey}-jawi" type="text" dir="rtl" class="font-jawi jawi-live-input" value="${esc(effB12)}" placeholder="${esc(cfg.placeholderB12)}" aria-label="${esc(b12Title)}" />
-        </div>
-      </div>
       <div class="jawi-live-pill pill-tm">
         <span class="icon-lead" style="color:var(--emerald)">${uiIcon('book', 14)}</span>
         <div class="jawi-live-body">
@@ -1066,6 +1056,16 @@ function renderDualScriptInnerHtml(slotKey) {
             <span id="status-${slotKey}-tm" class="jawi-live-status">${esc(tmStatus)}</span>
           </div>
           <input id="f-${slotKey}-tajul" type="text" dir="rtl" class="font-jawi jawi-live-input" value="${esc(effTm)}" placeholder="${esc(cfg.placeholderTm)}" aria-label="${esc(tmTitle)}" />
+        </div>
+      </div>
+      <div class="jawi-live-pill pill-b12">
+        <span class="icon-lead" style="color:#60a5fa">${uiIcon('book', 14)}</span>
+        <div class="jawi-live-body">
+          <div class="jawi-live-top">
+            <span class="jawi-live-label">${esc(b12Title)}</span>
+            <span id="status-${slotKey}-b12" class="jawi-live-status">${esc(b12Status)}</span>
+          </div>
+          <input id="f-${slotKey}-jawi" type="text" dir="rtl" class="font-jawi jawi-live-input" value="${esc(effB12)}" placeholder="${esc(cfg.placeholderB12)}" aria-label="${esc(b12Title)}" />
         </div>
       </div>
     </div>
@@ -2186,14 +2186,31 @@ function renderTwoSidedCollectibleCard(b) {
     const hasMomCard = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
     const hasDadCard = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
     const hasAnyParentCard = hasMomCard || hasDadCard;
+    // Join ONLY complete self-contained clauses (NEVER chop mid-sentence like "...sehingga komunikasi.")
+    const joinCompleteClauses = (rawParts, maxLen = 240) => {
+      const clauses = [];
+      for (const part of rawParts) {
+        if (!part) continue;
+        const firstSentence = String(part).split(/\.(?:\s|$)/)[0].trim();
+        for (const sub of firstSentence.split(/\s*;\s*/)) {
+          const clean = sub.replace(/[;,\s]+$/, '').trim();
+          if (clean) clauses.push(clean);
+        }
+      }
+      if (!clauses.length) return '';
+      const kept = [];
+      let len = 0;
+      for (const cl of clauses) {
+        const add = kept.length ? cl.length + 2 : cl.length;
+        if (kept.length > 0 && len + add > maxLen) break;
+        kept.push(cl);
+        len += add;
+      }
+      return kept.join('; ');
+    };
     const b12Det = b12.details || {};
-    const b12VividBits = [];
-    if (b12Det.physique) b12VividBits.push(b12Det.physique.split('.')[0]);
-    if (b12Det.marriage) b12VividBits.push(b12Det.marriage.split('.')[0]);
-    if (b12Det.health) b12VividBits.push(b12Det.health.split('.')[0]);
-    const b12VividSnippet = b12VividBits.length
-      ? ` Catatan naskah: ${b12VividBits.join('; ').slice(0, 210).replace(/\s+\S*$/, '').replace(/[;,\s]+$/, '')}.`
-      : '';
+    const b12VividJoined = joinCompleteClauses([b12Det.physique, b12Det.marriage, b12Det.health], 245);
+    const b12VividSnippet = b12VividJoined ? ` Catatan naskah: ${b12VividJoined}.` : '';
     const baCoreWatak = plainMeaningAfterDash(bp.mod9_106.text);
     const mzShortLuck = b.manazil?.data
       ? `${b.manazil.data.ratingLabelId.split('(')[0].trim()} (${b.manazil.data.sidereal.tableLuck})`
@@ -2247,15 +2264,8 @@ function renderTwoSidedCollectibleCard(b) {
     const wukuInfoStr = bp.wuku118?.dewa
       ? `Wuku #${bp.wuku118.num} ${bp.wuku118.name} (Dewa ${bp.wuku118.dewa}, Kayu ${bp.wuku118.kayu}, Burung ${bp.wuku118.burung}; Kala di ${bp.wuku118.kala?.seat || '-'} menghadap ${bp.wuku118.kala?.facing || '-'}).`
       : `Wuku ${bp.wuku118.name}.`;
-    const b12ExtraWealth = [b12Det.wealth, b12Det.marriage, b12Det.children]
-      .filter(Boolean)
-      .map((s) => s.split('.')[0].trim())
-      .join('; ');
-    const trimWordsSafe = (str, maxLen = 230) => {
-      const s = String(str || '').trim();
-      if (s.length <= maxLen) return s.replace(/[;,\s]+$/, '');
-      return s.slice(0, maxLen).replace(/\s+\S*$/, '').replace(/[;,\s]+$/, '');
-    };
+    const b12ExtraWealth = joinCompleteClauses([b12Det.wealth, b12Det.marriage, b12Det.children], 290);
+    const trimWordsSafe = (str, maxLen = 290) => joinCompleteClauses([str], maxLen);
     const badDayClean = cleanPlainCardCopy(b12Sec.badDay).replace(/\.+$/, '').trim();
     const hasRealBadDay = Boolean(badDayClean && badDayClean !== '—' && badDayClean !== '-');
     const critAgesClean = cleanPlainCardCopy(b12Sec.criticalAges).replace(/^usia\s+/i, '').replace(/\.+$/, '').trim();
@@ -2329,11 +2339,33 @@ function renderTwoSidedCollectibleCard(b) {
     `;
 
     backDiagramTitle = 'Panduan Praktis Rumah Tangga — Terpisah 4 Kitab (Bahasa Mudah Dipahami)';
+    const isJodohNegative = (txt) =>
+      /\b(jelek|buruk|cerai|susah|malu|lara|pati|pegat|padu|sujanan|punggel|gonto|lebu|celaka|kurang|sakit|rugi|berat|halangan)\b/i.test(String(txt || ''));
+    const jodohPosParts = [];
+    const jodohWarnParts = [];
+    const pushJodohFact = (label, rawText) => {
+      const cleanTxt = String(rawText || '').replace(/\.+$/, '').trim();
+      if (!cleanTxt) return;
+      if (isJodohNegative(cleanTxt)) jodohWarnParts.push(`${label} (${gl(cleanTxt.toLowerCase())})`);
+      else jodohPosParts.push(`${label} (${gl(cleanTxt.toLowerCase())})`);
+    };
+    pushJodohFact(`hari lahir ${esc(mC.no17.pairLabel)}`, mC.no17.meaning);
+    pushJodohFact('siklus 5 rezeki', mC.no23.meaning);
+    if (mC.no20?.meaning) pushJodohFact('aksara nama depan', mC.no20.meaning);
+    pushJodohFact('siklus keturunan & rezeki', mC.no16.meaning);
+    pushJodohFact(`Pancasuda ${esc(mC.no22.name)}`, mC.no22.desc);
+
+    const jodohPosHtml = jodohPosParts.length
+      ? `<strong>Sisi positif pasangan:</strong> ${jodohPosParts.join(', ')}. `
+      : '';
+    const jodohWarnHtml = jodohWarnParts.length
+      ? `<strong>Catatan kehati-hatian:</strong> ${jodohWarnParts.join(', ')}. `
+      : '<strong>Catatan kehati-hatian:</strong> tetap jaga keterbukaan dan hindari ego saat berbeda pendapat. ';
     backGridHtml = `
       <div class="heirloom-block hb-ba span-full">
         ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Ringkasan 11 Rumus Nikah (No. 15–25)' })}
         <div class="hb-headline">Inti Dinamika Pasangan &amp; Hal yang Perlu Dilakukan</div>
-        <p class="hb-desc"><strong>Kekuatan pasangan:</strong> hari lahir (${esc(mC.no17.pairLabel)}) bermakna ${gl(mC.no17.meaning.toLowerCase())}, siklus rezeki utama ${gl(mC.no23.meaning.toLowerCase())}, dan posisi huruf nama depan membawa derajat/kemapanan (${gl(mC.no20 ? mC.no20.meaning.toLowerCase() : 'baik')}). <strong>Catatan kehati-hatian:</strong> ada peringatan ujian ekonomi/pindah tempat (${gl(mC.no22.desc.replace(/\.+$/, ''))}), ujian keturunan (${gl(mC.no16.meaning.toLowerCase())}), serta kerawanan konflik jika kurang komunikasi. <strong>Langkah terbaik:</strong> perkuat komunikasi terbuka, kelola keuangan keluarga bersama secara transparan, dan pilih hari akad terbaik lewat doa istikharah.</p>
+        <p class="hb-desc">${jodohPosHtml}${jodohWarnHtml}<strong>Langkah terbaik:</strong> perkuat komunikasi terbuka, kelola keuangan keluarga bersama secara transparan, dan pilih hari akad terbaik lewat doa istikharah.</p>
       </div>
       <div class="heirloom-block hb-b12">
         ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Keserasian Nama (hlm. 11)' })}
@@ -4091,7 +4123,10 @@ function renderSessionTabsBar() {
   });
 }
 
+let hideFloatingTip = () => {};
+
 function setCardSide(side) {
+  hideFloatingTip();
   state.cardSide = side === 'back' ? 'back' : 'front';
   updateCardSideButtons();
   if (state.lastBundle) {
@@ -4457,6 +4492,7 @@ function renderVariantCardsBar() {
 }
 
 function displayBundleResult(bundle, { showToast = true, isTokohPreview = false } = {}) {
+  hideFloatingTip();
   state.lastBundle = bundle;
   state.hasResult = true;
   state.isTokohPreview = Boolean(isTokohPreview);
@@ -5210,6 +5246,7 @@ function renderAdminBody() {
 // MAIN 2-TAB VIEW ROUTER (Intip Naskah | 4 Kitab & Adab Bijak) + True Lazy-Load Dev Quiz!
 // ============================================================
 function switchMainView(viewId) {
+  hideFloatingTip();
   state.activeView = ['intip', 'kuis-arena', 'kitab-adab'].includes(viewId) ? viewId : 'intip';
   ['intip', 'kuis-arena', 'kitab-adab'].forEach((id) => {
     const pane = $(`view-${id}`);
@@ -6158,10 +6195,11 @@ function initFloatingTooltipPortal() {
     activeTarget = null;
     tipEl.classList.remove('is-visible');
   };
+  hideFloatingTip = hideTip;
 
   const showTip = (el) => {
     const txt = el?.getAttribute('data-tip');
-    if (!txt) return hideTip();
+    if (!txt || !el.isConnected) return hideTip();
     activeTarget = el;
     tipEl.textContent = txt;
     tipEl.classList.toggle('tip-archaic', el.classList.contains('archaic-tip'));
@@ -6183,21 +6221,34 @@ function initFloatingTooltipPortal() {
 
   document.addEventListener('mouseover', (e) => {
     const target = e.target.closest?.('.archaic-tip, .num-code-tip');
-    if (target) showTip(target);
+    if (target) {
+      showTip(target);
+    } else if (activeTarget) {
+      hideTip();
+    }
   });
   document.addEventListener('mouseout', (e) => {
     if (!activeTarget) return;
+    if (!activeTarget.isConnected) return hideTip();
     const leaving = e.target.closest?.('.archaic-tip, .num-code-tip');
     if (leaving && !leaving.contains(e.relatedTarget)) hideTip();
   });
   document.addEventListener('focusin', (e) => {
     const target = e.target.closest?.('.archaic-tip, .num-code-tip');
     if (target) showTip(target);
+    else if (activeTarget) hideTip();
   });
   document.addEventListener('focusout', (e) => {
-    if (activeTarget && e.target.closest?.('.archaic-tip, .num-code-tip')) hideTip();
+    if (activeTarget && (!activeTarget.isConnected || e.target.closest?.('.archaic-tip, .num-code-tip'))) hideTip();
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (activeTarget && !e.target.closest?.('.archaic-tip, .num-code-tip')) hideTip();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (activeTarget && ['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) hideTip();
   });
   window.addEventListener('scroll', hideTip, { passive: true });
+  window.addEventListener('blur', hideTip);
 }
 
 async function init() {

@@ -869,8 +869,9 @@ export function renderPersonalCardCrest({ intent = 'profil', element = 'Api', bu
       <path d="M39 62h26l-3 10h-20l-3-10Z" fill="#fde68a" stroke="#d97706" stroke-width="1.5" />
       <circle cx="52" cy="27" r="2.8" fill="#fde047" />`;
   } else {
-    // Profil: Dedicated Bespoke 12-Buruj 2D Illustrated Medallion!
-    crestSubtitle = `${String(element || 'API').toUpperCase()} ✦ ${burjName.toUpperCase().slice(0, 12)}`;
+    // Profil: Dedicated Bespoke 12-Buruj 2D Illustrated Medallion (NEVER cut mid-parenthesis like "AD-DALI (AD-")!
+    const cleanBurjShort = String(burjName || '').split('(')[0].trim().toUpperCase();
+    crestSubtitle = `${String(element || 'API').toUpperCase()} ✦ ${cleanBurjShort}`;
     centerArt = renderBuruj2DArtSvg(burjNum, element);
   }
 
