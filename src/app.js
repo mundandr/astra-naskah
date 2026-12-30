@@ -30,11 +30,11 @@ import {
   EMPIRICAL_FIGURES,
   loadExtendedVerifiedFigures,
   getAllVerifiedFigures,
+  getFigureAccuracyBadge,
   searchVerifiedFiguresLocal,
   getRandomTop10Figures,
   runEmpiricalAuditForObject,
   runEmpiricalFigureAudit,
-  searchLiveVerifiedFigure,
 } from './core/empirical-cases.js';
 import {
   THREE_KITABS_PROFILE,
@@ -2239,6 +2239,18 @@ function renderTwoSidedCollectibleCard(b) {
       .filter(Boolean)
       .map((s) => s.split('.')[0].trim())
       .join('; ');
+    const trimWordsSafe = (str, maxLen = 230) => {
+      const s = String(str || '').trim();
+      if (s.length <= maxLen) return s.replace(/[;,\s]+$/, '');
+      return s.slice(0, maxLen).replace(/\s+\S*$/, '').replace(/[;,\s]+$/, '');
+    };
+    const badDayClean = cleanPlainCardCopy(b12Sec.badDay).replace(/\.+$/, '').trim();
+    const hasRealBadDay = Boolean(badDayClean && badDayClean !== '—' && badDayClean !== '-');
+    const critAgesClean = cleanPlainCardCopy(b12Sec.criticalAges).replace(/^usia\s+/i, '').replace(/\.+$/, '').trim();
+    const waspadaClause = hasRealBadDay
+      ? `lebih hati-hati di hari ${gl(badDayClean)} dan usia ${esc(critAgesClean)}`
+      : `lebih hati-hati pada rentang usia ${esc(critAgesClean)}`;
+    const mzTempClean = String(mzBack?.sidereal?.temperamentId || '').replace(/\.+$/, '').trim();
     backGridHtml = `
       <div class="heirloom-block hb-ba span-full">
         ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Inti Usaha, Wuku & Siklus (No. 65, 92, 96, 106–118)' })}
@@ -2248,7 +2260,7 @@ function renderTwoSidedCollectibleCard(b) {
       <div class="heirloom-block hb-b12">
         ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia (${esc(b12Sec.pages)})` })}
         <div class="hb-headline">Arah Melangkah, Rezeki &amp; Relasi</div>
-        <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> lebih hati-hati di hari ${gl(cleanPlainCardCopy(b12Sec.badDay).replace(/\.+$/, ''))} dan usia ${esc(cleanPlainCardCopy(b12Sec.criticalAges).replace(/\.+$/, ''))}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(b12ExtraWealth.slice(0, 220))}.` : ''}</p>
+        <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> ${waspadaClause}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(trimWordsSafe(b12ExtraWealth, 240))}.` : ''}</p>
       </div>
       <div class="heirloom-block hb-tm">
         ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Arah Naga, Lauh & Kesehatan (hlm. 26, 63–64, 122)' })}
@@ -2258,7 +2270,7 @@ function renderTwoSidedCollectibleCard(b) {
       ${mzBack ? `<div class="heirloom-block hb-manazil">
         ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Bīrūnī hlm. 351–352 ✦ Al-Tafhīm §166` })}
         <div class="hb-headline">${gl(`#${mzBack.sidereal.num} ${mzBack.sidereal.name}`)} (${esc(mzBack.sufiRef?.hr || mzBack.sidereal.star.split('(')[0].trim())})</div>
-        <p class="hb-desc"><strong>Makna &amp; panduan:</strong> ${gl(mzBack.sidereal.meaningId)} ${gl(mzBack.sidereal.guidanceId)} <strong>Stasiun penyeimbang (Raqīb):</strong> #${mzBack.raqib?.num} ${gl(mzBack.raqib?.name || '-')} (${esc(mzBack.sidereal.temperamentId)}).</p>
+        <p class="hb-desc"><strong>Makna &amp; panduan:</strong> ${gl(mzBack.sidereal.meaningId)} ${gl(mzBack.sidereal.guidanceId)} <strong>Stasiun penyeimbang (Raqīb):</strong> #${mzBack.raqib?.num} ${gl(mzBack.raqib?.name || '-')} (${esc(mzTempClean)}).</p>
       </div>` : ''}
       <div class="heirloom-block hb-astro">
         ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: 'Matahari IAU, Bulan Riil & Nakshatra' })}
@@ -2717,6 +2729,12 @@ function renderTwoSidedCollectibleCard(b) {
     `${esc(ct.monthName)} <span class="nowrap-paren">(${esc(atelierVar.frame.name)})</span>`,
   ];
 
+  const accInfo = getFigureAccuracyBadge(b.form);
+  const accLangEn = getLang() === 'en';
+  const posterAccBadgeHtml = ['profil', 'rezeki'].includes(b.intent)
+    ? `<span class="acc-badge ${accInfo.cls}" title="${esc(accLangEn ? accInfo.tipEn : accInfo.tipId)}">${esc(accLangEn ? accInfo.shortEn : accInfo.shortId)}</span>${b.form?.approxDate ? `<span class="acc-badge acc-basic" title="Tanggal kalender Masehi bersifat perkiraan sejarah; perhitungan huruf Kitab A & B murni akurat dari nama.">Tgl Tradisi</span>` : ''}`
+    : '';
+
   return `
     <article class="card-face card-front-face ${cardPatCls} ${isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars}">
       ${atelierFrameSvg}
@@ -2743,6 +2761,7 @@ function renderTwoSidedCollectibleCard(b) {
 
             <div class="card-identity-strip">
               ${idChips.map((c) => `<span class="id-chip">${c}</span>`).join('')}
+              ${posterAccBadgeHtml}
             </div>
           </div>
 
@@ -5477,12 +5496,31 @@ const MINI_ACCENTS = [
 
 function loadFigureIntoMainCard(fig) {
   if (!fig) return;
+  // Prioritize LATEST/ACTIVE name (e.g. Muhammad Ali over Cassius Clay; Lalisa Manobal over Pranpriya; Nabi Muhammad + Ahmad)!
+  const primaryName = String(fig.latestName || fig.fullName || fig.famousName || '').trim();
+  const altList = [];
+  const pushAlt = (n) => {
+    const t = String(n || '').trim();
+    if (t && t.toLowerCase() !== primaryName.toLowerCase() && !altList.some((x) => x.toLowerCase() === t.toLowerCase())) {
+      altList.push(t);
+    }
+  };
+  if (Array.isArray(fig.alternateNames)) {
+    for (const a of fig.alternateNames) pushAlt(a);
+  }
+  // If 2-name artist has distinct famousName vs fullName (e.g. Bergek vs Zuhdi, Ariel vs Nazril Irham), expose clean 2-variant switch!
+  if (altList.length === 0 && fig.famousName && fig.fullName && fig.famousName.toLowerCase() !== fig.fullName.toLowerCase()) {
+    pushAlt(fig.famousName);
+  }
+
   // ZERO PERTINGGAL: Build a temporary preview form object WITHOUT mutating state.form!
   // Your own typed form inputs remain 100% untouched so you never have to erase the figure's name!
   const previewForm = {
     ...state.form,
-    name: fig.fullName,
-    famousName: fig.famousName && fig.famousName !== fig.fullName ? fig.famousName : '',
+    name: primaryName,
+    famousName: fig.famousName && fig.famousName !== primaryName ? fig.famousName : '',
+    alternateNames: altList,
+    approxDate: Boolean(fig.approxDate),
     mother: fig.motherName || '',
     father: fig.fatherName || '',
     gender: fig.gender || 'L',
@@ -5505,7 +5543,7 @@ function loadFigureIntoMainCard(fig) {
     intentOverride: 'profil',
     variantSpec: specs[0],
   });
-  // Tokoh preview: ZERO Anti-Syirik toast & keep Penjabaran Lengkap 3 Kitab hidden until clicked!
+  // Tokoh preview: ZERO Anti-Syirik toast & keep Penjabaran Lengkap 4 Kitab hidden until clicked!
   displayBundleResult(bundle, { showToast: false, isTokohPreview: true });
   $('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -5515,6 +5553,21 @@ function renderTokohTeaserStrip() {
   if (!host) return;
   const allFigures = getAllVerifiedFigures();
   const visibleSlice = state.empTop10.slice(0, 5);
+  const isEn = getLang() === 'en';
+
+  const openManualFormWithName = (nameQuery) => {
+    const clean = String(nameQuery || '').trim();
+    state.empSearchError = '';
+    if (clean) state.form.name = clean;
+    state.activeIntent = 'profil';
+    renderIntentCards();
+    renderForm();
+    $('input-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const inp = $('inp-mother') || $('inp-name');
+      inp?.focus();
+    }, 320);
+  };
 
   host.innerHTML = `
     <div class="tokoh-teaser-head">
@@ -5527,11 +5580,11 @@ function renderTokohTeaserStrip() {
           <input id="tokoh-search-input" type="text" value="${esc(state.empSearchQuery)}" placeholder="${esc(t('tokohSearchPh'))}" autocomplete="off" spellcheck="false" />
           <div id="tokoh-suggest-dropdown" class="live-suggest-menu hidden" role="listbox" aria-label="Saran Tokoh Tervalidasi"></div>
         </div>
-        <button type="submit" class="btn btn-outline-sky" style="padding:5px 11px;font-size:0.74rem" ${state.empSearchLoading ? 'disabled' : ''}>${state.empSearchLoading ? '...' : esc(t('tokohSearchBtn'))}</button>
+        <button type="submit" class="btn btn-outline-sky" style="padding:5px 11px;font-size:0.74rem">${esc(t('tokohSearchBtn'))}</button>
         <button id="btn-shuffle-mini" type="button" class="btn btn-ghost" style="padding:5px 10px;font-size:0.74rem" title="Acak tokoh baru dari ${allFigures.length.toLocaleString('id-ID')} tokoh tervalidasi">${esc(t('tokohShuffle'))}</button>
       </form>
     </div>
-    ${state.empSearchError ? `<div class="error-text" style="font-size:0.75rem">${esc(state.empSearchError)}</div>` : ''}
+    ${state.empSearchError ? `<div class="muted" style="font-size:0.75rem;margin:4px 0 8px">${esc(state.empSearchError)}</div>` : ''}
     <div class="tokoh-mini-grid">
       ${visibleSlice
         .map((f, idx) => {
@@ -5539,6 +5592,7 @@ function renderTokohTeaserStrip() {
           const cal = resolveCalendarContext(f.birthDate, '10:00');
           const eraParts = String(f.era || '').split(/[•✦]/);
           const shortRole = (eraParts[1] || f.category || 'Tokoh').trim().split('&')[0].trim();
+          const acc = getFigureAccuracyBadge(f);
           return `<button type="button" class="tokoh-mini-card" data-mini-fig="${esc(f.id)}" style="--mini-accent:${pal.accent};--mini-bg:${pal.bg}">
             <div class="tokoh-mini-top">
               ${renderFigure2DVectorAvatar({ category: f.category || shortRole, gender: f.gender, name: f.famousName, accent: pal.accent })}
@@ -5548,8 +5602,8 @@ function renderTokohTeaserStrip() {
               </div>
             </div>
             <div class="tokoh-mini-hook">
-              <span>${esc(cal.javanese.wetonLabel)}</span>
-              <span>${getLang() === 'en' ? 'Peek →' : 'Intip →'}</span>
+              <span class="acc-badge ${acc.cls}" title="${esc(isEn ? acc.tipEn : acc.tipId)}">${esc(isEn ? acc.shortEn : acc.shortId)}</span>
+              <span>${isEn ? 'Peek →' : 'Intip →'}</span>
             </div>
           </button>`;
         })
@@ -5564,29 +5618,9 @@ function renderTokohTeaserStrip() {
     };
   });
 
-  // Live floating autocomplete dropdown directly below `#tokoh-search-input` (searches all 1,000+ verified figures!)
+  // Instant offline-ready autocomplete dropdown across all 20,000+ unique verified figures!
   const searchInp = $('tokoh-search-input');
   const dropEl = $('tokoh-suggest-dropdown');
-  const runWikidataSearch = async (queryText) => {
-    const q = String(queryText || '').trim();
-    if (q.length < 2) return;
-    state.empSearchQuery = q;
-    state.empSearchLoading = true;
-    state.empSearchError = '';
-    renderTokohTeaserStrip();
-    const res = await searchLiveVerifiedFigure(q);
-    state.empSearchLoading = false;
-    if (res.ok && res.figure) {
-      state.empSearchError = res.figure.motherName
-        ? ''
-        : `Data "${res.figure.fullName}" dimuat (nama ibu tidak tercatat publik di Wikidata—boleh isi manual di form).`;
-      renderTokohTeaserStrip();
-      loadFigureIntoMainCard(res.figure);
-    } else {
-      state.empSearchError = res.error || 'Tokoh tidak ditemukan di Wikidata.';
-      renderTokohTeaserStrip();
-    }
-  };
 
   if (searchInp && dropEl) {
     const updateTokohSuggest = () => {
@@ -5602,27 +5636,36 @@ function renderTokohTeaserStrip() {
       const itemsHtml = hits
         .map((f) => {
           const cal = resolveCalendarContext(f.birthDate, '10:00');
+          const acc = getFigureAccuracyBadge(f);
+          const altDisp = Array.isArray(f.alternateNames) && f.alternateNames[0]
+            ? ` (${f.alternateNames[0]})`
+            : f.fullName !== f.famousName
+              ? ` (${f.fullName})`
+              : '';
           return `<button type="button" class="live-suggest-item" data-suggest-fig="${esc(f.id)}">
             <span class="live-suggest-main">
-              <span class="live-suggest-title">${esc(f.famousName)}${f.fullName !== f.famousName ? ` (${esc(f.fullName)})` : ''}</span>
+              <span class="live-suggest-title">${esc(f.famousName)}${esc(altDisp)}</span>
               <span class="live-suggest-sub">${esc(String(f.era || '').replace(/•/g, '✦'))} ✦ ${esc(cal.javanese.wetonLabel)}</span>
             </span>
-            <span class="live-suggest-tag">${esc(f.category)}</span>
+            <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+              <span class="acc-badge ${acc.cls}" title="${esc(isEn ? acc.tipEn : acc.tipId)}">${esc(isEn ? acc.shortEn : acc.shortId)}</span>
+              <span class="live-suggest-tag">${esc(f.category)}</span>
+            </span>
           </button>`;
         })
         .join('');
 
-      const wikiHtml = `<div class="live-suggest-footer">
-        <button type="button" class="live-suggest-item" data-suggest-wiki="${esc(q)}">
+      const manualHtml = `<div class="live-suggest-footer">
+        <button type="button" class="live-suggest-item" data-suggest-manual="${esc(q)}">
           <span class="live-suggest-main">
-            <span class="live-suggest-title">🌐 ${getLang() === 'en' ? `Search "${esc(q)}" live on Wikidata` : `Cari "${esc(q)}" di Wikidata Internet`}</span>
-            <span class="live-suggest-sub">${getLang() === 'en' ? 'Auto-validates full name, birth date & mother name' : 'Validasi otomatis nama asli, tanggal lahir & nama ibu kandung'}</span>
+            <span class="live-suggest-title">✎ ${isEn ? `Enter "${esc(q)}" manually in form` : `Isi "${esc(q)}" sendiri di formulir`}</span>
+            <span class="live-suggest-sub">${isEn ? 'Not listed? Fill birth date & mother/father name from your own search' : 'Belum ada di arsip? Masukkan tanggal lahir & nama ibu/ayah hasil pencarian sendiri'}</span>
           </span>
-          <span class="live-suggest-tag">Live</span>
+          <span class="live-suggest-tag">${isEn ? 'Manual' : 'Isi Sendiri'}</span>
         </button>
       </div>`;
 
-      dropEl.innerHTML = (itemsHtml || `<div class="muted" style="padding:8px 10px;font-size:0.75rem">${getLang() === 'en' ? 'Not in local index yet — tap below to search Wikidata live.' : 'Belum ditemukan di arsip cepat — klik di bawah untuk cari live di Wikidata.'}</div>`) + wikiHtml;
+      dropEl.innerHTML = (itemsHtml || `<div class="muted" style="padding:8px 10px;font-size:0.75rem">${isEn ? `Not found in our ${allFigures.length.toLocaleString('en-US')}+ verified archive — you can enter their birth date & parent names manually below.` : `Belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — silakan masukkan data hasil pencarian Anda sendiri melalui tombol di bawah.`}</div>`) + manualHtml;
       dropEl.classList.remove('hidden');
 
       dropEl.querySelectorAll('[data-suggest-fig]').forEach((btn) => {
@@ -5637,10 +5680,10 @@ function renderTokohTeaserStrip() {
           }
         };
       });
-      dropEl.querySelector('[data-suggest-wiki]')?.addEventListener('mousedown', (ev) => {
+      dropEl.querySelector('[data-suggest-manual]')?.addEventListener('mousedown', (ev) => {
         ev.preventDefault();
         dropEl.classList.add('hidden');
-        runWikidataSearch(q);
+        openManualFormWithName(q);
       });
     };
 
@@ -5660,18 +5703,23 @@ function renderTokohTeaserStrip() {
 
   const form = $('tokoh-quick-search');
   if (form) {
-    form.onsubmit = async (e) => {
+    form.onsubmit = (e) => {
       e.preventDefault();
       const q = ($('tokoh-search-input')?.value || '').trim();
       if (q.length < 2) return;
-      const ql = q.toLowerCase();
-      const localExact = getAllVerifiedFigures().find((f) => f.famousName.toLowerCase() === ql || f.fullName.toLowerCase() === ql);
-      if (localExact) {
+      const hits = searchVerifiedFiguresLocal(q, 5);
+      if (hits[0]) {
         dropEl?.classList.add('hidden');
-        loadFigureIntoMainCard(localExact);
+        state.empSearchError = '';
+        loadFigureIntoMainCard(hits[0]);
         return;
       }
-      runWikidataSearch(q);
+      dropEl?.classList.add('hidden');
+      state.empSearchError = isEn
+        ? `"${q}" is not in our ${allFigures.length.toLocaleString('en-US')}+ archive yet — we filled the name into the form below so you can add their DOB & mother/father name.`
+        : `"${q}" belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — nama sudah diisikan ke formulir di bawah agar Anda dapat melengkapi tanggal lahir & nama ibu/ayah sendiri.`;
+      renderTokohTeaserStrip();
+      openManualFormWithName(q);
     };
   }
 }

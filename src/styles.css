@@ -1983,9 +1983,93 @@ select option {
 .card-back-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(155deg, rgba(6, 11, 24, 0.64) 0%, rgba(8, 15, 32, 0.72) 55%, rgba(5, 10, 22, 0.80) 100%);
+  background: linear-gradient(155deg, rgba(5, 10, 24, 0.78) 0%, rgba(7, 13, 28, 0.85) 55%, rgba(4, 8, 20, 0.91) 100%);
   z-index: 1;
 }
+
+.card-back-face .heirloom-block {
+  background: rgba(8, 15, 32, 0.78);
+  border-color: rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.36);
+}
+
+.card-back-face .hb-headline {
+  color: #ffffff;
+}
+
+.card-back-face .hb-desc {
+  color: #e2e8f0;
+}
+
+.card-back-face .hb-desc strong {
+  color: #f8fafc;
+}
+
+.card-back-face .card-diagram-box {
+  background: rgba(7, 13, 28, 0.76);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+/* Compact 4-Tier Figure Data Completeness / Accuracy Badges (Lengkap / Ibu / Ayah / Dasar) */
+.acc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+.acc-badge.acc-full {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.44);
+}
+.acc-badge.acc-mom {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.44);
+}
+.acc-badge.acc-dad {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.46);
+}
+.acc-badge.acc-basic {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.40);
+}
+[data-theme="light"] .acc-badge.acc-full {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.36);
+}
+[data-theme="light"] .acc-badge.acc-mom {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.36);
+}
+[data-theme="light"] .acc-badge.acc-dad {
+  background: rgba(217, 119, 6, 0.14);
+  color: #92400e;
+  border-color: rgba(217, 119, 6, 0.38);
+}
+[data-theme="light"] .acc-badge.acc-basic {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+  border-color: rgba(100, 116, 139, 0.34);
+}
+/* Inside dark collectible poster cards, ALWAYS use high-contrast dark-surface badge palette even in Light Mode! */
+.card-face .acc-badge.acc-full { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.52); }
+.card-face .acc-badge.acc-mom { background: rgba(56, 189, 248, 0.24); color: #bae6fd; border-color: rgba(56, 189, 248, 0.52); }
+.card-face .acc-badge.acc-dad { background: rgba(245, 158, 11, 0.26); color: #fde68a; border-color: rgba(251, 191, 36, 0.54); }
+.card-face .acc-badge.acc-basic { background: rgba(148, 163, 184, 0.24); color: #e2e8f0; border-color: rgba(203, 213, 225, 0.44); }
 
 /* 6 Distinct Generative Geometric Micro-Patterns for Card Surfaces (Never Identical Diamond Grid Everywhere!) */
 .card-pat-dots::after {

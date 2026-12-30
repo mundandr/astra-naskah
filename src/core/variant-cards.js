@@ -232,19 +232,45 @@ export function buildVariantCardSpecs(form, intent = 'profil') {
       });
     }
   } else {
-    const uCands = buildNameSpellingCandidates(userName, form.famousName);
-    for (const c of uCands.slice(0, 2)) {
-      options.push({
-        label: c.label,
-        reason: c.reason,
-        overrides: {
-          name: c.fullName || form.name,
-          famousName: c.famousName ?? form.famousName,
-          forceFullNameB12: Boolean(c.forceFullNameB12),
-          jawiCustom: c.jawiCustom || '',
-          tajulCustom: c.tajulCustom || '',
-        },
-      });
+    // Priority: Explicit 2-name / renamed / prophetic alternate names (LATEST/ACTIVE name is ALWAYS Variant 1!)
+    const explicitAlts = Array.isArray(form.alternateNames)
+      ? form.alternateNames.map((x) => String(x || '').trim()).filter((x) => x && x.toLowerCase() !== userName.toLowerCase())
+      : [];
+
+    if (explicitAlts.length > 0) {
+      const seenAlt = new Set([userName.toLowerCase()]);
+      for (const alt of explicitAlts) {
+        const k = alt.toLowerCase();
+        if (seenAlt.has(k)) continue;
+        seenAlt.add(k);
+        options.push({
+          label: `Varian Nama: ${alt}`,
+          reason: `Perhitungan alternatif menggunakan nama lain / nama lahir "${alt}" (nama terakhir "${userName}" diprioritaskan pada kartu Utama).`,
+          overrides: {
+            name: alt,
+            famousName: alt,
+            forceFullNameB12: true,
+            jawiCustom: '',
+            tajulCustom: '',
+          },
+        });
+        if (options.length >= 2) break;
+      }
+    } else {
+      const uCands = buildNameSpellingCandidates(userName, form.famousName);
+      for (const c of uCands.slice(0, 2)) {
+        options.push({
+          label: c.label,
+          reason: c.reason,
+          overrides: {
+            name: c.fullName || form.name,
+            famousName: c.famousName ?? form.famousName,
+            forceFullNameB12: Boolean(c.forceFullNameB12),
+            jawiCustom: c.jawiCustom || '',
+            tajulCustom: c.tajulCustom || '',
+          },
+        });
+      }
     }
   }
 

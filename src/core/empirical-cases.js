@@ -61,7 +61,9 @@ export const EMPIRICAL_FIGURES = Object.freeze([
     category: 'Indonesia',
     fullName: 'Soekarno',
     famousName: 'Soekarno',
+    alternateNames: ['Kusno Sosrodihardjo'],
     motherName: 'Ida Ayu Nyoman Rai',
+    fatherName: 'Raden Soekemi Sosrodihardjo',
     gender: 'L',
     birthDate: '1901-06-06',
     era: '1901–1970 • Proklamator & Presiden RI Pertama',
@@ -98,9 +100,11 @@ export const EMPIRICAL_FIGURES = Object.freeze([
   {
     id: 'kihajar',
     category: 'Indonesia',
-    fullName: 'Soewardi Soerjaningrat',
+    fullName: 'Ki Hajar Dewantara',
     famousName: 'Ki Hajar Dewantara',
+    alternateNames: ['Soewardi Soerjaningrat'],
     motherName: 'Sandiah',
+    fatherName: 'GPH Soerjaningrat',
     gender: 'L',
     birthDate: '1889-05-02',
     era: '1889–1959 • Bapak Pendidikan Nasional & Pendiri Taman Siswa',
@@ -424,9 +428,11 @@ export const EMPIRICAL_FIGURES = Object.freeze([
   {
     id: 'ahmaddahlan',
     category: 'Indonesia',
-    fullName: 'Muhammad Darwis',
+    fullName: 'Ahmad Dahlan',
     famousName: 'Ahmad Dahlan',
+    alternateNames: ['Muhammad Darwis'],
     motherName: 'Siti Aminah',
+    fatherName: 'KH Abu Bakar',
     gender: 'L',
     birthDate: '1868-08-01',
     era: '1868–1923 • Pendiri Muhammadiyah & Pembaharu Pendidikan Islam',
@@ -554,9 +560,11 @@ export const EMPIRICAL_FIGURES = Object.freeze([
   {
     id: 'muhammadali',
     category: 'Dunia & Sains',
-    fullName: 'Cassius Marcellus Clay',
+    fullName: 'Muhammad Ali',
     famousName: 'Muhammad Ali',
+    alternateNames: ['Cassius Marcellus Clay'],
     motherName: 'Odessa Grady Clay',
+    fatherName: 'Cassius Marcellus Clay Sr.',
     gender: 'L',
     birthDate: '1942-01-17',
     era: '1942–2016 • Juara Tinju Kelas Berat Dunia & Aktivis Kemanusiaan',
@@ -1076,6 +1084,49 @@ export async function loadExtendedVerifiedFigures() {
   return extendedFiguresPromise;
 }
 
+export function getFigureAccuracyBadge(fig) {
+  const hasMom = Boolean(String(fig?.motherName || fig?.mother || '').trim());
+  const hasDad = Boolean(String(fig?.fatherName || fig?.father || '').trim());
+  if (hasMom && hasDad) {
+    return {
+      code: 'complete',
+      shortId: '✓ Lengkap',
+      shortEn: '✓ Full',
+      cls: 'acc-full',
+      tipId: 'Data lengkap: Nama, Tanggal Lahir, Ibu & Ayah terverifikasi (4/4 kitab penuh).',
+      tipEn: 'Complete record: Name, DOB, Mother & Father verified.',
+    };
+  }
+  if (hasMom) {
+    return {
+      code: 'mother',
+      shortId: 'Ibu ✓',
+      shortEn: 'Mother ✓',
+      cls: 'acc-mom',
+      tipId: 'Nama Ibu & Tanggal Lahir terverifikasi (akurat penuh untuk 4 kitab; nama ayah opsional).',
+      tipEn: 'Mother name & DOB verified (full 4-book accuracy).',
+    };
+  }
+  if (hasDad) {
+    return {
+      code: 'father',
+      shortId: 'Ayah ✓',
+      shortEn: 'Father ✓',
+      cls: 'acc-dad',
+      tipId: 'Hanya Nama Ayah & Tanggal Lahir terpublikasi (nama ibu belum tercatat publik).',
+      tipEn: 'Father name & DOB only (mother name unpublished).',
+    };
+  }
+  return {
+    code: 'basic',
+    shortId: 'Dasar',
+    shortEn: 'Basic',
+    cls: 'acc-basic',
+    tipId: 'Tanpa nama Ibu & Ayah (Betaljemur & Manāzil penuh; Bintang 12 & Tajul Muluk memakai nama tokoh).',
+    tipEn: 'No parent names published (Betaljemur & Manāzil full; Bintang 12/Tajul Muluk use name only).',
+  };
+}
+
 export function getAllVerifiedFigures() {
   return extendedFiguresPool.length ? [...EMPIRICAL_FIGURES, ...extendedFiguresPool] : EMPIRICAL_FIGURES;
 }
@@ -1091,7 +1142,10 @@ export function searchVerifiedFiguresLocal(query, limit = 10) {
   for (const f of all) {
     const fn = String(f.famousName || '').toLowerCase();
     const fl = String(f.fullName || '').toLowerCase();
-    const al = Array.isArray(f.aliases) ? f.aliases.join(' ').toLowerCase() : '';
+    const al = [
+      ...(Array.isArray(f.aliases) ? f.aliases : []),
+      ...(Array.isArray(f.alternateNames) ? f.alternateNames : []),
+    ].join(' ').toLowerCase();
     const hay = `${fn} ${fl} ${al} ${String(f.era || '').toLowerCase()} ${String(f.category || '').toLowerCase()}`;
     const isStart = fn.startsWith(q) || fl.startsWith(q) || (al && al.includes(q));
     const isHit = isStart || hay.includes(q) || (qTokens.length >= 2 && qTokens.every((tk) => hay.includes(tk)));

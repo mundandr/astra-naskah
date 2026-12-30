@@ -13,7 +13,7 @@ import {
 import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
 import { groupVisitorLogsByName } from '../src/core/visitor-log.js';
 import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDates, HAJAT_TYPES, QUIZ_QUESTIONS_BANK } from '../src/core/bonus-features.js';
-import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList } from '../src/core/empirical-cases.js';
+import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList, getFigureAccuracyBadge } from '../src/core/empirical-cases.js';
 import {
   THREE_KITABS_PROFILE,
   YURISPRUDENSI_CORPUS,
@@ -1255,6 +1255,22 @@ export function runAllGoldenTests() {
     );
     assertEq(dedupTest.length, 2, 'Deduplikasi ketat harus membuang duplikat Prabowo Subianto');
     return `0 Latar 3D Futuristik ✦ Mini Manāzil & Ritme 7 Hari OK ✦ 12 Motif Vektor 2D OK ✦ Ariel→${parsedAriel}, Lesti→${parsedLesti} ✦ 0 Duplikat Prabowo`;
+  });
+
+  test('Badge Akurasi 4-Tingkat & Varian 2-Nama', '4 Badge Ringkas (Lengkap/Ibu/Ayah/Dasar) + Prioritas Nama Terakhir (Muhammad Ali > Cassius Clay) + Opsi Multi-Nama Para Nabi', () => {
+    assertEq(getFigureAccuracyBadge({ motherName: 'Aminah', fatherName: 'Abdullah' }).shortId, '✓ Lengkap', 'Badge Lengkap');
+    assertEq(getFigureAccuracyBadge({ motherName: 'Noraly' }).shortId, 'Ibu ✓', 'Badge Hanya Ibu');
+    assertEq(getFigureAccuracyBadge({ fatherName: 'Salah Ghaly' }).shortId, 'Ayah ✓', 'Badge Hanya Ayah');
+    assertEq(getFigureAccuracyBadge({}).shortId, 'Dasar', 'Badge Dasar tanpa ibu/ayah');
+
+    const aliSpecs = buildVariantCardSpecs({ name: 'Muhammad Ali', alternateNames: ['Cassius Marcellus Clay'], birthDate: '1942-01-17', mother: 'Odessa Grady Clay' }, 'profil');
+    assertEq(aliSpecs.length, 2, 'Muhammad Ali tepat 2 varian bersih');
+    if (!aliSpecs[1].label.includes('Cassius Marcellus Clay')) throw new Error(`Varian 2 Ali tidak tepat: ${aliSpecs[1].label}`);
+
+    const ibrahimSpecs = buildVariantCardSpecs({ name: 'Ibrahim', alternateNames: ['Abram', 'Khalilullah'], birthDate: '1900-01-01' }, 'profil');
+    assertEq(ibrahimSpecs.length, 3, 'Nabi Ibrahim 3 opsi nama (Ibrahim/Abram/Khalilullah)');
+    assertEq(ibrahimSpecs.reduce((s, x) => s + x.probabilityPct, 0), 100, 'Total probabilitas varian = 100%');
+    return `4 Badge OK (✓ Lengkap / Ibu ✓ / Ayah ✓ / Dasar) ✦ Ali 2 Varian (Utama=Muhammad Ali) ✦ Nabi Ibrahim 3 Opsi Nama`;
   });
 
   const passed = results.filter((r) => r.pass).length;
