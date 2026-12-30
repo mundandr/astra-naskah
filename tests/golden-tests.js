@@ -18,6 +18,7 @@ import {
   WEEKLY_REFLECTIONS_48,
   GOOGLE_FLOW_CARICATURE_PROMPTS_12,
   AVAILABLE_FLOW_MONTHS,
+  isWeekSlotUnlocked,
   getWeeklySlotIndex,
   getCurrentWeeklyReflection,
   getReflectionByIndex,
@@ -1654,9 +1655,15 @@ export function runAllGoldenTests() {
     assertEq(cur.month, 6, 'Juni -> bulan 6');
     assertEq(cur.weekInMonth, 3, 'Tanggal 16 -> pekan 3');
 
-    const speech = sanitizeSpeechText('B.J. Habibie menekankan Imtaq, Al-Qur’an & Imam asy-Syafi’i', 'id');
-    if (!speech.includes('Al Kuran') || !speech.includes('Imtak') || !speech.includes('Syafii')) {
+    const speech = sanitizeSpeechText('K.H. Maimoen Zubair di Jannatul Ma’la dekat Sayyidah Khadijah al-Kubra RA, Abu Bakar RA, para sahabat RA, Al-Qur’an, Al-Ma’un & Imam asy-Syafi’i', 'id');
+    if (!speech.includes('Kiyai Haji') || !speech.includes('Makla') || !speech.includes('Al Makun') || !speech.includes('Al Kuran') || !speech.includes('Syafii')) {
       throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
+    }
+    if (!speech.includes('Sayyidah Khadijah al-Kubra Radhiyallahu anha') || !speech.includes('Abu Bakar Radhiyallahu anhu') || !speech.includes('para sahabat Radhiyallahu anhum')) {
+      throw new Error(`Konteks RA (anha/anhu/anhum) gagal: ${speech}`);
+    }
+    if (isWeekSlotUnlocked(10, new Date('2026-03-02T10:00:00Z')) !== false || isWeekSlotUnlocked(8, new Date('2026-03-02T10:00:00Z')) !== true) {
+      throw new Error('Kunci kartu pekan mendatang (time-lock) gagal!');
     }
     const mbahMoen = getReflectionByIndex(47);
     if (!mbahMoen.storyId.includes('Ma’la') || !mbahMoen.storyId.includes('Khadijah') || !mbahMoen.storyId.includes('utuh')) {

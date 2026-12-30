@@ -263,16 +263,20 @@
       </details>
     </section>
 
-    <!-- Centered Animated Weekly Reflection Trigger (Placed Directly Below Kamus!) -->
+    <!-- Compact Centered Animated Weekly Reflection Trigger (Directly Below Kamus!) -->
     <div class="renungan-bottom-dock no-print" aria-label="Kisah Renungan Tokoh Pekan Ini">
       <button id="btn-open-renungan" type="button" class="btn-renungan-dock" title="Buka kisah renungan & motivasi tokoh terverifikasi pekan ini (Audio Wanita & Pria + Karikatur)">
-        <span class="renungan-dock-emblem" aria-hidden="true">✦</span>
+        <span class="renungan-dock-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" class="renungan-emblem-svg" aria-hidden="true">
+            <path d="M12 2.2L14.5 9.5L21.8 12L14.5 14.5L12 21.8L9.5 14.5L2.2 12L9.5 9.5Z" fill="currentColor"/>
+          </svg>
+        </span>
         <span class="renungan-dock-copy">
           <span id="renungan-btn-label" class="renungan-dock-title">Kisah Renungan Pekan Ini</span>
-          <span id="renungan-btn-sub" class="renungan-dock-sub">48 Kisah Masyhur Terverifikasi ✦ Audio Wanita &amp; Pria</span>
+          <span id="renungan-btn-sub" class="renungan-dock-sub">Arsip Mingguan Terverifikasi ✦ Audio Wanita &amp; Pria</span>
         </span>
         <span class="renungan-live-pulse" aria-hidden="true"></span>
-        <span class="renungan-dock-arrow" aria-hidden="true">↗</span>
+        <svg viewBox="0 0 20 20" width="13" height="13" class="renungan-dock-arrow" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14L14 6M8 6h6v6"/></svg>
       </button>
     </div>
     </div>
@@ -327,10 +331,9 @@
     </div>
   </div>
 
-  <!-- WEEKLY CREDIBLE FIGURE REFLECTION & DUAL-VOICE AUDIO MODAL (LUXURY EDITORIAL EDITION) -->
+  <!-- WEEKLY CREDIBLE FIGURE REFLECTION & DUAL-VOICE AUDIO MODAL (3-ZONE ZERO-OVERLAP EDITORIAL EDITION) -->
   <div id="modal-renungan" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="renungan-modal-title">
     <div class="modal-card modal-renungan glass">
-      <button type="button" class="btn-theme-icon modal-close renungan-float-close" data-close="modal-renungan" aria-label="Tutup">✕</button>
       <div id="renungan-modal-body" class="renungan-editorial-shell"></div>
     </div>
   </div>

@@ -39,8 +39,25 @@ export const GOOGLE_FLOW_CARICATURE_PROMPTS_12 = [
   { month: 12, file: 'renungan-m12.jpg', theme: 'twilight-reflection', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a peaceful smiling elderly Javanese scholar with silver hair and plain black velvet cap speaking calmly behind a carved teak wooden lectern podium stacked with blank leather books and warm brass lamp beneath starry twilight window, lower body completely hidden behind podium, no text, no letters, no watermark, no religious symbols' },
 ];
 
-// Active stocked monthly 2D half-bust artwork files (100% 12/12 full year stocked — zero 404 console noise!)
-export const AVAILABLE_FLOW_MONTHS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+// Exact likeness-audited Astra Naskah Signature artworks (ONLY shown on matching figures — ZERO wrong-face mismatch!)
+export const VERIFIED_LIKENESS_ART_MAP = Object.freeze({
+  1:  './assets/renungan/renungan-w01.jpg', // B.J. Habibie (Astra Naskah Signature)
+  5:  './assets/renungan/renungan-w05.jpg', // Buya Hamka (Astra Naskah Signature)
+  9:  './assets/renungan/renungan-w09.jpg', // Cut Nyak Dhien (Astra Naskah Signature)
+  21: './assets/renungan/renungan-w21.jpg', // K.H. Abdurrahman Wahid / Gus Dur (Astra Naskah Signature)
+  25: './assets/renungan/renungan-m07.jpg', // Abu Rayhan al-Biruni (Astrolabe Parapet)
+  29: './assets/renungan/renungan-m08.jpg', // Albert Einstein (Attic Chalkboard Desk)
+  33: './assets/renungan/renungan-m09.jpg', // Imam al-Bukhari (Classical Scholar Desk)
+  34: './assets/renungan/renungan-m09.jpg', // Imam asy-Syafi'i (Classical Scholar Desk)
+  35: './assets/renungan/renungan-m09.jpg', // Ibnu Battutah (Traveler Scholar Desk)
+  36: './assets/renungan/renungan-m09.jpg', // Imam al-Ghazali (Classical Scholar Desk)
+  37: './assets/renungan/renungan-m10.jpg', // Ibnu Sina (Classical Apothecary Desk)
+  41: './assets/renungan/renungan-m11.jpg', // Thomas Alva Edison (Filament Workbench)
+  48: './assets/renungan/renungan-w48.jpg', // K.H. Maimoen Zubair / Mbah Moen (Astra Naskah Signature)
+});
+
+export const AVAILABLE_FLOW_MONTHS = new Set([1, 2, 3, 6, 7, 8, 9, 10, 11, 12]);
+export const AVAILABLE_FLOW_WEEKS = new Set(Object.keys(VERIFIED_LIKENESS_ART_MAP).map(Number));
 
 // =========================================================================
 // 48 VERIFIED CREDIBLE WEEKLY REFLECTIONS (4 MINGGU × 12 BULAN)
@@ -622,25 +639,35 @@ export function getReflectionByIndex(index = 0) {
   return enrichReflectionAsset(WEEKLY_REFLECTIONS_48[safe], safe);
 }
 
-export function getRandomReflection(excludeWeekSlot = -1) {
-  const pool = WEEKLY_REFLECTIONS_48.filter((r) => r.weekSlot !== excludeWeekSlot);
-  const pick = pool[Math.floor(Math.random() * pool.length)] || WEEKLY_REFLECTIONS_48[0];
+export function getRandomReflection(excludeWeekSlot = -1, maxUnlockedIndex = 47) {
+  const cap = Math.max(0, Math.min(WEEKLY_REFLECTIONS_48.length - 1, Number(maxUnlockedIndex)));
+  const unlocked = WEEKLY_REFLECTIONS_48.slice(0, cap + 1);
+  const pool = unlocked.filter((r) => r.weekSlot !== excludeWeekSlot);
+  const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : unlocked[0];
   const idx = WEEKLY_REFLECTIONS_48.findIndex((r) => r.weekSlot === pick.weekSlot);
   return enrichReflectionAsset(pick, Math.max(0, idx));
+}
+
+export function isWeekSlotUnlocked(index, now = new Date()) {
+  return Number(index) >= 0 && Number(index) <= getWeeklySlotIndex(now);
 }
 
 function enrichReflectionAsset(item, index) {
   const mPad = String(item.month).padStart(2, '0');
   const wPad = String(item.weekSlot).padStart(2, '0');
+  const exactArt = VERIFIED_LIKENESS_ART_MAP[item.weekSlot] || '';
+  const flowWeekImage = `./assets/renungan/renungan-w${wPad}.jpg`;
+  const flowMonthImage = `./assets/renungan/renungan-m${mPad}.jpg`;
   return {
     ...item,
     index,
     monthNameId: RENUNGAN_MONTH_NAMES_ID[item.month - 1] || 'Januari',
     monthNameEn: RENUNGAN_MONTH_NAMES_EN[item.month - 1] || 'January',
-    // Progressive Google Flow stock slots (zero 404 errors: uses available monthly image directly!)
-    hasFlowMonthImage: AVAILABLE_FLOW_MONTHS.has(item.month),
-    flowWeekImage: `./assets/renungan/renungan-w${wPad}.jpg`,
-    flowMonthImage: `./assets/renungan/renungan-m${mPad}.jpg`,
+    hasFlowWeekImage: Boolean(exactArt),
+    hasFlowMonthImage: false,
+    preferredFlowImage: exactArt,
+    flowWeekImage,
+    flowMonthImage,
   };
 }
 
@@ -761,92 +788,168 @@ export function renderRenunganCaricatureSvg(story = WEEKLY_REFLECTIONS_48[0]) {
       </g>`
     : '';
 
-  return `<svg viewBox="0 0 240 144" class="renungan-caricature-svg" role="img" aria-label="Ilustrasi karikatur editorial tokoh">
+  return `<svg viewBox="0 0 240 160" class="renungan-caricature-svg" role="img" aria-label="Ilustrasi khas Astra Naskah">
     <defs>
       <linearGradient id="${uid}-bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${p.sky1}"/>
-        <stop offset="100%" stop-color="${p.sky2}"/>
+        <stop offset="0%" stop-color="#0d1424"/>
+        <stop offset="55%" stop-color="${p.sky2}"/>
+        <stop offset="100%" stop-color="#14110e"/>
       </linearGradient>
-      <radialGradient id="${uid}-halo" cx="42%" cy="46%" r="48%">
-        <stop offset="0%" stop-color="${p.glow}" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
+      <radialGradient id="${uid}-halo" cx="50%" cy="44%" r="48%">
+        <stop offset="0%" stop-color="#d9b98c" stop-opacity="0.38"/>
+        <stop offset="60%" stop-color="${p.glow}" stop-opacity="0.10"/>
+        <stop offset="100%" stop-color="#0d1424" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="${uid}-wood" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5c3a21"/>
+        <stop offset="100%" stop-color="#27180d"/>
+      </linearGradient>
     </defs>
-    <rect width="240" height="144" rx="16" fill="url(#${uid}-bg)"/>
-    <circle cx="98" cy="68" r="76" fill="url(#${uid}-halo)"/>
-    <!-- Soft painterly hills & ambient stars (zero text, zero religious symbols) -->
-    <path d="M0 118 Q62 96 130 112 T240 106 L240 144 L0 144 Z" fill="rgba(15,23,42,0.42)"/>
-    <circle cx="28" cy="24" r="1.6" fill="#fef08a" opacity="0.8"/>
-    <circle cx="52" cy="18" r="1.1" fill="#ffffff" opacity="0.6"/>
-    <circle cx="150" cy="22" r="1.5" fill="#fef08a" opacity="0.75"/>
-    <circle cx="218" cy="24" r="1.3" fill="#ffffff" opacity="0.65"/>
-    <path d="M36 42 L38 47 L43 49 L38 51 L36 56 L34 51 L29 49 L34 47 Z" fill="${p.glow}" opacity="0.75"/>
-    <!-- Expressive half-bust editorial silhouette strictly obscured below chest by carved teak podium/desk (NEVER full body!) -->
-    <path d="M56 116 C60 94 74 88 95 88 C116 88 130 94 134 116 Z" fill="${p.coat}"/>
-    <path d="M85 88 L95 103 L105 88 Z" fill="#f8fafc" opacity="0.9"/>
-    <rect x="89" y="79" width="12" height="13" rx="5" fill="${p.skin}"/>
-    <g transform="translate(0 -10)">
-      ${headTop}
-      <!-- Warm gentle caricature features -->
-      <circle cx="86" cy="71" r="2.1" fill="#1e293b"/>
-      <circle cx="104" cy="71" r="2.1" fill="#1e293b"/>
-      <circle cx="86.7" cy="70.3" r="0.7" fill="#ffffff"/>
-      <circle cx="104.7" cy="70.3" r="0.7" fill="#ffffff"/>
-      <ellipse cx="79" cy="78" rx="3.8" ry="2.1" fill="#f43f5e" opacity="0.22"/>
-      <ellipse cx="111" cy="78" rx="3.8" ry="2.1" fill="#f43f5e" opacity="0.22"/>
-      <path d="M88 82 Q95 88 102 82" fill="none" stroke="#7c2d12" stroke-width="1.9" stroke-linecap="round"/>
-      ${glassesSvg}
+    <rect width="240" height="160" fill="url(#${uid}-bg)"/>
+    <circle cx="120" cy="70" r="82" fill="url(#${uid}-halo)"/>
+    <!-- Signature Astra Naskah Celestial Astrolabe Rings (Zero text, zero religious symbols!) -->
+    <g fill="none" stroke="#d9b98c" opacity="0.38">
+      <circle cx="120" cy="68" r="56" stroke-width="0.9"/>
+      <circle cx="120" cy="68" r="42" stroke-width="0.7" stroke-dasharray="3 3"/>
+      <ellipse cx="120" cy="68" rx="68" ry="22" transform="rotate(-18 120 68)" stroke-width="0.8"/>
+      <ellipse cx="120" cy="68" rx="68" ry="22" transform="rotate(18 120 68)" stroke-width="0.65" opacity="0.65"/>
+      <line x1="120" y1="8" x2="120" y2="122" stroke-width="0.5" opacity="0.4"/>
+      <line x1="52" y1="68" x2="188" y2="68" stroke-width="0.5" opacity="0.4"/>
     </g>
-    <!-- Carved wooden scholar podium / desk obscuring entire lower half cleanly -->
-    <rect x="0" y="110" width="240" height="34" fill="#2c1d14"/>
-    <rect x="0" y="108" width="240" height="5" fill="#78350f"/>
-    <line x1="0" y1="113" x2="240" y2="113" stroke="${p.glow}" stroke-width="1" opacity="0.55"/>
-    <!-- Open leather manuscript & warm brass desk accent on podium -->
-    <path d="M58 112 Q78 105 96 112 Q114 105 134 112 L130 124 Q112 119 96 124 Q80 119 62 124 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
-    <line x1="96" y1="112" x2="96" y2="124" stroke="#92400e" stroke-width="1.3"/>
-    <!-- Storytelling editorial prop -->
-    ${propSvg}
+    <!-- Ambient Celestial Nodes -->
+    <circle cx="44" cy="28" r="1.4" fill="#f4e2c2" opacity="0.8"/>
+    <circle cx="196" cy="24" r="1.5" fill="#f4e2c2" opacity="0.85"/>
+    <circle cx="174" cy="48" r="2.6" fill="#d9b98c" opacity="0.75"/>
+    <circle cx="64" cy="52" r="2.1" fill="#d9b98c" opacity="0.65"/>
+    <path d="M120 18 L122.4 25.6 L130 28 L122.4 30.4 L120 38 L117.6 30.4 L110 28 L117.6 25.6 Z" fill="#e8cca0" opacity="0.88"/>
+    <!-- Warm Sanctuary Lantern & Illuminated Desk Composition (No mismatched face!) -->
+    <g transform="translate(38 56)">
+      <circle cx="18" cy="28" r="22" fill="#f59e0b" opacity="0.22"/>
+      <path d="M10 18 Q18 8 26 18 L24 44 L12 44 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+      <ellipse cx="18" cy="30" rx="3.5" ry="6" fill="#f59e0b"/>
+      <rect x="8" y="44" width="20" height="5" rx="2" fill="#92400e"/>
+      <path d="M12 14 Q18 4 24 14" fill="none" stroke="#d9b98c" stroke-width="1.4"/>
+    </g>
+    <!-- Open Illuminated Blank Manuscript on Carved Teak Lectern -->
+    <g transform="translate(0 12)">
+      <rect x="0" y="106" width="240" height="42" fill="url(#${uid}-wood)"/>
+      <rect x="0" y="103" width="240" height="5" fill="#8b5a2b"/>
+      <line x1="0" y1="108" x2="240" y2="108" stroke="#d9b98c" stroke-width="0.9" opacity="0.5"/>
+      <path d="M68 106 Q94 94 120 105 Q146 94 172 106 L166 122 Q144 114 120 122 Q96 114 74 122 Z" fill="#f7eedc" stroke="#9a6b2f" stroke-width="1.3"/>
+      <line x1="120" y1="105" x2="120" y2="122" stroke="#9a6b2f" stroke-width="1.2"/>
+      <path d="M82 108 Q98 104 112 109 M80 114 Q98 110 112 115 M128 109 Q142 104 158 108 M128 115 Q142 110 160 114" fill="none" stroke="#9a6b2f" stroke-width="0.9" opacity="0.45"/>
+    </g>
+    <!-- Thematic Prop Accent -->
+    <g transform="translate(-8 6)">${propSvg}</g>
   </svg>`;
 }
 
 // =========================================================================
-// LENTERA SANAD PHONETIC LEXICON + DUAL FEMALE/MALE WEB SPEECH NARRATOR
+// UPGRADED LENTERA SANAD PHONETIC ENGINE (INDONESIAN + ARABIC GLOTTAL/HONORIFICS)
+// - Ain/glottal apostrophes pronounced with authentic Indonesian 'k': Ma'la -> Makla, Al-Ma'un -> Al Makun, etc.
+// - K.H. / KH -> "Kiyai Haji"
+// - Context-aware RA -> Radhiyallahu 'anha (female) / 'anhum (plural) / 'anhu (male)
+// - R.A. Kartini -> "Raden Ajeng", M/H after years -> "Masehi"/"Hijriah"
 // =========================================================================
 export function sanitizeSpeechText(rawText, lang = 'id') {
   let s = String(rawText || '').trim();
   if (!s) return '';
   if (lang === 'id') {
+    // 1) Context-aware RA honorific (BEFORE generic replacements!)
+    // Female figures -> Radhiyallahu anha
+    s = s.replace(
+      /\b((?:Sayyidah|Bunda|Siti|Ummu)\s+[A-Za-zÀ-ÖØ-öø-ÿ\-’']+(?:\s+(?:al-[A-Za-z]+|binti\s+[A-Za-z]+|[A-Za-z]+)){0,3})\s+R\.?A\.?\b/gi,
+      '$1 Radhiyallahu anha'
+    );
+    s = s.replace(
+      /\b(Khadijah(?:\s+al-Kubra)?|Aisyah|Fatimah(?:\s+az-Zahra)?|Hafshah|Maryam)\s+R\.?A\.?\b/gi,
+      '$1 Radhiyallahu anha'
+    );
+    // Plural companions -> Radhiyallahu anhum
+    s = s.replace(
+      /\b((?:para\s+)?sahabat(?:-sahabat)?|Khulafaur\s+Rasyidin|Ahlul\s+Bait|keluarga\s+Nabi)\s+R\.?A\.?\b/gi,
+      '$1 Radhiyallahu anhum'
+    );
+    // Remaining singular male companion RA (careful NOT to match R.A. Kartini which has dots before name!)
+    s = s.replace(/\bRA\b/g, 'Radhiyallahu anhu');
+
     const replacements = [
-      [/\bAl-Qur['’]?an\b/gi, 'Al Kuran'],
-      [/\bQur['’]?an\b/gi, 'Kuran'],
-      [/\bImtaq\b/gi, 'Imtak'],
-      [/\bIptek\b/gi, 'Iptek'],
-      [/\bSyafi['’]?i\b/gi, 'Syafii'],
-      [/\bAsy-Syafi['’]?i\b/gi, 'As Syafii'],
+      // Titles & Honorifics (explicitly Kiyai Haji, Raden Ajeng, Teungku, Be Je)
+      [/\bK\.H\.?\s+/g, 'Kiyai Haji '],
+      [/\bKH\.?\s+/g, 'Kiyai Haji '],
+      [/\bR\.A\.?\s+(?=[A-Z])/g, 'Raden Ajeng '],
+      [/\bB\.J\.?\s+/g, 'Be Je '],
+      [/\bTgk\.?\s+/g, 'Teungku '],
+      [/\bProf\.\s*/g, 'Profesor '],
+      [/\bDr\.\s*/g, 'Doktor '],
+      [/\bdr\.\s*/g, 'dokter '],
+      [/\bH\.\s+(?=[A-Z])/g, 'Haji '],
+      [/\bSWT\b/g, 'Subhanahu wa Taala'],
+      [/\bSAW\b/g, 'Sallallahu alaihi wasallam'],
+      [/\b(Nabi\s+[A-Za-z]+)\s+AS\b/g, '$1 Alaihis salam'],
+
+      // Arabic-Indonesian glottal/ain pronunciation (apostrophe -> soft 'k' where Indonesian reads 'k'!)
+      [/\bJannatul\s+Ma['’‘]la\b/gi, 'Jannatul Makla'],
+      [/\bMa['’‘]la\b/gi, 'Makla'],
+      [/\bAl-Ma['’‘]un\b/gi, 'Al Makun'],
+      [/\bMu['’‘]jam\b/gi, 'Mukjam'],
+      [/\bSyuja['’‘]/gi, 'Syujak'],
+      [/\bIhya['’‘]\s+Ulumuddin\b/gi, 'Ihyak Ulumuddin'],
+      [/\bIhya['’‘]/gi, 'Ihyak'],
+      [/\bNubala['’‘]/gi, 'Nubalak'],
+      [/\bAnba['’‘]/gi, 'Anbak'],
+      [/\bUdaba['’‘]/gi, 'Udabak'],
+      [/\bUlama['’‘]/gi, 'Ulamak'],
+      [/\bKa['’‘]bah\b/gi, 'Kakbah'],
+      [/\bNi['’‘]mat\b/gi, 'Nikmat'],
+      [/\bMa['’‘]ruf\b/gi, 'Makruf'],
+      [/\bBa['’‘]da\b/gi, 'Bakda'],
+      [/\bYa['’‘]qub\b/gi, 'Yakub'],
+      [/\bTa['’‘]zim\b/gi, 'Takzim'],
+      [/\bDo['’‘]a\b/gi, 'Doa'],
+      [/\bJum['’‘]at\b/gi, 'Jumat'],
+      [/\bAl-Qur['’‘]?an\b/gi, 'Al Kuran'],
+      [/\bQur['’‘]?an\b/gi, 'Kuran'],
+      [/\bAsy-Syafi['’‘]?i\b/gi, 'As Syafii'],
+      [/\bSyafi['’‘]?i\b/gi, 'Syafii'],
+      [/\bAsy['’‘]ari\b/gi, 'Asyari'],
       [/\bAl-Bukhari\b/gi, 'Al Bukhori'],
       [/\bShahih\b/gi, 'Sahih'],
-      [/\bAl-Ma['’]?un\b/gi, 'Al Maun'],
-      [/\bIhya['’]?\s+Ulumuddin\b/gi, 'Ihya Ulumuddin'],
-      [/\bB\.J\.\b/g, 'B J'],
-      [/\bK\.H\.\b/g, 'Kiai Haji'],
-      [/\bR\.A\.\b/g, 'Raden Ajeng'],
-      [/\bdr\.\b/g, 'dokter'],
-      [/\bProf\.\b/g, 'Profesor'],
-      [/\bDr\.\b/g, 'Doktor'],
-      [/\bH\.\s+/g, 'Haji '],
+      [/\bImtaq\b/gi, 'Imtak'],
+      [/\bIptek\b/gi, 'Iptek'],
+      // General fallback: any remaining vowel + apostrophe + consonant (e.g. mu'min, ta'lim, ma'rifat) -> glottal 'k'
+      [/([aeiou])['’‘]([bcdfghjklmnpqrstvwxyz])/gi, '$1k$2'],
+      // Remove decorative remaining apostrophes between vowels cleanly
+      [/['’‘]/g, ''],
+
+      // Historical era markers & Indonesian acronyms
+      [/(\b\d{3,4})\s*M\b/g, '$1 Masehi'],
+      [/(\b\d{3,4})\s*H\b/g, '$1 Hijriah'],
+      [/\bMAN\s+Insan\b/g, 'Madrasah Aliyah Negeri Insan'],
       [/\bRI\b/g, 'Republik Indonesia'],
       [/\bMPR\b/g, 'M P R'],
       [/\bTNI\b/g, 'T N I'],
       [/\bPDRI\b/g, 'P D R I'],
-      [/\bSWT\b/g, 'Subhanahu wa Taala'],
-      [/\bSAW\b/g, 'Sallallahu alaihi wasallam'],
+      [/\bMUI\b/g, 'M U I'],
+      [/\bPBNU\b/g, 'P B N U'],
+      [/\bPBSI\b/g, 'P B S I'],
+      [/\bSTOVIA\b/g, 'Stovia'],
+      [/\bUNESCO\b/g, 'Unesko'],
+      [/\bNASA\b/g, 'Nasa'],
+      [/\bAS\b/g, 'Amerika Serikat'],
+      [/\bBI\b/g, 'Bank Indonesia'],
       [/\s*✦\s*/g, '. '],
       [/[“”"]/g, ''],
       [/\s*—\s*/g, ', '],
     ];
     for (const [re, rep] of replacements) s = s.replace(re, rep);
   } else {
-    s = s.replace(/\s*✦\s*/g, '. ').replace(/[“”"]/g, '').replace(/\s*—\s*/g, ', ');
+    s = s
+      .replace(/\bK\.H\.?\s+/g, 'Kyai Haji ')
+      .replace(/\bRA\b/g, 'may Allah be pleased with them')
+      .replace(/\s*✦\s*/g, '. ')
+      .replace(/[“”"]/g, '')
+      .replace(/\s*—\s*/g, ', ');
   }
   return s.replace(/\s+/g, ' ').trim();
 }
@@ -893,11 +996,17 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     playing: false,
     paused: false,
     gender: 'female', // 'female' | 'male'
+    speed: 1.0, // 0.9 | 1.0 | 1.1
     activeVoiceName: '',
     chunkIndex: 0,
     totalChunks: 0,
   };
   let runToken = 0;
+
+  // Warm voice list immediately on browsers where getVoices() populates asynchronously
+  if (state.supported) {
+    try { window.speechSynthesis.getVoices(); } catch {}
+  }
 
   const emit = () => {
     if (typeof onStateChange === 'function') onStateChange({ ...state });
@@ -914,6 +1023,12 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
 
   const setGender = (gender) => {
     state = { ...state, gender: gender === 'male' ? 'male' : 'female' };
+    emit();
+  };
+
+  const setSpeed = (spd) => {
+    const v = Number(spd);
+    state = { ...state, speed: [0.9, 1.0, 1.1].includes(v) ? v : 1.0 };
     emit();
   };
 
@@ -938,7 +1053,8 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     const pitch = state.gender === 'male'
       ? (exactMatch ? 0.94 : 0.76)
       : (exactMatch ? 1.04 : 1.16);
-    const rate = state.gender === 'male' ? 0.93 : 0.97;
+    const baseRate = state.gender === 'male' ? 0.93 : 0.97;
+    const rate = Number((baseRate * (state.speed || 1.0)).toFixed(2));
 
     state = {
       ...state,
@@ -1008,6 +1124,7 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     togglePause,
     stop,
     setGender,
+    setSpeed,
     getState: () => ({ ...state }),
   };
 }

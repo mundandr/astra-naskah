@@ -6954,6 +6954,7 @@ async function openRenunganModal(slotIndex = null) {
 
 function updateRenunganAudioUi(audioSt) {
   const wave = $('renungan-wave-viz');
+  const progFill = $('renungan-prog-fill');
   const playBtn = $('btn-renungan-play');
   const stopBtn = $('btn-renungan-stop');
   const statusEl = $('renungan-audio-status');
@@ -6963,37 +6964,45 @@ function updateRenunganAudioUi(audioSt) {
 
   if (wave) wave.classList.toggle('is-speaking', isActive);
   if (artCard) artCard.classList.toggle('is-narrating', isActive);
+  if (progFill) {
+    const pct = audioSt.playing && audioSt.totalChunks > 0
+      ? Math.min(100, Math.round(((audioSt.chunkIndex + 1) / audioSt.totalChunks) * 100))
+      : 0;
+    progFill.style.width = `${pct}%`;
+  }
   if (playBtn) {
     playBtn.classList.toggle('is-playing', isActive);
     playBtn.innerHTML = isActive
-      ? `<span class="rplay-ico">⏸</span><span class="rplay-lbl">${isEn ? 'Pause' : 'Jeda'}</span>`
-      : audioSt.paused
-        ? `<span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Resume' : 'Lanjut'}</span>`
-        : `<span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Listen' : 'Dengarkan'}</span>`;
+      ? `<svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="4" y="3.5" width="4" height="13" rx="1.2"/><rect x="12" y="3.5" width="4" height="13" rx="1.2"/></svg><span>${isEn ? 'Pause' : 'Jeda'}</span>`
+      : `<svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5.5 3.6a.9.9 0 0 1 1.35-.78l10 6.4a.9.9 0 0 1 0 1.56l-10 6.4A.9.9 0 0 1 5.5 16.4V3.6Z"/></svg><span>${audioSt.paused ? (isEn ? 'Resume' : 'Lanjut') : (isEn ? 'Listen' : 'Dengarkan')}</span>`;
   }
   if (stopBtn) stopBtn.classList.toggle('hidden', !audioSt.playing);
   if (statusEl) {
     const voiceLabel = audioSt.gender === 'male'
-      ? (isEn ? 'Male Narrator' : 'Suara Pria')
-      : (isEn ? 'Female Narrator' : 'Suara Wanita');
+      ? (isEn ? 'Male Voice' : 'Suara Pria')
+      : (isEn ? 'Female Voice' : 'Suara Wanita');
     if (!audioSt.supported) {
       statusEl.textContent = isEn ? 'Audio narration is unavailable in this browser.' : 'Audio tidak didukung di peramban ini.';
     } else if (audioSt.playing && audioSt.paused) {
       statusEl.textContent = isEn ? `Paused ✦ ${voiceLabel}` : `Dijeda ✦ ${voiceLabel}`;
     } else if (audioSt.playing) {
       statusEl.textContent = isEn
-        ? `Speaking ✦ ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`
-        : `Membacakan ✦ ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`;
+        ? `Narrating ✦ ${voiceLabel} • Part ${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks}`
+        : `Membacakan ✦ ${voiceLabel} • Bagian ${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks}`;
     } else {
       statusEl.textContent = isEn
-        ? `${voiceLabel} ready ✦ Tap Play for brief narration`
-        : `${voiceLabel} siap ✦ Klik Dengarkan untuk narasi singkat`;
+        ? `${voiceLabel} (${audioSt.speed || 1}×) ready ✦ Tap Listen`
+        : `${voiceLabel} (${audioSt.speed || 1}×) siap ✦ Klik Dengarkan`;
     }
   }
   document.querySelectorAll('[data-renungan-voice]').forEach((b) => {
     const active = b.dataset.renunganVoice === audioSt.gender;
     b.classList.toggle('active', active);
     b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-renungan-speed]').forEach((b) => {
+    const active = Number(b.dataset.renunganSpeed) === Number(audioSt.speed || 1.0);
+    b.classList.toggle('active', active);
   });
 }
 
@@ -7002,94 +7011,131 @@ function renderRenunganModalContent(mod, story) {
   if (!body || !story) return;
 
   const isEn = getLang() === 'en';
-  const curSlot = mod.getWeeklySlotIndex(new Date()) + 1;
-  const isThisWeek = story.weekSlot === curSlot;
+  const now = new Date();
+  const maxUnlockedIdx = mod.getWeeklySlotIndex(now); // 0..47 (future slots strictly LOCKED!)
+  const curSlot = maxUnlockedIdx + 1;
+  const isThisWeek = story.index === maxUnlockedIdx;
+  const canGoPrev = story.index > 0;
+  const canGoNext = story.index < maxUnlockedIdx;
   const monthLabel = isEn ? story.monthNameEn : story.monthNameId;
   const nameParts = mod.splitFigureTitleLines(story.figureName);
 
   const kickerText = isEn
-    ? `${isThisWeek ? 'THIS WEEK’S FEATURED STORY' : 'VERIFIED STORY ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4`
-    : `${isThisWeek ? 'KISAH RENUNGAN PEKAN INI' : 'ARSIP KISAH RENUNGAN'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4`;
+    ? `${isThisWeek ? 'THIS WEEK’S EDITION' : 'UNLOCKED ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4`
+    : `${isThisWeek ? 'EDISI PEKAN INI' : 'ARSIP TERBUKA'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4`;
 
-  const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', playing: false, paused: false, supported: true };
+  const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', speed: 1.0, playing: false, paused: false, supported: true };
+
+  // Build month dropdown: ONLY months <= current unlocked week are selectable; future months show 🔒 disabled!
   const monthOptions = (isEn ? mod.RENUNGAN_MONTH_NAMES_EN : mod.RENUNGAN_MONTH_NAMES_ID)
-    .map((mName, idx) => `<option value="${idx}" ${idx + 1 === story.month ? 'selected' : ''}>${isEn ? 'Month' : 'Bulan'} ${idx + 1} — ${esc(mName)}</option>`)
+    .map((mName, idx) => {
+      const firstSlotOfMonth = idx * 4;
+      const locked = firstSlotOfMonth > maxUnlockedIdx;
+      return `<option value="${idx}" ${idx + 1 === story.month ? 'selected' : ''} ${locked ? 'disabled' : ''}>${locked ? '🔒 ' : ''}${isEn ? 'Month' : 'Bulan'} ${idx + 1} — ${esc(mName)}${locked ? (isEn ? ' (Locked)' : ' (Belum Terbuka)') : ''}</option>`;
+    })
     .join('');
 
   const factNote = isEn ? story.factNoteEn : story.factNoteId;
   const svgArt = mod.renderRenunganCaricatureSvg(story);
-  const directImgSrc = story.hasFlowMonthImage ? story.flowMonthImage : '';
+  const directImgSrc = story.preferredFlowImage || (story.hasFlowMonthImage ? story.flowMonthImage : '');
 
   body.innerHTML = `
-    <div class="renungan-editorial-layout">
-      <!-- LEFT LUXURY PORTRAIT SHOWCASE (Seamless Half-Bust Artwork + Illuminated Velvet Nameplate) -->
-      <aside class="renungan-portrait-showcase">
-        <div class="renungan-art-stage">
-          <div class="renungan-svg-fallback">${svgArt}</div>
-          ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
-          <div class="renungan-art-vignette" aria-hidden="true"></div>
-          <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
-        </div>
-        <div class="renungan-velvet-plate">
-          <div class="renungan-plate-ornament" aria-hidden="true">✦</div>
-          <h4 class="renungan-plate-primary">${esc(nameParts.primary)}</h4>
-          ${nameParts.paren ? `<p class="renungan-plate-paren">${esc(nameParts.paren)}</p>` : ''}
-          <div class="renungan-plate-era">${esc(story.era)}</div>
-        </div>
-      </aside>
+    <!-- ZONE 1: DEDICATED HAIRLINE TOP BAR (NEVER OVERLAPS PROSE!) -->
+    <div class="renungan-topbar">
+      <div class="renungan-topbar-left">
+        <span class="renungan-kicker-badge">${esc(kickerText)}</span>
+        <span class="renungan-unlock-meta" title="${isEn ? 'Future weeks unlock automatically each week' : 'Kartu pekan mendatang terbuka otomatis setiap pekan baru'}">
+          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}
+        </span>
+      </div>
+      <button id="btn-renungan-close-top" type="button" class="renungan-close-pill" aria-label="${isEn ? 'Close' : 'Tutup'}">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
 
-      <!-- RIGHT ILLUMINATED READING & DUAL-VOICE STUDIO -->
-      <div class="renungan-reading-pane">
-        <div class="renungan-masthead">
-          <span class="renungan-kicker-badge">${esc(kickerText)}</span>
+    <!-- ZONE 2: DEDICATED SCROLLABLE BODY WITH ULTRA-SLIM SCROLLBAR (ZERO FOOTER COLLISION!) -->
+    <div class="renungan-scroll-body">
+      <div class="renungan-editorial-layout">
+        <!-- LEFT PORTRAIT SHOWCASE (Astra Naskah Signature Half-Bust Artwork + Velvet Nameplate) -->
+        <aside class="renungan-portrait-showcase">
+          <div class="renungan-art-stage">
+            <div class="renungan-svg-fallback">${svgArt}</div>
+            ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
+            <div class="renungan-art-vignette" aria-hidden="true"></div>
+            <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
+            <span class="renungan-brand-seal" aria-hidden="true">✦ ASTRA NASKAH</span>
+          </div>
+          <div class="renungan-velvet-plate">
+            <div class="renungan-plate-ornament" aria-hidden="true">✦</div>
+            <h4 class="renungan-plate-primary">${esc(nameParts.primary)}</h4>
+            ${nameParts.paren ? `<p class="renungan-plate-paren">${esc(nameParts.paren)}</p>` : ''}
+            <div class="renungan-plate-era">${esc(story.era)}</div>
+          </div>
+        </aside>
+
+        <!-- RIGHT LUXURY EDITORIAL READING & SMOOTH ACOUSTIC WAVE AUDIO STUDIO -->
+        <div class="renungan-reading-pane">
           <h3 id="renungan-modal-title" class="renungan-editorial-title">${esc(isEn ? story.headlineEn : story.headlineId)}</h3>
-        </div>
 
-        <!-- Integrated Studio Audio Player Capsule -->
-        <div class="renungan-studio-player">
-          <div class="renungan-studio-top">
-            <button id="btn-renungan-play" type="button" class="btn-renungan-orb-play">
-              <span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Listen' : 'Dengarkan'}</span>
-            </button>
-            <button id="btn-renungan-stop" type="button" class="btn-renungan-stop-ico hidden" title="Stop" aria-label="Hentikan suara">■</button>
-            <div class="renungan-voice-segment" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
-              <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female' : 'Wanita'}</button>
-              <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male' : 'Pria'}</button>
+          <!-- Studio Audio Capsule with Smooth Layered SVG Harmonic Wave -->
+          <div class="renungan-studio-player">
+            <div class="renungan-studio-top">
+              <button id="btn-renungan-play" type="button" class="btn-renungan-orb-play">
+                <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5.5 3.6a.9.9 0 0 1 1.35-.78l10 6.4a.9.9 0 0 1 0 1.56l-10 6.4A.9.9 0 0 1 5.5 16.4V3.6Z"/></svg>
+                <span>${isEn ? 'Listen' : 'Dengarkan'}</span>
+              </button>
+              <button id="btn-renungan-stop" type="button" class="btn-renungan-stop-ico hidden" title="Stop" aria-label="Hentikan suara">■</button>
+              <div class="renungan-voice-segment" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
+                <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female' : 'Wanita'}</button>
+                <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male' : 'Pria'}</button>
+              </div>
+              <div class="renungan-speed-group" role="group" aria-label="${isEn ? 'Playback Speed' : 'Kecepatan Suara'}">
+                ${[0.9, 1.0, 1.1].map((sp) => `<button type="button" class="renungan-spd-btn ${Number(audioSt.speed || 1) === sp ? 'active' : ''}" data-renungan-speed="${sp}">${sp}×</button>`).join('')}
+              </div>
+              <!-- Smooth Animated SVG Acoustic Wave Ribbon (Replaces blocky vertical ticks!) -->
+              <div id="renungan-wave-viz" class="renungan-acoustic-ribbon" aria-hidden="true">
+                <svg viewBox="0 0 140 28" class="acoustic-svg" preserveAspectRatio="none">
+                  <path class="ac-wave ac-w1" d="M0 14 Q17.5 4 35 14 T70 14 T105 14 T140 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path class="ac-wave ac-w2" d="M0 14 Q17.5 23 35 14 T70 14 T105 14 T140 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  <path class="ac-wave ac-w3" d="M0 14 Q17.5 9 35 14 T70 14 T105 14 T140 14" fill="none" stroke="currentColor" stroke-width="1.0" stroke-linecap="round"/>
+                </svg>
+              </div>
             </div>
-            <div id="renungan-wave-viz" class="renungan-wave-viz" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            <div class="renungan-prog-track"><div id="renungan-prog-fill" class="renungan-prog-fill"></div></div>
+            <div id="renungan-audio-status" class="renungan-audio-status"></div>
+          </div>
+
+          <!-- Editorial Drop-Cap Prose -->
+          <p class="renungan-editorial-prose">${esc(isEn ? story.storyEn : story.storyId)}</p>
+
+          <!-- Illuminated Pull-Quote Hikmah Card -->
+          <blockquote class="renungan-hikmah-card">
+            <span class="renungan-quote-glyph" aria-hidden="true">“</span>
+            <div class="renungan-hikmah-inner">
+              <span class="renungan-hikmah-kicker">✦ ${isEn ? 'TIMELESS REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
+              <p>${esc(isEn ? story.lessonEn : story.lessonId)}</p>
             </div>
+          </blockquote>
+
+          ${factNote ? `<div class="renungan-fact-note"><strong>✓ ${isEn ? 'Fact-Check Integrity' : 'Verifikasi Fakta'}:</strong> ${esc(factNote)}</div>` : ''}
+
+          <div class="renungan-source-bar">
+            <span class="renungan-verified-dot" aria-hidden="true">✓</span>
+            <span class="renungan-src-label">${isEn ? 'Verified Source' : 'Rujukan Kredibel'}:</span>
+            <span class="renungan-src-val">${esc(story.sourceCitation)}</span>
           </div>
-          <div id="renungan-audio-status" class="renungan-audio-status"></div>
-        </div>
-
-        <!-- Drop-Cap Editorial Story Prose -->
-        <p class="renungan-editorial-prose">${esc(isEn ? story.storyEn : story.storyId)}</p>
-
-        <!-- Illuminated Pull-Quote Hikmah -->
-        <blockquote class="renungan-hikmah-card">
-          <span class="renungan-quote-glyph" aria-hidden="true">“</span>
-          <div class="renungan-hikmah-inner">
-            <span class="renungan-hikmah-kicker">✦ ${isEn ? 'TIMELESS REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
-            <p>${esc(isEn ? story.lessonEn : story.lessonId)}</p>
-          </div>
-        </blockquote>
-
-        ${factNote ? `<div class="renungan-fact-note"><strong>✓ ${isEn ? 'Fact-Check Integrity' : 'Verifikasi Fakta'}:</strong> ${esc(factNote)}</div>` : ''}
-
-        <div class="renungan-source-bar">
-          <span class="renungan-verified-dot" aria-hidden="true">✓</span>
-          <span class="renungan-src-label">${isEn ? 'Verified Source' : 'Rujukan Kredibel'}:</span>
-          <span class="renungan-src-val">${esc(story.sourceCitation)}</span>
         </div>
       </div>
     </div>
 
+    <!-- ZONE 3: PINNED BOTTOM NAVIGATION BAR (TIME-LOCKED: ONLY PAST & CURRENT WEEK UNLOCKED!) -->
     <div class="renungan-footer-nav">
       <div class="renungan-nav-group">
-        <button id="btn-renungan-prev" type="button" class="btn-rnav">◀ ${isEn ? 'Prev' : 'Pekan Lalu'}</button>
-        <button id="btn-renungan-random" type="button" class="btn-rnav btn-rnav-gold">✦ ${isEn ? 'Shuffle (48)' : 'Kisah Acak (48)'}</button>
-        <button id="btn-renungan-next" type="button" class="btn-rnav">${isEn ? 'Next' : 'Berikutnya'} ▶</button>
+        <button id="btn-renungan-prev" type="button" class="btn-rnav" ${!canGoPrev ? 'disabled' : ''}>◀ ${isEn ? 'Prev Week' : 'Pekan Lalu'}</button>
+        <button id="btn-renungan-random" type="button" class="btn-rnav btn-rnav-gold" ${maxUnlockedIdx < 1 ? 'disabled' : ''}>✦ ${isEn ? `Shuffle (${curSlot})` : `Acak (${curSlot} Terbuka)`}</button>
+        <button id="btn-renungan-next" type="button" class="btn-rnav ${!canGoNext ? 'is-locked' : ''}" ${!canGoNext ? 'disabled' : ''} title="${!canGoNext ? (isEn ? 'Next card unlocks next week' : 'Kartu pekan berikutnya belum terbuka — nantikan pekan depan!') : ''}">
+          ${canGoNext ? `${isEn ? 'Next Week' : 'Berikutnya'} ▶` : `🔒 ${isEn ? 'Unlocks Next Week' : 'Terbuka Pekan Depan'}`}
+        </button>
       </div>
       <div class="renungan-month-picker-wrap">
         <select id="renungan-month-select" class="renungan-month-select" aria-label="${isEn ? 'Jump to month' : 'Pilih bulan'}">${monthOptions}</select>
@@ -7098,16 +7144,30 @@ function renderRenunganModalContent(mod, story) {
     </div>
   `;
 
-  // Smooth non-blocking image reveal (NO display:none / lazy trap!)
+  // Smooth non-blocking image reveal + graceful fallback from week image -> month image -> SVG
   const imgEl = $('renungan-flow-img');
   if (imgEl) {
+    let fellBackToMonth = directImgSrc === story.flowMonthImage;
     const reveal = () => imgEl.classList.add('is-loaded');
     if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
     else imgEl.onload = reveal;
-    imgEl.onerror = () => { imgEl.remove(); };
+    imgEl.onerror = () => {
+      if (!fellBackToMonth && story.hasFlowMonthImage) {
+        fellBackToMonth = true;
+        imgEl.src = story.flowMonthImage;
+      } else {
+        imgEl.remove();
+      }
+    };
   }
 
-  // Bind Dual-Voice Selector & Audio Controls
+  // Bind Top Close Pill
+  $('btn-renungan-close-top')?.addEventListener('click', () => {
+    state.renunganAudio?.stop();
+    $('modal-renungan')?.classList.add('hidden');
+  });
+
+  // Bind Dual-Voice Selector, Speed & Audio Controls
   body.querySelectorAll('[data-renungan-voice]').forEach((btn) => {
     btn.onclick = () => {
       const g = btn.dataset.renunganVoice;
@@ -7115,6 +7175,15 @@ function renderRenunganModalContent(mod, story) {
       const wasPlaying = state.renunganAudio.getState().playing;
       state.renunganAudio.setGender(g);
       if (wasPlaying) state.renunganAudio.speakStory(story, getLang(), g);
+    };
+  });
+  body.querySelectorAll('[data-renungan-speed]').forEach((btn) => {
+    btn.onclick = () => {
+      const sp = Number(btn.dataset.renunganSpeed);
+      if (!state.renunganAudio) return;
+      const wasPlaying = state.renunganAudio.getState().playing;
+      state.renunganAudio.setSpeed(sp);
+      if (wasPlaying) state.renunganAudio.speakStory(story, getLang());
     };
   });
   $('btn-renungan-play')?.addEventListener('click', () => {
@@ -7127,19 +7196,25 @@ function renderRenunganModalContent(mod, story) {
     state.renunganAudio?.stop();
   });
 
-  // Bind 48-Week Navigation (4 Minggu × 12 Bulan)
+  // Strictly Time-Locked Navigation (ONLY indices 0..maxUnlockedIdx allowed!)
   const jumpTo = (nextStory) => {
+    if (!nextStory || nextStory.index > maxUnlockedIdx || nextStory.index < 0) return;
     state.renunganAudio?.stop();
     state.activeRenunganStory = nextStory;
     renderRenunganModalContent(mod, nextStory);
   };
-  $('btn-renungan-prev')?.addEventListener('click', () => jumpTo(mod.getReflectionByIndex(story.index - 1)));
-  $('btn-renungan-next')?.addEventListener('click', () => jumpTo(mod.getReflectionByIndex(story.index + 1)));
-  $('btn-renungan-random')?.addEventListener('click', () => jumpTo(mod.getRandomReflection(story.weekSlot)));
-  $('btn-renungan-today')?.addEventListener('click', () => jumpTo(mod.getCurrentWeeklyReflection(new Date())));
+  $('btn-renungan-prev')?.addEventListener('click', () => {
+    if (canGoPrev) jumpTo(mod.getReflectionByIndex(story.index - 1));
+  });
+  $('btn-renungan-next')?.addEventListener('click', () => {
+    if (canGoNext) jumpTo(mod.getReflectionByIndex(story.index + 1));
+  });
+  $('btn-renungan-random')?.addEventListener('click', () => jumpTo(mod.getRandomReflection(story.weekSlot, maxUnlockedIdx)));
+  $('btn-renungan-today')?.addEventListener('click', () => jumpTo(mod.getCurrentWeeklyReflection(now)));
   $('renungan-month-select')?.addEventListener('change', (e) => {
     const mIdx = Number(e.target.value) || 0;
-    jumpTo(mod.getReflectionByIndex(mIdx * 4));
+    const targetIdx = Math.min(maxUnlockedIdx, mIdx * 4);
+    if (mIdx * 4 <= maxUnlockedIdx) jumpTo(mod.getReflectionByIndex(targetIdx));
   });
 
   updateRenunganAudioUi(state.renunganAudio ? state.renunganAudio.getState() : audioSt);
