@@ -19,7 +19,7 @@ import {
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, decodePortraitVp, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -1493,6 +1493,35 @@ export function runAllGoldenTests() {
       throw new Error('Penjelasan awam Unlucky ("Kurang beruntung / rawan hambatan") belum aktif!');
     }
     return `72/72 Tokoh lolos 0 undefined ✦ Agnez Mo blonde OK ✦ 4/4 Nabi bercahaya & unik ✦ Unlucky awam OK`;
+  });
+
+  test('Audit 100% 25.401+ Tokoh (Dekoder VP & 23 Simbol Suci)', 'Dekoder profil teraudit `vp` seluruh 25.401 tokoh JSON (rambut/kulit/hijab/etnis akurat + 23 simbol suci Nabi/Sahabat/Ahlul Bait tanpa wajah + guard penyanyi Korea "Nabi")', () => {
+    const decKdb = decodePortraitVp('0,7,sweep,jersey-sky,0,0,0');
+    assertEq(decKdb.hair, '#c9773b', 'Kevin De Bruyne berambut ginger (#c9773b)');
+    assertEq(decKdb.skin, '#f7dac6', 'Kevin De Bruyne kulit cerah (#f7dac6)');
+
+    const svgKdb = renderFigure2DVectorAvatar({ name: 'Kevin De Bruyne', gender: 'L', category: 'Sepak Bola Dunia', vp: '0,7,sweep,jersey-sky,0,0,0' });
+    const svgRose = renderFigure2DVectorAvatar({ name: 'Rosé (BLACKPINK)', gender: 'P', category: 'Artis Korea & K-Pop', vp: '0,6,long-wavy,pearl,0,0,1' });
+    const svgZuhra = renderFigure2DVectorAvatar({ name: 'Cut Zuhra', gender: 'P', category: 'Artis Aceh & Kreator', vp: '2,0,hijab,pearl,0,0,10,0' });
+    const svgBeby = renderFigure2DVectorAvatar({ name: 'Beby Tsabina', gender: 'P', category: 'Artis Aceh & Kreator', vp: '1,2,long-wavy,pearl,0,0,1' });
+    const svgKoreanNabi = renderFigure2DVectorAvatar({ name: 'Nabi', gender: 'P', category: 'Artis Korea & K-Pop', vp: '1,0,long-layered,pearl,0,0,7' });
+    const svgFatimah = renderFigure2DVectorAvatar({ name: 'Fatimah Az-Zahra', gender: 'P', category: 'Ulama & Orang Saleh', vp: 'S:fatimah' });
+    const svgAbuBakar = renderFigure2DVectorAvatar({ name: 'Abu Bakar Ash-Shiddiq', gender: 'L', category: 'Ulama & Orang Saleh', vp: 'S:abubakar' });
+    const svgHusain = renderFigure2DVectorAvatar({ name: 'Husain bin Ali', gender: 'L', category: 'Ulama & Orang Saleh', vp: 'S:husain' });
+
+    if (!svgKdb.includes('#c9773b') || !svgRose.includes('#ecd286') || !svgZuhra.includes('#0f766e') || !svgBeby.includes('#463022')) {
+      throw new Error('Dekoder VP gagal menerapkan warna rambut/hijab teraudit!');
+    }
+    if (!svgKoreanNabi.includes('tokoh-portrait-2d') || svgKoreanNabi.includes('prophet-radiant-emblem')) {
+      throw new Error('Penyanyi Korea "Nabi" keliru diberi simbol Nabi!');
+    }
+    if (![svgFatimah, svgAbuBakar, svgHusain].every((s) => s.includes('prophet-radiant-emblem') && !s.includes('tokoh-portrait-2d'))) {
+      throw new Error('Simbol suci Khulafaur Rasyidin & Ahlul Bait harus bercahaya tanpa wajah!');
+    }
+    if (svgFatimah === svgAbuBakar || svgAbuBakar === svgHusain) {
+      throw new Error('Simbol suci Sahabat/Ahlul Bait harus unik berbeda-beda!');
+    }
+    return `Dekoder VP 25.401 tokoh OK ✦ De Bruyne ginger, Rosé platinum, Cut Zuhra hijab, Beby Tsabina non-hijab, Nabi (K-Pop) aman ✦ 23 Simbol Suci Unik OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

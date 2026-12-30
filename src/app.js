@@ -5826,9 +5826,12 @@ function showSmartFigurePreview(fig, anchorEl) {
 
   el.innerHTML = `
     <div class="asp-head">
-      <div>
-        <div class="asp-name">${esc(fig.famousName)}</div>
-        ${alts.length ? `<div class="asp-alt">${isEn ? 'Other name:' : 'Nama lahir / lain:'} ${esc(alts.join(' ✦ '))}</div>` : ''}
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        ${renderFigure2DVectorAvatar({ category: fig.category || '', gender: fig.gender, name: fig.famousName, accent: '#38bdf8', vp: fig.vp || '' })}
+        <div style="min-width:0">
+          <div class="asp-name">${esc(fig.famousName)}</div>
+          ${alts.length ? `<div class="asp-alt">${isEn ? 'Other name:' : 'Nama lahir / lain:'} ${esc(alts.join(' ✦ '))}</div>` : ''}
+        </div>
       </div>
       <span class="acc-badge ${acc.cls}">${renderAccuracyEmblemSvg(acc.code)}<span>${esc(isEn ? acc.shortEn : acc.shortId)}</span></span>
     </div>
@@ -5923,7 +5926,7 @@ function renderTokohTeaserStrip() {
           const acc = getFigureAccuracyBadge(f);
           return `<button type="button" class="tokoh-mini-card" data-mini-fig="${esc(f.id)}" style="--mini-accent:${pal.accent};--mini-bg:${pal.bg}">
             <div class="tokoh-mini-top">
-              ${renderFigure2DVectorAvatar({ category: f.category || shortRole, gender: f.gender, name: f.famousName, accent: pal.accent })}
+              ${renderFigure2DVectorAvatar({ category: f.category || shortRole, gender: f.gender, name: f.famousName, accent: pal.accent, vp: f.vp || '' })}
               <div class="tokoh-mini-meta">
                 <div class="tokoh-mini-name">${esc(f.famousName)}</div>
                 <div class="tokoh-mini-role">${esc(shortRole)}</div>

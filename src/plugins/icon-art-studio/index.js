@@ -1510,7 +1510,64 @@ function pickSafe(arr, unsignedInt) {
   return arr[((unsignedInt >>> 0) % arr.length + arr.length) % arr.length];
 }
 
-// 16 Distinct Radiant Celestial Emblems for Prophets & Siti Maryam / Bunda Maria (ZERO face depiction — glowing divine light!)
+// Compact audited portrait palettes (indexed 1-to-1 with web-app/assets/data/verified-figures.json `vp` field!)
+const VP_SKINS = [
+  '#f7dac6', // 0: very fair (Nordic/Korean/Western)
+  '#f4ceb6', // 1: fair warm (East Asian / Chinese-Indo / Euro)
+  '#ecc09f', // 2: light warm (Med / Eurasian / Indo)
+  '#e2b18a', // 3: warm Nusantara / Arab / Latino
+  '#d79f76', // 4: medium tan (Indo / South Asian / MENA)
+  '#c58a60', // 5: rich tan (South Asian / North African)
+  '#9e6847', // 6: warm brown (African-American / Mixed)
+  '#7c4d33', // 7: deep rich brown (Sub-Saharan African)
+];
+
+const VP_HAIRS = [
+  '#1b1918', // 0: jet black
+  '#2c2019', // 1: espresso dark brown
+  '#463022', // 2: rich chestnut brown
+  '#6e472b', // 3: warm light brown / auburn
+  '#9a6b3b', // 4: honey brunette / caramel
+  '#d8ae5e', // 5: golden blonde
+  '#ecd286', // 6: platinum blonde
+  '#c9773b', // 7: ginger / strawberry blonde
+  '#64748b', // 8: salt-and-pepper silver-dark
+  '#cbd5e1', // 9: dignified silver-white
+];
+
+const VP_HIJABS = [
+  '#0f766e', // 0: emerald teal
+  '#1d4ed8', // 1: royal sapphire
+  '#be185d', // 2: rose crimson
+  '#6d28d9', // 3: royal plum
+  '#b45309', // 4: warm gold-amber
+  '#047857', // 5: deep forest green
+  '#334155', // 6: classic slate
+  '#9f1239', // 7: burgundy maroon
+];
+
+export function decodePortraitVp(vpStr) {
+  const s = String(vpStr || '').trim();
+  if (!s) return null;
+  if (s.startsWith('S:')) {
+    return { kind: 'sacred-star', sacredKey: s.slice(2).toLowerCase() };
+  }
+  const parts = s.split(',');
+  if (parts.length < 7) return null;
+  const [sk, hr, st, at, bd, gl, bg, hj] = parts;
+  return {
+    skin: VP_SKINS[Number(sk)] || VP_SKINS[2],
+    hair: VP_HAIRS[Number(hr)] || VP_HAIRS[1],
+    style: st || 'sidepart',
+    attire: at || 'suit-blue',
+    beard: !bd || bd === '0' ? 'none' : bd,
+    glasses: !gl || gl === '0' ? 'none' : gl,
+    bgIdx: Number.isFinite(Number(bg)) ? Number(bg) : 0,
+    hijabCol: hj !== undefined && hj !== '' ? (VP_HIJABS[Number(hj)] || VP_HIJABS[0]) : undefined,
+  };
+}
+
+// 23 Distinct Radiant Celestial Emblems for Prophets, Bunda Maria, Khulafaur Rasyidin & Ahlul Bait (ZERO face depiction — glowing divine light!)
 function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, accent) {
   let glyph = '';
   let haloCol = '#fbbf24';
@@ -1534,6 +1591,18 @@ function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, acc
     glyph = `<path d="M7.5 26q4.5-4 8.5 0M26 26q4-4 8.5 0M8.5 30.5q4-3 7.5 0M26 30.5q3.5-3 7.5 0" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round"/>
       <path d="M21 7v25" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="21" cy="11" r="4" fill="#fde047" opacity="0.88"/>`;
+  } else if (/harun/.test(nameLower)) {
+    // Radiant Twin-Flame Peace Ring (Nabi Harun AS)
+    haloCol = '#fbbf24';
+    glyph = `<circle cx="21" cy="21" r="11.5" fill="none" stroke="#fde68a" stroke-width="1.35"/>
+      <path d="M21 9c3.2 4.6 3.2 9.4 0 14-3.2-4.6-3.2-9.4 0-14Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1.1"/>
+      <path d="M13 28.5q8-3.8 16 0" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>`;
+  } else if (/yahya/.test(nameLower)) {
+    // Pure Dewdrop Sapphire Halo & Star (Nabi Yahya AS)
+    haloCol = '#38bdf8';
+    glyph = `<circle cx="21" cy="21" r="12" fill="none" stroke="#bae6fd" stroke-width="1.25" stroke-dasharray="2.5 2.5"/>
+      <path d="M21 10.5c4.2 5.4 6 8.8 6 12.2a6 6 0 1 1-12 0c0-3.4 1.8-6.8 6-12.2Z" fill="#7dd3fc" fill-opacity="0.45" stroke="#fde68a" stroke-width="1.35"/>
+      <circle cx="21" cy="22" r="2.6" fill="#fef08a"/>`;
   } else if (/isa\b|yesus|jesus/.test(nameLower)) {
     // Glowing Celestial Halo & Olive Peace Star (Nabi Isa AS)
     haloCol = '#34d399';
@@ -1585,6 +1654,44 @@ function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, acc
     glyph = `<circle cx="21" cy="21" r="12.5" fill="none" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
       <path d="M21 10c3.6 4.5 3.6 10.5 0 15-3.6-4.5-3.6-10.5 0-15Z" fill="#bfdbfe" stroke="#fde68a" stroke-width="1.3"/>
       <path d="M12.5 25c3.5-2.8 7-2.8 8.5 0 1.5-2.8 5-2.8 8.5 0-3 3.5-6 4.5-8.5 4.5s-5.5-1-8.5-4.5Z" fill="#fde68a" fill-opacity="0.65"/>`;
+  } else if (/abubakar|abu bakar/.test(nameLower)) {
+    // Ash-Shiddiq Emerald-Gold Star of Truth (Sayyidina Abu Bakar RA)
+    haloCol = '#10b981';
+    glyph = `<polygon points="21,8 24.5,16.5 33.5,17 26.5,22.8 28.8,31.5 21,26.8 13.2,31.5 15.5,22.8 8.5,17 17.5,16.5" fill="rgba(16,185,129,0.28)" stroke="#fde68a" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="21" cy="21" r="4.2" fill="#fef08a"/>`;
+  } else if (/umar/.test(nameLower)) {
+    // Al-Faruq Radiant Balance & Golden Crescent (Sayyidina Umar bin Khattab RA)
+    haloCol = '#f59e0b';
+    glyph = `<path d="M21 8.5v22M12 14.5h18M12 14.5l-2.5 5.5h5ZM30 14.5l-2.5 5.5h5ZM16 30.5h10" fill="none" stroke="#fde68a" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="21" cy="11.5" r="2.6" fill="#fef08a"/>`;
+  } else if (/utsman|uthman/.test(nameLower)) {
+    // Dzun-Nurain Twin Luminous Lanterns (Sayyidina Utsman bin Affan RA)
+    haloCol = '#38bdf8';
+    glyph = `<circle cx="15.5" cy="21" r="5.4" fill="rgba(254,240,138,0.28)" stroke="#fde68a" stroke-width="1.35"/>
+      <circle cx="26.5" cy="21" r="5.4" fill="rgba(125,211,252,0.28)" stroke="#7dd3fc" stroke-width="1.35"/>
+      <circle cx="15.5" cy="21" r="2" fill="#fef08a"/><circle cx="26.5" cy="21" r="2" fill="#ffffff"/>`;
+  } else if (/\bali\b/.test(nameLower)) {
+    // Bab al-Ilm Radiant Gate & Twin Star Rays (Sayyidina Ali bin Abi Thalib RA)
+    haloCol = '#60a5fa';
+    glyph = `<path d="M12.5 31V18a8.5 8.5 0 0 1 17 0v13" fill="rgba(96,165,250,0.22)" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
+      <polygon points="21,13 22.8,18.2 28,20 22.8,21.8 21,27 19.2,21.8 14,20 19.2,18.2" fill="#fef08a"/>`;
+  } else if (/fatimah|fatima/.test(nameLower)) {
+    // Az-Zahra Luminous Pearl Blossom & Rose-Gold Halo (Sayyidah Fatimah RA)
+    haloCol = '#f472b6';
+    glyph = `<circle cx="21" cy="21" r="12" fill="none" stroke="#fbcfe8" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path d="M21 10.5c3 4 3 8.5 0 10.5-3-2-3-6.5 0-10.5ZM21 31.5c3-4 3-8.5 0-10.5-3 2-3 6.5 0 10.5ZM10.5 21c4-3 8.5-3 10.5 0-2 3-6.5 3-10.5 0ZM31.5 21c-4-3-8.5-3-10.5 0 2 3 6.5 3 10.5 0Z" fill="#fbcfe8" fill-opacity="0.55" stroke="#fde68a" stroke-width="1.15"/>
+      <circle cx="21" cy="21" r="2.8" fill="#fef08a"/>`;
+  } else if (/aisyah|aisha/.test(nameLower)) {
+    // Al-Humaira Luminous Crescent & Wisdom Star (Ummul Mukminin Aisyah RA)
+    haloCol = '#fb7185';
+    glyph = `<path d="M23.5 10.5a9.8 9.8 0 1 0 6.5 17A7.8 7.8 0 1 1 23.5 10.5Z" fill="#fde68a"/>
+      <polygon points="26.5,14 27.6,17 30.8,17.2 28.2,19 29.2,22 26.5,20.2 23.8,22 24.8,19 22.2,17.2 25.4,17" fill="#fecdd3"/>`;
+  } else if (/husain|hasan/.test(nameLower)) {
+    // Ahlul Bait Ruby-Emerald Crescent & 8-Ray Star (Sayyidina Husain / Hasan RA)
+    haloCol = '#34d399';
+    glyph = `<circle cx="21" cy="21" r="11.5" fill="rgba(52,211,153,0.18)" stroke="#fde68a" stroke-width="1.3"/>
+      <path d="M22.5 12.5a7.8 7.8 0 1 0 5.5 13.5 6.4 6.4 0 1 1-5.5-13.5Z" fill="#fef08a"/>
+      <circle cx="24.5" cy="18.5" r="2.3" fill="#6ee7b7"/>`;
   } else {
     // Distinct Radiant Prophetic Beacon Star (Ismail, Ishaq, Yaqub, Ayub, Idris, etc.)
     haloCol = '#fcd34d';
@@ -1593,10 +1700,17 @@ function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, acc
       <circle cx="21" cy="21" r="2.8" fill="#ffffff"/>`;
   }
 
+  let gh = 2166136261;
+  for (let i = 0; i < nameLower.length; i++) {
+    gh ^= nameLower.charCodeAt(i);
+    gh = Math.imul(gh, 16777619);
+  }
+  const gradId = `prG_${nameLower.replace(/[^a-z]/g, '').slice(0, 6)}_${(gh >>> 0).toString(36)}`;
+
   return `<span class="tokoh-avatar-2d prophet-radiant-emblem" style="--prophet-glow:${haloCol};--av-bg-l:radial-gradient(circle at 50% 45%,#fef9c3 0%,#fde68a55 58%,#1e293b 100%);--av-bg-d:radial-gradient(circle at 50% 45%,${haloCol}44 0%,rgba(12,22,48,0.96) 75%);--av-ring-l:${haloCol}aa;--av-ring-d:${haloCol}bb" aria-hidden="true">
     <svg viewBox="0 0 42 42" width="36" height="36">
-      <defs><radialGradient id="prG_${nameLower.replace(/[^a-z]/g, '').slice(0, 8)}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${haloCol}" stop-opacity="0.45"/><stop offset="100%" stop-color="${haloCol}" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="21" cy="21" r="19" fill="url(#prG_${nameLower.replace(/[^a-z]/g, '').slice(0, 8)})"/>
+      <defs><radialGradient id="${gradId}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${haloCol}" stop-opacity="0.45"/><stop offset="100%" stop-color="${haloCol}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="21" cy="21" r="19" fill="url(#${gradId})"/>
       ${glyph}
     </svg>
   </span>`;
@@ -1604,7 +1718,7 @@ function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, acc
 
 // Comprehensive Hand-Audited 2D Editorial Portrait Presets (All 72 Curated Flagship Figures + Top Stars!)
 function matchPortraitPreset(nameLower, catLower) {
-  if (/nabi\b|rasul|muhammad saw|bunda maria|siti maryam|maryam binti/.test(`${nameLower} ${catLower}`)) {
+  if (/\bnabi\s+[a-z]|rasulullah|muhammad saw|bunda maria|siti maryam|maryam binti/.test(nameLower) || /para nabi/.test(catLower)) {
     return { kind: 'sacred-star' };
   }
   // ── Indonesian Founders, Presidents & National Heroes ──
@@ -1694,12 +1808,12 @@ function matchPortraitPreset(nameLower, catLower) {
   return null;
 }
 
-export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name = '', accent = '#38bdf8' } = {}) {
+export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name = '', accent = '#38bdf8', vp = '' } = {}) {
   const nameL = String(name || '').toLowerCase();
   const cat = `${String(category || '')} ${nameL}`.toLowerCase();
   const isF = gender === 'P';
   let h = 2166136261;
-  const seedKey = `${nameL}|${gender}|${category}`;
+  const seedKey = `${nameL}|${gender}|${category}|${vp}`;
   for (let i = 0; i < seedKey.length; i++) {
     h ^= seedKey.charCodeAt(i);
     h = Math.imul(h, 16777619);
@@ -1722,13 +1836,15 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
     ['#fef9c3', '#a16207', 'rgba(234,179,8,0.22)', '#fde047'],
   ];
 
-  const preset = matchPortraitPreset(nameL, cat);
+  // Priority 1: Audited `vp` profile (all 25,401 JSON figures); Priority 2: Hand-audited flagship preset (72 curated figures)
+  const vpPreset = decodePortraitVp(vp);
+  const preset = vpPreset || matchPortraitPreset(nameL, cat);
   const palIdx = preset && Number.isFinite(preset.bgIdx) ? preset.bgIdx : seed % palettes.length;
-  const [softL, deepL, glowD, brightD] = palettes[palIdx % palettes.length];
+  const [softL, deepL, glowD, brightD] = palettes[((palIdx % palettes.length) + palettes.length) % palettes.length];
 
-  // 1. Radiant Glowing Distinct Emblems for Prophets & Bunda Maria/Siti Maryam (ZERO face depiction!)
+  // 1. Radiant Glowing Distinct Emblems for Prophets, Bunda Maria, Khulafaur Rasyidin & Ahlul Bait (ZERO face depiction!)
   if (preset?.kind === 'sacred-star') {
-    return renderRadiantProphetEmblem(nameL, softL, deepL, glowD, brightD, accent);
+    return renderRadiantProphetEmblem(preset.sacredKey || nameL, softL, deepL, glowD, brightD, accent);
   }
 
   // 2. Parametric 2D Editorial Vector Face Portrait — UNSIGNED shifts (`>>>`) so skin/hair NEVER undefined or #000000!
@@ -1897,7 +2013,7 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
     glassesSvg = `<rect x="15.2" y="17.5" width="4.9" height="3.4" rx="0.9" fill="rgba(255,255,255,0.16)" stroke="#1e293b" stroke-width="${sw}"/><rect x="21.9" y="17.5" width="4.9" height="3.4" rx="0.9" fill="rgba(255,255,255,0.16)" stroke="#1e293b" stroke-width="${sw}"/><path d="M20.1 19h1.8" stroke="#1e293b" stroke-width="${sw}"/>`;
   }
 
-  const clipId = `avClip_${(seed % 99991).toString(36)}`;
+  const clipId = `avClip_${seed.toString(36)}`;
   const bindi = attire === 'sari-gold' ? `<circle cx="21" cy="16.8" r="0.8" fill="#e11d48"/>` : '';
 
   const portraitSvg = `<defs><clipPath id="${clipId}"><rect x="1" y="1" width="40" height="40" rx="10"/></clipPath></defs>
