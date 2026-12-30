@@ -3,6 +3,9 @@
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
 import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
+import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon } from '../src/core/plain-summary.js';
+import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
+import { ASTRA_48_PORTRAIT_MANIFEST, getSignatureStockSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
 import {
   buildBundleCacheKey,
   getCachedBundle,
@@ -27,13 +30,14 @@ import {
   renderRenunganCaricatureSvg,
   splitFigureTitleLines,
   sanitizeSpeechText,
+  indonesianNumberToWords,
 } from '../src/plugins/renungan-tokoh-audio/index.js';
 import {
   THREE_KITABS_PROFILE,
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, decodePortraitVp, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, decodePortraitVp, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, renderPalSrigatiSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -1694,6 +1698,97 @@ export function runAllGoldenTests() {
       throw new Error('Karikatur 2D SVG harus valid dan 100% tanpa elemen <text>!');
     }
     return `48/48 Kisah Masyhur OK (Mbah Moen Ma'la & Habibie Anti-Hoaks) ✦ Kurung Baris 2 OK ✦ 12/12 Prompt Setengah Badan OK (${AVAILABLE_FLOW_MONTHS.size} bln aktif)`;
+  });
+
+  test('Fonetik Ribuan, Plugin Stok 48 Potret & Doa/Grafik EN', '117.000 dibaca "seratus tujuh belas ribu", plugin astra-signature-art kelola 48 pekan, & mode EN pakai Qur\'an Sahih International (quran.com) + Sunnah.com + grafik Inggris', () => {
+    assertEq(indonesianNumberToWords(117000), 'seratus tujuh belas ribu', '117000 -> seratus tujuh belas ribu');
+    assertEq(indonesianNumberToWords(1093), 'seribu sembilan puluh tiga', '1093 -> seribu sembilan puluh tiga');
+    const spNum = sanitizeSpeechText('Menempuh 117.000 kilometer dan 1.093 paten sejak 1950-an.', 'id');
+    if (!spNum.includes('seratus tujuh belas ribu') || !spNum.includes('seribu sembilan puluh tiga') || spNum.includes('117.000')) {
+      throw new Error(`Fonetik angka ribuan gagal: ${spNum}`);
+    }
+    assertEq(ASTRA_48_PORTRAIT_MANIFEST.length, 48, 'Manifest stok 48 tokoh tahunan harus tepat 48');
+    const stockSum = getSignatureStockSummary();
+    if (stockSum.covered < 25 || !resolveSignaturePortraitForWeek(48).hasVerifiedArt || !resolveSignaturePortraitForWeek(10).hasVerifiedArt) {
+      throw new Error('Plugin astra-signature-art belum memetakan 25+ stok potret terverifikasi!');
+    }
+    if (!LENTERA_SANAD_INFO.en.quranSource.includes('Sahih International')) {
+      throw new Error('Plugin lentera-sanad-bridge EN harus merujuk Sahih International!');
+    }
+    const calE = resolveCalendarContext('1998-08-24', { afterAsar: false });
+    const astroE = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '02:00', city: INDONESIA_CITIES[0] });
+    const bpE = calcBirthAndDestiny({ cal: calE, aksaraKeys: ['a', 'ga'] });
+    const mockE = {
+      intent: 'profil',
+      displayName: 'Miftahul Hidayati',
+      gender: 'P',
+      birthCal: calE,
+      targetCal: calE,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Miftahul Hidayati', mother: 'Maslinda', father: 'Munahar' },
+      evaluation: { level: 3, score: 64 },
+      cardTheme: { monthName: 'August', edition: 'Gold', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-08-agustus.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'مفتاح الهدايتي', motherJawi: 'مسليندا', gender: 'P' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'مفتاح الهدايتي', motherArabic: 'مسليندا', hijriDay: 20 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1426, hijriMonth: 10 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 20, weekdayIndex: 1 }), personalProfile: calcPersonalTajulProfile({ nameArabic: 'مفتاح الهدايتي', motherArabic: 'مسليندا' }), nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara', startWork: 'Barat Daya' } } } },
+      kitabC: { birthProfile: bpE },
+      astroBirth: astroE,
+      astroTarget: astroE,
+      manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '02:00', tzHours: 7 }),
+    };
+    const enGuide = buildCompanionNarrativeAndWirid(mockE, { lang: 'en' });
+    if (/Lihat Doa/i.test(enGuide.wiridButtonTitle) || !enGuide.wiridItems.some((w) => String(w.sanadUrl).includes('quran.com'))) {
+      throw new Error(`Doa mode EN belum beralih ke English Quran.com: ${enGuide.wiridButtonTitle}`);
+    }
+    const enChart = renderPalSrigatiSvg(bpE.data.palSrigati96, '#eab308', { lang: 'en' });
+    if (!enChart.includes('SCALE 1–9') || enChart.includes('MAKIN TINGGI')) {
+      throw new Error('Grafik Pal Srigati SVG mode EN masih memakai bahasa Indonesia!');
+    }
+    return `117.000→ribu OK ✦ Stok Potret ${stockSum.covered}/48 OK ✦ EN Doa (quran.com/sunnah.com) & Grafik SVG EN OK`;
+  });
+
+  test('Edisi Bahasa Mudah 4 Kitab (PDF & PNG Bebas Istilah Kuno)', 'Kesimpulan Bahasa Mudah 4 Kitab terpisah ketat tanpa istilah "ari-ari", "naga", "mod 9", "lauh", "pancasuda", "pal srigati", atau "manzilah" (ID & EN)', () => {
+    const calP = resolveCalendarContext('2005-11-22', { afterAsar: false });
+    const astroP = runAstronomyOverlay({ isoDate: '2005-11-22', timeStr: '09:00', city: INDONESIA_CITIES[0] });
+    const mockP = {
+      intent: 'profil',
+      displayName: 'Miftahul Hidayati',
+      gender: 'P',
+      cardSerial: 'AN-PLAIN-999',
+      birthCal: calP,
+      targetCal: calP,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Miftahul Hidayati', mother: 'Maslinda', father: 'Munahar' },
+      evaluation: { level: 3, score: 66 },
+      cardTheme: { monthName: 'November', edition: 'Gold', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-11-november.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'مفتاح', motherJawi: 'مسليندا', gender: 'P' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'مفتاح', motherArabic: 'مسليندا', hijriDay: 20 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1426, hijriMonth: 10 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 20, weekdayIndex: 2 }), personalProfile: { data: { r: 8, celakaText: 'Ari-ari' } }, nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara', startWork: 'Barat Daya' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calP, aksaraKeys: ['ma', 'ta'] }) },
+      astroBirth: astroP,
+      astroTarget: astroP,
+      manazil: runManazilAlQamarSuite({ isoDate: '2005-11-22', timeStr: '09:00', tzHours: 7 }),
+    };
+    const sumId = buildPlain4BookSummary(mockP, { lang: 'id' });
+    const sumEn = buildPlain4BookSummary(mockP, { lang: 'en' });
+    assertEq(sumId.books.length, 4, 'Harus memiliki tepat 4 blok kitab terpisah');
+    assertEq(sumId.keyTakeaways.length, 4, 'Harus memiliki 4 pilar kesimpulan praktis');
+    const joinedId = JSON.stringify({ books: sumId.books, tk: sumId.keyTakeaways });
+    const joinedEn = JSON.stringify({ books: sumEn.books, tk: sumEn.keyTakeaways });
+    const forbiddenRe = /\b(ari-ari|naga|mod\s*9|lauh\s+al-|pancasuda|pal\s+srigati|manzilah|naḥs)\b/i;
+    if (forbiddenRe.test(joinedId)) {
+      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Mudah ID: ${joinedId.match(forbiddenRe)?.[0]}`);
+    }
+    if (forbiddenRe.test(joinedEn)) {
+      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Mudah EN: ${joinedEn.match(forbiddenRe)?.[0]}`);
+    }
+    if (!joinedId.includes('perut bagian bawah')) {
+      throw new Error('Padanan mudah untuk poin #8 (perut bagian bawah) harus muncul di Kitab 2!');
+    }
+    const plainPdfId = buildPlainSummaryPdfHtml(mockP, { lang: 'id' });
+    if (!plainPdfId.includes('#0b3b32') || !plainPdfId.includes('KESIMPULAN BAHASA MUDAH')) {
+      throw new Error('Template warna khusus Emerald-Ivory PDF Bahasa Mudah tidak valid!');
+    }
+    assertEq(stripArchaicJargon('Ari-ari dan Kepala Naga (hlm. 63)'), 'perut bagian bawah & pinggul dan arah yang sebaiknya dihindari', 'stripArchaicJargon');
+    return `4 Kitab Bahasa Mudah ID & EN OK ✦ 0 Istilah Kuno (Ari-ari→Perut Bawah, Naga→Arah) ✦ PDF Emerald-Ivory OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

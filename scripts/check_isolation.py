@@ -17,6 +17,9 @@ ISOLATED_KITABS = [
     "open-badges-studio",
     "manazil-al-qamar",
     "hijri-imsakiyah",
+    "renungan-tokoh-audio",
+    "astra-signature-art",
+    "lentera-sanad-bridge",
 ]
 
 IMPORT_RE = re.compile(r"""(?:import|export)\s+[^'"]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)""")

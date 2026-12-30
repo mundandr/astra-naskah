@@ -21,6 +21,7 @@ import {
 } from '../plugins/icon-art-studio/index.js';
 import { renderPortableBarcodeSvg } from '../plugins/card-atelier/index.js';
 import { bakeOb3IntoPngBytes } from '../plugins/open-badges-studio/index.js';
+import { localizeWiridPlanMeta } from '../plugins/lentera-sanad-bridge/index.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -260,7 +261,7 @@ const KITAB_IDENTITY = Object.freeze({
 // ZERO MIXING: Every single section belongs to ONE & ONLY ONE source kitab!
 // Every point uses `{ k: 'Bold Label', v: 'Verbatim content' }` for crisp Hanging-Indent!
 // =========================================================================
-export function buildCompanionNarrativeAndWirid(b) {
+export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
   const b12 = b.kitabA.buruj.data;
   const sec = b12.section;
   const det = b12.details || {};
@@ -572,7 +573,18 @@ export function buildCompanionNarrativeAndWirid(b) {
   }
 
   // DYNAMIC RESULT-SPECIFIC DOA & AMALAN PLANNER (Strict per Intent + Buruj 1–12 Kitab A hlm. 101–104 + Evaluation Tier — NOT always Ayat Kursi!)
-  const dynamicPlan = buildDynamicWiridPlan(b, { b12, ev });
+  // Localized seamlessly via isolated `lentera-sanad-bridge` plugin (Kemenag RI in ID, Sahih International / Quran.com & Sunnah.com in EN!)
+  const rawPlan = buildDynamicWiridPlan(b, { b12, ev });
+  const isBabyLoc = b.intent === 'nama-anak' && Boolean(b.babyAdvisor);
+  const effB12Loc = isBabyLoc ? b.babyAdvisor.checked.b12Child.data : b12;
+  const hasMomLoc = Boolean(String(b.form?.mother || b.motherDisplay || '').trim()) || isBabyLoc;
+  const dynamicPlan = localizeWiridPlanMeta(rawPlan, {
+    lang,
+    intent: b.intent,
+    burjName: effB12Loc?.burj?.name || '',
+    hasMom: hasMomLoc,
+    wetonLabel: b.birthCal?.javanese?.wetonLabel || '',
+  });
   wiridTitle = dynamicPlan.title;
   wiridItems = dynamicPlan.items;
 
@@ -1268,12 +1280,13 @@ function getTopicArtFile(intent) {
 // Clean 10pt Segoe UI/Georgia/Amiri typography, hanging-indent points,
 // monthly 2D Google Flow art banner, real kitab covers, strictly isolated sections!
 // =========================================================================
-export function buildEditorialPdfHtml(bundle) {
+export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
+  const isEnPdf = lang === 'en';
   const ct = bundle.cardTheme;
   const ev = bundle.evaluation;
   const b12 = bundle.kitabA.buruj.data;
   const bp = bundle.kitabC.birthProfile.data;
-  const guide = buildCompanionNarrativeAndWirid(bundle);
+  const guide = buildCompanionNarrativeAndWirid(bundle, { lang });
   const diagrams = buildDiagramsForBundle(bundle);
   const burujCrestSvg = buildStandaloneBurujCrestSvg(bundle);
   const topicArtUrl = getTopicArtFile(bundle.intent);
@@ -2039,8 +2052,8 @@ export function buildEditorialPdfHtml(bundle) {
                       <div class="wirid-lbl">${esc(w.label)}</div>
                       ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
                       <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
-                      ${w.latin ? `<div class="wirid-latin"><strong>Latin:</strong> ${esc(w.latin)}</div>` : ''}
-                      ${w.translation ? `<div class="wirid-tr"><strong>Artinya:</strong> "${esc(w.translation)}"</div>` : ''}
+                      ${w.latin ? `<div class="wirid-latin"><strong>${isEnPdf ? 'Transliteration' : 'Latin'}:</strong> ${esc(w.latin)}</div>` : ''}
+                      ${w.translation ? `<div class="wirid-tr"><strong>${isEnPdf ? 'Meaning' : 'Artinya'}:</strong> "${esc(w.translation)}"</div>` : ''}
                       <div class="wirid-note">${esc(w.note)}</div>
                       ${w.sanadLabel ? `<div class="wirid-sanad">✦ ${esc(w.sanadLabel)}</div>` : ''}
                     </div>`
@@ -2075,7 +2088,7 @@ export function buildEditorialPdfHtml(bundle) {
 </html>`;
 }
 
-export function triggerBulletproofPdfPrint(bundle) {
+export function triggerBulletproofPdfPrint(bundle, { lang = 'id' } = {}) {
   if (!bundle) return false;
 
   const oldFrame = document.getElementById('astra-print-iframe');
@@ -2088,7 +2101,7 @@ export function triggerBulletproofPdfPrint(bundle) {
 
   const doc = iframe.contentDocument || iframe.contentWindow.document;
   doc.open();
-  doc.write(buildEditorialPdfHtml(bundle));
+  doc.write(buildEditorialPdfHtml(bundle, { lang }));
   doc.close();
 
   const runPrint = () => {

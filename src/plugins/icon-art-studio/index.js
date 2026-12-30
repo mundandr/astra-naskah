@@ -960,7 +960,8 @@ export function renderHarmonicRadarSvg(axes = [], accentColor = '#38bdf8') {
   </svg>`;
 }
 
-export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8') {
+export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8', { lang = 'id' } = {}) {
+  const isEn = lang === 'en';
   const W = 680, H = 166, padL = 82, padR = 16, padT = 26, padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -972,7 +973,7 @@ export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8') {
   const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
   const area = `${padL},${padT + plotH} ${poly} ${pts[pts.length - 1].x.toFixed(1)},${padT + plotH}`;
 
-  return `<svg viewBox="0 0 ${W} ${H}" class="diagram-svg srigati-chart" role="img" aria-label="Grafik Pal Srigati 108 Tahun — Makin Tinggi Makin Baik">
+  return `<svg viewBox="0 0 ${W} ${H}" class="diagram-svg srigati-chart" role="img" aria-label="${isEn ? '108-Year Pal Srigati Cycle Chart — Higher Means More Abundant' : 'Grafik Pal Srigati 108 Tahun — Makin Tinggi Makin Baik'}">
     <defs>
       <linearGradient id="srigatiGradArt" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.42" />
@@ -981,11 +982,11 @@ export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8') {
     </defs>
 
     <!-- Crisp Top Legend (Color Meaning & Upward Good Direction!) -->
-    <text x="${padL}" y="13" fill="#7dd3fc" font-size="8.6" font-weight="700">↑ SKALA 1–9: MAKIN TINGGI MAKIN LAPANG / BAIK</text>
-    <circle cx="430" cy="10" r="3" fill="#38bdf8" /><text x="437" y="13" fill="#cbd5e1" font-size="8.2">6–9 Puncak</text>
-    <circle cx="496" cy="10" r="3" fill="#34d399" /><text x="503" y="13" fill="#cbd5e1" font-size="8.2">4–5 Baik</text>
-    <circle cx="552" cy="10" r="3" fill="#fbbf24" /><text x="559" y="13" fill="#cbd5e1" font-size="8.2">2–3 Sedang</text>
-    <circle cx="614" cy="10" r="3" fill="#f87171" /><text x="621" y="13" fill="#cbd5e1" font-size="8.2">1 Hemat</text>
+    <text x="${padL}" y="13" fill="#7dd3fc" font-size="8.6" font-weight="700">${isEn ? '↑ SCALE 1–9: HIGHER = MORE ABUNDANT / FAVORABLE' : '↑ SKALA 1–9: MAKIN TINGGI MAKIN LAPANG / BAIK'}</text>
+    <circle cx="430" cy="10" r="3" fill="#38bdf8" /><text x="437" y="13" fill="#cbd5e1" font-size="8.2">${isEn ? '6–9 Peak' : '6–9 Puncak'}</text>
+    <circle cx="496" cy="10" r="3" fill="#34d399" /><text x="503" y="13" fill="#cbd5e1" font-size="8.2">${isEn ? '4–5 Good' : '4–5 Baik'}</text>
+    <circle cx="552" cy="10" r="3" fill="#fbbf24" /><text x="559" y="13" fill="#cbd5e1" font-size="8.2">${isEn ? '2–3 Steady' : '2–3 Sedang'}</text>
+    <circle cx="614" cy="10" r="3" fill="#f87171" /><text x="621" y="13" fill="#cbd5e1" font-size="8.2">${isEn ? '1 Mindful' : '1 Hemat'}</text>
 
     <!-- Left Vertical Axis Line + Small Vertical Tick Guides + Readable Scale Labels -->
     <line x1="${padL}" y1="${padT - 2}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.52)" stroke-width="1.2" />
@@ -993,11 +994,11 @@ export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8') {
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.34)" stroke-width="1" />
 
     ${[
-      { v: 9, tag: '9 · Puncak', col: '#7dd3fc' },
+      { v: 9, tag: isEn ? '9 · Peak' : '9 · Puncak', col: '#7dd3fc' },
       { v: 7, tag: '7', col: '#94a3b8' },
-      { v: 5, tag: '5 · Sedang', col: '#6ee7b7' },
+      { v: 5, tag: isEn ? '5 · Steady' : '5 · Sedang', col: '#6ee7b7' },
       { v: 3, tag: '3', col: '#94a3b8' },
-      { v: 1, tag: '1 · Hemat', col: '#fca5a5' },
+      { v: 1, tag: isEn ? '1 · Save' : '1 · Hemat', col: '#fca5a5' },
     ]
       .map(({ v, tag, col }) => {
         const y = padT + plotH - ((v - 1) / 8) * plotH;
@@ -1019,17 +1020,18 @@ export function renderPalSrigatiSvg(rows, accentColor = '#38bdf8') {
       .map((p) => {
         const dotColor = p.numericScore >= 6 ? '#38bdf8' : p.numericScore >= 4 ? '#34d399' : p.numericScore >= 2 ? '#fbbf24' : '#f87171';
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="${dotColor}" stroke="#070b16" stroke-width="1.2">
-          <title>Usia ${p.ageStart}–${p.ageEnd} thn: Skor ${p.score} (makin tinggi makin lapang)</title>
+          <title>${isEn ? `Age ${p.ageStart}–${p.ageEnd} yrs: Score ${p.score} (higher = more abundant)` : `Usia ${p.ageStart}–${p.ageEnd} thn: Skor ${p.score} (makin tinggi makin lapang)`}</title>
         </circle>
         <text x="${p.x.toFixed(1)}" y="${(p.y - 6).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="8.8" font-weight="700">${p.score}</text>
         <text x="${p.x.toFixed(1)}" y="${padT + plotH + 13}" text-anchor="middle" fill="#94a3b8" font-size="8.2">${p.ageEnd}</text>`;
       })
       .join('')}
-    <text x="${(padL + W - padR) / 2}" y="${H - 4}" text-anchor="middle" fill="#94a3b8" font-size="8.3" font-weight="600">Usia dalam Tahun (siklus tiap 6 tahun — manfaatkan titik tinggi untuk melangkah &amp; titik rendah untuk menabung/waspada)</text>
+    <text x="${(padL + W - padR) / 2}" y="${H - 4}" text-anchor="middle" fill="#94a3b8" font-size="8.3" font-weight="600">${isEn ? 'Age in Years (6-year intervals — leverage peak windows to grow &amp; lower dips to save wisely)' : 'Usia dalam Tahun (siklus tiap 6 tahun — manfaatkan titik tinggi untuk melangkah &amp; titik rendah untuk menabung/waspada)'}</text>
   </svg>`;
 }
 
-export function renderCompatibilityDonutSvg({ good = 0, neutral = 0, caution = 0, total = 11 }) {
+export function renderCompatibilityDonutSvg({ good = 0, neutral = 0, caution = 0, total = 11, lang = 'id' }) {
+  const isEn = lang === 'en';
   const safeTotal = Math.max(1, total);
   const r = 46, cx = 86, cy = 62;
   const C = 2 * Math.PI * r;
@@ -1038,7 +1040,7 @@ export function renderCompatibilityDonutSvg({ good = 0, neutral = 0, caution = 0
   const cautionLen = (caution / safeTotal) * C;
   const pct = Math.round(((good + neutral * 0.5) / safeTotal) * 100);
 
-  return `<svg viewBox="0 0 172 172" class="diagram-svg donut-svg" role="img" aria-label="Proporsi ${safeTotal} Rumus">
+  return `<svg viewBox="0 0 172 172" class="diagram-svg donut-svg" role="img" aria-label="${isEn ? `Proportion of ${safeTotal} Indicators` : `Proporsi ${safeTotal} Rumus`}">
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="12" />
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#38bdf8" stroke-width="12"
       stroke-dasharray="${goodLen.toFixed(1)} ${(C - goodLen).toFixed(1)}"
@@ -1052,11 +1054,11 @@ export function renderCompatibilityDonutSvg({ good = 0, neutral = 0, caution = 0
       stroke-dashoffset="${(-(goodLen + neutralLen)).toFixed(1)}"
       transform="rotate(-90 ${cx} ${cy})" />
     <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">${pct}%</text>
-    <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="600">${safeTotal} INDIKATOR</text>
+    <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="600">${safeTotal} ${isEn ? 'INDICATORS' : 'INDIKATOR'}</text>
     <g transform="translate(12, 130)">
-      <circle cx="6" cy="4" r="4" fill="#38bdf8" /><text x="15" y="7.5" fill="#e2e8f0" font-size="9">Baik: ${good}</text>
-      <circle cx="62" cy="4" r="4" fill="#fbbf24" /><text x="71" y="7.5" fill="#e2e8f0" font-size="9">Sedang: ${neutral}</text>
-      <circle cx="6" cy="24" r="4" fill="#f87171" /><text x="15" y="27.5" fill="#e2e8f0" font-size="9">Perlu Waspada: ${caution}</text>
+      <circle cx="6" cy="4" r="4" fill="#38bdf8" /><text x="15" y="7.5" fill="#e2e8f0" font-size="9">${isEn ? 'Good' : 'Baik'}: ${good}</text>
+      <circle cx="62" cy="4" r="4" fill="#fbbf24" /><text x="71" y="7.5" fill="#e2e8f0" font-size="9">${isEn ? 'Steady' : 'Sedang'}: ${neutral}</text>
+      <circle cx="6" cy="24" r="4" fill="#f87171" /><text x="15" y="27.5" fill="#e2e8f0" font-size="9">${isEn ? 'Mindful Caution' : 'Perlu Waspada'}: ${caution}</text>
     </g>
   </svg>`;
 }

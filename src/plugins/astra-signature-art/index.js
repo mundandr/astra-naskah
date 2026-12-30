@@ -1,0 +1,106 @@
+// =========================================================================
+// ISOLATED PLUGIN: ASTRA NASKAH SIGNATURE ART & 48-FIGURE PORTRAIT STOCK STUDIO
+// Manages the unified "ASTRA NASKAH ONLY" visual house style & 48-week likeness stock:
+//  - Midnight-sapphire indigo & antique burnished-gold gouache palette
+//  - Delicate golden celestial astrolabe ring backdrop (zero text, zero religious symbols)
+//  - Strict half-bust framing (waist/chest-up behind carved wooden podium/desk/balcony)
+//  - Complete 48-slot registry tracking verified portraits vs queued Google Flow batches!
+// =========================================================================
+
+export const ASTRA_SIGNATURE_STYLE_DNA = Object.freeze({
+  brandSeal: '✦ ASTRA NASKAH',
+  palette: {
+    obsidian: '#171411',
+    sapphire: '#0f1f3a',
+    champagneGold: '#d9b98c',
+    emeraldAccent: '#0f766e',
+  },
+  framingRule: 'Strict waist-up / chest-up behind carved wooden podium, study desk, or veranda railing (never full head-to-toe body).',
+  contentGuard: 'Zero text, zero letters/numbers, zero watermarks, zero religious symbols (no crescents, domes, calligraphy, or crosses).',
+  signaturePromptPrefix: 'Signature Astra Naskah 2D editorial gouache caricature, waist-up portrait with unmistakable likeness of',
+  signaturePromptSuffix: 'midnight-sapphire sky with delicate golden geometric astrolabe orbital rings, lower body completely hidden behind wooden desk or podium, zero text, zero letters, zero watermarks, zero religious symbols',
+});
+
+// Complete 48-week stock manifest for the full 4 minggu × 12 bulan calendar year
+export const ASTRA_48_PORTRAIT_MANIFEST = Object.freeze([
+  { weekSlot: 1,  figure: 'B.J. Habibie',                   status: 'verified-signature', file: './assets/renungan/renungan-w01.jpg' },
+  { weekSlot: 2,  figure: 'Mohammad Hatta',                 status: 'verified-signature', file: './assets/renungan/renungan-w02.jpg' },
+  { weekSlot: 3,  figure: 'Mohammad Natsir',                status: 'verified-signature', file: './assets/renungan/renungan-w03.jpg' },
+  { weekSlot: 4,  figure: 'Hoegeng Iman Santoso',           status: 'verified-signature', file: './assets/renungan/renungan-w04.jpg' },
+  { weekSlot: 5,  figure: 'Buya Hamka',                     status: 'verified-signature', file: './assets/renungan/renungan-w05.jpg' },
+  { weekSlot: 6,  figure: 'Pramoedya Ananta Toer',          status: 'queued-for-flow',    file: '' },
+  { weekSlot: 7,  figure: 'K.H. Ahmad Dahlan',              status: 'verified-signature', file: './assets/renungan/renungan-w07.jpg' },
+  { weekSlot: 8,  figure: 'K.H. Hasyim Asy’ari',            status: 'verified-signature', file: './assets/renungan/renungan-w08.jpg' },
+  { weekSlot: 9,  figure: 'Cut Nyak Dhien',                 status: 'verified-signature', file: './assets/renungan/renungan-w09.jpg' },
+  { weekSlot: 10, figure: 'Laksamana Malahayati',           status: 'verified-signature', file: './assets/renungan/renungan-w10.jpg' },
+  { weekSlot: 11, figure: 'Syiah Kuala',                    status: 'queued-for-flow',    file: '' },
+  { weekSlot: 12, figure: 'Sultan Iskandar Muda',           status: 'queued-for-flow',    file: '' },
+  { weekSlot: 13, figure: 'R.A. Kartini',                   status: 'verified-signature', file: './assets/renungan/renungan-w13.jpg' },
+  { weekSlot: 14, figure: 'H. Agus Salim',                  status: 'queued-for-flow',    file: '' },
+  { weekSlot: 15, figure: 'Jenderal Soedirman',             status: 'verified-signature', file: './assets/renungan/renungan-w15.jpg' },
+  { weekSlot: 16, figure: 'Sutan Sjahrir',                  status: 'queued-for-flow',    file: '' },
+  { weekSlot: 17, figure: 'Ki Hajar Dewantara',             status: 'verified-signature', file: './assets/renungan/renungan-w17.jpg' },
+  { weekSlot: 18, figure: 'Rahmah El Yunusiyah',            status: 'queued-for-flow',    file: '' },
+  { weekSlot: 19, figure: 'Siti Walidah (Nyai Ahmad Dahlan)', status: 'queued-for-flow',  file: '' },
+  { weekSlot: 20, figure: 'K.H. Zainul Arifin',             status: 'queued-for-flow',    file: '' },
+  { weekSlot: 21, figure: 'K.H. Abdurrahman Wahid (Gus Dur)', status: 'verified-signature', file: './assets/renungan/renungan-w21.jpg' },
+  { weekSlot: 22, figure: 'Sultan Hamengkubuwono IX',       status: 'verified-signature', file: './assets/renungan/renungan-w22.jpg' },
+  { weekSlot: 23, figure: 'Nelson Mandela',                 status: 'verified-signature', file: './assets/renungan/renungan-w23.jpg' },
+  { weekSlot: 24, figure: 'Baharuddin Lopa',                status: 'queued-for-flow',    file: '' },
+  { weekSlot: 25, figure: 'Abu Rayhan al-Biruni',           status: 'verified-classical', file: './assets/renungan/renungan-m07.jpg' },
+  { weekSlot: 26, figure: 'Al-Khawarizmi',                  status: 'queued-for-flow',    file: '' },
+  { weekSlot: 27, figure: 'Ibn al-Haytham',                 status: 'queued-for-flow',    file: '' },
+  { weekSlot: 28, figure: 'Fatimah al-Fihri',               status: 'queued-for-flow',    file: '' },
+  { weekSlot: 29, figure: 'Albert Einstein',                status: 'verified-classical', file: './assets/renungan/renungan-m08.jpg' },
+  { weekSlot: 30, figure: 'Marie Curie',                    status: 'verified-signature', file: './assets/renungan/renungan-w30.jpg' },
+  { weekSlot: 31, figure: 'Nikola Tesla',                   status: 'queued-for-flow',    file: '' },
+  { weekSlot: 32, figure: 'Katherine Johnson',              status: 'queued-for-flow',    file: '' },
+  { weekSlot: 33, figure: 'Imam al-Bukhari',                status: 'verified-classical', file: './assets/renungan/renungan-m09.jpg' },
+  { weekSlot: 34, figure: 'Imam asy-Syafi’i',               status: 'verified-classical', file: './assets/renungan/renungan-m09.jpg' },
+  { weekSlot: 35, figure: 'Ibnu Battutah',                  status: 'verified-classical', file: './assets/renungan/renungan-m09.jpg' },
+  { weekSlot: 36, figure: 'Imam al-Ghazali',                status: 'verified-classical', file: './assets/renungan/renungan-m09.jpg' },
+  { weekSlot: 37, figure: 'Ibnu Sina (Avicenna)',           status: 'verified-classical', file: './assets/renungan/renungan-m10.jpg' },
+  { weekSlot: 38, figure: 'dr. Cipto Mangunkusumo',         status: 'queued-for-flow',    file: '' },
+  { weekSlot: 39, figure: 'Florence Nightingale',           status: 'queued-for-flow',    file: '' },
+  { weekSlot: 40, figure: 'dr. Wahidin Soedirohoesodo',     status: 'queued-for-flow',    file: '' },
+  { weekSlot: 41, figure: 'Thomas Alva Edison',             status: 'verified-classical', file: './assets/renungan/renungan-m11.jpg' },
+  { weekSlot: 42, figure: 'Abraham Lincoln',                status: 'queued-for-flow',    file: '' },
+  { weekSlot: 43, figure: 'Muhammad Ali',                   status: 'queued-for-flow',    file: '' },
+  { weekSlot: 44, figure: 'Susi Susanti',                   status: 'queued-for-flow',    file: '' },
+  { weekSlot: 45, figure: 'Umar bin Abdul Aziz',            status: 'queued-for-flow',    file: '' },
+  { weekSlot: 46, figure: 'Salahuddin al-Ayyubi',           status: 'queued-for-flow',    file: '' },
+  { weekSlot: 47, figure: 'Syafruddin Prawiranegara',       status: 'queued-for-flow',    file: '' },
+  { weekSlot: 48, figure: 'K.H. Maimoen Zubair (Mbah Moen)', status: 'verified-signature', file: './assets/renungan/renungan-w48.jpg' },
+]);
+
+export function resolveSignaturePortraitForWeek(weekSlot) {
+  const entry = ASTRA_48_PORTRAIT_MANIFEST.find((x) => x.weekSlot === Number(weekSlot));
+  const file = entry?.file || '';
+  return {
+    weekSlot: Number(weekSlot),
+    figure: entry?.figure || '',
+    status: entry?.status || 'queued-for-flow',
+    file,
+    assetPath: file,
+    hasVerifiedArt: Boolean(file),
+  };
+}
+
+export function getSignatureStockSummary() {
+  const total = ASTRA_48_PORTRAIT_MANIFEST.length;
+  const verifiedSignature = ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'verified-signature').length;
+  const verifiedClassical = ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'verified-classical').length;
+  const covered = verifiedSignature + verifiedClassical;
+  return {
+    total,
+    verifiedSignature,
+    verifiedClassical,
+    covered,
+    queued: total - covered,
+    coveragePct: Math.round((covered / total) * 100),
+  };
+}
+
+export function getNextQueuedFlowBatch(limit = 6) {
+  return ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'queued-for-flow').slice(0, limit);
+}

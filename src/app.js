@@ -67,6 +67,12 @@ import {
   triggerCoupleDateCardsPdf,
 } from './core/card-exporter.js';
 import {
+  renderPlainSummaryWebHtml,
+  triggerPlainSummaryPdfPrint,
+  exportPlainSummaryPng,
+} from './core/plain-summary.js';
+import { LENTERA_SANAD_INFO } from './plugins/lentera-sanad-bridge/index.js';
+import {
   loadIndonesiaRegions,
   loadGranularSumateraAceh,
   checkPemekaranUpdates,
@@ -91,6 +97,11 @@ let _renunganModPromise = null;
 function loadRenunganModule() {
   if (!_renunganModPromise) _renunganModPromise = import('./plugins/renungan-tokoh-audio/index.js');
   return _renunganModPromise;
+}
+let _signatureArtModPromise = null;
+function loadSignatureArtModule() {
+  if (!_signatureArtModPromise) _signatureArtModPromise = import('./plugins/astra-signature-art/index.js');
+  return _signatureArtModPromise;
 }
 import {
   resolveCardAtelierVariant,
@@ -746,11 +757,19 @@ function initFloatingScrollThemeOrb() {
   syncDock();
 }
 
+function localizeTierName(level, fallback, isEn) {
+  if (!isEn) return fallback;
+  const map = { 5: 'Peak Harmony', 4: 'Favorable', 3: 'Balanced', 2: 'Mindful', 1: 'Cautious' };
+  return map[Number(level)] || fallback;
+}
+
 function openWiridDoaModal() {
   if (!state.lastBundle) return;
-  const guide = buildCompanionNarrativeAndWirid(state.lastBundle);
-  $('insight-modal-source').textContent = 'AMALAN & DOA 4 KITAB ✦ ARAB, LATIN & TERJEMAHAN RESMI KEMENAG RI • TERHUBUNG LENTERA SANAD';
-  $('insight-modal-title').textContent = guide.wiridTitle || 'Amalan, Doa & Wirid 4 Kitab';
+  const lang = getLang();
+  const sanadMeta = LENTERA_SANAD_INFO[lang] || LENTERA_SANAD_INFO.id;
+  const guide = buildCompanionNarrativeAndWirid(state.lastBundle, { lang });
+  $('insight-modal-source').textContent = sanadMeta.modalSourceRibbon;
+  $('insight-modal-title').textContent = guide.wiridTitle || (lang === 'en' ? '4-Book Prayers & Reflections' : 'Amalan, Doa & Wirid 4 Kitab');
   $('insight-modal-body').innerHTML = `
     <div class="doa-modal-stack">
       ${(guide.wiridItems || [])
@@ -760,14 +779,14 @@ function openWiridDoaModal() {
             <div class="doa-modal-lbl">${esc(w.label)}</div>
             ${w.guide ? `<div class="doa-modal-guide">${esc(w.guide)}</div>` : ''}
             <div class="doa-modal-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
-            ${w.latin ? `<div class="doa-modal-latin"><strong>Bacaan Latin:</strong> ${esc(w.latin)}</div>` : ''}
-            ${w.translation ? `<div class="doa-modal-tr"><strong>Terjemahan:</strong> “${esc(w.translation)}”</div>` : ''}
+            ${w.latin ? `<div class="doa-modal-latin"><strong>${esc(sanadMeta.latinLabel)}</strong> ${esc(w.latin)}</div>` : ''}
+            ${w.translation ? `<div class="doa-modal-tr"><strong>${esc(sanadMeta.trLabel)}</strong> “${esc(w.translation)}”</div>` : ''}
             <div class="doa-modal-note">${esc(w.note)}</div>
             ${
               w.sanadUrl
                 ? `<div class="doa-sanad-bar">
-                    <span class="doa-sanad-pill">✦ ${esc(w.sanadLabel || 'Terverifikasi Lentera Sanad')}</span>
-                    <a href="${esc(w.sanadUrl)}" target="_blank" rel="noopener noreferrer" class="doa-sanad-link">Cek Sumber Resmi ↗</a>
+                    <span class="doa-sanad-pill">✦ ${esc(w.sanadLabel || 'Lentera Sanad')}</span>
+                    <a href="${esc(w.sanadUrl)}" target="_blank" rel="noopener noreferrer" class="doa-sanad-link">${esc(sanadMeta.verifyBtn)}</a>
                   </div>`
                 : ''
             }
@@ -776,10 +795,10 @@ function openWiridDoaModal() {
         .join('')}
       <div class="lentera-sanad-bridge">
         <div class="lsb-copy">
-          <div class="lsb-kicker">✦ TERHUBUNG PROYEK LENTERA SANAD (@LenteraSanad)</div>
-          <p class="lsb-text">Seluruh ayat Al-Qur'an, transliterasi Latin, dan terjemahan di atas mengikuti jalur verifikasi resmi <strong>Qur'an Kemenag RI</strong> &amp; standar sanad <strong>Lentera Sanad</strong> (Shahih → Hasan) — ikut tercetak utuh pada <strong>Cetak PDF</strong> &amp; <strong>PNG Lengkap</strong>.</p>
+          <div class="lsb-kicker">${esc(sanadMeta.bridgeKicker)}</div>
+          <p class="lsb-text">${esc(sanadMeta.bridgeText)}</p>
         </div>
-        <a href="https://www.youtube.com/@LenteraSanad" target="_blank" rel="noopener noreferrer" class="lsb-btn">Buka Lentera Sanad ↗</a>
+        <a href="${esc(sanadMeta.channelUrl)}" target="_blank" rel="noopener noreferrer" class="lsb-btn">${esc(sanadMeta.bridgeBtn)}</a>
       </div>
     </div>
   `;
@@ -931,9 +950,13 @@ function applyLanguageUi() {
   setTxt('btn-side-front', t('sideFront'));
   setTxt('btn-side-back', t('sideBack'));
   const doaPill = lang === 'en' ? '✦ +Prayers' : '✦ +Doa';
+  const plainPill = lang === 'en' ? '✦ Easy' : '✦ Mudah';
   setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
   setHtml('btn-export-png-card', `${uiIcon('layers', 14)} <span>${esc(t('btnPngCard'))}</span>`);
   setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
+  setTxt('rail-plain-sep-lbl', lang === 'en' ? 'PLAIN-LANGUAGE EDITION' : 'EDISI BAHASA MUDAH');
+  setHtml('btn-print-plain-pdf', `${uiIcon('printer', 14)} <span>${lang === 'en' ? 'Plain PDF' : 'PDF Mudah'}</span><span class="btn-plain-tag">${plainPill}</span>`);
+  setHtml('btn-export-plain-png', `${uiIcon('layers', 14)} <span>${lang === 'en' ? 'Plain PNG' : 'PNG Mudah'}</span><span class="btn-plain-tag">${plainPill}</span>`);
   setHtml('btn-change-topic', `${uiIcon('up', 14)} <span>${esc(t('btnChangeTopic'))}</span>`);
   const railLeftCap = document.querySelector('.rail-left .rail-caption');
   if (railLeftCap) railLeftCap.textContent = lang === 'en' ? 'CARD SIDE' : 'SISI KARTU';
@@ -975,9 +998,15 @@ function applyLanguageUi() {
   renderKitabAdabView();
   renderReviewsSection();
   if (state.quizArenaCtrl?.refreshLanguage) state.quizArenaCtrl.refreshLanguage();
+  // Live re-translate visible 2-sided card, charts, right-rail Doa & Plain-Language Summary on ID <-> EN switch!
+  if (state.lastBundle && state.hasResult) {
+    displayBundleResult(state.lastBundle, { showToast: false, isTokohPreview: state.isTokohPreview });
+  }
   // Also re-translate open Renungan modal live if open!
   if (state.activeRenunganStory && $('modal-renungan') && !$('modal-renungan').classList.contains('hidden')) {
-    loadRenunganModule().then((mod) => renderRenunganModalContent(mod, state.activeRenunganStory));
+    Promise.all([loadRenunganModule(), loadSignatureArtModule()]).then(([mod, artMod]) =>
+      renderRenunganModalContent(mod, state.activeRenunganStory, artMod)
+    );
   }
 }
 
@@ -2304,9 +2333,13 @@ function plainMeaningAfterDash(text = '') {
 // RENDER TWO-SIDED COMPACT COLLECTIBLE ART CARD (FRONT & BACK)
 // ============================================================
 function renderTwoSidedCollectibleCard(b) {
+  const lang = getLang();
+  const isEnCard = lang === 'en';
   const ct = b.cardTheme;
   const ev = b.evaluation;
+  const tierLabel = localizeTierName(ev.level, ct.tierName, isEnCard);
   const intentMeta = INTENTS.find((x) => x.id === b.intent) || INTENTS[0];
+  const locIntent = getIntentCopy(b.intent);
   const b12 = b.kitabA.buruj.data;
   const burj = b12.burj;
   const b12Sec = b12.section;
@@ -2366,13 +2399,13 @@ function renderTwoSidedCollectibleCard(b) {
     const tmCal = b.kitabB.calendarHisab.data;
     const tmDay = b.kitabB.dailyOmens.data;
     const tmPers = b.kitabB.personalProfile.data;
-    frontDiagramTitle = 'Radar 4 Pilar';
+    frontDiagramTitle = isEnCard ? '4-Pillar Harmony Radar' : 'Radar 4 Pilar';
     frontDiagramSvg = renderHarmonicRadarSvg(
       [
-        { label: 'Rezeki', score: st.srigatiPct || 70 },
-        { label: 'Pancasuda', score: st.rakamScore || 70 },
-        { label: 'Nama', score: st.namaScore || 75 },
-        { label: 'Watak', score: st.mod9Score || 70 },
+        { label: isEnCard ? 'Provision' : 'Rezeki', score: st.srigatiPct || 70 },
+        { label: isEnCard ? 'Character' : 'Pancasuda', score: st.rakamScore || 70 },
+        { label: isEnCard ? 'Name' : 'Nama', score: st.namaScore || 75 },
+        { label: isEnCard ? 'Temperament' : 'Watak', score: st.mod9Score || 70 },
       ],
       ct.accent
     );
@@ -2406,9 +2439,49 @@ function renderTwoSidedCollectibleCard(b) {
     const b12VividSnippet = b12VividJoined ? ` Catatan naskah: ${b12VividJoined}.` : '';
     const baCoreWatak = plainMeaningAfterDash(bp.mod9_106.text);
     const mzShortLuck = b.manazil?.data
-      ? `${b.manazil.data.ratingLabelId.split('(')[0].trim()} (${b.manazil.data.sidereal.tableLuck})`
+      ? (isEnCard
+          ? `${b.manazil.data.ratingLabelEn} (${b.manazil.data.sidereal.tableLuck})`
+          : `${b.manazil.data.ratingLabelId.split('(')[0].trim()} (${b.manazil.data.sidereal.tableLuck})`)
       : '';
-    frontHighlightsHtml = `
+    const elemEnMap = { Api: 'Fire', Tanah: 'Earth', Angin: 'Air', Air: 'Water' };
+    const burjElemEn = elemEnMap[burj.element] || burj.element;
+    frontHighlightsHtml = isEnCard
+      ? `
+      ${
+        hasMomCard
+          ? `<div class="heirloom-block hb-b12">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `p. ${esc(String(b12Sec.pages || '').replace(/^hlm\.\s*/i, ''))}` })}
+               <div class="hb-headline">${esc(`${burj.name} (${burj.latin}) — Element: ${burjElemEn}`)}</div>
+               <p class="hb-desc">Ruling Planet: ${esc(burj.planet)}. Favorable classical day: ${esc(b12Sec.luckyDay)}. Computed strictly from Jawi letter values of Name + Mother’s Name (Book 1, p. 3).</p>
+             </div>`
+          : `<div class="heirloom-block hb-b12 hb-missing-parent">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Honest Boundary (p. 3)' })}
+               <div class="hb-headline">Not Computed — Mother’s Name Required</div>
+               <p class="hb-desc">Bintang Dua Belas (p. 3) strictly requires Name + Mother’s Name, so this section is kept blank to preserve accuracy.</p>
+             </div>`
+      }
+      <div class="heirloom-block hb-tm">
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: hasMomCard ? 'pp. 17, 26–27, 122' : 'pp. 13 & 17 (Date-Based)' })}
+        <div class="hb-headline">${hasMomCard ? esc(`${tmLauh.tablet} (Rem. ${tmLauh.r}) • Cycle Year ${tmCal.daurYear.name}`) : esc(`Cycle Year ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`)}</div>
+        <p class="hb-desc">Hijri birth date: ${tmDay.day} ${esc(tmCal.monthName)} (${tmDay.isNahas ? 'Mindful caution date' : 'Favorable lunar date'}). Pure 28-letter Arabic Mashriqi method, strictly isolated from Book 1.</p>
+      </div>
+      <div class="heirloom-block hb-ba">
+        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'No. 104, 106, 116–118' })}
+        <div class="hb-headline">${esc(`${bp.bintang117.name} • ${bp.nabi116.nabi}`)}</div>
+        <p class="hb-desc">Javanese Weton ${esc(b.birthCal.javanese.wetonLabel)} (Neptu ${bp.nStd.total}) • Wuku #${bp.wuku118.num} ${esc(bp.wuku118.name)}. See the plain-language summary below for everyday English guidance.</p>
+      </div>
+      ${b.manazil?.data ? `<div class="heirloom-block hb-manazil">
+        ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Āthār p. 351 ✦ ${b.manazil.data.pos.moonSiderealLon}°` })}
+        <div class="hb-headline">#${b.manazil.data.sidereal.num} ${esc(b.manazil.data.sidereal.name)} (${esc(b.manazil.data.sidereal.ar)})</div>
+        <p class="hb-desc">${esc(b.manazil.data.sidereal.star.split('(')[0].trim())} ✦ ${esc(mzShortLuck)} ✦ ${esc(b.manazil.data.sidereal.weatherEn)} (${b.manazil.data.pos.illuminationPct}%).</p>
+      </div>` : ''}
+      <div class="heirloom-block hb-astro">
+        ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: ab.eclipse ? ab.eclipse.shortLabel : 'IAU 13 Constellations' })}
+        <div class="hb-headline">${esc(ab.sun.iau13.name)}</div>
+        <p class="hb-desc">Calendar tropical zodiac lists ${esc(ab.sun.tropicalSign.latin)}, while Earth’s axial precession (Δ ${ab.ayanamsaDeg}°) places the real Sun inside ${esc(ab.sun.iau13.name)}.</p>
+      </div>
+    `
+      : `
       ${
         hasMomCard
           ? `<div class="heirloom-block hb-b12">
@@ -2444,8 +2517,10 @@ function renderTwoSidedCollectibleCard(b) {
       </div>
     `;
 
-    backDiagramTitle = `Grafik Siklus Rezeki 108 Tahun — Neptu ${bp.nStd.total} (Makin Tinggi Makin Lapang)`;
-    backDiagramSvg = renderPalSrigatiSvg(bp.palSrigati96, ct.accent);
+    backDiagramTitle = isEnCard
+      ? `108-Year Provision Cycle Chart — Neptu ${bp.nStd.total} (Higher = More Abundant)`
+      : `Grafik Siklus Rezeki 108 Tahun — Neptu ${bp.nStd.total} (Makin Tinggi Makin Lapang)`;
+    backDiagramSvg = renderPalSrigatiSvg(bp.palSrigati96, ct.accent, { lang });
     const baWatak9 = plainMeaningAfterDash(bp.mod9_106.text);
     const baWatak8 = plainMeaningAfterDash(bp.mod8_107.text);
     const baNamaAction = bp.nama114 ? plainMeaningAfterDash(bp.nama114.watak) : 'Nama selaras dengan langkah usaha yang tenang';
@@ -2468,7 +2543,43 @@ function renderTwoSidedCollectibleCard(b) {
     const mzTempClean = String(mzBack?.sidereal?.temperamentId || '').replace(/\.+$/, '').trim();
     const mzMeaningClean = String(mzBack?.sidereal?.meaningId || '').replace(/\.+$/, '').trim();
     const tmYearOmenClean = String(tmCal?.yearOmen?.omen || 'Menjaga keseimbangan ikhtiar, amanah, dan musyawarah.').replace(/\.+$/, '').trim();
-    backGridHtml = `
+    backGridHtml = isEnCard
+      ? `
+      <div class="heirloom-block hb-ba span-full">
+        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Enterprise, Wuku & 6-Year Rhythm (No. 65, 92, 96, 106–118)' })}
+        <div class="hb-headline">Career Focus, Birth Cycle &amp; Practical Pacing</div>
+        <p class="hb-desc"><strong>Peak growth years:</strong> leverage expansion windows around ages ${baPeak.ageStart}–${baPeak.ageEnd} (score ${baPeak.score}/9) and strengthen savings ahead of ages ${baLow.ageStart}–${baLow.ageEnd} (score ${baLow.score}/9). <strong>Birth Wuku:</strong> #${bp.wuku118.num} ${esc(bp.wuku118.name)} (Neptu ${bp.nStd.total}).</p>
+      </div>
+      ${
+        hasMomCard
+          ? `<div class="heirloom-block hb-b12">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Directions & Milestones (${esc(String(b12Sec.pages || '').replace(/^hlm\.\s*/i, 'p. '))})` })}
+               <div class="hb-headline">Supportive Directions &amp; Key Milestones</div>
+               <p class="hb-desc"><strong>Favorable direction:</strong> ${esc(cleanPlainCardCopy(b12Sec.directions))}. <strong>Mindful age checkpoints:</strong> ${esc(critAgesClean)} — pair key decisions with calm counsel and sincere prayer.</p>
+             </div>`
+          : `<div class="heirloom-block hb-b12 hb-missing-parent">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Mother’s Name Required' })}
+               <div class="hb-headline">Book 1 Section Intentionally Omitted</div>
+               <p class="hb-desc">Bintang Dua Belas requires the mother’s name (p. 3). Add it in the form whenever you wish to unlock this section.</p>
+             </div>`
+      }
+      <div class="heirloom-block hb-tm">
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Seasonal Direction & Cycle Year (pp. 13, 63–64, 122)' })}
+        <div class="hb-headline">Starting Direction &amp; Annual Character</div>
+        <p class="hb-desc"><strong>Recommended starting direction:</strong> begin key steps from ${esc(tmNagaB.naga.ekor)} and avoid initiating major ventures facing ${esc(tmNagaB.naga.kepala)}. <strong>Cycle Year ${esc(tmCal.daurYear.name)}:</strong> prioritize fairness, calm patience, and consistent habits.</p>
+      </div>
+      ${mzBack ? `<div class="heirloom-block hb-manazil">
+        ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Bīrūnī pp. 351–352 ✦ Al-Tafhīm §166` })}
+        <div class="hb-headline">#${mzBack.sidereal.num} ${esc(mzBack.sidereal.name)} (${esc(mzBack.sufiRef?.hr || mzBack.sidereal.star.split('(')[0].trim())})</div>
+        <p class="hb-desc"><strong>Meaning &amp; guidance:</strong> ${esc(mzBack.sidereal.meaningEn)}. ${esc(mzBack.sidereal.guidanceEn)} <strong>Opposite station (Raqīb):</strong> #${mzBack.raqib?.num} ${esc(mzBack.raqib?.name || '-')}.</p>
+      </div>` : ''}
+      <div class="heirloom-block hb-astro">
+        ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: 'Real IAU Sun, Moon & Nakshatra' })}
+        <div class="hb-headline">Moon in ${esc(ab.moon.iau13.name)} ✦ Nakshatra ${esc(ab.moon.nakshatra?.name || '-')}</div>
+        <p class="hb-desc"><strong>Lead solar star:</strong> ${esc(ab.sun.iau13.brightStar.split('(')[0].trim())} (${esc(ab.sun.iau13.name)}). <strong>Lunar illumination:</strong> ${ab.moon.illuminationPct}% (${esc(ab.moon.phaseLabel)}). <strong>Nakshatra:</strong> ${esc(ab.moon.nakshatra?.name || '-')} Pada ${ab.moon.nakshatra?.pada || 1}.</p>
+      </div>
+    `
+      : `
       <div class="heirloom-block hb-ba span-full">
         ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Usaha, Wuku & Siklus (No. 65, 92, 96, 106–118)' })}
         <div class="hb-headline">Fokus Usaha, Wuku Lahir &amp; Langkah Bijak</div>
@@ -2508,8 +2619,8 @@ function renderTwoSidedCollectibleCard(b) {
     const jB = b.kitabB.jodohCelaka.data;
     const pA = b.kitabA.partnership.data;
 
-    frontDiagramTitle = 'Proporsi 4 Kitab';
-    frontDiagramSvg = renderCompatibilityDonutSvg(ev.stats);
+    frontDiagramTitle = isEnCard ? '4-Book Proportion' : 'Proporsi 4 Kitab';
+    frontDiagramSvg = renderCompatibilityDonutSvg({ ...ev.stats, lang });
     frontHighlightsHtml = `
       <div class="heirloom-block hb-b12">
         ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'hlm. 11' })}
@@ -2589,8 +2700,10 @@ function renderTwoSidedCollectibleCard(b) {
             ? ['Utara']
             : ['Timur', 'Selatan', 'Barat', 'Utara'];
 
-    frontDiagramTitle = `Kurva Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`;
-    frontDiagramSvg = renderPalSrigatiSvg(bp.palSrigati96, ct.accent);
+    frontDiagramTitle = isEnCard
+      ? `108-Year Provision Curve — Neptu ${bp.nStd.total}`
+      : `Kurva Pal Srigati 108 Tahun — Neptu ${bp.nStd.total}`;
+    frontDiagramSvg = renderPalSrigatiSvg(bp.palSrigati96, ct.accent, { lang });
     frontHighlightsHtml = `
       <div class="heirloom-block hb-ba">
         ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Usaha No. 92' })}
@@ -2981,14 +3094,18 @@ function renderTwoSidedCollectibleCard(b) {
 
   const kickerParts = [
     'ASTRA NASKAH',
-    esc(intentMeta.name).replace(/(\([^)]+\))/g, '<span class="nowrap-paren">$1</span>'),
+    esc(locIntent.name || intentMeta.name).replace(/(\([^)]+\))/g, '<span class="nowrap-paren">$1</span>'),
     `${esc(ct.monthName)} <span class="nowrap-paren">(${esc(atelierVar.frame.name)})</span>`,
   ];
 
+  const editionDisp = isEnCard
+    ? String(atelierVar.editionLabel || '').replace(/^Edisi\s*/i, 'Edition ')
+    : atelierVar.editionLabel;
+
   const accInfo = getFigureAccuracyBadge(b.form);
-  const accLangEn = getLang() === 'en';
+  const accLangEn = isEnCard;
   const posterAccBadgeHtml = ['profil', 'rezeki'].includes(b.intent)
-    ? `<span class="acc-badge ${accInfo.cls}" title="${esc(accLangEn ? accInfo.tipEn : accInfo.tipId)}">${renderAccuracyEmblemSvg(accInfo.code)}<span>${esc(accLangEn ? accInfo.shortEn : accInfo.shortId)}</span></span>${b.form?.approxDate ? `<span class="acc-badge acc-basic" title="Tanggal kalender Masehi bersifat perkiraan sejarah; perhitungan huruf Kitab A & B murni akurat dari nama.">Tgl Tradisi</span>` : ''}`
+    ? `<span class="acc-badge ${accInfo.cls}" title="${esc(accLangEn ? accInfo.tipEn : accInfo.tipId)}">${renderAccuracyEmblemSvg(accInfo.code)}<span>${esc(accLangEn ? accInfo.shortEn : accInfo.shortId)}</span></span>${b.form?.approxDate ? `<span class="acc-badge acc-basic" title="${isEnCard ? 'Historical approximate Gregorian date; Book 1 & 2 name math remains exact.' : 'Tanggal kalender Masehi bersifat perkiraan sejarah; perhitungan huruf Kitab A & B murni akurat dari nama.'}">${isEnCard ? 'Hist. Date' : 'Tgl Tradisi'}</span>` : ''}`
     : '';
 
   return `
@@ -3003,15 +3120,15 @@ function renderTwoSidedCollectibleCard(b) {
               ${renderCuteTopicIcon(b.intent, 'cute-sm')}
               <div>
                 <div class="card-kicker-text">${joinSep(kickerParts)}</div>
-                <div class="card-side-label">Sisi Depan — ${esc(atelierVar.editionLabel)}${b.cardVariant && b.cardVariant.index > 0 ? ` ✦ ${esc(b.cardVariant.label)} <span class="nowrap-paren">(${b.cardVariant.probabilityPct}%)</span>` : ''}</div>
+                <div class="card-side-label">${isEnCard ? 'Front Side' : 'Sisi Depan'} — ${esc(editionDisp)}${b.cardVariant && b.cardVariant.index > 0 ? ` ✦ ${esc(b.cardVariant.label)} <span class="nowrap-paren">(${b.cardVariant.probabilityPct}%)</span>` : ''}</div>
               </div>
             </div>
 
             <div class="card-top-row">
               <h2 class="card-subject-name">${esc(cardHeadline)}</h2>
-              <div class="spectrum-pill" title="Skala 5 tingkat: Merah → Jingga → Kuning → Hijau → Biru">
-                ${renderSpectrumBarSvg(ev.level, ct.tierName)}
-                <span>${esc(ct.tierName)} (${ev.score}%)</span>
+              <div class="spectrum-pill" title="${isEnCard ? '5-tier spectrum: Red → Orange → Yellow → Green → Blue' : 'Skala 5 tingkat: Merah → Jingga → Kuning → Hijau → Biru'}">
+                ${renderSpectrumBarSvg(ev.level, tierLabel)}
+                <span>${esc(tierLabel)} (${ev.score}%)</span>
               </div>
             </div>
 
@@ -3048,8 +3165,8 @@ function renderTwoSidedCollectibleCard(b) {
         ${fullWidthNotesBandHtml}
 
         <div class="card-footer-seal">
-          <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">Khasanah 4 Kitab Klasik — takdir milik Tuhan Yang Maha Esa.</span></span>
-          <span class="font-mono">Hal. 1/2 ✦ ${esc(cardSerial)}</span>
+          <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">${isEnCard ? '4 Classical Books Archive — destiny belongs solely to God Almighty.' : 'Khasanah 4 Kitab Klasik — takdir milik Tuhan Yang Maha Esa.'}</span></span>
+          <span class="font-mono">${isEnCard ? 'Page 1/2' : 'Hal. 1/2'} ✦ ${esc(cardSerial)}</span>
         </div>
       </div>
     </article>
@@ -3061,12 +3178,12 @@ function renderTwoSidedCollectibleCard(b) {
 
       <div class="card-back-header">
         <div>
-          <div class="card-kicker-text">${joinSep(['SISI BELAKANG KARTU', esc(cardHeadline), esc(atelierVar.editionLabel)])}</div>
+          <div class="card-kicker-text">${joinSep([isEnCard ? 'BACK SIDE' : 'SISI BELAKANG KARTU', esc(cardHeadline), esc(editionDisp)])}</div>
           <h3 class="card-back-title">${esc(backDiagramTitle)}</h3>
         </div>
         <div class="spectrum-pill">
-          ${renderSpectrumBarSvg(ev.level, ct.tierName)}
-          <span>${esc(ct.tierName)}</span>
+          ${renderSpectrumBarSvg(ev.level, tierLabel)}
+          <span>${esc(tierLabel)}</span>
         </div>
       </div>
 
@@ -3075,9 +3192,9 @@ function renderTwoSidedCollectibleCard(b) {
         <div class="card-highlights-grid">${backGridHtml}</div>
         ${backNotesBandHtml}
         <div class="card-footer-seal" style="align-items:flex-end">
-          <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">Utamakan doa, akal sehat, dan ikhtiar terbaik.</span></span>
-          <div class="card-barcode-stack" title="Barcode Orisinil Astra Naskah — Lacak keaslian lewat tombol Cek Barcode">
-            <span class="barcode-micro-cap">ORISINIL ASTRA NASKAH</span>
+          <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">${isEnCard ? 'Prioritize prayer, reason, and sincere effort.' : 'Utamakan doa, akal sehat, dan ikhtiar terbaik.'}</span></span>
+          <div class="card-barcode-stack" title="${isEnCard ? 'Original Astra Naskah Barcode — Verify authenticity via Check Barcode' : 'Barcode Orisinil Astra Naskah — Lacak keaslian lewat tombol Cek Barcode'}">
+            <span class="barcode-micro-cap">${isEnCard ? 'ORIGINAL ASTRA NASKAH' : 'ORISINIL ASTRA NASKAH'}</span>
             <span class="card-barcode-wrap">${barcodeHtml}</span>
           </div>
         </div>
@@ -4772,18 +4889,19 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
   $('result-headline-label').innerHTML = isGameOnly
     ? esc(topicLabel)
     : `<span class="toolbar-topic-name">${esc(topicLabel)}</span><span class="toolbar-name-sep">✦</span><span class="toolbar-subject-accent">${esc(subjectTitle)}</span>`;
+  const tierDisp = localizeTierName(bundle.evaluation.level, bundle.cardTheme.tierName, isEn);
   $('result-card-edition').innerHTML = isGameOnly
-    ? 'Permainan Budaya Nusantara & Sains Langit'
+    ? (isEn ? 'Heritage Quiz & Sky Science' : 'Permainan Budaya Nusantara & Sains Langit')
     : joinSep([
         `<span style="color:${bundle.cardTheme.accent};font-weight:700">${esc(bundle.cardTheme.colorName)}</span>`,
-        esc(bundle.cardTheme.tierName),
-        esc(bundle.atelierVariant?.editionLabel || `Latar Bulan ${bundle.cardTheme.monthName}`),
+        esc(tierDisp),
+        esc(isEn ? String(bundle.atelierVariant?.editionLabel || '').replace(/^Edisi\s*/i, 'Edition ') : (bundle.atelierVariant?.editionLabel || `Latar Bulan ${bundle.cardTheme.monthName}`)),
       ]);
   const tbSpec = $('result-toolbar-spectrum');
   if (tbSpec) {
     tbSpec.innerHTML = isGameOnly
       ? ''
-      : `${renderSpectrumBarSvg(bundle.evaluation.level, bundle.cardTheme.tierName)}<div class="toolbar-spec-copy"><span class="toolbar-spec-tier">${esc(bundle.cardTheme.tierName)}</span><span class="toolbar-spec-score font-mono">${bundle.evaluation.score}%</span></div>`;
+      : `${renderSpectrumBarSvg(bundle.evaluation.level, tierDisp)}<div class="toolbar-spec-copy"><span class="toolbar-spec-tier">${esc(tierDisp)}</span><span class="toolbar-spec-score font-mono">${bundle.evaluation.score}%</span></div>`;
   }
   updateResultLiveAgeBadge(new Date());
   $('results-section').style.setProperty('--active-spectrum-border', bundle.cardTheme.border);
@@ -4795,18 +4913,28 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
   $('printable-card-sheet').classList.toggle('hidden', isGameOnly);
   document.querySelectorAll('.card-side-rail').forEach((el) => el.classList.toggle('hidden', isGameOnly));
 
+  const plainHost = $('plain-summary-panel');
+  if (plainHost) {
+    plainHost.classList.toggle('hidden', isGameOnly);
+    plainHost.innerHTML = isGameOnly ? '' : renderPlainSummaryWebHtml(bundle, { lang: getLang() });
+    if (!isGameOnly) {
+      $('btn-plain-pdf-inline')?.addEventListener('click', () => triggerPlainSummaryPdfPrint(bundle, { lang: getLang() }));
+      $('btn-plain-png-inline')?.addEventListener('click', () => exportPlainSummaryPng(bundle, { lang: getLang() }));
+    }
+  }
+
   if (!isGameOnly) {
     $('printable-card-sheet').innerHTML = renderTwoSidedCollectibleCard(bundle);
-    // Sync dynamic result-specific Doa & Amalan button inside right SIMPAN & CETAK rail (NOT always Ayat Kursi!)
-    const doaGuide = buildCompanionNarrativeAndWirid(bundle);
+    // Sync dynamic result-specific Doa & Amalan button inside right SIMPAN & CETAK rail (localized ID / EN via Lentera Sanad!)
+    const doaGuide = buildCompanionNarrativeAndWirid(bundle, { lang: getLang() });
     const doaBtn = $('btn-open-doa-modal');
     const doaTitleEl = $('rail-doa-title');
     const doaSubEl = $('rail-doa-sub');
-    if (doaTitleEl) doaTitleEl.textContent = doaGuide.wiridButtonTitle || 'Lihat Doa & Amalan';
-    if (doaSubEl) doaSubEl.textContent = doaGuide.wiridButtonSub || 'Sesuai hasil kartu Anda';
+    if (doaTitleEl) doaTitleEl.textContent = doaGuide.wiridButtonTitle || (isEn ? 'View 4-Book Prayers' : 'Lihat Doa & Amalan');
+    if (doaSubEl) doaSubEl.textContent = doaGuide.wiridButtonSub || (isEn ? 'Tailored to your 4 books' : 'Sesuai hasil kartu Anda');
     if (doaBtn) {
       doaBtn.removeAttribute('title');
-      doaBtn.setAttribute('data-tip', doaGuide.wiridButtonTip || 'Klik untuk membaca doa & amalan sesuai hasil kartu Anda.');
+      doaBtn.setAttribute('data-tip', doaGuide.wiridButtonTip || (isEn ? 'Click to read 4 tailored prayers (Arabic, transliteration & English translation).' : 'Klik untuk membaca doa & amalan sesuai hasil kartu Anda.'));
       doaBtn.setAttribute('aria-label', `${doaGuide.wiridButtonTitle || 'Lihat Doa & Amalan'} — ${doaGuide.wiridButtonSub || ''}`);
     }
     // Register portable barcode asynchronously in Supabase + local registry!
@@ -4926,7 +5054,7 @@ async function handlePublicSubmit(e) {
 
 function triggerPrintPdf() {
   if (!state.lastBundle) return;
-  triggerBulletproofPdfPrint(state.lastBundle, $('printable-card-sheet'));
+  triggerBulletproofPdfPrint(state.lastBundle, { lang: getLang() });
 }
 
 // ============================================================
@@ -6724,6 +6852,8 @@ async function init() {
   $('btn-print-pdf').onclick = triggerPrintPdf;
   $('btn-export-png-card').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'card-only', cardDeckEl: $('printable-card-sheet') });
   $('btn-export-png-full').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'full', cardDeckEl: $('printable-card-sheet') });
+  $('btn-print-plain-pdf')?.addEventListener('click', () => triggerPlainSummaryPdfPrint(state.lastBundle, { lang: getLang() }));
+  $('btn-export-plain-png')?.addEventListener('click', () => exportPlainSummaryPng(state.lastBundle, { lang: getLang() }));
   $('btn-change-topic').onclick = () => {
     $('intent-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -6948,7 +7078,7 @@ async function openRenunganModal(slotIndex = null) {
   const isEn = getLang() === 'en';
   body.innerHTML = `<div class="muted" style="text-align:center;padding:34px 16px">${isEn ? 'Loading verified weekly story & voice narrator...' : 'Memuat kisah renungan terverifikasi & narator audio...'}</div>`;
 
-  const mod = await loadRenunganModule();
+  const [mod, artMod] = await Promise.all([loadRenunganModule(), loadSignatureArtModule()]);
   if (!state.renunganAudio) {
     state.renunganAudio = mod.createRenunganAudioPlayer({
       onStateChange: (audioSt) => updateRenunganAudioUi(audioSt),
@@ -6958,10 +7088,11 @@ async function openRenunganModal(slotIndex = null) {
     ? mod.getCurrentWeeklyReflection(new Date())
     : mod.getReflectionByIndex(slotIndex);
   state.activeRenunganStory = activeStory;
-  renderRenunganModalContent(mod, activeStory);
+  renderRenunganModalContent(mod, activeStory, artMod);
 }
 
 let _lastRenunganScrolledCue = '';
+let _renunganManualScrollUntil = 0;
 
 function updateRenunganAudioUi(audioSt) {
   const wave = $('renungan-wave-viz');
@@ -6977,12 +7108,15 @@ function updateRenunganAudioUi(audioSt) {
   if (wave) wave.classList.toggle('is-speaking', isActive);
   if (artCard) artCard.classList.toggle('is-narrating', isActive);
   if (progFill) {
+    // Silky-smooth 60 FPS continuous progress bar (pauses right where stopped, never jumps!)
     const pct = audioSt.finished
       ? 100
-      : audioSt.playing && audioSt.totalChunks > 0
-        ? Math.min(100, Math.round(((audioSt.chunkIndex + 1) / audioSt.totalChunks) * 100))
-        : 0;
-    progFill.style.width = `${pct}%`;
+      : typeof audioSt.progressPct === 'number'
+        ? Math.max(0, Math.min(100, audioSt.progressPct))
+        : audioSt.playing && audioSt.totalChunks > 0
+          ? Math.min(100, ((audioSt.chunkIndex + 1) / audioSt.totalChunks) * 100)
+          : 0;
+    progFill.style.width = `${pct.toFixed(2)}%`;
   }
   if (playBtn) {
     playBtn.classList.toggle('is-playing', isActive);
@@ -6992,14 +7126,14 @@ function updateRenunganAudioUi(audioSt) {
   }
   if (stopBtn) stopBtn.classList.toggle('hidden', !audioSt.playing);
 
-  // Live Synchronized Text Highlight + Auto-Scroll Choreography (Up on Name/Start/End, Follow Down on Sentences & Hikmah!)
+  // Live Synchronized Text Highlight + Auto-Scroll Choreography (Yields gracefully for 4.5s whenever user scrolls manually — NEVER stops audio!)
   const modalBody = $('renungan-modal-body');
   if (modalBody) {
     modalBody.querySelectorAll('.is-cue-active, .is-cue-read').forEach((el) => {
       el.classList.remove('is-cue-active', 'is-cue-read');
     });
+    const allowAutoScroll = Date.now() >= _renunganManualScrollUntil;
     if (audioSt.playing && audioSt.activeCueId) {
-      // Mark previously read sentences softly
       modalBody.querySelectorAll('[data-cue-idx]').forEach((el) => {
         const idx = Number(el.dataset.cueIdx);
         if (idx < audioSt.chunkIndex) el.classList.add('is-cue-read');
@@ -7008,13 +7142,11 @@ function updateRenunganAudioUi(audioSt) {
       if (activeEl) {
         activeEl.classList.add('is-cue-active');
         const cueKey = `${audioSt.activeCueId}|${audioSt.chunkIndex}`;
-        if (scrollBody && _lastRenunganScrolledCue !== cueKey) {
+        if (scrollBody && allowAutoScroll && _lastRenunganScrolledCue !== cueKey) {
           _lastRenunganScrolledCue = cueKey;
           if (audioSt.activeCueType === 'name' || audioSt.activeCueType === 'headline') {
-            // Smoothly scroll back UP to the top when announcing the figure's name & title!
             scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
           } else {
-            // Smoothly center the currently spoken sentence or Hikmah box inside the scroll container!
             const sbRect = scrollBody.getBoundingClientRect();
             const elRect = activeEl.getBoundingClientRect();
             const desiredTop = scrollBody.scrollTop + (elRect.top - sbRect.top) - Math.max(76, sbRect.height * 0.34);
@@ -7022,11 +7154,10 @@ function updateRenunganAudioUi(audioSt) {
           }
         }
       }
-    } else if (audioSt.finished && scrollBody && _lastRenunganScrolledCue !== 'done') {
-      // Narration finished: gently glide back up to the top so portrait & title greet the reader again!
+    } else if (audioSt.finished && scrollBody && allowAutoScroll && _lastRenunganScrolledCue !== 'done') {
       _lastRenunganScrolledCue = 'done';
       setTimeout(() => {
-        if ($('modal-renungan') && !$('modal-renungan').classList.contains('hidden')) {
+        if ($('modal-renungan') && !$('modal-renungan').classList.contains('hidden') && Date.now() >= _renunganManualScrollUntil) {
           scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }, 900);
@@ -7071,7 +7202,7 @@ function updateRenunganAudioUi(audioSt) {
   });
 }
 
-function renderRenunganModalContent(mod, story) {
+function renderRenunganModalContent(mod, story, artMod = null) {
   const body = $('renungan-modal-body');
   if (!body || !story) return;
 
@@ -7084,6 +7215,9 @@ function renderRenunganModalContent(mod, story) {
   const canGoNext = story.index < maxUnlockedIdx;
   const monthLabel = isEn ? story.monthNameEn : story.monthNameId;
   const nameParts = mod.splitFigureTitleLines(story.figureName);
+
+  const artResolved = artMod ? artMod.resolveSignaturePortraitForWeek(story.weekSlot) : null;
+  const artStock = artMod ? artMod.getSignatureStockSummary() : null;
 
   const kickerText = isEn
     ? `${isThisWeek ? 'THIS WEEK’S EDITION' : 'UNLOCKED ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4`
@@ -7102,13 +7236,14 @@ function renderRenunganModalContent(mod, story) {
 
   const factNote = isEn ? story.factNoteEn : story.factNoteId;
   const svgArt = mod.renderRenunganCaricatureSvg(story);
-  const directImgSrc = story.preferredFlowImage || (story.hasFlowMonthImage ? story.flowMonthImage : '');
+  const directImgSrc = (artResolved?.hasVerifiedArt ? artResolved.assetPath : '') || story.preferredFlowImage || (story.hasFlowMonthImage ? story.flowMonthImage : '');
   const displaySentences = mod.splitDisplaySentences(isEn ? story.storyEn : story.storyId);
   const proseSentencesHtml = displaySentences
     .map((sent, i) => `<span id="renungan-cue-s${i}" class="renungan-cue-sent" data-cue-idx="${i + 2}" title="${isEn ? 'Click to listen from this sentence' : 'Klik untuk dengar mulai dari kalimat ini'}">${esc(sent)}</span>`)
     .join(' ');
   const lessonCueIdx = displaySentences.length + 2;
   _lastRenunganScrolledCue = '';
+  _renunganManualScrollUntil = 0;
 
   body.innerHTML = `
     <!-- ZONE 1: DEDICATED HAIRLINE TOP BAR (NEVER OVERLAPS PROSE!) -->
@@ -7116,7 +7251,7 @@ function renderRenunganModalContent(mod, story) {
       <div class="renungan-topbar-left">
         <span class="renungan-kicker-badge">${esc(kickerText)}</span>
         <span class="renungan-unlock-meta" title="${isEn ? 'Future weeks unlock automatically each week' : 'Kartu pekan mendatang terbuka otomatis setiap pekan baru'}">
-          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}
+          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}${artStock ? ` • ${artStock.covered}/48 ${isEn ? 'Signature Art' : 'Potret Khas'}` : ''}
         </span>
       </div>
       <button id="btn-renungan-close-top" type="button" class="renungan-close-pill" aria-label="${isEn ? 'Close' : 'Tutup'}">
@@ -7277,12 +7412,21 @@ function renderRenunganModalContent(mod, story) {
     });
   });
 
+  // Manual Scroll Tolerance: scrolling up/down pauses auto-scroll for 4.5s WITHOUT ever interrupting audio!
+  const scrollBodyEl = body.querySelector('.renungan-scroll-body');
+  if (scrollBodyEl) {
+    const markManualScroll = () => { _renunganManualScrollUntil = Date.now() + 4500; };
+    scrollBodyEl.addEventListener('wheel', markManualScroll, { passive: true });
+    scrollBodyEl.addEventListener('touchmove', markManualScroll, { passive: true });
+    scrollBodyEl.addEventListener('pointerdown', markManualScroll, { passive: true });
+  }
+
   // Strictly Time-Locked Navigation (ONLY indices 0..maxUnlockedIdx allowed!)
   const jumpTo = (nextStory) => {
     if (!nextStory || nextStory.index > maxUnlockedIdx || nextStory.index < 0) return;
     state.renunganAudio?.stop();
     state.activeRenunganStory = nextStory;
-    renderRenunganModalContent(mod, nextStory);
+    renderRenunganModalContent(mod, nextStory, artMod);
   };
   $('btn-renungan-prev')?.addEventListener('click', () => {
     if (canGoPrev) jumpTo(mod.getReflectionByIndex(story.index - 1));

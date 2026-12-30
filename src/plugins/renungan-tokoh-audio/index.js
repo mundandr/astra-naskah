@@ -43,16 +43,22 @@ export const GOOGLE_FLOW_CARICATURE_PROMPTS_12 = [
 export const VERIFIED_LIKENESS_ART_MAP = Object.freeze({
   1:  './assets/renungan/renungan-w01.jpg', // B.J. Habibie (Astra Naskah Signature)
   2:  './assets/renungan/renungan-w02.jpg', // Mohammad Hatta / Bung Hatta (Astra Naskah Signature)
+  3:  './assets/renungan/renungan-w03.jpg', // Mohammad Natsir (Astra Naskah Signature)
+  4:  './assets/renungan/renungan-w04.jpg', // Hoegeng Iman Santoso (Astra Naskah Signature)
   5:  './assets/renungan/renungan-w05.jpg', // Buya Hamka (Astra Naskah Signature)
   7:  './assets/renungan/renungan-w07.jpg', // K.H. Ahmad Dahlan (Astra Naskah Signature)
   8:  './assets/renungan/renungan-w08.jpg', // K.H. Hasyim Asy'ari (Astra Naskah Signature)
   9:  './assets/renungan/renungan-w09.jpg', // Cut Nyak Dhien (Astra Naskah Signature)
+  10: './assets/renungan/renungan-w10.jpg', // Laksamana Malahayati (Astra Naskah Signature)
   13: './assets/renungan/renungan-w13.jpg', // R.A. Kartini (Astra Naskah Signature)
   15: './assets/renungan/renungan-w15.jpg', // Jenderal Soedirman (Astra Naskah Signature)
   17: './assets/renungan/renungan-w17.jpg', // Ki Hajar Dewantara (Astra Naskah Signature)
   21: './assets/renungan/renungan-w21.jpg', // K.H. Abdurrahman Wahid / Gus Dur (Astra Naskah Signature)
+  22: './assets/renungan/renungan-w22.jpg', // Sultan Hamengkubuwono IX (Astra Naskah Signature)
+  23: './assets/renungan/renungan-w23.jpg', // Nelson Mandela (Astra Naskah Signature)
   25: './assets/renungan/renungan-m07.jpg', // Abu Rayhan al-Biruni (Astrolabe Parapet)
   29: './assets/renungan/renungan-m08.jpg', // Albert Einstein (Attic Chalkboard Desk)
+  30: './assets/renungan/renungan-w30.jpg', // Marie Curie (Astra Naskah Signature)
   33: './assets/renungan/renungan-m09.jpg', // Imam al-Bukhari (Classical Scholar Desk)
   34: './assets/renungan/renungan-m09.jpg', // Imam asy-Syafi'i (Classical Scholar Desk)
   35: './assets/renungan/renungan-m09.jpg', // Ibnu Battutah (Traveler Scholar Desk)
@@ -850,8 +856,48 @@ export function renderRenunganCaricatureSvg(story = WEEKLY_REFLECTIONS_48[0]) {
   </svg>`;
 }
 
+// Indonesian exact number-to-words converter for thousands-formatted numbers (e.g. 117.000 -> "seratus tujuh belas ribu", 1.093 -> "seribu sembilan puluh tiga")
+const ID_UNITS = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+
+export function indonesianNumberToWords(n) {
+  const num = Math.floor(Math.abs(Number(n) || 0));
+  if (num === 0) return 'nol';
+  if (num < 12) return ID_UNITS[num];
+  if (num < 20) return `${ID_UNITS[num - 10]} belas`;
+  if (num < 100) {
+    const tens = Math.floor(num / 10);
+    const rem = num % 10;
+    return `${ID_UNITS[tens]} puluh${rem ? ` ${ID_UNITS[rem]}` : ''}`;
+  }
+  if (num < 200) {
+    const rem = num - 100;
+    return `seratus${rem ? ` ${indonesianNumberToWords(rem)}` : ''}`;
+  }
+  if (num < 1000) {
+    const h = Math.floor(num / 100);
+    const rem = num % 100;
+    return `${ID_UNITS[h]} ratus${rem ? ` ${indonesianNumberToWords(rem)}` : ''}`;
+  }
+  if (num < 2000) {
+    const rem = num - 1000;
+    return `seribu${rem ? ` ${indonesianNumberToWords(rem)}` : ''}`;
+  }
+  if (num < 1000000) {
+    const th = Math.floor(num / 1000);
+    const rem = num % 1000;
+    return `${indonesianNumberToWords(th)} ribu${rem ? ` ${indonesianNumberToWords(rem)}` : ''}`;
+  }
+  if (num < 1000000000) {
+    const mil = Math.floor(num / 1000000);
+    const rem = num % 1000000;
+    return `${indonesianNumberToWords(mil)} juta${rem ? ` ${indonesianNumberToWords(rem)}` : ''}`;
+  }
+  return String(num);
+}
+
 // =========================================================================
 // UPGRADED LENTERA SANAD PHONETIC ENGINE (INDONESIAN + ARABIC GLOTTAL/HONORIFICS)
+// - Thousands dots spoken naturally: 117.000 -> "seratus tujuh belas ribu", 1.093 -> "seribu sembilan puluh tiga"
 // - Ain/glottal apostrophes pronounced with authentic Indonesian 'k': Ma'la -> Makla, Al-Ma'un -> Al Makun, etc.
 // - K.H. / KH -> "Kiyai Haji"
 // - Context-aware RA -> Radhiyallahu 'anha (female) / 'anhum (plural) / 'anhu (male)
@@ -861,6 +907,14 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
   let s = String(rawText || '').trim();
   if (!s) return '';
   if (lang === 'id') {
+    // 0) Convert Indonesian dot-thousands numbers (e.g. 117.000, 1.093, 25.000) BEFORE any dot cleanup!
+    s = s.replace(/\b(\d{1,3}(?:\.\d{3})+)\b/g, (m) => {
+      const cleanInt = Number(m.replace(/\./g, ''));
+      return Number.isFinite(cleanInt) ? indonesianNumberToWords(cleanInt) : m;
+    });
+    // Decade hyphen forms like "1950-an" or "1950–an" -> "1950 an"
+    s = s.replace(/\b(\d{4})[–-]an\b/gi, '$1 an');
+
     // 1) Context-aware RA honorific (BEFORE generic replacements!)
     // Female figures -> Radhiyallahu anha
     s = s.replace(
@@ -951,6 +1005,7 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
     for (const [re, rep] of replacements) s = s.replace(re, rep);
   } else {
     s = s
+      .replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => m.replace(/,/g, ''))
       .replace(/\bK\.H\.?\s+/g, 'Kyai Haji ')
       .replace(/\bRA\b/g, 'may Allah be pleased with them')
       .replace(/\s*✦\s*/g, '. ')
@@ -960,24 +1015,24 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
   return s.replace(/\s+/g, ' ').trim();
 }
 
-function splitNarrationChunks(text) {
+function splitNarrationChunks(text, maxChars = 120) {
   const clean = String(text || '').trim();
   if (!clean) return [];
-  const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+  if (clean.length <= maxChars) return [clean];
+  // Prefer natural clause boundaries (comma, semicolon, em-dash) so Chromium NEVER hits 15s stall cutoff!
+  const clauses = clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean);
   const chunks = [];
   let buf = '';
-  for (const sent of sentences) {
-    const t = sent.trim();
-    if (!t) continue;
-    if ((buf + ' ' + t).trim().length > 175 && buf) {
+  for (const cl of clauses) {
+    if ((buf + ' ' + cl).trim().length > maxChars && buf) {
       chunks.push(buf.trim());
-      buf = t;
+      buf = cl;
     } else {
-      buf = `${buf} ${t}`.trim();
+      buf = `${buf} ${cl}`.trim();
     }
   }
   if (buf) chunks.push(buf.trim());
-  return chunks;
+  return chunks.length ? chunks : [clean];
 }
 
 function pickBestVoice(voices, lang = 'id', gender = 'female') {
@@ -1063,21 +1118,46 @@ export function buildNarrationCues(story, lang = 'id') {
   return cues;
 }
 
+const STORAGE_VOICE_GENDER_KEY = 'astra_renungan_voice_gender';
+const STORAGE_VOICE_SPEED_KEY = 'astra_renungan_voice_speed';
+
+function readSavedVoicePref(key, fallback) {
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    return v || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function createRenunganAudioPlayer({ onStateChange } = {}) {
+  const savedGender = readSavedVoicePref(STORAGE_VOICE_GENDER_KEY, 'female') === 'male' ? 'male' : 'female';
+  const savedSpdNum = Number(readSavedVoicePref(STORAGE_VOICE_SPEED_KEY, '1'));
+  const savedSpeed = [0.9, 1.0, 1.1].includes(savedSpdNum) ? savedSpdNum : 1.0;
+
   let state = {
     supported: typeof window !== 'undefined' && 'speechSynthesis' in window,
     playing: false,
     paused: false,
     finished: false,
-    gender: 'female', // 'female' | 'male'
-    speed: 1.0, // 0.9 | 1.0 | 1.1
+    gender: savedGender, // Remembered across sessions!
+    speed: savedSpeed,
     activeVoiceName: '',
     activeCueId: '',
     activeCueType: '',
     chunkIndex: 0,
     totalChunks: 0,
+    progressPct: 0, // Continuous 0..100 smooth percentage!
   };
   let runToken = 0;
+  let rafId = null;
+  let keepAliveTimer = null;
+  let stallWatchdog = null;
+  let currentSubStartTs = 0;
+  let currentSubPauseOffset = 0;
+  let currentSubDurationMs = 2000;
+  let currentSubStartPct = 0;
+  let currentSubEndPct = 0;
 
   // Warm voice list immediately on browsers where getVoices() populates asynchronously
   if (state.supported) {
@@ -1088,8 +1168,32 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     if (typeof onStateChange === 'function') onStateChange({ ...state });
   };
 
+  const clearTimers = () => {
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    if (keepAliveTimer !== null) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+    if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+  };
+
+  const tickSmoothProgress = (token) => {
+    if (token !== runToken || !state.playing) {
+      rafId = null;
+      return;
+    }
+    if (!state.paused) {
+      const elapsed = performance.now() - currentSubStartTs;
+      const frac = Math.max(0, Math.min(0.985, elapsed / Math.max(500, currentSubDurationMs)));
+      const nextPct = currentSubStartPct + (currentSubEndPct - currentSubStartPct) * frac;
+      if (Math.abs(nextPct - state.progressPct) >= 0.08) {
+        state = { ...state, progressPct: Number(nextPct.toFixed(2)) };
+        emit();
+      }
+    }
+    rafId = requestAnimationFrame(() => tickSmoothProgress(token));
+  };
+
   const stop = () => {
     runToken++;
+    clearTimers();
     if (state.supported) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
@@ -1102,18 +1206,23 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
       activeCueType: '',
       chunkIndex: 0,
       totalChunks: 0,
+      progressPct: 0,
     };
     emit();
   };
 
   const setGender = (gender) => {
-    state = { ...state, gender: gender === 'male' ? 'male' : 'female' };
+    const clean = gender === 'male' ? 'male' : 'female';
+    state = { ...state, gender: clean };
+    try { localStorage.setItem(STORAGE_VOICE_GENDER_KEY, clean); } catch {}
     emit();
   };
 
   const setSpeed = (spd) => {
     const v = Number(spd);
-    state = { ...state, speed: [0.9, 1.0, 1.1].includes(v) ? v : 1.0 };
+    const clean = [0.9, 1.0, 1.1].includes(v) ? v : 1.0;
+    state = { ...state, speed: clean };
+    try { localStorage.setItem(STORAGE_VOICE_SPEED_KEY, String(clean)); } catch {}
     emit();
   };
 
@@ -1127,16 +1236,40 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     if (!cues.length) return false;
     const safeStart = Math.max(0, Math.min(cues.length - 1, Number(startCueIdx) || 0));
 
+    // Flatten into sub-utterances with proportional character-weight start/end percentages for silky 60fps progress!
+    const timeline = [];
+    for (const cue of cues) {
+      const subs = splitNarrationChunks(cue.speechText, 118);
+      subs.forEach((subText, sIdx) => {
+        timeline.push({
+          cueIdx: cue.idx,
+          targetId: cue.targetId,
+          type: cue.type,
+          isFirstSub: sIdx === 0,
+          text: subText,
+          weight: Math.max(12, subText.length),
+        });
+      });
+    }
+    const totalWeight = timeline.reduce((acc, t) => acc + t.weight, 0) || 1;
+    let accW = 0;
+    for (const step of timeline) {
+      step.startPct = (accW / totalWeight) * 100;
+      accW += step.weight;
+      step.endPct = (accW / totalWeight) * 100;
+    }
+
+    const startFlatIdx = Math.max(0, timeline.findIndex((t) => t.cueIdx >= safeStart));
     const voices = window.speechSynthesis.getVoices() || [];
     const picked = pickBestVoice(voices, lang, state.gender);
     const exactMatch = Boolean(picked?.exactGenderMatch);
 
-    // Distinct natural pitch & tempo calibration so Female vs Male sounds clear on every OS/browser!
     const pitch = state.gender === 'male'
       ? (exactMatch ? 0.94 : 0.76)
       : (exactMatch ? 1.04 : 1.16);
     const baseRate = state.gender === 'male' ? 0.93 : 0.97;
     const rate = Number((baseRate * (state.speed || 1.0)).toFixed(2));
+    const msPerChar = 68 / Math.max(0.75, rate); // realistic calibrated speech tempo
 
     state = {
       ...state,
@@ -1144,16 +1277,30 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
       paused: false,
       finished: false,
       activeVoiceName: picked?.voice?.name || (state.gender === 'male' ? 'Narator Pria' : 'Narator Wanita'),
-      activeCueId: cues[safeStart].targetId,
-      activeCueType: cues[safeStart].type,
-      chunkIndex: safeStart,
+      activeCueId: timeline[startFlatIdx].targetId,
+      activeCueType: timeline[startFlatIdx].type,
+      chunkIndex: timeline[startFlatIdx].cueIdx,
       totalChunks: cues.length,
+      progressPct: Number(timeline[startFlatIdx].startPct.toFixed(2)),
     };
     emit();
 
-    const speakCue = (idx) => {
+    // Chromium SpeechSynthesis anti-stall keep-alive heartbeat (prevents silent cutoff during manual scrolling or network jitter!)
+    keepAliveTimer = setInterval(() => {
+      if (token !== runToken || !state.playing || state.paused) return;
+      try {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.pause();
+          window.speechSynthesis.resume();
+        }
+      } catch {}
+    }, 8500);
+
+    const speakStep = (flatIdx) => {
       if (token !== runToken) return;
-      if (idx >= cues.length) {
+      if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+      if (flatIdx >= timeline.length) {
+        clearTimers();
         state = {
           ...state,
           playing: false,
@@ -1162,60 +1309,72 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
           activeCueId: '',
           activeCueType: 'done',
           chunkIndex: cues.length,
+          progressPct: 100,
         };
         emit();
         return;
       }
-      const cue = cues[idx];
-      // Guard against long single sentences exceeding Chromium's ~15s TTS buffer by sub-chunking silently inside the same cue!
-      const subParts = splitNarrationChunks(cue.speechText);
-      const speakSub = (subIdx) => {
-        if (token !== runToken) return;
-        if (subIdx >= subParts.length) {
-          speakCue(idx + 1);
-          return;
-        }
-        const u = new SpeechSynthesisUtterance(subParts[subIdx]);
-        u.lang = isEn ? 'en-US' : 'id-ID';
-        if (picked?.voice) u.voice = picked.voice;
-        u.pitch = pitch;
-        u.rate = rate;
-        u.volume = 1.0;
-        u.onstart = () => {
-          if (token !== runToken) return;
-          if (subIdx === 0) {
-            state = {
-              ...state,
-              playing: true,
-              paused: false,
-              finished: false,
-              activeCueId: cue.targetId,
-              activeCueType: cue.type,
-              chunkIndex: idx,
-            };
-            emit();
-          }
-        };
-        u.onend = () => {
-          if (token !== runToken) return;
-          speakSub(subIdx + 1);
-        };
-        u.onerror = () => {
-          if (token !== runToken) return;
-          state = { ...state, playing: false, paused: false, activeCueId: '', activeCueType: '' };
-          emit();
-        };
-        try {
-          window.speechSynthesis.speak(u);
-        } catch {
-          state = { ...state, playing: false, paused: false, activeCueId: '', activeCueType: '' };
-          emit();
-        }
+      const step = timeline[flatIdx];
+      currentSubStartPct = step.startPct;
+      currentSubEndPct = step.endPct;
+      currentSubDurationMs = Math.max(950, step.text.length * msPerChar);
+      currentSubStartTs = performance.now();
+
+      const u = new SpeechSynthesisUtterance(step.text);
+      u.lang = isEn ? 'en-US' : 'id-ID';
+      if (picked?.voice) u.voice = picked.voice;
+      u.pitch = pitch;
+      u.rate = rate;
+      u.volume = 1.0;
+
+      let settled = false;
+      const advance = () => {
+        if (settled || token !== runToken) return;
+        settled = true;
+        if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+        state = { ...state, progressPct: Number(step.endPct.toFixed(2)) };
+        speakStep(flatIdx + 1);
       };
-      speakSub(0);
+
+      u.onstart = () => {
+        if (token !== runToken) return;
+        currentSubStartTs = performance.now();
+        state = {
+          ...state,
+          playing: true,
+          paused: false,
+          finished: false,
+          activeCueId: step.targetId,
+          activeCueType: step.type,
+          chunkIndex: step.cueIdx,
+        };
+        emit();
+      };
+      u.onend = advance;
+      u.onerror = (ev) => {
+        if (token !== runToken) return;
+        // Ignore benign 'interrupted'/'canceled' on manual stop; recover gracefully on transient network synth error!
+        if (ev?.error === 'interrupted' || ev?.error === 'canceled') return;
+        advance();
+      };
+
+      // Stall recovery watchdog: if browser neural voice drops silently without firing onend, auto-advance smoothly!
+      stallWatchdog = setTimeout(() => {
+        if (settled || token !== runToken || state.paused) return;
+        if (!window.speechSynthesis.speaking) advance();
+      }, currentSubDurationMs + 5500);
+
+      try {
+        window.speechSynthesis.speak(u);
+      } catch {
+        advance();
+      }
     };
 
-    speakCue(safeStart);
+    if (typeof requestAnimationFrame === 'function') {
+      rafId = requestAnimationFrame(() => tickSmoothProgress(token));
+    }
+    speakStep(startFlatIdx);
     return true;
   };
 
@@ -1224,9 +1383,11 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     try {
       if (state.paused) {
         window.speechSynthesis.resume();
+        currentSubStartTs = performance.now() - currentSubPauseOffset;
         state = { ...state, paused: false };
       } else {
         window.speechSynthesis.pause();
+        currentSubPauseOffset = Math.max(0, performance.now() - currentSubStartTs);
         state = { ...state, paused: true };
       }
       emit();
