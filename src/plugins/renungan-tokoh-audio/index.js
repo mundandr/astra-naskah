@@ -25,19 +25,22 @@ export const RENUNGAN_MONTH_NAMES_EN = [
  * Strict visual rule: ZERO text, ZERO letters/numbers, ZERO religious symbols, warm 2D editorial gouache illustration.
  */
 export const GOOGLE_FLOW_CARICATURE_PROMPTS_12 = [
-  { month: 1, file: 'renungan-m01.jpg', theme: 'scholar-aviation', prompt: 'Warm 2D editorial storybook caricature illustration of a cheerful elderly Indonesian aviation engineer with round glasses holding a small wooden paper airplane beside a glowing brass desk lamp and starry night window, soft gouache painting style, warm amber and indigo tones, no text, no letters, no watermark, no religious symbols' },
-  { month: 2, file: 'renungan-m02.jpg', theme: 'literary-ink', prompt: 'Warm 2D editorial storybook caricature illustration of a serene Nusantara writer in a quiet study surrounded by stacked parchment books, antique fountain pen, and warm candlelight by a rain-streaked window, gouache watercolor aesthetic, no text, no letters, no watermark, no religious symbols' },
-  { month: 3, file: 'renungan-m03.jpg', theme: 'heritage-courage', prompt: 'Warm 2D editorial storybook caricature illustration of a dignified classical Acehnese heroine standing calmly on misty green highland hills overlooking a golden sunrise valley with fluttering silk scarf, painterly 2D gouache style, no text, no letters, no watermark, no religious symbols' },
-  { month: 4, file: 'renungan-m04.jpg', theme: 'diplomat-books', prompt: 'Warm 2D editorial storybook caricature illustration of a humble bespectacled thinker reading by an open wooden library window with potted jasmine and morning sunbeams, warm vintage storybook gouache style, no text, no letters, no watermark, no religious symbols' },
-  { month: 5, file: 'renungan-m05.jpg', theme: 'educator-lantern', prompt: 'Warm 2D editorial storybook caricature illustration of a gentle Javanese teacher carrying a glowing brass garden lantern along a quiet bamboo courtyard pathway at twilight, warm 2D gouache watercolor style, no text, no letters, no watermark, no religious symbols' },
-  { month: 6, file: 'renungan-m06.jpg', theme: 'humble-statesman', prompt: 'Warm 2D editorial storybook caricature illustration of a smiling humble elder statesman sipping warm tea at a simple wooden veranda table surrounded by tropical orchids and gentle evening breeze, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 7, file: 'renungan-m07.jpg', theme: 'astronomy-compass', prompt: 'Warm 2D editorial storybook caricature illustration of a classical medieval astronomer measuring the night sky with a brass astrolabe and geometric compass on an open stone rooftop terrace under deep cobalt stars, painterly 2D gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 8, file: 'renungan-m08.jpg', theme: 'science-wonder', prompt: 'Warm 2D editorial storybook caricature illustration of an eccentric silver-haired physicist with twinkling eyes sketching glowing golden orbital curves on a dark slate board in a cozy sunlit attic, warm 2D gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 9, file: 'renungan-m09.jpg', theme: 'traveler-manuscript', prompt: 'Warm 2D editorial storybook caricature illustration of a classical scholar-traveler writing travel journals beside a desert campfire under a luminous twilight horizon with silk scrolls, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 10, file: 'renungan-m10.jpg', theme: 'healer-botanical', prompt: 'Warm 2D editorial storybook caricature illustration of a calm classical physician examining dried botanical herbs and glass apothecary flasks bathed in golden afternoon window light, warm 2D gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 11, file: 'renungan-m11.jpg', theme: 'artisan-resolve', prompt: 'Warm 2D editorial storybook caricature illustration of a determined inventor crafting luminous glass bulbs and copper coils at a cluttered wooden workbench in warm golden glow, 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
-  { month: 12, file: 'renungan-m12.jpg', theme: 'twilight-reflection', prompt: 'Warm 2D editorial storybook caricature illustration of a peaceful silver-haired elder sitting by a quiet harbor lighthouse watching gentle golden ripples reflect the twilight sky, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 1, file: 'renungan-m01.jpg', theme: 'scholar-aviation', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a cheerful elderly Indonesian aviation engineer with round glasses seated behind a wooden study desk holding a small paper airplane beside a glowing brass desk lamp and starry night window, lower body hidden behind desk, no text, no letters, no watermark, no religious symbols' },
+  { month: 2, file: 'renungan-m02.jpg', theme: 'literary-ink', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a serene Nusantara writer seated behind a wooden desk surrounded by stacked parchment books, antique fountain pen, and warm candlelight by a rain-streaked window, lower body hidden behind desk, no text, no letters, no watermark, no religious symbols' },
+  { month: 3, file: 'renungan-m03.jpg', theme: 'heritage-courage', prompt: 'Warm 2D editorial storybook gouache illustration, chest-up portrait of a dignified classical Acehnese heroine behind a carved wooden highland balcony railing overlooking misty emerald hills at golden sunrise with flowing silk shawl, lower body completely hidden behind balcony railing, no text, no letters, no watermark, no religious symbols' },
+  { month: 4, file: 'renungan-m04.jpg', theme: 'diplomat-books', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a humble bespectacled thinker seated behind a wooden reading desk beside an open library window with potted jasmine and morning sunbeams, lower body hidden behind desk, no text, no letters, no watermark, no religious symbols' },
+  { month: 5, file: 'renungan-m05.jpg', theme: 'educator-lantern', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a gentle Javanese teacher behind a carved bamboo garden rail holding a glowing brass lantern at twilight with fireflies, lower body cropped and hidden, no text, no letters, no watermark, no religious symbols' },
+  { month: 6, file: 'renungan-m06.jpg', theme: 'humble-statesman', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a smiling humble elder statesman behind a wooden veranda table with warm teacup and tropical orchids at golden dusk, lower body hidden behind table, no text, no letters, no watermark, no religious symbols' },
+  { month: 7, file: 'renungan-m07.jpg', theme: 'astronomy-compass', prompt: 'Warm 2D editorial storybook gouache illustration, chest-up portrait of a classical medieval astronomer behind a stone observatory parapet table holding a brass astrolabe and geometric compass beneath deep cobalt starry skies, lower body hidden behind parapet, no text, no letters, no watermark, no religious symbols' },
+  { month: 8, file: 'renungan-m08.jpg', theme: 'science-wonder', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of an eccentric silver-haired physicist behind a wooden desk sketching glowing golden orbital curves on a dark slate board in a cozy sunlit attic, lower body hidden behind desk, no text, no letters, no watermark, no religious symbols' },
+  { month: 9, file: 'renungan-m09.jpg', theme: 'traveler-manuscript', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a classical scholar-traveler seated behind a low wooden writing desk beside a twilight desert lantern with rolled blank parchment scrolls, lower body hidden behind desk, no text, no letters, no watermark, no religious symbols' },
+  { month: 10, file: 'renungan-m10.jpg', theme: 'healer-botanical', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a calm classical physician behind an apothecary workbench examining fresh green botanical herbs and glass flasks in golden afternoon light, lower body hidden behind workbench, no text, no letters, no watermark, no religious symbols' },
+  { month: 11, file: 'renungan-m11.jpg', theme: 'artisan-resolve', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a determined inventor behind a cluttered wooden workshop workbench holding a softly glowing glass filament bulb surrounded by brass gears and copper coils, lower body hidden behind workbench, no text, no letters, no watermark, no religious symbols' },
+  { month: 12, file: 'renungan-m12.jpg', theme: 'twilight-reflection', prompt: 'Warm 2D editorial storybook gouache illustration, waist-up portrait of a peaceful smiling elderly Javanese scholar with silver hair and plain black velvet cap speaking calmly behind a carved teak wooden lectern podium stacked with blank leather books and warm brass lamp beneath starry twilight window, lower body completely hidden behind podium, no text, no letters, no watermark, no religious symbols' },
 ];
+
+// Active stocked monthly 2D half-bust artwork files (100% 12/12 full year stocked — zero 404 console noise!)
+export const AVAILABLE_FLOW_MONTHS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 
 // =========================================================================
 // 48 VERIFIED CREDIBLE WEEKLY REFLECTIONS (4 MINGGU × 12 BULAN)
@@ -588,14 +591,14 @@ export const WEEKLY_REFLECTIONS_48 = [
   },
   {
     weekSlot: 48, month: 12, weekInMonth: 4, theme: 'twilight-reflection',
-    figureName: 'K.H. Maimoen Zubair (Mbah Moen)', era: '1928–2019 ✦ Ulama Sepuh Pesantren Sarang',
-    headlineId: 'Pesan Ketenangan di Penghujung Tahun: Syukur dalam Setiap Keadaan',
-    headlineEn: 'Year-End Serenity: Gratitude in Every Season of Life',
-    storyId: 'Sepanjang lebih dari sembilan dekade usianya mengasuh santri di Sarang, Rembang, Mbah Moen dikenal tidak pernah lelah menasihati generasi muda agar memandang hidup dengan kacamata syukur, menjaga bakti pada orang tua, dan merawat kerukunan bangsa. Di usia 90 tahun ia wafat dengan tenang saat menunaikan ibadah haji di Makkah, meninggalkan jejak kesejukan lintas golongan.',
-    storyEn: 'Across nine decades mentoring students in Rembang, K.H. Maimoen Zubair gently reminded young and old alike to nurture gratitude, honor parents, and safeguard social harmony—departing peacefully at age ninety during pilgrimage in Makkah.',
-    lessonId: 'Menutup satu tahun perjalanan dengan syukur, memaafkan kekhilafan, dan memuliakan orang tua adalah bekal terbaik melangkah ke hari esok.',
-    lessonEn: 'Closing each year with gratitude, forgiveness, and devotion to one’s parents is the finest compass for tomorrow.',
-    sourceCitation: 'Arsip Pondok Pesantren Al-Anwar Sarang & Kemenag RI (2019)',
+    figureName: 'K.H. Maimoen Zubair (Mbah Moen)', era: '1928–2019 ✦ Ulama Sepuh Pesantren Al-Anwar Sarang',
+    headlineId: 'Jasad Utuh di Pemakaman Ma’la Makkah Setelah Empat Tahun',
+    headlineEn: 'Preserved in Peace at Makkah’s Jannatul Ma’la After Four Years',
+    storyId: 'Wafat dengan tenang saat menunaikan ibadah haji di Makkah pada 6 Agustus 2019, K.H. Maimoen Zubair dimakamkan di kompleks bersejarah Jannatul Ma’la—kawasan persemayaman Ummul Mukminin Sayyidah Khadijah al-Kubra RA dan gurunya, Sayyid Muhammad Alawi al-Maliki. Pada Juli 2023, ketika otoritas pemakaman Ma’la menjalankan prosedur rutin pembongkaran makam berusia empat tahun karena keterbatasan lahan, petugas penggali makam bersaksi terperanjat mendapati jasad Mbah Moen masih utuh ("Maujud, maujud!"). Pemindahan pun langsung dibatalkan, lalu beliau kembali disemayamkan dengan penuh takzim di kompleks Ma’la di dekat makam Bunda Khadijah RA.',
+    storyEn: 'Passing peacefully during pilgrimage in Makkah in August 2019, revered Nusantara scholar K.H. Maimoen Zubair was laid to rest in historic Jannatul Ma’la near the resting place of Sayyidah Khadijah RA. In July 2023, when local cemetery authorities performed routine four-year grave renewals, cemetery workers witnessed his body still remarkably intact ("Maujud!"), immediately halting relocation and respectfully resealing his resting place in Ma’la.',
+    lessonId: 'Ketulusan ilmu, keluasan kasih sayang kepada umat, dan istiqamah ibadah sepanjang sembilan dekade meninggalkan kemuliaan yang tak lekang bahkan di balik tanah.',
+    lessonEn: 'Nine decades of sincere scholarship, quiet devotion, and compassion leave a grace that even time and earth cannot erase.',
+    sourceCitation: 'Kesaksian Petugas Ma’la Makkah (Muhammad Ali) & Keluarga KH Taj Yasin Maimoen (CNN Indonesia, Suara Merdeka & Tebuireng, Juli 2023)',
   },
 ];
 
@@ -634,10 +637,21 @@ function enrichReflectionAsset(item, index) {
     index,
     monthNameId: RENUNGAN_MONTH_NAMES_ID[item.month - 1] || 'Januari',
     monthNameEn: RENUNGAN_MONTH_NAMES_EN[item.month - 1] || 'January',
-    // Progressive Google Flow stock slots (supports per-week OR monthly image drops seamlessly!)
+    // Progressive Google Flow stock slots (zero 404 errors: uses available monthly image directly!)
+    hasFlowMonthImage: AVAILABLE_FLOW_MONTHS.has(item.month),
     flowWeekImage: `./assets/renungan/renungan-w${wPad}.jpg`,
     flowMonthImage: `./assets/renungan/renungan-m${mPad}.jpg`,
   };
+}
+
+/**
+ * Split any parenthetical alias onto its own second paragraph/line so "(Mbah Moen)" NEVER breaks mid-word!
+ */
+export function splitFigureTitleLines(rawName) {
+  const s = String(rawName || '').trim();
+  const m = s.match(/^(.+?)\s*(\([^()]+\))\s*$/);
+  if (m) return { primary: m[1].trim(), paren: m[2].trim() };
+  return { primary: s, paren: '' };
 }
 
 // =========================================================================
@@ -767,20 +781,29 @@ export function renderRenunganCaricatureSvg(story = WEEKLY_REFLECTIONS_48[0]) {
     <circle cx="150" cy="22" r="1.5" fill="#fef08a" opacity="0.75"/>
     <circle cx="218" cy="24" r="1.3" fill="#ffffff" opacity="0.65"/>
     <path d="M36 42 L38 47 L43 49 L38 51 L36 56 L34 51 L29 49 L34 47 Z" fill="${p.glow}" opacity="0.75"/>
-    <!-- Expressive editorial caricature bust -->
-    <path d="M52 144 C54 112 72 102 95 102 C118 102 136 112 138 144 Z" fill="${p.coat}"/>
-    <path d="M85 102 L95 118 L105 102 Z" fill="#f8fafc" opacity="0.9"/>
-    <rect x="89" y="92" width="12" height="14" rx="5" fill="${p.skin}"/>
-    ${headTop}
-    <!-- Warm smiling caricature features -->
-    <circle cx="86" cy="71" r="2.2" fill="#1e293b"/>
-    <circle cx="104" cy="71" r="2.2" fill="#1e293b"/>
-    <circle cx="86.8" cy="70.2" r="0.7" fill="#ffffff"/>
-    <circle cx="104.8" cy="70.2" r="0.7" fill="#ffffff"/>
-    <ellipse cx="79" cy="79" rx="4.2" ry="2.4" fill="#f43f5e" opacity="0.24"/>
-    <ellipse cx="111" cy="79" rx="4.2" ry="2.4" fill="#f43f5e" opacity="0.24"/>
-    <path d="M88 83 Q95 89 102 83" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
-    ${glassesSvg}
+    <!-- Expressive half-bust editorial silhouette strictly obscured below chest by carved teak podium/desk (NEVER full body!) -->
+    <path d="M56 116 C60 94 74 88 95 88 C116 88 130 94 134 116 Z" fill="${p.coat}"/>
+    <path d="M85 88 L95 103 L105 88 Z" fill="#f8fafc" opacity="0.9"/>
+    <rect x="89" y="79" width="12" height="13" rx="5" fill="${p.skin}"/>
+    <g transform="translate(0 -10)">
+      ${headTop}
+      <!-- Warm gentle caricature features -->
+      <circle cx="86" cy="71" r="2.1" fill="#1e293b"/>
+      <circle cx="104" cy="71" r="2.1" fill="#1e293b"/>
+      <circle cx="86.7" cy="70.3" r="0.7" fill="#ffffff"/>
+      <circle cx="104.7" cy="70.3" r="0.7" fill="#ffffff"/>
+      <ellipse cx="79" cy="78" rx="3.8" ry="2.1" fill="#f43f5e" opacity="0.22"/>
+      <ellipse cx="111" cy="78" rx="3.8" ry="2.1" fill="#f43f5e" opacity="0.22"/>
+      <path d="M88 82 Q95 88 102 82" fill="none" stroke="#7c2d12" stroke-width="1.9" stroke-linecap="round"/>
+      ${glassesSvg}
+    </g>
+    <!-- Carved wooden scholar podium / desk obscuring entire lower half cleanly -->
+    <rect x="0" y="110" width="240" height="34" fill="#2c1d14"/>
+    <rect x="0" y="108" width="240" height="5" fill="#78350f"/>
+    <line x1="0" y1="113" x2="240" y2="113" stroke="${p.glow}" stroke-width="1" opacity="0.55"/>
+    <!-- Open leather manuscript & warm brass desk accent on podium -->
+    <path d="M58 112 Q78 105 96 112 Q114 105 134 112 L130 124 Q112 119 96 124 Q80 119 62 124 Z" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+    <line x1="96" y1="112" x2="96" y2="124" stroke="#92400e" stroke-width="1.3"/>
     <!-- Storytelling editorial prop -->
     ${propSvg}
   </svg>`;

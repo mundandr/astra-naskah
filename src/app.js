@@ -897,6 +897,7 @@ function applyLanguageUi() {
 
   setTxt('brand-slogan', t('brandSub'));
   setTxt('renungan-btn-label', t('btnRenungan'));
+  setTxt('renungan-btn-sub', t('btnRenunganSub'));
   setTxt('btn-open-verify', t('btnVerifyCode'));
   setTxt('nav-label-intip', t('navIntip'));
   setTxt('nav-label-kuis', t('navQuiz'));
@@ -6954,19 +6955,21 @@ async function openRenunganModal(slotIndex = null) {
 function updateRenunganAudioUi(audioSt) {
   const wave = $('renungan-wave-viz');
   const playBtn = $('btn-renungan-play');
-  const pauseBtn = $('btn-renungan-pause');
   const stopBtn = $('btn-renungan-stop');
   const statusEl = $('renungan-audio-status');
+  const artCard = document.querySelector('.renungan-portrait-showcase');
   const isEn = getLang() === 'en';
+  const isActive = Boolean(audioSt.playing && !audioSt.paused);
 
-  if (wave) wave.classList.toggle('is-speaking', Boolean(audioSt.playing && !audioSt.paused));
+  if (wave) wave.classList.toggle('is-speaking', isActive);
+  if (artCard) artCard.classList.toggle('is-narrating', isActive);
   if (playBtn) {
-    playBtn.disabled = Boolean(audioSt.playing && !audioSt.paused);
-    playBtn.classList.toggle('is-active', Boolean(audioSt.playing && !audioSt.paused));
-  }
-  if (pauseBtn) {
-    pauseBtn.classList.toggle('hidden', !audioSt.playing);
-    pauseBtn.textContent = audioSt.paused ? (isEn ? '▶ Resume' : '▶ Lanjut') : (isEn ? '⏸ Pause' : '⏸ Jeda');
+    playBtn.classList.toggle('is-playing', isActive);
+    playBtn.innerHTML = isActive
+      ? `<span class="rplay-ico">⏸</span><span class="rplay-lbl">${isEn ? 'Pause' : 'Jeda'}</span>`
+      : audioSt.paused
+        ? `<span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Resume' : 'Lanjut'}</span>`
+        : `<span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Listen' : 'Dengarkan'}</span>`;
   }
   if (stopBtn) stopBtn.classList.toggle('hidden', !audioSt.playing);
   if (statusEl) {
@@ -6974,17 +6977,17 @@ function updateRenunganAudioUi(audioSt) {
       ? (isEn ? 'Male Narrator' : 'Suara Pria')
       : (isEn ? 'Female Narrator' : 'Suara Wanita');
     if (!audioSt.supported) {
-      statusEl.textContent = isEn ? 'Audio narration is unavailable in this browser.' : 'Fitur suara tidak tersedia di peramban ini.';
+      statusEl.textContent = isEn ? 'Audio narration is unavailable in this browser.' : 'Audio tidak didukung di peramban ini.';
     } else if (audioSt.playing && audioSt.paused) {
-      statusEl.textContent = isEn ? `Paused (${voiceLabel})` : `Dijeda (${voiceLabel})`;
+      statusEl.textContent = isEn ? `Paused ✦ ${voiceLabel}` : `Dijeda ✦ ${voiceLabel}`;
     } else if (audioSt.playing) {
       statusEl.textContent = isEn
-        ? `Reading aloud • ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`
-        : `Sedang membacakan • ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`;
+        ? `Speaking ✦ ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`
+        : `Membacakan ✦ ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`;
     } else {
       statusEl.textContent = isEn
-        ? `Ready • Select Female or Male voice & tap Listen`
-        : `Siap diputar • Pilih Suara Wanita atau Pria lalu klik Dengarkan`;
+        ? `${voiceLabel} ready ✦ Tap Play for brief narration`
+        : `${voiceLabel} siap ✦ Klik Dengarkan untuk narasi singkat`;
     }
   }
   document.querySelectorAll('[data-renungan-voice]').forEach((b) => {
@@ -6996,23 +6999,17 @@ function updateRenunganAudioUi(audioSt) {
 
 function renderRenunganModalContent(mod, story) {
   const body = $('renungan-modal-body');
-  const kicker = $('renungan-modal-kicker');
-  const titleEl = $('renungan-modal-title');
   if (!body || !story) return;
 
   const isEn = getLang() === 'en';
   const curSlot = mod.getWeeklySlotIndex(new Date()) + 1;
   const isThisWeek = story.weekSlot === curSlot;
   const monthLabel = isEn ? story.monthNameEn : story.monthNameId;
+  const nameParts = mod.splitFigureTitleLines(story.figureName);
 
-  if (kicker) {
-    kicker.textContent = isEn
-      ? `${isThisWeek ? 'THIS WEEK’S FEATURED REFLECTION' : 'VERIFIED REFLECTION ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4 (#${story.weekSlot}/48)`
-      : `${isThisWeek ? 'RENUNGAN TERVERIFIKASI PEKAN INI' : 'ARSIP RENUNGAN TERVERIFIKASI'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4 (#${story.weekSlot}/48)`;
-  }
-  if (titleEl) {
-    titleEl.textContent = isEn ? story.headlineEn : story.headlineId;
-  }
+  const kickerText = isEn
+    ? `${isThisWeek ? 'THIS WEEK’S FEATURED STORY' : 'VERIFIED STORY ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4`
+    : `${isThisWeek ? 'KISAH RENUNGAN PEKAN INI' : 'ARSIP KISAH RENUNGAN'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4`;
 
   const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', playing: false, paused: false, supported: true };
   const monthOptions = (isEn ? mod.RENUNGAN_MONTH_NAMES_EN : mod.RENUNGAN_MONTH_NAMES_ID)
@@ -7021,82 +7018,93 @@ function renderRenunganModalContent(mod, story) {
 
   const factNote = isEn ? story.factNoteEn : story.factNoteId;
   const svgArt = mod.renderRenunganCaricatureSvg(story);
+  const directImgSrc = story.hasFlowMonthImage ? story.flowMonthImage : '';
 
   body.innerHTML = `
-    <div class="renungan-hero-grid">
-      <div class="renungan-art-panel">
-        <div class="renungan-art-frame">
+    <div class="renungan-editorial-layout">
+      <!-- LEFT LUXURY PORTRAIT SHOWCASE (Seamless Half-Bust Artwork + Illuminated Velvet Nameplate) -->
+      <aside class="renungan-portrait-showcase">
+        <div class="renungan-art-stage">
           <div class="renungan-svg-fallback">${svgArt}</div>
-          <img id="renungan-flow-img" class="renungan-flow-img hidden" alt="${esc(story.figureName)}" loading="lazy" />
-          <span class="renungan-week-chip">${esc(monthLabel)} • P${story.weekInMonth}</span>
+          ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
+          <div class="renungan-art-vignette" aria-hidden="true"></div>
+          <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
         </div>
-        <div class="renungan-figure-plate">
-          <strong class="renungan-fig-name">${esc(story.figureName)}</strong>
-          <span class="renungan-fig-era">${esc(story.era)}</span>
+        <div class="renungan-velvet-plate">
+          <div class="renungan-plate-ornament" aria-hidden="true">✦</div>
+          <h4 class="renungan-plate-primary">${esc(nameParts.primary)}</h4>
+          ${nameParts.paren ? `<p class="renungan-plate-paren">${esc(nameParts.paren)}</p>` : ''}
+          <div class="renungan-plate-era">${esc(story.era)}</div>
         </div>
-      </div>
+      </aside>
 
-      <div class="renungan-story-col">
-        <!-- Dual-Gender Audio Narrator Studio -->
-        <div class="renungan-audio-bar">
-          <div class="renungan-voice-pills" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
-            <button type="button" class="renungan-voice-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female Voice' : 'Suara Wanita'}</button>
-            <button type="button" class="renungan-voice-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male Voice' : 'Suara Pria'}</button>
-          </div>
-          <div class="renungan-playback-row">
-            <button id="btn-renungan-play" type="button" class="btn-renungan-play">▶ ${isEn ? 'Listen Brief' : 'Dengarkan Singkat'}</button>
-            <button id="btn-renungan-pause" type="button" class="btn-renungan-ctrl hidden">⏸ ${isEn ? 'Pause' : 'Jeda'}</button>
-            <button id="btn-renungan-stop" type="button" class="btn-renungan-ctrl hidden">■ Stop</button>
+      <!-- RIGHT ILLUMINATED READING & DUAL-VOICE STUDIO -->
+      <div class="renungan-reading-pane">
+        <div class="renungan-masthead">
+          <span class="renungan-kicker-badge">${esc(kickerText)}</span>
+          <h3 id="renungan-modal-title" class="renungan-editorial-title">${esc(isEn ? story.headlineEn : story.headlineId)}</h3>
+        </div>
+
+        <!-- Integrated Studio Audio Player Capsule -->
+        <div class="renungan-studio-player">
+          <div class="renungan-studio-top">
+            <button id="btn-renungan-play" type="button" class="btn-renungan-orb-play">
+              <span class="rplay-ico">▶</span><span class="rplay-lbl">${isEn ? 'Listen' : 'Dengarkan'}</span>
+            </button>
+            <button id="btn-renungan-stop" type="button" class="btn-renungan-stop-ico hidden" title="Stop" aria-label="Hentikan suara">■</button>
+            <div class="renungan-voice-segment" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
+              <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female' : 'Wanita'}</button>
+              <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male' : 'Pria'}</button>
+            </div>
             <div id="renungan-wave-viz" class="renungan-wave-viz" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
           <div id="renungan-audio-status" class="renungan-audio-status"></div>
         </div>
 
-        <p class="renungan-story-text">${esc(isEn ? story.storyEn : story.storyId)}</p>
+        <!-- Drop-Cap Editorial Story Prose -->
+        <p class="renungan-editorial-prose">${esc(isEn ? story.storyEn : story.storyId)}</p>
 
-        <blockquote class="renungan-lesson-box">
-          <span class="renungan-lesson-kicker">✦ ${isEn ? 'KEY REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
-          <p>${esc(isEn ? story.lessonEn : story.lessonId)}</p>
+        <!-- Illuminated Pull-Quote Hikmah -->
+        <blockquote class="renungan-hikmah-card">
+          <span class="renungan-quote-glyph" aria-hidden="true">“</span>
+          <div class="renungan-hikmah-inner">
+            <span class="renungan-hikmah-kicker">✦ ${isEn ? 'TIMELESS REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
+            <p>${esc(isEn ? story.lessonEn : story.lessonId)}</p>
+          </div>
         </blockquote>
 
-        ${factNote ? `<div class="renungan-fact-note"><strong>✓ ${isEn ? 'Credibility & Fact-Check' : 'Verifikasi Fakta & Anti-Hoaks'}:</strong> ${esc(factNote)}</div>` : ''}
+        ${factNote ? `<div class="renungan-fact-note"><strong>✓ ${isEn ? 'Fact-Check Integrity' : 'Verifikasi Fakta'}:</strong> ${esc(factNote)}</div>` : ''}
 
-        <div class="renungan-source-row">
+        <div class="renungan-source-bar">
+          <span class="renungan-verified-dot" aria-hidden="true">✓</span>
           <span class="renungan-src-label">${isEn ? 'Verified Source' : 'Rujukan Kredibel'}:</span>
-          <span>${esc(story.sourceCitation)}</span>
+          <span class="renungan-src-val">${esc(story.sourceCitation)}</span>
         </div>
       </div>
     </div>
 
     <div class="renungan-footer-nav">
       <div class="renungan-nav-group">
-        <button id="btn-renungan-prev" type="button" class="btn btn-ghost renungan-nav-btn">◀ ${isEn ? 'Prev Week' : 'Pekan Lalu'}</button>
-        <button id="btn-renungan-random" type="button" class="btn btn-outline-sky renungan-nav-btn">✦ ${isEn ? 'Random Story' : 'Kisah Acak (48)'}</button>
-        <button id="btn-renungan-next" type="button" class="btn btn-ghost renungan-nav-btn">${isEn ? 'Next Week' : 'Pekan Berikut'} ▶</button>
+        <button id="btn-renungan-prev" type="button" class="btn-rnav">◀ ${isEn ? 'Prev' : 'Pekan Lalu'}</button>
+        <button id="btn-renungan-random" type="button" class="btn-rnav btn-rnav-gold">✦ ${isEn ? 'Shuffle (48)' : 'Kisah Acak (48)'}</button>
+        <button id="btn-renungan-next" type="button" class="btn-rnav">${isEn ? 'Next' : 'Berikutnya'} ▶</button>
       </div>
       <div class="renungan-month-picker-wrap">
         <select id="renungan-month-select" class="renungan-month-select" aria-label="${isEn ? 'Jump to month' : 'Pilih bulan'}">${monthOptions}</select>
-        ${!isThisWeek ? `<button id="btn-renungan-today" type="button" class="btn btn-ghost renungan-nav-btn">${isEn ? 'This Week' : 'Pekan Ini'}</button>` : ''}
+        ${!isThisWeek ? `<button id="btn-renungan-today" type="button" class="btn-rnav btn-rnav-now">${isEn ? 'This Week' : 'Pekan Ini'}</button>` : ''}
       </div>
     </div>
   `;
 
-  // Progressive Google Flow caricature image upgrade: tries per-week JPG -> monthly JPG -> keeps crisp 2D SVG cleanly!
+  // Smooth non-blocking image reveal (NO display:none / lazy trap!)
   const imgEl = $('renungan-flow-img');
   if (imgEl) {
-    let triedMonth = false;
-    imgEl.onload = () => imgEl.classList.remove('hidden');
-    imgEl.onerror = () => {
-      if (!triedMonth) {
-        triedMonth = true;
-        imgEl.src = story.flowMonthImage;
-      } else {
-        imgEl.classList.add('hidden');
-      }
-    };
-    imgEl.src = story.flowWeekImage;
+    const reveal = () => imgEl.classList.add('is-loaded');
+    if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
+    else imgEl.onload = reveal;
+    imgEl.onerror = () => { imgEl.remove(); };
   }
 
   // Bind Dual-Voice Selector & Audio Controls
@@ -7110,10 +7118,10 @@ function renderRenunganModalContent(mod, story) {
     };
   });
   $('btn-renungan-play')?.addEventListener('click', () => {
-    state.renunganAudio?.speakStory(story, getLang());
-  });
-  $('btn-renungan-pause')?.addEventListener('click', () => {
-    state.renunganAudio?.togglePause();
+    if (!state.renunganAudio) return;
+    const st = state.renunganAudio.getState();
+    if (st.playing) state.renunganAudio.togglePause();
+    else state.renunganAudio.speakStory(story, getLang());
   });
   $('btn-renungan-stop')?.addEventListener('click', () => {
     state.renunganAudio?.stop();

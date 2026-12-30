@@ -17,10 +17,12 @@ import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extr
 import {
   WEEKLY_REFLECTIONS_48,
   GOOGLE_FLOW_CARICATURE_PROMPTS_12,
+  AVAILABLE_FLOW_MONTHS,
   getWeeklySlotIndex,
   getCurrentWeeklyReflection,
   getReflectionByIndex,
   renderRenunganCaricatureSvg,
+  splitFigureTitleLines,
   sanitizeSpeechText,
 } from '../src/plugins/renungan-tokoh-audio/index.js';
 import {
@@ -1656,11 +1658,23 @@ export function runAllGoldenTests() {
     if (!speech.includes('Al Kuran') || !speech.includes('Imtak') || !speech.includes('Syafii')) {
       throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
     }
+    const mbahMoen = getReflectionByIndex(47);
+    if (!mbahMoen.storyId.includes('Ma’la') || !mbahMoen.storyId.includes('Khadijah') || !mbahMoen.storyId.includes('utuh')) {
+      throw new Error('Slot #48 Mbah Moen harus memuat kisah masyhur Ma’la Makkah (jasad utuh dekat Bunda Khadijah RA)!');
+    }
+    const splitM = splitFigureTitleLines(mbahMoen.figureName);
+    assertEq(splitM.primary, 'K.H. Maimoen Zubair', 'Nama utama Mbah Moen di baris 1');
+    assertEq(splitM.paren, '(Mbah Moen)', 'Dalam kurung (Mbah Moen) dipisah ke paragraf/baris ke-2');
+    for (const gp of GOOGLE_FLOW_CARICATURE_PROMPTS_12) {
+      if (!/waist-up|chest-up/i.test(gp.prompt) || !/lower body/i.test(gp.prompt)) {
+        throw new Error(`Prompt bulan ${gp.month} belum menerapkan kaidah setengah badan (waist-up/chest-up)!`);
+      }
+    }
     const svg = renderRenunganCaricatureSvg(habibie);
     if (!svg.includes('<svg') || svg.includes('<text')) {
       throw new Error('Karikatur 2D SVG harus valid dan 100% tanpa elemen <text>!');
     }
-    return `48/48 Kisah Kredibel (4×12) OK ✦ Anti-Hoaks Habibie OK ✦ Fonetik Audio Wanita/Pria OK ✦ Karikatur 2D Tanpa Teks OK`;
+    return `48/48 Kisah Masyhur OK (Mbah Moen Ma'la & Habibie Anti-Hoaks) ✦ Kurung Baris 2 OK ✦ 12/12 Prompt Setengah Badan OK (${AVAILABLE_FLOW_MONTHS.size} bln aktif)`;
   });
 
   const passed = results.filter((r) => r.pass).length;
