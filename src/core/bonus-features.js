@@ -8,6 +8,7 @@ import { resolveDualScripts, parseAksaraJawaNglegena } from './transliteration.j
 import { calcBuruj } from '../plugins/bintang-dua-belas/index.js';
 import { calcDailyOmensAndKetika, calcLauhSyamsAlMaarif, calcPersonalTajulProfile, calcNagaAndJekian } from '../plugins/tajul-muluk/index.js';
 import { calcBirthAndDestiny, calcAkadWeddingDay, calcDirectionsAndArchitecture } from '../plugins/betaljemur-adammakna/index.js';
+import { runManazilAlQamarSuite } from '../plugins/manazil-al-qamar/index.js';
 import { getSolarPranataMangsa, computeLocalSolarDay, INDONESIA_CITIES } from '../plugins/astronomy-real-sky/index.js';
 
 // =========================================================================
@@ -48,13 +49,26 @@ export const HAJAT_TYPES = Object.freeze([
 ]);
 
 export function evaluateHajatDate3Kitabs({ hajatType = 'kerja', isoDate, groomBurjSec = null, brideBurjSec = null, city = INDONESIA_CITIES[0], mode = 'enhanced' }) {
+  const mzSuite = runManazilAlQamarSuite({ isoDate, timeStr: '12:00', tzHours: city?.tz || 7 });
+  const mzData = mzSuite?.data || null;
+  const mzRating = mzData?.sidereal?.rating || 'mumtazij';
+  const mzDelta = mzRating === 'saad' ? 4 : mzRating === 'nahs' ? -4 : 0;
+  const mzShortTag = mzData
+    ? `Manzilah #${mzData.sidereal.num} ${mzData.sidereal.name} (${mzRating === 'saad' ? 'Baik/Sa‘d' : mzRating === 'nahs' ? 'Waspada/Naḥs' : 'Seimbang'})`
+    : '';
+
   if (hajatType === 'akad') {
     const ak = evaluateAkadDate3Kitabs({ akadIsoDate: isoDate, groomBurjSec, brideBurjSec, mode });
+    const adjScore = Math.max(15, Math.min(98, ak.score + mzDelta));
+    const adjTier = adjScore >= 78 ? 'Sangat Baik' : adjScore >= 62 ? 'Baik' : adjScore >= 46 ? 'Cukup' : 'Kurang Disarankan';
     return {
       ...ak,
+      score: adjScore,
+      tier: adjTier,
+      manazil: mzSuite,
       hajatType: 'akad',
       hajatMeta: HAJAT_TYPES[0],
-      keyReason: `No. 34: ${ak.baAkad.data.no34.goodCount}/3 baik • Ijab terbaik: ${ak.baAkad.data.bestSlots[0]?.range || '-'}`,
+      keyReason: `No. 34: ${ak.baAkad.data.no34.goodCount}/3 baik ✦ Ijab terbaik: ${ak.baAkad.data.bestSlots[0]?.range || '-'}${mzShortTag ? ` ✦ ${mzShortTag}` : ''}`,
       solarMangsa: getSolarPranataMangsa(isoDate),
       solarOptics: computeLocalSolarDay(isoDate, city.lat, city.lon, city.tz),
     };
@@ -77,24 +91,24 @@ export function evaluateHajatDate3Kitabs({ hajatType = 'kerja', isoDate, groomBu
 
   if (hajatType === 'kerja') {
     const dagangGood = !tmLunarBad && /dagang|raja|syura|semua baik|sangat baik|laba/i.test(lunarTxt);
-    score = (dagangGood ? 36 : tmLunarBad ? 8 : 22) + goodKetika * 12 + (tmHasNahas ? -22 : 16) + 14;
-    keyReason = `Ketika Lima baik: ${goodKetika}/5 • Arah mendukung (No. 220): ${dC.data.judi220.menang}`;
+    score = (dagangGood ? 36 : tmLunarBad ? 8 : 22) + goodKetika * 12 + (tmHasNahas ? -22 : 16) + 14 + mzDelta;
+    keyReason = `Ketika Lima baik: ${goodKetika}/5 ✦ Arah mendukung (No. 220): ${dC.data.judi220.menang}${mzShortTag ? ` ✦ ${mzShortTag}` : ''}`;
   } else if (hajatType === 'rumah') {
     const p151Good = /kuwat|lungguh|sri/i.test(dC.data.pindah151.text);
     const r176Good = /karta|yasa/i.test(dC.data.rumah176.text);
     const jekian10Bad = nB.data.jKey === 10; // Jekian Day 10 ("Di Bumi") forbids erecting house pillars!
     const lunarHouseBad = /bangun rumah.*buruk|semua buruk|semua kerja buruk/i.test(lunarTxt);
-    score = (p151Good ? 28 : 10) + (r176Good ? 28 : 10) + (jekian10Bad ? -20 : 14) + (tmHasNahas || lunarHouseBad ? -18 : 22);
-    keyReason = `Pindah (No.151): ${dC.data.pindah151.text.split(' (')[0]} • Bangun (No.176): ${dC.data.rumah176.text.split(' (')[0]}`;
+    score = (p151Good ? 28 : 10) + (r176Good ? 28 : 10) + (jekian10Bad ? -20 : 14) + (tmHasNahas || lunarHouseBad ? -18 : 22) + mzDelta;
+    keyReason = `Pindah (No.151): ${dC.data.pindah151.text.split(' (')[0]} ✦ Bangun (No.176): ${dC.data.rumah176.text.split(' (')[0]}${mzShortTag ? ` ✦ ${mzShortTag}` : ''}`;
   } else if (hajatType === 'safar') {
     const safarGood = !tmLunarBad && /musafir|berlayar|semua baik|sangat baik/i.test(lunarTxt) && !/berlayar buruk|musafir=sengketa|kerja jauh.*buruk/i.test(lunarTxt);
-    score = (safarGood ? 42 : tmLunarBad ? 10 : 24) + (tmHasNahas ? -22 : 20) + goodKetika * 10;
-    keyReason = `Mulai arah ${nB.data.naga.ekor} • Hindari Kepala Naga ${nB.data.naga.kepala} • Jekian: ${nB.data.jekian.dir}`;
+    score = (safarGood ? 42 : tmLunarBad ? 10 : 24) + (tmHasNahas ? -22 : 20) + goodKetika * 10 + mzDelta;
+    keyReason = `Mulai arah ${nB.data.naga.ekor} ✦ Hindari Kepala Naga ${nB.data.naga.kepala} ✦ Jekian: ${nB.data.jekian.dir}${mzShortTag ? ` ✦ ${mzShortTag}` : ''}`;
   } else {
     // tanam
     const tanamGood = !tmLunarBad && /tanam|tani|padi|semua baik|sangat baik/i.test(lunarTxt) && !/menanam buruk|tanam buruk/i.test(lunarTxt);
-    score = (tanamGood ? 44 : tmLunarBad ? 10 : 24) + (tmHasNahas ? -20 : 20) + goodKetika * 10;
-    keyReason = `Mangsa Solar: ${solarMangsa.name} • Bayangan Bedug Riil: ${solarOptics.approxPecakNoon} pecak`;
+    score = (tanamGood ? 44 : tmLunarBad ? 10 : 24) + (tmHasNahas ? -20 : 20) + goodKetika * 10 + mzDelta;
+    keyReason = `Mangsa Solar: ${solarMangsa.name} ✦ Bayangan Bedug Riil: ${solarOptics.approxPecakNoon} pecak${mzShortTag ? ` ✦ ${mzShortTag}` : ''}`;
   }
 
   const finalScore = Math.max(15, Math.min(98, Math.round(score)));
@@ -109,6 +123,7 @@ export function evaluateHajatDate3Kitabs({ hajatType = 'kerja', isoDate, groomBu
     dC,
     tmDay,
     nB,
+    manazil: mzSuite,
     tmHasNahas,
     solarMangsa,
     solarOptics,

@@ -733,6 +733,11 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
 
   function renderFrame(nowMs = performance.now()) {
     if (destroyed) return;
+    // Pause heavy 3D canvas drawing cleanly when collapsed/hidden so it never wastes CPU or stalls at 0px width!
+    if (containerEl.classList.contains('hidden') || containerEl.offsetParent === null) {
+      rafId = 0;
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.008, (nowMs - lastFrameMs) / 1000));
     lastFrameMs = nowMs;
 
@@ -2562,8 +2567,15 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     rafId = requestAnimationFrame(renderFrame);
   }
 
+  function kickLoop() {
+    if (destroyed) return;
+    lastFrameMs = performance.now();
+    resizeCanvas();
+    if (!rafId) rafId = requestAnimationFrame(renderFrame);
+  }
+
   updateHud();
-  rafId = requestAnimationFrame(renderFrame);
+  kickLoop();
 
   return {
     setDate(newIsoDate) {
@@ -2574,10 +2586,16 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       slider.value = String(simYear);
       astro = runAstronomyOverlay({ isoDate: activeIso, timeStr: '12:00', city });
       updateHud();
+      if (!containerEl.classList.contains('hidden') && containerEl.offsetParent !== null) kickLoop();
+    },
+    forceResize() {
+      kickLoop();
+      requestAnimationFrame(() => kickLoop());
     },
     destroy() {
       destroyed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
     },
   };
 }

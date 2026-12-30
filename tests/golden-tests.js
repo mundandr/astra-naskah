@@ -14,7 +14,7 @@ import {
   verifyIsolatedBundleIntegrity,
 } from '../src/core/calc-guard.js';
 import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
-import { groupVisitorLogsByName } from '../src/core/visitor-log.js';
+import { groupVisitorLogsByName, deleteVisitorLogsByIds } from '../src/core/visitor-log.js';
 import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDates, HAJAT_TYPES, QUIZ_QUESTIONS_BANK } from '../src/core/bonus-features.js';
 import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList, getFigureAccuracyBadge, searchVerifiedFiguresLocal } from '../src/core/empirical-cases.js';
 import {
@@ -97,6 +97,7 @@ import {
 } from '../src/plugins/islamic-quiz-arena/index.js';
 import {
   ACEH_PRAJA_ARCHIVE,
+  ACEH_MOD5_SIFAT,
   inspectAcehPrajaName,
   evaluateAcehPrajaCouple,
   calcAcehTajolMulokMod5,
@@ -1795,7 +1796,106 @@ export function runAllGoldenTests() {
     if (!plainPdfId.includes('#0b3b32') || !plainPdfId.includes('RINGKASAN BAHASA RINGAN') || !plainPdfId.includes('ps-visual-svg')) {
       throw new Error('Template warna khusus Emerald-Ivory & visual SVG PDF Ringan tidak valid!');
     }
-    return `Edisi Bahasa Ringan 4 Kitab OK ✦ 6 Pilar Krusial + 2 Visual SVG ✦ pendeta→ustazah/ustaz ✦ 0 Istilah Kuno`;
+    if (!plainPdfId.includes('doa-lbl-row') || !plainPdfId.includes('doa-latin') || !plainPdfId.includes('Lentera Sanad')) {
+      throw new Error('PDF Ringan wajib memuat perataan hanging-indent doa, bacaan Latin & kredit Lentera Sanad!');
+    }
+    return `Edisi Bahasa Ringan 4 Kitab OK ✦ 6 Pilar Krusial + 2 Visual SVG ✦ Doa Latin+Lentera Sanad ✦ 0 Istilah Kuno`;
+  });
+
+  test('Audit Menyeluruh Hari Baik 4 Kitab, Fokus Topik, Jodoh Pria/Wanita, Praja & Habibie', 'Zero crash di 5 jenis Hari Baik (termasuk Kitab D Manāzil), Rezeki/Hari Baik fokus topik, Jodoh pisah Pria/Wanita, Praja tanpa contoh Dilan, Habibie Catatan Najwa, & hapus log selektif', () => {
+    const calH = resolveCalendarContext('2027-01-02', '09:00', { applyJawaAsar: false });
+    const astroH = runAstronomyOverlay({ isoDate: '2027-01-02', timeStr: '12:00', city: INDONESIA_CITIES[0] });
+    const mzH = runManazilAlQamarSuite({ isoDate: '2027-01-02', timeStr: '12:00', tzHours: 7 });
+    const dCH = calcDirectionsAndArchitecture({ cal: calH });
+    const dBH = calcDailyOmensAndKetika({ hijriMonth: calH.hijri.month, hijriDay: calH.hijri.day });
+    const b12H = calcBuruj({ nameJawi: 'اوتوتوتور', motherJawi: '', gender: 'L' });
+    const saahH = calcSaah24({ dayOrdinal: calH.javanese.weekdayOrdinal });
+
+    for (const hType of ['akad', 'kerja', 'rumah', 'safar', 'tanam']) {
+      const hEv = evaluateHajatDate3Kitabs({ hajatType: hType, isoDate: '2027-01-02', city: INDONESIA_CITIES[0] });
+      if (!hEv.manazil?.data?.sidereal?.num) throw new Error(`Kitab D Manāzil hilang pada evaluateHajatDate3Kitabs(${hType})`);
+      const mockHb = {
+        intent: 'hari-baik',
+        displayName: 'Autotutor.pro',
+        gender: 'L',
+        cardSerial: `AN-H-${hType.toUpperCase()}`,
+        birthCal: calH,
+        targetCal: calH,
+        city: INDONESIA_CITIES[0],
+        form: { name: 'Autotutor.pro', hajatType: hType, targetDate: '2027-01-02' },
+        evaluation: { level: 3, score: hEv.score, stats: {} },
+        cardTheme: { monthName: 'Januari', edition: 'Gold', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-01-januari.jpg' },
+        kitabA: { buruj: b12H, saah: saahH },
+        kitabB: { lauh: calcLauhSyamsAlMaarif({ nameAr: 'اوتوتوتور', motherAr: '', dayOrdinal: 7, hijriDay: 23 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: calH.hijri.year, hijriMonth: calH.hijri.month }), dailyOmens: dBH, personalProfile: calcPersonalTajulProfile({ nameAr: 'اوتوتوتور' }), nagaJekian: { data: { naga: { kepala: 'Barat', ekor: 'Timur', startWork: 'Timur' }, jekian: { dir: 'Timur', advice: 'Aman' } } } },
+        kitabC: { birthProfile: calcBirthAndDestiny({ cal: calH, aksaraKeys: ['a', 'ta'] }), directionsArch: dCH },
+        astroBirth: astroH,
+        astroTarget: astroH,
+        manazil: mzH,
+        hajatPlanner: { hajatType: hType, audit: hEv, recommendations: [hEv] },
+      };
+      const guide = buildCompanionNarrativeAndWirid(mockHb, { lang: 'id' });
+      const pdfHb = buildEditorialPdfHtml(mockHb, { lang: 'id' });
+      const plainHb = buildPlainSummaryPdfHtml(mockHb, { lang: 'id' });
+      if (!guide.kitabSections.some((s) => s.kitab.id === 'manazil') || pdfHb.includes('undefined') || !plainHb.includes('doa-latin')) {
+        throw new Error(`Hari Baik (${hType}) gagal pada PDF Lengkap / PDF Ringan!`);
+      }
+    }
+
+    // Topic-focused Rezeki: MUST NOT include marriage/children section in Light Summary!
+    const calR = resolveCalendarContext('2000-08-17', '09:00', { applyJawaAsar: false });
+    const astroR = runAstronomyOverlay({ isoDate: '2000-08-17', timeStr: '09:00', city: INDONESIA_CITIES[0] });
+    const mockRez = {
+      intent: 'rezeki',
+      displayName: 'Muhammad',
+      gender: 'L',
+      cardSerial: 'AN-R-TEST',
+      birthCal: calR,
+      targetCal: calR,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Muhammad', mother: 'Aminah', father: 'Abdullah' },
+      evaluation: { level: 4, score: 78 },
+      cardTheme: { monthName: 'Agustus', edition: 'Gold', tierName: 'Baik', colorName: 'Hijau', accent: '#10b981', primary: '#047857', bgFile: './assets/themes/month-08-agustus.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'محمد', motherJawi: 'امينة', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameAr: 'محمد', motherAr: 'امينة', dayOrdinal: 5, hijriDay: 16 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: calR.hijri.year, hijriMonth: calR.hijri.month }), dailyOmens: calcDailyOmensAndKetika({ hijriMonth: calR.hijri.month, hijriDay: calR.hijri.day }), personalProfile: calcPersonalTajulProfile({ nameAr: 'محمد', motherAr: 'امينة' }), nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara', startWork: 'Timur' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calR, aksaraKeys: ['ma', 'ha'] }) },
+      astroBirth: astroR,
+      astroTarget: astroR,
+      manazil: runManazilAlQamarSuite({ isoDate: '2000-08-17', timeStr: '09:00', tzHours: 7 }),
+    };
+    const rezSum = buildPlain4BookSummary(mockRez, { lang: 'id' });
+    if (rezSum.keyTakeaways.some((tk) => /Istri|Suami|Anak/i.test(tk.k))) {
+      throw new Error('Topik Rezeki tidak boleh mencantumkan blok Pasangan/Anak di Bahasa Ringan!');
+    }
+
+    // Jodoh explicit separation of Mempelai Pria vs Mempelai Wanita
+    const calP2 = resolveCalendarContext('2002-04-20', '09:00', { applyJawaAsar: false });
+    const mockJodoh = {
+      ...mockRez,
+      intent: 'jodoh',
+      partnerDisplay: 'Aisyah',
+      partnerCal: calP2,
+      kitabA: { ...mockRez.kitabA, partnership: calcPartnership({ name1Jawi: 'محمد', name2Jawi: 'عائشة' }) },
+      kitabB: { ...mockRez.kitabB, jodohCelaka: calcJodohAndCelaka({ name1Ar: 'محمد', name2Ar: 'عائشة' }) },
+      kitabC: { ...mockRez.kitabC, marriageSuite: calcMarriageSuite({ cal1: calR, cal2: calP2, aksara1: ['ma', 'ha'], aksara2: ['a', 'sa'] }) },
+    };
+    const jodohSum = buildPlain4BookSummary(mockJodoh, { lang: 'id' });
+    const jodohStr = JSON.stringify(jodohSum.books[0]);
+    if (!jodohStr.includes('Mempelai Pria (Muhammad)') || !jodohStr.includes('Mempelai Wanita (Aisyah)')) {
+      throw new Error('Bahasa Ringan Jodoh wajib memisahkan tegas label Mempelai Pria vs Mempelai Wanita!');
+    }
+
+    // Praja Aceh zero Dilan example + Habibie verified Catatan Najwa quote + deleteVisitorLogsByIds exported
+    if (/Dilan|Milea/i.test(ACEH_MOD5_SIFAT[1].meaning)) {
+      throw new Error('Teks contoh naskah Dilan/Milea belum dihapus dari ACEH_MOD5_SIFAT[1]!');
+    }
+    const hab1 = getReflectionByIndex(0);
+    if (!/anak yatim/i.test(hab1.storyId) || !/jungkir balik/i.test(hab1.storyId) || !/Ainun/i.test(hab1.storyId)) {
+      throw new Error('Kisah B.J. Habibie Slot #1 belum memuat kutipan terverifikasi Catatan Najwa!');
+    }
+    if (typeof deleteVisitorLogsByIds !== 'function') {
+      throw new Error('Fungsi deleteVisitorLogsByIds belum diekspor untuk hapus selektif admin!');
+    }
+    return `5/5 Hari Baik 4-Kitab OK ✦ Rezeki Fokus OK ✦ Jodoh Pria/Wanita Terpisah OK ✦ Praja Bersih ✦ Habibie Catatan Najwa OK ✦ Admin Delete OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

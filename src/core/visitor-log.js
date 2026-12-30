@@ -38,11 +38,33 @@ function writeJson(key, val) {
 }
 
 export function listVisitorLogs() {
-  return readJson(STORAGE_VISITOR_LOG_KEY, []);
+  const rows = readJson(STORAGE_VISITOR_LOG_KEY, []);
+  if (!Array.isArray(rows)) return [];
+  let mutated = false;
+  const normalized = rows.map((r, idx) => {
+    if (r && r.id) return r;
+    mutated = true;
+    return {
+      ...r,
+      id: `LOG-LEGACY-${idx}-${String(r?.timestamp || '').replace(/[^0-9]/g, '').slice(-8) || idx}`,
+    };
+  });
+  if (mutated) writeJson(STORAGE_VISITOR_LOG_KEY, normalized);
+  return normalized;
 }
 
 export function clearVisitorLogs() {
   writeJson(STORAGE_VISITOR_LOG_KEY, []);
+}
+
+export function deleteVisitorLogsByIds(ids = []) {
+  const idSet = new Set((Array.isArray(ids) ? ids : [ids]).map((x) => String(x || '').trim()).filter(Boolean));
+  if (!idSet.size) return { deleted: 0, remaining: listVisitorLogs().length };
+  const current = listVisitorLogs();
+  const kept = current.filter((r) => !idSet.has(String(r.id || '')));
+  const deleted = current.length - kept.length;
+  if (deleted > 0) writeJson(STORAGE_VISITOR_LOG_KEY, kept);
+  return { deleted, remaining: kept.length };
 }
 
 export function getSavedRuleMode() {

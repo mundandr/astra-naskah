@@ -90,7 +90,7 @@ export const ACEH_MOD5_SIFAT = Object.freeze({
     sisa: 1,
     title: 'Sifat 1 — Laksana Air Mengalir Menuju Telaga',
     level: 'good',
-    meaning: 'Nyaman, sejuk, dan selalu indah; rumah tangga mengalir tenang saling menyejukkan (contoh naskah: Dilan [Lam=23] + Milea [Ya=28] = 51 → Sisa 1).',
+    meaning: 'Nyaman, sejuk, dan selalu indah; rumah tangga mengalir tenang saling menyejukkan satu sama lain.',
   },
   2: {
     sisa: 2,

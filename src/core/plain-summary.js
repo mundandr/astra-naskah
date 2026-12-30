@@ -394,9 +394,17 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
   const hasDad = Boolean(String(bundle.form?.father || bundle.fatherDisplay || '').trim());
   const hasAnyParent = hasMom || hasDad;
 
-  const isCouple = bundle.intent === 'jodoh' && Boolean(bundle.kitabC.marriageSuite);
+  const intent = bundle.intent || 'profil';
+  const isCouple = intent === 'jodoh' && Boolean(bundle.kitabC.marriageSuite);
   const subjectTitle = isCouple ? `${bundle.displayName} & ${bundle.partnerDisplay}` : bundle.displayName;
   const tierMeta = TIER_PLAIN[ev.level] || TIER_PLAIN[3];
+
+  // Explicit Groom vs Bride role labels for Cek Jodoh (NEVER mixed!)
+  const userIsMale = !isFemale;
+  const userRoleId = userIsMale ? `Mempelai Pria (${bundle.displayName})` : `Mempelai Wanita (${bundle.displayName})`;
+  const partnerRoleId = userIsMale ? `Mempelai Wanita (${bundle.partnerDisplay})` : `Mempelai Pria (${bundle.partnerDisplay})`;
+  const userRoleEn = userIsMale ? `Groom (${bundle.displayName})` : `Bride (${bundle.displayName})`;
+  const partnerRoleEn = userIsMale ? `Bride (${bundle.partnerDisplay})` : `Groom (${bundle.partnerDisplay})`;
 
   const peakRow = [...(bp.palSrigati96 || [])].sort((x, y) => y.numericScore - x.numericScore)[0];
   const lowRow = [...(bp.palSrigati96 || [])].sort((x, y) => x.numericScore - y.numericScore)[0];
@@ -424,7 +432,439 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
   const spouseTitleId = isFemale ? 'Pasangan / Suami' : 'Pasangan / Istri';
   const spouseTitleEn = isFemale ? 'Marriage & Husband' : 'Marriage & Wife';
 
-  // ── 1. KITAB 1 — BINTANG DUA BELAS (Full Crucial Insights in Light Everyday Language) ──
+  const doaGuide = buildCompanionNarrativeAndWirid(bundle, { lang });
+  const dateDisplay = isCouple
+    ? `${formatIndonesianDate(bundle.birthCal.gregorian.isoDate)} & ${formatIndonesianDate(bundle.partnerCal.gregorian.isoDate)}`
+    : formatIndonesianDate((intent === 'hari-baik' ? bundle.targetCal : bundle.birthCal).gregorian.isoDate);
+
+  const compassSvg = renderPlainDirectionCompassSvg({
+    goodDir: goodStartDir,
+    workDir: startWorkDir,
+    avoidDir,
+    luckyDay: luckyDayClean,
+    isEn,
+  });
+  const rhythmSvg = renderPlainRhythmChartSvg(bp.palSrigati96 || [], { peakRow, lowRow, isEn });
+
+  const mzRating = mz?.sidereal?.rating || 'mumtazij';
+  const mzStatusPlain = mzRating === 'saad'
+    ? (isEn ? 'Highly Supportive & Calm Momentum' : 'Sangat Kondusif & Terbuka untuk Melangkah')
+    : mzRating === 'nahs'
+      ? (isEn ? 'Mindful Caution — Avoid Rushed Decisions' : 'Pengingat Kehati-hatian — Jangan Tergesa-gesa')
+      : (isEn ? 'Balanced — Success Follows Good Preparation' : 'Seimbang — Hasil Bergantung Kematangan Persiapan');
+
+  const bookD = {
+    id: 'kitabD',
+    accent: '#4338ca',
+    softBg: '#eef2ff',
+    bookLabel: isEn ? 'BOOK 4 ✦ AL-BĪRŪNĪ LUNAR CALENDAR (MOON GUIDANCE)' : 'KITAB 4 ✦ AL-BĪRŪNĪ (PANDUAN POSISI BULAN)',
+    headline: mzStatusPlain,
+    points: mz
+      ? (isEn
+          ? [
+              { label: 'Core Guidance', text: stripArchaicJargon(mz.sidereal.guidanceEn, true, gender), warn: mzRating === 'nahs' },
+              { label: 'Natural Rhythm', text: `Moon illumination was ${mz.pos.illuminationPct}% (${mz.pos.phaseEn}), symbolizing ${stripArchaicJargon(mz.sidereal.meaningEn, true, gender).toLowerCase()}.` },
+            ]
+          : [
+              { label: 'Arahan Praktis', text: stripArchaicJargon(mz.sidereal.guidanceId, false, gender), warn: mzRating === 'nahs' },
+              { label: 'Gambaran Suasana Bulan', text: `Cahaya Bulan ${mz.pos.illuminationPct}% (${mz.pos.phaseId}), menggambarkan watak ${stripArchaicJargon(mz.sidereal.meaningId, false, gender).toLowerCase()}.` },
+            ])
+      : [
+          {
+            label: isEn ? 'Practical Guidance' : 'Arahan Praktis',
+            text: isEn
+              ? 'Plan major steps thoughtfully with calm timing and sincere prayer.'
+              : 'Susun setiap rencana penting dengan tenang, terukur, dan diawali doa.',
+          },
+        ],
+  };
+
+  const makePayload = ({ books, keyTakeaways, editionTitle, editionSubtitle, visuals }) => ({
+    lang,
+    isEn,
+    intent,
+    subjectTitle,
+    dateDisplay,
+    tierLabel: tierMeta[isEn ? 'en' : 'id'],
+    score: ev.score,
+    cardSerial: bundle.cardSerial || 'AN-RINGAN-0001',
+    editionTitle,
+    editionSubtitle,
+    books,
+    keyTakeaways,
+    visuals,
+    wiridTitle: doaGuide.wiridTitle,
+    wiridItems: doaGuide.wiridItems || [],
+    sanadInfo: LENTERA_SANAD_INFO[isEn ? 'en' : 'id'],
+  });
+
+  // =========================================================================
+  // TOPIC-FOCUSED MODES (Non-Watak & Non-Pasangan Stay Strictly Focused!)
+  // =========================================================================
+  if (intent === 'rezeki') {
+    const jobClean = stripArchaicJargon(bp.wiji92?.job || '', isEn, gender);
+    const rezekiBooks = [
+      hasMom
+        ? {
+            id: 'kitabA',
+            accent: '#0f766e',
+            softBg: '#ecfdf5',
+            bookLabel: isEn ? 'BOOK 1 ✦ BINTANG DUA BELAS (PROVISION & BUSINESS CAUTION)' : 'KITAB 1 ✦ BINTANG DUA BELAS (POLA REZEKI & KEHATI-HATIAN USAHA)',
+            headline: isEn ? `Favorable Work Day: ${luckyDayClean}` : `Hari Terbaik Usaha: ${luckyDayClean}`,
+            points: isEn
+              ? [
+                  { label: 'Wealth Flow', text: 'Steady growth comes from honest craftsmanship, clear contracts, and trustworthy partnerships.' },
+                  { label: 'Best Day & Direction', text: `Favorable day: ${luckyDayClean}${hasBadDay ? ` (avoid rushing deals on ${badDayRaw})` : ''}. Supportive direction: ${cleanDirection(sec.directions, true)}.` },
+                  { label: 'Financial Caution', text: 'Stay alert against hasty promises, envy from rivals, or lending without written clarity.', warn: true },
+                ]
+              : [
+                  { label: 'Pola Rezeki & Harta', text: wealthCleanId || 'Rezeki tumbuh stabil melalui ketekunan dan amanah; hindari janji keuntungan cepat yang belum jelas.' },
+                  { label: 'Hari & Arah Mendukung Usaha', text: `Hari terbaik: ${luckyDayClean}${hasBadDay ? ` (hindari kesepakatan tergesa di hari ${badDayRaw})` : ''}. Arah usaha mendukung: ${cleanDirection(sec.directions, false)}.` },
+                  { label: 'Waspada Rekan & Harta', text: enemiesCleanId || 'Waspadai sifat iri rekan atau janji manis yang belum teruji amanahnya dalam urusan harta.', warn: true },
+                ],
+          }
+        : {
+            id: 'kitabA',
+            accent: '#0f766e',
+            softBg: '#ecfdf5',
+            bookLabel: isEn ? 'BOOK 1 ✦ BINTANG DUA BELAS (REZEKI)' : 'KITAB 1 ✦ BINTANG DUA BELAS (REZEKI)',
+            headline: isEn ? 'Mother’s Name Needed for Book 1 Wealth Section' : 'Memerlukan Nama Ibu untuk Rincian Rezeki Kitab 1',
+            points: [{ label: isEn ? 'Honest Note' : 'Catatan Kejujuran', text: isEn ? 'Add mother’s name to unlock Book 1’s wealth chapter.' : 'Isi nama ibu kandung bila ingin membuka rincian pola rezeki dari Kitab 1.' }],
+          },
+      {
+        id: 'kitabB',
+        accent: '#047857',
+        softBg: '#f0fdf4',
+        bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (EFFORT MOMENTUM & WORK DIRECTION)' : 'KITAB 2 ✦ TAJUL MULUK (DAYA USAHA & ARAH KERJA)',
+        headline: isEn ? `Start Business Steps from ${goodStartDir}` : `Awali Langkah Usaha dari Arah ${goodStartDir}`,
+        points: isEn
+          ? [
+              ...(hasMom ? [{ label: 'Business Vitality', text: tmLauh?.isHayat ? 'Resilient capacity to recover and open fresh income doors.' : 'Reminder to avoid speculative risks and build steady reserves.' }] : []),
+              { label: 'Starting Direction', text: `Begin new ventures or journeys from the ${goodStartDir} (toward ${startWorkDir}) and avoid initiating directly facing ${avoidDir}.` },
+            ]
+          : [
+              ...(hasMom ? [{ label: 'Ketahanan Ikhtiar', text: tmLauh?.isHayat ? 'Daya tahan usaha cenderung kuat dan mudah menemukan jalan keluar lewat ikhtiar halal.' : 'Pengingat untuk menahan risiko besar, menjaga cadangan dana, dan memantapkan perencanaan.' }] : []),
+              { label: 'Arah Memulai Usaha', text: `Awali langkah usaha atau perjalanan niaga dari arah ${goodStartDir} (menuju ${startWorkDir}) dan hindari memulai langsung menghadap ke arah ${avoidDir}.` },
+            ],
+      },
+      {
+        id: 'kitabC',
+        accent: '#b45309',
+        softBg: '#fffbeb',
+        bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR ADAMMAKNA (CAREER FIT & 6-YEAR RHYTHM)' : 'KITAB 3 ✦ BETALJEMUR ADAMMAKNA (BIDANG USAHA & RITME 6-TAHUNAN)',
+        headline: isEn
+          ? `Peak Expansion Window: Age ${peakRow?.ageStart || 12}–${peakRow?.ageEnd || 18}`
+          : `Bidang Usaha Cocok & Puncak Rezeki (Usia ${peakRow?.ageStart || 12}–${peakRow?.ageEnd || 18} Thn)`,
+        points: isEn
+          ? [
+              { label: 'Best Profession / Trade', text: 'Excels in trustworthy commerce, teaching, service leadership, or disciplined management.' },
+              { label: '6-Year Financial Rhythm', text: peakRow && lowRow ? `Most expansive phase: ages ${peakRow.ageStart}–${peakRow.ageEnd} (score ${peakRow.score}/9); prioritize saving ahead of ages ${lowRow.ageStart}–${lowRow.ageEnd} (score ${lowRow.score}/9).` : 'Income grows steadily across 6-year chapters.' },
+              { label: 'Charity & Restraint', text: 'Pair consistent hard work with sincere charity and disciplined budgeting.' },
+            ]
+          : [
+              { label: 'Bidang Usaha & Profesi Cocok', text: jobClean || 'Cocok pada perdagangan amanah, pendidikan, pelayanan, atau pengelolaan usaha mandiri.' },
+              { label: 'Ritme Rezeki 6-Tahunan', text: peakRow && lowRow ? `Masa paling lapang untuk berkembang: usia ${peakRow.ageStart}–${peakRow.ageEnd} tahun (nilai ${peakRow.score}/9). Perkuat tabungan dan kendalikan belanja menjelang usia ${lowRow.ageStart}–${lowRow.ageEnd} tahun (nilai ${lowRow.score}/9).` : 'Ritme rezeki stabil sepanjang fase kehidupan.' },
+              { label: 'Pola Rezeki & Sedekah', text: extractPlainSentence(bp.pancasuda104?.text || 'Jaga amanah, hindari boros, dan rutinkan sedekah ikhlas.', 220, false, gender) },
+            ],
+      },
+      bookD,
+    ];
+    const rezekiTakeaways = isEn
+      ? [
+          { k: 'Best Work & Calling', tone: 'teal', v: 'Thrives in trustworthy trade, mentoring, service, or steady management where consistency builds lasting reputation.' },
+          { k: 'Peak & Saving Ages (6-Yr)', tone: 'amber', v: peakRow && lowRow ? `Best expansion: ages ${peakRow.ageStart}–${peakRow.ageEnd} (score ${peakRow.score}/9). Build savings ahead of ages ${lowRow.ageStart}–${lowRow.ageEnd} (score ${lowRow.score}/9).` : 'Plan savings steadily across each 6-year cycle.' },
+          { k: 'Best Day & Work Direction', tone: 'blue', v: `Favorable day: ${luckyDayClean}. Start ventures from ${goodStartDir} (avoid initiating facing ${avoidDir}).` },
+          { k: 'Financial Cautions', tone: 'red', v: 'Avoid impulsive debts, unclear verbal deals, or envy-driven rivalries; protect blessings with honest work and charity.' },
+        ]
+      : [
+          { k: 'Bidang Usaha & Profesi Cocok', tone: 'teal', v: jobClean || 'Cocok pada usaha amanah, perdagangan jujur, pendidikan, atau pelayanan yang mengandalkan kepercayaan.' },
+          { k: 'Masa Puncak & Fase Hemat', tone: 'amber', v: peakRow && lowRow ? `Masa paling lapang: usia ${peakRow.ageStart}–${peakRow.ageEnd} tahun (nilai ${peakRow.score}/9). Perkuat tabungan menjelang usia ${lowRow.ageStart}–${lowRow.ageEnd} tahun (nilai ${lowRow.score}/9).` : 'Atur ritme kerja dan tabungan secara disiplin.' },
+          { k: 'Hari & Arah Terbaik Usaha', tone: 'blue', v: `Hari terbaik: ${luckyDayClean}. Awali langkah usaha dari arah ${goodStartDir} dan hindari memulai langsung menghadap ${avoidDir}.` },
+          { k: 'Pantangan & Kewaspadaan Harta', tone: 'red', v: `${hasMom && enemiesCleanId ? enemiesCleanId : 'Hindari utang konsumtif, janji bisnis tanpa catatan jelas, dan sifat tergesa-gesa.'} Jaga berkah harta lewat sedekah ikhlas.` },
+        ];
+    return makePayload({
+      books: rezekiBooks,
+      keyTakeaways: rezekiTakeaways,
+      editionTitle: isEn ? 'LIGHT-READING GUIDE — PROVISION, CAREER & DIRECTION' : 'RINGKASAN BAHASA RINGAN — REZEKI, USAHA & ARAH KERJA',
+      editionSubtitle: isEn ? 'Focused strictly on career fit, 6-year income rhythm, work direction & prayers' : 'Fokus khusus bidang usaha, ritme rezeki 6-tahunan, arah langkah & doa rezeki',
+      visuals: { compassSvg, rhythmSvg },
+    });
+  }
+
+  if (intent === 'hari-baik') {
+    const dC = bundle.kitabC.directionsArch.data;
+    const dB = bundle.kitabB.dailyOmens.data;
+    const nB = bundle.kitabB.nagaJekian.data;
+    const hp = bundle.hajatPlanner;
+    const hm = hp?.audit?.hajatMeta || { name: 'Rencana Hajat' };
+    const topRec = hp?.recommendations?.[0];
+    const hasNahas = Boolean(dB.isNahasCipher || dB.isNahasHukama || dB.isNahasAkbar || dB.isKenangDay);
+    const goodSaahHours = (bundle.kitabA.saah?.data?.dayHours || [])
+      .map((h, i) => ({ h, slot: bundle.astroTarget?.data?.localSolar?.daySlots?.[i] }))
+      .filter((x) => /baik|sangat/i.test(x.h.quality))
+      .slice(0, 3)
+      .map((x) => (x.slot ? `${x.slot.start}–${x.slot.end}` : `Jam ke-${x.h.hour}`))
+      .join(', ');
+    const goodKetikaStr = (dB.ketikaSlots || [])
+      .filter((k) => k.status === 'Baik')
+      .map((k) => `${k.slot} (${k.key})`)
+      .join(', ');
+    const hbCompass = renderPlainDirectionCompassSvg({
+      goodDir: cleanDirection(nB.naga.ekor, isEn),
+      workDir: cleanDirection(dC.judi220.menang, isEn),
+      avoidDir: cleanDirection(nB.naga.kepala, isEn),
+      luckyDay: cleanDayName(bundle.targetCal.javanese.weekdayId, isEn),
+      isEn,
+    });
+    const hbBooks = [
+      {
+        id: 'kitabA',
+        accent: '#0f766e',
+        softBg: '#ecfdf5',
+        bookLabel: isEn ? 'BOOK 1 ✦ BEST LOCAL DAYTIME HOURS' : 'KITAB 1 ✦ JAM SIANG TERBAIK DI LOKASI ANDA',
+        headline: isEn ? `Best Starting Windows (${bundle.city.name})` : `Jam Paling Mendukung (${bundle.city.name})`,
+        points: [
+          {
+            label: isEn ? 'Recommended Hours' : 'Rentang Jam Terbaik',
+            text: goodSaahHours
+              ? (isEn ? `Local daylight windows aligned with favorable hours: ${goodSaahHours}.` : `Rentang jam siang paling mendukung di ${bundle.city.name}: ${goodSaahHours}.`)
+              : (isEn ? 'Morning hours after sunrise are generally calmer and fresher.' : 'Utamakan memulai pada jam pagi yang tenang setelah matahari terbit.'),
+          },
+          {
+            label: isEn ? 'Sunrise & Sunset' : 'Matahari Lokal',
+            text: isEn
+              ? `Sunrise ${bundle.astroTarget.data.localSolar.sunrise} — Sunset ${bundle.astroTarget.data.localSolar.sunset}.`
+              : `Matahari terbit ${bundle.astroTarget.data.localSolar.sunrise} dan terbenam ${bundle.astroTarget.data.localSolar.sunset}.`,
+          },
+        ],
+      },
+      {
+        id: 'kitabB',
+        accent: '#047857',
+        softBg: '#f0fdf4',
+        bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (PLAN DATE QUALITY & DIRECTION)' : 'KITAB 2 ✦ TAJUL MULUK (KUALITAS TANGGAL & ARAH LANGKAH)',
+        headline: hasNahas
+          ? (isEn ? 'Date Calls for Extra Care — Consider Alternatives' : 'Tanggal Perlu Kehati-hatian Ekstra — Pertimbangkan Tanggal Saran')
+          : (isEn ? 'Calm & Supportive Date for Stepping Forward' : 'Tanggal Relatif Aman & Mendukung untuk Melangkah'),
+        points: [
+          { label: isEn ? 'Day Quality' : 'Suasana Tanggal', text: summarizeHijriDayPlain(dB.jafarDay, isEn), warn: hasNahas },
+          ...(goodKetikaStr ? [{ label: isEn ? 'Supportive Time Blocks' : 'Waktu Baik Siang', text: goodKetikaStr }] : []),
+          {
+            label: isEn ? 'Direction Guide' : 'Panduan Arah',
+            text: isEn
+              ? `Start from ${cleanDirection(nB.naga.ekor, true)} and avoid initiating directly toward ${cleanDirection(nB.naga.kepala, true)}.`
+              : `Awali langkah dari arah ${cleanDirection(nB.naga.ekor, false)} dan hindari memulai langsung menghadap ke arah ${cleanDirection(nB.naga.kepala, false)}.`,
+          },
+        ],
+      },
+      {
+        id: 'kitabC',
+        accent: '#b45309',
+        softBg: '#fffbeb',
+        bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR ADAMMAKNA (PURPOSE-SPECIFIC GUIDE)' : `KITAB 3 ✦ BETALJEMUR (${hm.name.toUpperCase()})`,
+        headline: isEn ? `Evaluation for ${hm.name} (${hp?.audit?.score || ev.score}%)` : `Evaluasi Khusus ${hm.name} (Skor ${hp?.audit?.score || ev.score}%)`,
+        points: [
+          { label: isEn ? 'Core Finding' : 'Inti Evaluasi Tanggal', text: stripArchaicJargon(hp?.audit?.keyReason || dC.judi220.menang, isEn, gender) },
+          {
+            label: isEn ? 'Supportive Direction' : 'Arah Mendukung',
+            text: isEn
+              ? `Favorable side: ${cleanDirection(dC.judi220.menang, true)} (avoid facing ${cleanDirection(dC.judi220.kalah, true)}).`
+              : `Arah yang mendukung: ${cleanDirection(dC.judi220.menang, false)} (hindari memulai menghadap ${cleanDirection(dC.judi220.kalah, false)}).`,
+          },
+          ...(topRec ? [{ label: isEn ? 'Nearest Suggested Date' : 'Saran Tanggal Terdekat', text: `${formatIndonesianDate(topRec.isoDate)} (${topRec.cal?.javanese?.wetonLabel || ''}, skor ${topRec.score}%).` }] : []),
+        ],
+      },
+      bookD,
+    ];
+    const hbTakeaways = isEn
+      ? [
+          { k: 'Purpose & Date Score', tone: 'teal', v: `${hm.name} on ${dateDisplay} scores ${hp?.audit?.score || ev.score}% (${tierMeta.en}).` },
+          { k: 'Best Daytime Hours', tone: 'amber', v: goodSaahHours ? `Prioritize starting around ${goodSaahHours} (${bundle.city.name}).` : 'Prioritize calm early morning hours.' },
+          { k: 'Best Starting Direction', tone: 'blue', v: `Start from ${cleanDirection(nB.naga.ekor, true)} / ${cleanDirection(dC.judi220.menang, true)}; avoid facing ${cleanDirection(nB.naga.kepala, true)}.` },
+          { k: 'Key Caution & Alternative', tone: hasNahas ? 'red' : 'coral', v: topRec ? `Alternative highly favorable date: ${formatIndonesianDate(topRec.isoDate)} (score ${topRec.score}%). Always open with prayer.` : 'Prepare calmly and begin every good step with sincere prayer.' },
+        ]
+      : [
+          { k: 'Fokus Rencana & Skor', tone: 'teal', v: `Rencana "${hm.name}" pada ${dateDisplay} meraih skor ${hp?.audit?.score || ev.score}% (${tierMeta.id}).` },
+          { k: 'Jam Terbaik Memulai', tone: 'amber', v: goodSaahHours ? `Utamakan memulai pada jam ${goodSaahHours} (waktu lokal ${bundle.city.name}).` : 'Utamakan jam pagi yang tenang dan segar.' },
+          { k: 'Arah Langkah Terbaik', tone: 'blue', v: `Awali dari arah ${cleanDirection(nB.naga.ekor, false)} atau ${cleanDirection(dC.judi220.menang, false)}; hindari memulai langsung menghadap ${cleanDirection(nB.naga.kepala, false)}.` },
+          { k: 'Peringatan & Tanggal Alternatif', tone: hasNahas ? 'red' : 'coral', v: `${hasNahas ? 'Tanggal ini masuk catatan kehati-hatian — ' : ''}${topRec ? `Saran tanggal terbaik terdekat: ${formatIndonesianDate(topRec.isoDate)} (skor ${topRec.score}%).` : 'Awali setiap rencana dengan doa dan persiapan matang.'}` },
+        ];
+    return makePayload({
+      books: hbBooks,
+      keyTakeaways: hbTakeaways,
+      editionTitle: isEn ? `LIGHT-READING DATE GUIDE — ${hm.name.toUpperCase()}` : `RINGKASAN BAHASA RINGAN — ${hm.name.toUpperCase()}`,
+      editionSubtitle: isEn ? 'Focused strictly on your chosen plan date, best local hours, direction & prayers' : 'Fokus khusus tanggal rencana, jam terbaik lokal, arah langkah & doa hajat',
+      visuals: { compassSvg: hbCompass, rhythmSvg: null },
+    });
+  }
+
+  if (intent === 'nama-anak' && bundle.babyAdvisor) {
+    const ch = bundle.babyAdvisor.checked;
+    const chB12 = ch.b12Child.data;
+    const chBp = ch.baProfile.data;
+    const chCompass = renderPlainDirectionCompassSvg({
+      goodDir: cleanDirection(chB12.section?.directions || 'Timur', isEn),
+      workDir: cleanDirection(tmNaga?.naga?.startWork || 'Timur', isEn),
+      avoidDir,
+      luckyDay: cleanDayName(chB12.section?.luckyDay || 'Senin', isEn),
+      isEn,
+    });
+    const childBooks = [
+      {
+        id: 'kitabA',
+        accent: '#0f766e',
+        softBg: '#ecfdf5',
+        bookLabel: isEn ? 'BOOK 1 ✦ CHILD & MOTHER HARMONY' : 'KITAB 1 ✦ KESERASIAN NAMA ANAK & IBU',
+        headline: ch.parentElementHarmony,
+        points: [
+          { label: isEn ? 'Meaning of Name' : 'Arti & Doa Nama', text: `${ch.childName}: ${ch.meaning}.` },
+          { label: isEn ? 'Best Day for Child' : 'Hari Mendukung Anak', text: cleanDayName(chB12.section?.luckyDay || 'Senin', isEn) },
+        ],
+      },
+      {
+        id: 'kitabB',
+        accent: '#047857',
+        softBg: '#f0fdf4',
+        bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (CHILD VITALITY)' : 'KITAB 2 ✦ TAJUL MULUK (DAYA HIDUP NAMA ANAK)',
+        headline: ch.isTmHayat ? (isEn ? 'Strong & Bright Vitality' : 'Daya Hidup Kuat & Penuh Harapan') : (isEn ? 'Reminder for Extra Parental Prayer & Care' : 'Pengingat Memperbanyak Doa & Penjagaan Anak'),
+        points: [
+          { label: isEn ? 'Health Care Focus' : 'Perhatian Kesehatan Anak', text: (PLAIN_HEALTH_CARE_9[Number(ch.tmPers?.data?.celakaR || 8)] || PLAIN_HEALTH_CARE_9[8])[isEn ? 'en' : 'id'] },
+        ],
+      },
+      {
+        id: 'kitabC',
+        accent: '#b45309',
+        softBg: '#fffbeb',
+        bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR (NAME & BIRTH HARMONY)' : 'KITAB 3 ✦ BETALJEMUR (KESELARASAN NAMA & HARI LAHIR)',
+        headline: ch.isNo65Cocok ? (isEn ? 'Harmonious Name Fit (Score ' + ch.score + '%)' : 'Nama Sangat Selaras (Skor ' + ch.score + '%)') : (isEn ? 'Good Name Option (Score ' + ch.score + '%)' : 'Pilihan Nama Baik (Skor ' + ch.score + '%)'),
+        points: [
+          { label: isEn ? 'Name Character' : 'Watak Nama Pilihan', text: extractPlainSentence(chBp.nama114?.watak || 'Membawa kebaikan, ketenangan, dan keberkahan bagi keluarga.', 210, isEn, ch.gender) },
+        ],
+      },
+      bookD,
+    ];
+    const childTakeaways = isEn
+      ? [
+          { k: 'Chosen Name & Meaning', tone: 'teal', v: `${ch.childName} — ${ch.meaning} (combined harmony ${ch.score}%).` },
+          { k: 'Harmony With Mother', tone: 'rose', v: ch.parentElementHarmony },
+          { k: 'Character & Birth Pattern', tone: 'amber', v: extractPlainSentence(chBp.pancasuda104?.text || 'Steady, kind-hearted, and blessed character.', 200, true, ch.gender) },
+          { k: 'Parental Guidance', tone: 'blue', v: 'Above all numbers, a good Islamic/noble meaning and loving upbringing are the greatest gifts for a child.' },
+        ]
+      : [
+          { k: 'Calon Nama & Arti Doa', tone: 'teal', v: `${ch.childName} — ${ch.meaning} (skor keselarasan 4 kitab: ${ch.score}%).` },
+          { k: 'Keserasian Anak & Ibu', tone: 'rose', v: ch.parentElementHarmony },
+          { k: 'Gambaran Watak Nama', tone: 'amber', v: extractPlainSentence(chBp.nama114?.watak || chBp.pancasuda104?.text || 'Membawa kebaikan dan keteduhan bagi keluarga.', 200, false, ch.gender) },
+          { k: 'Nasihat Utama Orang Tua', tone: 'blue', v: 'Nama yang indah maknanya, teladan akhlak, serta doa tulus orang tua adalah sebaik-baik bekal masa depan anak.' },
+        ];
+    return makePayload({
+      books: childBooks,
+      keyTakeaways: childTakeaways,
+      editionTitle: isEn ? `LIGHT-READING BABY NAME AUDIT — ${ch.childName.toUpperCase()}` : `RINGKASAN BAHASA RINGAN — SARAN NAMA "${ch.childName.toUpperCase()}"`,
+      editionSubtitle: isEn ? 'Focused strictly on child name harmony, meaning & parental prayers' : 'Fokus khusus keselarasan calon nama anak, arti nama & doa orang tua',
+      visuals: { compassSvg: chCompass, rhythmSvg: null },
+    });
+  }
+
+  if (intent === 'tanya-cepat') {
+    const tcBooks = [
+      {
+        id: 'kitabB',
+        accent: '#047857',
+        softBg: '#f0fdf4',
+        bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (CLASSIC LOT GUIDANCE)' : 'KITAB 2 ✦ TAJUL MULUK (PETUNJUK KITAB AL-FAL)',
+        headline: `#${bundle.fal?.entry?.num || 1} ${bundle.fal?.entry?.name || '-'} (${bundle.fal?.entry?.status || '-'})`,
+        points: [
+          { label: isEn ? 'Manuscript Note' : 'Pesan Naskah', text: stripArchaicJargon(bundle.fal?.entry?.omen || '-', isEn, gender) },
+          { label: isEn ? 'Scholarly Reminder' : 'Pesan Bijak Ulama', text: isEn ? 'Syaikh Ahmad al-Fatani reminds readers never to treat classical lots as certainty—pray Istikharah and seek wise counsel.' : 'Penyunting kitab sendiri mengingatkan agar hasil kocokan tidak dijadikan kepastian—utamakan shalat Istikharah & musyawarah.' },
+        ],
+      },
+      {
+        id: 'kitabC',
+        accent: '#b45309',
+        softBg: '#fffbeb',
+        bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR (21×21 QUESTION MATRIX)' : 'KITAB 3 ✦ BETALJEMUR (JAWABAN MATRIKS PERTANYAAN)',
+        headline: bundle.nujum?.data?.questionText || (isEn ? 'Selected Question' : 'Pertanyaan Pilihan'),
+        points: [
+          { label: isEn ? 'Direct Answer' : 'Inti Jawaban', text: stripArchaicJargon(bundle.nujum?.data?.answerText || '-', isEn, gender) },
+        ],
+      },
+    ];
+    const tcTakeaways = isEn
+      ? [
+          { k: 'Question Checked', tone: 'teal', v: bundle.nujum?.data?.questionText || 'Quick classical reflection.' },
+          { k: 'Core Reflection', tone: 'amber', v: `${stripArchaicJargon(bundle.fal?.entry?.omen || '', true, gender)} ${stripArchaicJargon(bundle.nujum?.data?.answerText || '', true, gender)}`.trim() },
+          { k: 'Wise Next Step', tone: 'blue', v: 'Combine calm logical judgment, trusted family advice, and Istikharah prayer before deciding.' },
+          { k: 'Cultural Boundary', tone: 'coral', v: 'This is a cultural manuscript reflection, never a substitute for prayer, reason, or professional advice.' },
+        ]
+      : [
+          { k: 'Pertanyaan yang Dicek', tone: 'teal', v: bundle.nujum?.data?.questionText || 'Refleksi cepat naskah klasik.' },
+          { k: 'Inti Petunjuk 2 Kitab', tone: 'amber', v: `${stripArchaicJargon(bundle.fal?.entry?.omen || '', false, gender)} ${stripArchaicJargon(bundle.nujum?.data?.answerText || '', false, gender)}`.trim() },
+          { k: 'Langkah Bijak Selanjutnya', tone: 'blue', v: 'Padukan pertimbangan akal sehat, nasihat orang tepercaya, dan shalat Istikharah sebelum memutuskan.' },
+          { k: 'Batas Sikap Bijak', tone: 'coral', v: 'Jadikan sekadar bahan renungan budaya—keputusan terbaik dan takdir sepenuhnya berada dalam ketetapan Allah SWT.' },
+        ];
+    return makePayload({
+      books: tcBooks,
+      keyTakeaways: tcTakeaways,
+      editionTitle: isEn ? 'LIGHT-READING QUICK REFLECTION' : 'RINGKASAN BAHASA RINGAN — TANYA CEPAT 2 KITAB',
+      editionSubtitle: isEn ? 'Focused strictly on your selected question & Istikharah guidance' : 'Fokus khusus jawaban pertanyaan pilihan Anda & panduan Istikharah',
+      visuals: { compassSvg: null, rhythmSvg: null },
+    });
+  }
+
+  if (intent === 'manazil-bulan' || intent === 'langit-nyata') {
+    const ab = bundle.astroBirth.data;
+    const skyBooks = intent === 'manazil-bulan'
+      ? [bookD]
+      : [
+          {
+            id: 'astro',
+            accent: '#4338ca',
+            softBg: '#eef2ff',
+            bookLabel: isEn ? 'REAL SKY SCIENCE ✦ 13 IAU CONSTELLATIONS (NASA)' : 'SAINS LANGIT NYATA ✦ 13 RASI BINTANG RESMI (IAU / NASA)',
+            headline: isEn ? `Real Sun Constellation: ${ab.sun.iau13.name}` : `Posisi Matahari Asli Saat Lahir: ${ab.sun.iau13.name}`,
+            points: [
+              {
+                label: isEn ? 'Calendar vs Real Sky' : 'Zodiak Kalender vs Langit Asli',
+                text: isEn
+                  ? `Popular calendar zodiacs list ${ab.sun.tropicalSign.latin}, but Earth’s 25,772-year axial wobble shifted the real Sun backdrop by ${ab.ayanamsaDeg}° into ${ab.sun.iau13.name}.`
+                  : `Zodiak kalender umum mencatat ${ab.sun.tropicalSign.latin}, namun goyangan poros Bumi selama 25.772 tahun menggeser posisi Matahari asli sebesar ${ab.ayanamsaDeg}° ke rasi ${ab.sun.iau13.name}.`,
+              },
+              {
+                label: isEn ? 'Moon Position' : 'Posisi Bulan Nyata',
+                text: isEn
+                  ? `Moon illumination ${ab.moon.illuminationPct}% (${ab.moon.phaseLabel}) in constellation ${ab.moon.iau13.name}.`
+                  : `Cahaya Bulan ${ab.moon.illuminationPct}% (${ab.moon.phaseLabel}) berada di gugus rasi ${ab.moon.iau13.name}.`,
+              },
+            ],
+          },
+          bookD,
+        ];
+    const skyTakeaways = intent === 'manazil-bulan'
+      ? [
+          { k: isEn ? 'Birth Moon Station' : 'Posisi Bulan Lahir', tone: 'teal', v: mz ? `${mz.sidereal.name} (${mz.pos.illuminationPct}% ${isEn ? mz.pos.phaseEn : mz.pos.phaseId}) — ${mzStatusPlain}.` : mzStatusPlain },
+          { k: isEn ? 'Practical Guidance' : 'Arahan Praktis', tone: 'blue', v: mz ? stripArchaicJargon(isEn ? mz.sidereal.guidanceEn : mz.sidereal.guidanceId, isEn, gender) : 'Susun rencana matang dengan tenang.' },
+        ]
+      : [
+          { k: isEn ? 'True Sun Constellation' : 'Rasi Matahari Sejati', tone: 'teal', v: `${ab.sun.iau13.name} (${ab.sun.iau13.approxDates}) — ${isEn ? 'shifted' : 'bergeser'} ${ab.ayanamsaDeg}° ${isEn ? 'from' : 'dari'} ${ab.sun.tropicalSign.latin}.` },
+          { k: isEn ? 'Why Classics Don’t Shift' : 'Mengapa Kitab Klasik Tidak Bergeser', tone: 'blue', v: isEn ? 'Book 1 (name letters) & Book 3 (birth day-cycle) do not depend on Western star dates, so they stay unaffected by precession.' : 'Kitab Bintang 12 (huruf nama) & Betaljemur (hari-pasaran lahir) tidak memakai zodiak kalender Barat sehingga tidak ikut bergeser.' },
+        ];
+    return makePayload({
+      books: skyBooks,
+      keyTakeaways: skyTakeaways,
+      editionTitle: intent === 'manazil-bulan'
+        ? (isEn ? 'LIGHT-READING — BIRTH MOON GUIDANCE' : 'RINGKASAN BAHASA RINGAN — POSISI BULAN AL-BĪRŪNĪ')
+        : (isEn ? 'LIGHT-READING — REAL 13-CONSTELLATION SKY' : 'RINGKASAN BAHASA RINGAN — BINTANG 13 LANGIT NYATA'),
+      editionSubtitle: intent === 'manazil-bulan'
+        ? (isEn ? 'Focused strictly on Al-Bīrūnī’s birth-moon reading & practical guidance' : 'Fokus khusus panduan posisi bulan lahir Al-Bīrūnī & doa')
+        : (isEn ? 'Focused strictly on real NASA/IAU Sun & Moon sky science' : 'Fokus khusus posisi nyata Matahari & Bulan (IAU 13 Rasi)'),
+      visuals: { compassSvg: null, rhythmSvg: null },
+    });
+  }
+
+  // =========================================================================
+  // FULL 4-BOOK DOSSIER (STRICTLY FOR `profil` / WATAK & `jodoh` / PASANGAN!)
+  // =========================================================================
+  // ── 1. KITAB 1 — BINTANG DUA BELAS (Jodoh Explicitly Separates Pria vs Wanita!) ──
   let bookA;
   if (isCouple) {
     const pA = bundle.kitabA.partnership.data;
@@ -433,23 +873,36 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabA',
       accent: '#0f766e',
       softBg: '#ecfdf5',
-      bookLabel: isEn ? 'BOOK 1 • BINTANG DUA BELAS (NAME HARMONY, FAMILY & CAUTION)' : 'KITAB 1 • BINTANG DUA BELAS (PASANGAN, ANAK & KEWASPADAAN)',
+      bookLabel: isEn ? 'BOOK 1 ✦ BINTANG DUA BELAS (COUPLE HARMONY & INDIVIDUAL NOTES)' : 'KITAB 1 ✦ BINTANG DUA BELAS (KESERASIAN BERSAMA & CATATAN PRIA/WANITA)',
       headline: isEn
         ? (isGoodPair ? 'Encouraging Name Compatibility & Warm Partnership' : 'Needs Patience & Open Heart in Communication')
         : (isGoodPair ? 'Nama Pasangan Cenderung Serasi & Saling Menguatkan' : 'Butuh Kesabaran & Komunikasi Terbuka Bersama'),
       points: isEn
         ? [
-            { label: 'Core Reading', text: isGoodPair ? 'Both names show supportive chemistry for building a steady household together.' : 'Different temperaments may surface; gentle listening and mutual respect keep the bond strong.' },
-            { label: spouseTitleEn, text: marriageCleanId ? `Classical marriage note (light reading): build mutual fidelity, gentle speech, and clear agreements on household roles.` : 'Mutual trust and patience keep family harmony resilient.' },
-            { label: 'Children & Family', text: childrenCleanId ? 'Children bring joy and responsibility; prioritize steady upbringing, warmth, and prayer for their well-being.' : 'Nurture family warmth and steady education for future children.' },
-            { label: 'Threats & Cautions', text: 'Protect the household from outside gossip, envy, or hasty promises; settle disagreements privately.', warn: true },
+            { label: `Couple Harmony (${userRoleEn} & ${partnerRoleEn})`, text: isGoodPair ? 'Both names show supportive chemistry for building a steady household together.' : 'Different temperaments may surface; gentle listening and mutual respect keep the bond strong.' },
+            ...(hasMom
+              ? [
+                  { label: `Marriage Note for ${userRoleEn}`, text: `Build mutual fidelity, gentle speech, and clear agreements on household roles.` },
+                  { label: `Children & Family for ${userRoleEn}`, text: 'Children bring joy and responsibility; prioritize steady upbringing, warmth, and prayer for their well-being.' },
+                  { label: `Cautions for ${userRoleEn}`, text: 'Protect the household from outside gossip, envy, or hasty promises; settle disagreements privately.', warn: true },
+                ]
+              : [{ label: `Individual Note for ${userRoleEn}`, text: `Mother’s name for ${userRoleEn} was not entered, so individual marriage/children notes are intentionally omitted.` }]),
+            { label: `Individual Note for ${partnerRoleEn}`, text: `To avoid mixing readings between partners, check ${partnerRoleEn}’s personal profile with their mother’s name separately for their individual Book 1 notes.` },
           ]
         : [
-            { label: 'Gambaran Pasangan', text: `${stripArchaicJargon(pA.verdict, false, gender)} — ${extractPlainSentence(pA.text, 220, false, gender)}` },
-            ...(marriageCleanId ? [{ label: `Catatan ${spouseTitleId}`, text: marriageCleanId }] : []),
-            ...(childrenCleanId ? [{ label: 'Catatan Keturunan / Anak', text: childrenCleanId }] : []),
-            ...(enemiesCleanId ? [{ label: 'Ancaman & Hal yang Diwaspadai', text: enemiesCleanId, warn: true }] : []),
-            { label: 'Hari Paling Mendukung', text: `Hari yang nyaman untuk urusan penting keluarga: ${luckyDayClean}.` },
+            { label: `Keserasian Bersama (${userRoleId} & ${partnerRoleId})`, text: `${stripArchaicJargon(pA.verdict, false, gender)} — ${extractPlainSentence(pA.text, 220, false, gender)}` },
+            ...(hasMom
+              ? [
+                  ...(marriageCleanId ? [{ label: `Catatan ${spouseTitleId} — Khusus ${userRoleId}`, text: marriageCleanId }] : []),
+                  ...(childrenCleanId ? [{ label: `Catatan Keturunan / Anak — Khusus ${userRoleId}`, text: childrenCleanId }] : []),
+                  ...(enemiesCleanId ? [{ label: `Ancaman & Waspada — Khusus ${userRoleId}`, text: enemiesCleanId, warn: true }] : []),
+                  { label: `Hari Paling Mendukung — Khusus ${userRoleId}`, text: `Hari yang nyaman untuk urusan penting: ${luckyDayClean}.` },
+                ]
+              : [{ label: `Catatan Individu — ${userRoleId}`, text: `Nama ibu kandung ${userRoleId} belum diisi, sehingga catatan individu (pasangan/anak/waspada) sengaja tidak diterakan agar tidak keliru.` }]),
+            {
+              label: `Catatan Individu — Khusus ${partnerRoleId}`,
+              text: `Agar hasil Pria dan Wanita tidak pernah tercampur: catatan individu ${partnerRoleId} (watak rumah tangga, anak & kewaspadaan Kitab 1) memerlukan nama ibu kandung ${bundle.partnerDisplay} dan dapat dilihat terpisah pada menu Profil & Watak Diri.`,
+            },
           ],
     };
   } else if (!hasMom) {
@@ -457,7 +910,7 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabA',
       accent: '#0f766e',
       softBg: '#ecfdf5',
-      bookLabel: isEn ? 'BOOK 1 • BINTANG DUA BELAS' : 'KITAB 1 • BINTANG DUA BELAS',
+      bookLabel: isEn ? 'BOOK 1 ✦ BINTANG DUA BELAS' : 'KITAB 1 ✦ BINTANG DUA BELAS',
       headline: isEn ? 'Mother’s Name Needed for This Book' : 'Memerlukan Nama Ibu Kandung',
       points: isEn
         ? [
@@ -472,7 +925,7 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabA',
       accent: '#0f766e',
       softBg: '#ecfdf5',
-      bookLabel: isEn ? 'BOOK 1 • BINTANG DUA BELAS (FAMILY, HEALTH, THREATS & WEALTH)' : 'KITAB 1 • BINTANG DUA BELAS (PASANGAN, ANAK, PENYAKIT & ANCAMAN)',
+      bookLabel: isEn ? 'BOOK 1 ✦ BINTANG DUA BELAS (FAMILY, HEALTH, THREATS & WEALTH)' : 'KITAB 1 ✦ BINTANG DUA BELAS (PASANGAN, ANAK, PENYAKIT & ANCAMAN)',
       headline: isEn
         ? `Core Temperament: ${b12.burj?.element === 'Api' ? 'Driven & Proactive' : b12.burj?.element === 'Tanah' ? 'Steady & Grounded' : b12.burj?.element === 'Angin' ? 'Communicative & Agile' : 'Warm & Empathetic'}`
         : `Pembawaan Diri: Pribadi yang ${b12.burj?.element === 'Api' ? 'Bersemangat & Tegas' : b12.burj?.element === 'Tanah' ? 'Tekun & Dapat Dipercaya' : b12.burj?.element === 'Angin' ? 'Luwes & Cerdas Bergaul' : 'Peka, Hangat & Tenang'}`,
@@ -510,20 +963,20 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabB',
       accent: '#047857',
       softBg: '#f0fdf4',
-      bookLabel: isEn ? 'BOOK 2 • TAJUL MULUK (COUPLE DYNAMICS, HEALTH & DIRECTION)' : 'KITAB 2 • TAJUL MULUK (DINAMIKA PASANGAN, KESEHATAN & ARAH)',
+      bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (COUPLE DYNAMICS, HEALTH & DIRECTION)' : 'KITAB 2 ✦ TAJUL MULUK (DINAMIKA PASANGAN, KESEHATAN & ARAH)',
       headline: isEn
         ? (isStrongMatch ? 'Warm Affection & Supportive Household Energy' : 'Harmonious When Emotions Are Managed Gently')
         : (isStrongMatch ? 'Hubungan Cenderung Hangat & Saling Menyayangi' : 'Harmonis Bila Emosi & Komunikasi Dijaga Lembut'),
       points: isEn
         ? [
-            { label: 'Relationship Tone', text: isStrongMatch ? 'Traditional compatibility shows supportive affection and strong mutual care when built on honesty.' : 'There can be occasional friction; prioritizing empathy and letting small disagreements go quickly protects the marriage.' },
-            { label: 'Health & Body Care', text: healthCareItem.en, warn: true },
+            { label: `Relationship Tone (${userRoleEn} & ${partnerRoleEn})`, text: isStrongMatch ? 'Traditional compatibility shows supportive affection and strong mutual care when built on honesty.' : 'There can be occasional friction; prioritizing empathy and letting small disagreements go quickly protects the marriage.' },
+            { label: 'Shared Health Caution', text: healthCareItem.en, warn: true },
             { label: 'Best Direction to Start', text: `When starting major family steps or journeys, begin from the ${goodStartDir} (heading toward ${startWorkDir}) and avoid initiating directly toward the ${avoidDir}.` },
           ]
         : [
-            { label: 'Gambaran Hubungan', text: `${stripArchaicJargon(jB.pair.status, false, gender)} — ${extractPlainSentence(jB.pair.text, 200, false, gender)}` },
-            { label: 'Titik Kesehatan & Kewaspadaan Tubuh', text: healthCareItem.id, warn: true },
-            { label: 'Arahan Arah Langkah', text: `Saat memulai urusan besar atau perjalanan keluarga, awali dari arah ${goodStartDir} (menuju ${startWorkDir}) dan hindari memulai langsung menghadap ke arah ${avoidDir}.` },
+            { label: `Gambaran Hubungan (${userRoleId} & ${partnerRoleId})`, text: `${stripArchaicJargon(jB.pair.status, false, gender)} — ${extractPlainSentence(jB.pair.text, 200, false, gender)}` },
+            { label: 'Titik Kesehatan & Kewaspadaan Bersama', text: healthCareItem.id, warn: true },
+            { label: 'Arahan Arah Langkah Keluarga', text: `Saat memulai urusan besar atau perjalanan keluarga, awali dari arah ${goodStartDir} (menuju ${startWorkDir}) dan hindari memulai langsung menghadap ke arah ${avoidDir}.` },
           ],
     };
   } else {
@@ -533,7 +986,7 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabB',
       accent: '#047857',
       softBg: '#f0fdf4',
-      bookLabel: isEn ? 'BOOK 2 • TAJUL MULUK (VITALITY, HEALTH FOCUS & DIRECTION)' : 'KITAB 2 • TAJUL MULUK (DAYA HIDUP, KESEHATAN & ARAH LANGKAH)',
+      bookLabel: isEn ? 'BOOK 2 ✦ TAJUL MULUK (VITALITY, HEALTH FOCUS & DIRECTION)' : 'KITAB 2 ✦ TAJUL MULUK (DAYA HIDUP, KESEHATAN & ARAH LANGKAH)',
       headline: hasMom
         ? (isEn
             ? (isStrongLife ? 'Strong Resilience & Open Life Energy' : 'Gentle Reminder for Patience & Careful Steps')
@@ -579,18 +1032,18 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabC',
       accent: '#b45309',
       softBg: '#fffbeb',
-      bookLabel: isEn ? 'BOOK 3 • BETALJEMUR ADAMMAKNA (MARRIAGE & HOUSEHOLD RHYTHM)' : 'KITAB 3 • BETALJEMUR ADAMMAKNA (RUMAH TANGGA & HARI AKAD)',
+      bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR ADAMMAKNA (MARRIAGE & HOUSEHOLD RHYTHM)' : 'KITAB 3 ✦ BETALJEMUR ADAMMAKNA (RUMAH TANGGA & HARI AKAD)',
       headline: isEn
         ? 'Household Harmony & Recommended Wedding Window'
         : 'Pola Keharmonisan Rumah Tangga & Waktu Akad Terbaik',
       points: isEn
         ? [
-            { label: 'Household Character', text: 'Your birth-day pairing highlights the importance of shared financial transparency, mutual patience, and warmth toward both families.' },
+            { label: 'Household Character (Both Partners)', text: 'Your birth-day pairing highlights the importance of shared financial transparency, mutual patience, and warmth toward both families.' },
             { label: 'Warning Points to Guard', text: 'Guard against stubbornness, sudden spending, and third-party interference in private family talks.', warn: true },
             ...(topAkad ? [{ label: 'Nearest Harmonious Date', text: `Suggested date for family consideration: ${topAkad.isoDate} (combined harmony ${topAkad.score}%).` }] : []),
           ]
         : [
-            { label: 'Watak Rumah Tangga', text: extractPlainSentence(`${mC.no22.desc} ${mC.no15.meaning}.`, 230, false, gender) },
+            { label: `Watak Rumah Tangga (${userRoleId} & ${partnerRoleId})`, text: extractPlainSentence(`${mC.no22.desc} ${mC.no15.meaning}.`, 230, false, gender) },
             { label: 'Hal yang Perlu Dijaga Bersama', text: 'Biasakan musyawarah terbuka soal keuangan rumah tangga, saling menghargai keluarga besar, dan utamakan kelembutan saat berbeda pendapat.', warn: true },
             ...(topAkad ? [{ label: 'Saran Hari Akad Terdekat', text: `Pilihan tanggal terdekat yang paling selaras: ${formatIndonesianDate(topAkad.isoDate)} (tingkat keselarasan ${topAkad.score}%).` }] : []),
           ],
@@ -608,7 +1061,7 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
       id: 'kitabC',
       accent: '#b45309',
       softBg: '#fffbeb',
-      bookLabel: isEn ? 'BOOK 3 • BETALJEMUR ADAMMAKNA (CAREER, HABITS & 6-YEAR RHYTHM)' : 'KITAB 3 • BETALJEMUR ADAMMAKNA (USAHA, PANTANGAN & RITME REZEKI)',
+      bookLabel: isEn ? 'BOOK 3 ✦ BETALJEMUR ADAMMAKNA (CAREER, HABITS & 6-YEAR RHYTHM)' : 'KITAB 3 ✦ BETALJEMUR ADAMMAKNA (USAHA, PANTANGAN & RITME REZEKI)',
       headline: isEn
         ? `Best Career Path & Peak Years (${peakRow ? `Age ${peakRow.ageStart}–${peakRow.ageEnd}` : 'Balanced Flow'})`
         : `Bidang Usaha Cocok & Masa Puncak Rezeki (${peakRow ? `Usia ${peakRow.ageStart}–${peakRow.ageEnd} Thn` : 'Stabil'})`,
@@ -627,91 +1080,54 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
     };
   }
 
-  // ── 4. KITAB 4 — AL-BĪRŪNĪ (Posisi Bulan Lahir — ZERO "Manzilah / Naḥs / Sa'd / Anwā'"!) ──
-  const mzRating = mz?.sidereal?.rating || 'mumtazij';
-  const mzStatusPlain = mzRating === 'saad'
-    ? (isEn ? 'Highly Supportive & Calm Momentum' : 'Sangat Kondusif & Terbuka untuk Melangkah')
-    : mzRating === 'nahs'
-      ? (isEn ? 'Mindful Caution — Avoid Rushed Decisions' : 'Pengingat Kehati-hatian — Jangan Tergesa-gesa')
-      : (isEn ? 'Balanced — Success Follows Good Preparation' : 'Seimbang — Hasil Bergantung Kematangan Persiapan');
-  const bookD = {
-    id: 'kitabD',
-    accent: '#4338ca',
-    softBg: '#eef2ff',
-    bookLabel: isEn ? 'BOOK 4 • AL-BĪRŪNĪ LUNAR CALENDAR (BIRTH MOON GUIDANCE)' : 'KITAB 4 • AL-BĪRŪNĪ (PANDUAN POSISI BULAN LAHIR)',
-    headline: mzStatusPlain,
-    points: mz
-      ? (isEn
-          ? [
-              { label: 'Core Guidance', text: stripArchaicJargon(mz.sidereal.guidanceEn, true, gender), warn: mzRating === 'nahs' },
-              { label: 'Natural Rhythm', text: `Moon illumination at birth was ${mz.pos.illuminationPct}% (${mz.pos.phaseEn}), symbolizing ${stripArchaicJargon(mz.sidereal.meaningEn, true, gender).toLowerCase()}.` },
-            ]
-          : [
-              { label: 'Arahan Praktis', text: stripArchaicJargon(mz.sidereal.guidanceId, false, gender), warn: mzRating === 'nahs' },
-              { label: 'Gambaran Suasana Lahir', text: `Cahaya Bulan saat lahir ${mz.pos.illuminationPct}% (${mz.pos.phaseId}), menggambarkan watak ${stripArchaicJargon(mz.sidereal.meaningId, false, gender).toLowerCase()}.` },
-            ])
-      : [
-          {
-            label: isEn ? 'Practical Guidance' : 'Arahan Praktis',
-            text: isEn
-              ? 'Plan major steps thoughtfully with calm timing and sincere prayer.'
-              : 'Susun setiap rencana penting dengan tenang, terukur, dan diawali doa.',
-          },
-        ],
-  };
+  // ── 6 COLOR-CODED QUICK-GLANCE PILLARS (PROFIL & JODOH) ──
+  const keyTakeaways = isCouple
+    ? (isEn
+        ? [
+            { k: `Couple Compatibility`, tone: 'teal', v: `${userRoleEn} & ${partnerRoleEn}: combined 4-book alignment ${ev.score}% (${tierMeta.en}).` },
+            { k: `For ${userRoleEn}`, tone: 'rose', v: hasMom ? `Focus on loyalty, gentle speech, and clear household agreements.` : `Add mother’s name for ${userRoleEn} to unlock individual Book 1 family notes.` },
+            { k: `For ${partnerRoleEn}`, tone: 'amber', v: `Check ${partnerRoleEn}’s personal profile separately with their mother’s name so both partners’ individual readings stay 100% distinct.` },
+            { k: 'Best Day & Family Direction', tone: 'blue', v: `Favorable day: ${luckyDayClean}. Start major family steps from ${goodStartDir} (avoid facing ${avoidDir}).` },
+            { k: 'Shared Health Attention', tone: 'coral', v: healthCareItem.en },
+            { k: 'Household Cautions', tone: 'red', v: 'Guard against stubbornness, outside gossip, and financial secrecy; settle differences warmly in private.' },
+          ]
+        : [
+            { k: 'Keselarasan Pasangan Bersama', tone: 'teal', v: `${userRoleId} & ${partnerRoleId}: tingkat keselarasan gabungan 4 kitab ${ev.score}% (${tierMeta.id}).` },
+            { k: `Khusus ${userRoleId}`, tone: 'rose', v: hasMom ? `${marriageCleanId || 'Jaga kesetiaan dan komunikasi lembut.'}${childrenCleanId ? ` Keturunan: ${childrenCleanId}` : ''}` : `Isi nama ibu kandung ${userRoleId} untuk membuka rincian pasangan & keturunan dari Kitab 1.` },
+            { k: `Khusus ${partnerRoleId}`, tone: 'amber', v: `Rincian individu ${partnerRoleId} dipisahkan agar tidak bercampur — cek menu Profil & Watak Diri atas nama ${bundle.partnerDisplay} + nama ibu kandungnya.` },
+            { k: 'Hari & Arah Baik Keluarga', tone: 'blue', v: `Hari mendukung: ${luckyDayClean}. Awali langkah besar keluarga dari arah ${goodStartDir} dan hindari menghadap langsung ${avoidDir}.` },
+            { k: 'Kesehatan & Titik Perhatian', tone: 'coral', v: healthCareItem.id },
+            { k: 'Pantangan & Penjaga Keharmonisan', tone: 'red', v: `${hasMom && enemiesCleanId ? `Khusus ${userRoleId}: ${enemiesCleanId}` : 'Jaga rumah tangga dari gosip luar, keras kepala, dan keterbukaan keuangan yang terhambat.'}` },
+          ])
+    : (isEn
+        ? [
+            { k: 'Character & Strengths', tone: 'teal', v: hasMom ? `Your character is naturally ${elemPlain}` : 'Your strength lies in consistency, honesty, and building steady trust over time.' },
+            { k: `${spouseTitleEn} & Children`, tone: 'rose', v: hasMom ? 'Prioritize loyalty, gentle speech, and open family communication; invest steady care and moral guidance into raising children.' : 'Add the mother’s name to unlock Book 1’s detailed marriage and children guidance.' },
+            { k: 'Work, Provision & Peak Ages', tone: 'amber', v: `${peakRow ? `Peak expansion window: ages ${peakRow.ageStart}–${peakRow.ageEnd} (score ${peakRow.score}/9); save wisely ahead of ages ${lowRow?.ageStart || 6}–${lowRow?.ageEnd || 12}. ` : ''}Excels in teaching, spiritual mentoring, honest trade, or steady management.` },
+            { k: 'Best Day & Direction', tone: 'blue', v: `Favorable day: ${luckyDayClean}. Start major steps from the ${goodStartDir} (avoid initiating facing ${avoidDir}).` },
+            { k: 'Health & Illness Prevention', tone: 'coral', v: `${hasAnyParent ? healthCareItem.en : 'Maintain steady rest, balanced meals, and regular checkups.'} Watch fatigue, stress, and seasonal shifts early.` },
+            { k: 'Threats, Rivals & Restraint', tone: 'red', v: `Guard against envy, insincere flattery, and rushed promises${critAgesClean ? `; stay extra careful around ages ${critAgesClean}` : ''}. Pair sound judgment with sincere prayer.` },
+          ]
+        : [
+            { k: 'Watak & Kelebihan Utama', tone: 'teal', v: hasMom ? `${physiqueCleanId ? `${physiqueCleanId} ` : ''}Pembawaan alami Anda ${elemPlain}` : 'Kekuatan utama Anda terletak pada ketekunan, sikap amanah, dan kemampuan membangun kepercayaan jangka panjang.' },
+            { k: `${spouseTitleId} & Anak`, tone: 'rose', v: hasMom ? `${marriageCleanId || 'Keharmonisan rumah tangga terjaga lewat kesetiaan dan komunikasi lembut.'}${childrenCleanId ? ` Keturunan: ${childrenCleanId}` : ''}` : 'Isi nama ibu kandung bila ingin melihat rincian catatan pasangan dan keturunan dari Kitab 1.' },
+            { k: 'Rezeki, Usaha & Masa Puncak', tone: 'amber', v: `${stripArchaicJargon(bp.wiji92?.job || 'Usaha amanah dan pendidikan', false, gender)} ${peakRow ? `Masa paling lapang: usia ${peakRow.ageStart}–${peakRow.ageEnd} tahun (nilai ${peakRow.score}/9); perkuat tabungan menjelang usia ${lowRow?.ageStart || 6}–${lowRow?.ageEnd || 12} tahun.` : ''}` },
+            { k: 'Hari & Arah Terbaik', tone: 'blue', v: `Hari paling mendukung: ${luckyDayClean}${hasBadDay ? ` (hindari tergesa di hari ${badDayRaw})` : ''}. Awali langkah besar dari arah ${goodStartDir} dan hindari memulai langsung menghadap ${avoidDir}.` },
+            { k: 'Kesehatan & Penyakit Dijaga', tone: 'coral', v: `${hasMom && healthCleanId ? `${healthCleanId} ` : ''}${hasAnyParent ? healthCareItem.id : 'Jaga pola istirahat teratur, pola makan seimbang, dan kebersihan diri.'}` },
+            { k: 'Ancaman, Musuh & Pantangan', tone: 'red', v: `${hasMom && enemiesCleanId ? enemiesCleanId : 'Waspadai sifat iri, hasad, dan keputusan keuangan tergesa.'}${critAgesClean ? ` Hati-hati di rentang usia ${critAgesClean}.` : ''} Jadikan pengingat kehati-hatian—bukan ketakutan.` },
+          ]);
 
-  // ── 6 COLOR-CODED QUICK-GLANCE PILLARS (EVERY CRUCIAL QUESTION ANSWERED IN LIGHT LANGUAGE!) ──
-  const doaGuide = buildCompanionNarrativeAndWirid(bundle, { lang });
-  const keyTakeaways = isEn
-    ? [
-        { k: 'Character & Strengths', tone: 'teal', v: hasMom ? `Your character is naturally ${elemPlain}` : 'Your strength lies in consistency, honesty, and building steady trust over time.' },
-        { k: `${spouseTitleEn} & Children`, tone: 'rose', v: hasMom ? 'Prioritize loyalty, gentle speech, and open family communication; invest steady care and moral guidance into raising children.' : 'Add the mother’s name to unlock Book 1’s detailed marriage and children guidance.' },
-        { k: 'Work, Provision & Peak Ages', tone: 'amber', v: `${peakRow ? `Peak expansion window: ages ${peakRow.ageStart}–${peakRow.ageEnd} (score ${peakRow.score}/9); save wisely ahead of ages ${lowRow?.ageStart || 6}–${lowRow?.ageEnd || 12}. ` : ''}Excels in teaching, spiritual mentoring, honest trade, or steady management.` },
-        { k: 'Best Day & Direction', tone: 'blue', v: `Favorable day: ${luckyDayClean}. Start major steps from the ${goodStartDir} (avoid initiating facing ${avoidDir}).` },
-        { k: 'Health & Illness Prevention', tone: 'coral', v: `${hasAnyParent ? healthCareItem.en : 'Maintain steady rest, balanced meals, and regular checkups.'} Watch fatigue, stress, and seasonal shifts early.` },
-        { k: 'Threats, Rivals & Restraint', tone: 'red', v: `Guard against envy, insincere flattery, and rushed promises${critAgesClean ? `; stay extra careful around ages ${critAgesClean}` : ''}. Pair sound judgment with sincere prayer.` },
-      ]
-    : [
-        { k: 'Watak & Kelebihan Utama', tone: 'teal', v: hasMom ? `${physiqueCleanId ? `${physiqueCleanId} ` : ''}Pembawaan alami Anda ${elemPlain}` : 'Kekuatan utama Anda terletak pada ketekunan, sikap amanah, dan kemampuan membangun kepercayaan jangka panjang.' },
-        { k: `${spouseTitleId} & Anak`, tone: 'rose', v: hasMom ? `${marriageCleanId || 'Keharmonisan rumah tangga terjaga lewat kesetiaan dan komunikasi lembut.'}${childrenCleanId ? ` Keturunan: ${childrenCleanId}` : ''}` : 'Isi nama ibu kandung bila ingin melihat rincian catatan pasangan dan keturunan dari Kitab 1.' },
-        { k: 'Rezeki, Usaha & Masa Puncak', tone: 'amber', v: `${stripArchaicJargon(bp.wiji92?.job || 'Usaha amanah dan pendidikan', false, gender)} ${peakRow ? `Masa paling lapang: usia ${peakRow.ageStart}–${peakRow.ageEnd} tahun (nilai ${peakRow.score}/9); perkuat tabungan menjelang usia ${lowRow?.ageStart || 6}–${lowRow?.ageEnd || 12} tahun.` : ''}` },
-        { k: 'Hari & Arah Terbaik', tone: 'blue', v: `Hari paling mendukung: ${luckyDayClean}${hasBadDay ? ` (hindari tergesa di hari ${badDayRaw})` : ''}. Awali langkah besar dari arah ${goodStartDir} dan hindari memulai langsung menghadap ${avoidDir}.` },
-        { k: 'Kesehatan & Penyakit Dijaga', tone: 'coral', v: `${hasMom && healthCleanId ? `${healthCleanId} ` : ''}${hasAnyParent ? healthCareItem.id : 'Jaga pola istirahat teratur, pola makan seimbang, dan kebersihan diri.'}` },
-        { k: 'Ancaman, Musuh & Pantangan', tone: 'red', v: `${hasMom && enemiesCleanId ? enemiesCleanId : 'Waspadai sifat iri, hasad, dan keputusan keuangan tergesa.'}${critAgesClean ? ` Hati-hati di rentang usia ${critAgesClean}.` : ''} Jadikan pengingat kehati-hatian—bukan ketakutan.` },
-      ];
-
-  const dateDisplay = isCouple
-    ? `${formatIndonesianDate(bundle.birthCal.gregorian.isoDate)} & ${formatIndonesianDate(bundle.partnerCal.gregorian.isoDate)}`
-    : formatIndonesianDate((bundle.intent === 'hari-baik' ? bundle.targetCal : bundle.birthCal).gregorian.isoDate);
-
-  const compassSvg = renderPlainDirectionCompassSvg({
-    goodDir: goodStartDir,
-    workDir: startWorkDir,
-    avoidDir,
-    luckyDay: luckyDayClean,
-    isEn,
-  });
-  const rhythmSvg = renderPlainRhythmChartSvg(bp.palSrigati96 || [], { peakRow, lowRow, isEn });
-
-  return {
-    lang,
-    isEn,
-    subjectTitle,
-    dateDisplay,
-    tierLabel: tierMeta[isEn ? 'en' : 'id'],
-    score: ev.score,
-    cardSerial: bundle.cardSerial || 'AN-RINGAN-0001',
-    editionTitle: isEn ? 'LIGHT-READING SUMMARY OF 4 CLASSICAL BOOKS' : 'RINGKASAN BAHASA RINGAN — 4 KITAB KLASIK',
-    editionSubtitle: isEn
-      ? 'Family, health, cautions, work & directions in clear everyday English'
-      : 'Intisari 4 kitab: pasangan, anak, kesehatan, ancaman, usaha & arah',
+  return makePayload({
     books: [bookA, bookB, bookC, bookD],
     keyTakeaways,
+    editionTitle: isCouple
+      ? (isEn ? 'LIGHT-READING COUPLE SUMMARY — 4 CLASSICAL BOOKS' : 'RINGKASAN BAHASA RINGAN — PASANGAN 4 KITAB KLASIK')
+      : (isEn ? 'LIGHT-READING SUMMARY OF 4 CLASSICAL BOOKS' : 'RINGKASAN BAHASA RINGAN — 4 KITAB KLASIK'),
+    editionSubtitle: isCouple
+      ? (isEn ? 'Couple harmony, separate groom/bride notes, akad timing & prayers' : 'Keserasian pasangan, catatan terpisah pria/wanita, akad & doa')
+      : (isEn ? 'Family, health, cautions, work & directions in clear everyday English' : 'Intisari 4 kitab: pasangan, anak, kesehatan, ancaman, usaha & arah'),
     visuals: { compassSvg, rhythmSvg },
-    wiridTitle: doaGuide.wiridTitle,
-    wiridItems: doaGuide.wiridItems || [],
-    sanadInfo: LENTERA_SANAD_INFO[isEn ? 'en' : 'id'],
-  };
+  });
 }
 
 // =========================================================================
@@ -721,13 +1137,23 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
 export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } = {}) {
   const s = buildPlain4BookSummary(bundle, { lang });
   const isEn = s.isEn;
+  const hasComp = Boolean(s.visuals?.compassSvg);
+  const hasRhythm = Boolean(s.visuals?.rhythmSvg);
+  const visualsHtml = (hasComp || hasRhythm)
+    ? `<div class="ps-visuals-grid ${hasComp && hasRhythm ? '' : 'is-single-visual'}">
+        ${hasComp ? `<div class="ps-visual-card">${s.visuals.compassSvg}</div>` : ''}
+        ${hasRhythm ? `<div class="ps-visual-card">${s.visuals.rhythmSvg}</div>` : ''}
+      </div>`
+    : '';
   return `
     <section id="plain-summary-accordion" class="plain-summary-accordion ${open ? 'is-open' : ''}" aria-label="${esc(s.editionTitle)}">
       <div class="ps-acc-bar">
         <button id="btn-toggle-plain-summary" type="button" class="ps-acc-trigger" aria-expanded="${open ? 'true' : 'false'}">
-          <span class="ps-acc-spark" aria-hidden="true">✦</span>
+          <span class="ps-acc-spark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M10 1.8L12.2 7.8L18.2 10L12.2 12.2L10 18.2L7.8 12.2L1.8 10L7.8 7.8Z"/></svg>
+          </span>
           <span class="ps-acc-copy">
-            <span class="ps-kicker">${esc(isEn ? 'LIGHT-READING EDITION • CLICK TO EXPAND' : 'EDISI BAHASA RINGAN • KLIK UNTUK BUKA')}</span>
+            <span class="ps-kicker">${esc(isEn ? 'LIGHT-READING EDITION ✦ CLICK TO EXPAND' : 'EDISI BAHASA RINGAN ✦ KLIK UNTUK BUKA')}</span>
             <strong class="ps-acc-title">${esc(s.editionTitle)}</strong>
             <span class="ps-acc-sub">${esc(s.editionSubtitle)}</span>
           </span>
@@ -748,13 +1174,9 @@ export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } 
 
       <div class="ps-acc-collapse">
         <div class="ps-acc-body">
-          <!-- Layperson-Friendly Visual Guides (Simple Direction Compass + 6-Year Provision Rhythm) -->
-          <div class="ps-visuals-grid">
-            <div class="ps-visual-card">${s.visuals.compassSvg}</div>
-            <div class="ps-visual-card">${s.visuals.rhythmSvg}</div>
-          </div>
+          ${visualsHtml}
 
-          <!-- 6 Crucial Life-Area Cards (Watak, Pasangan & Anak, Rezeki, Arah, Kesehatan, Ancaman/Pantangan) -->
+          <!-- Topic-Focused Light-Language Takeaways -->
           <div class="ps-takeaways-grid">
             ${s.keyTakeaways
               .map(
@@ -938,10 +1360,11 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
       color: #263b34;
     }
     .bk-list li::before {
-      content: '•';
+      content: '✦';
       position: absolute;
-      left: 5px;
-      top: 2px;
+      left: 3px;
+      top: 2.5px;
+      font-size: 7.4pt;
       color: var(--bk-accent, #0f766e);
       font-weight: 800;
     }
@@ -953,15 +1376,15 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
       padding: 4.5px 8px 4.5px 18px;
     }
     .bk-list li.is-warn::before {
-      left: 6px;
-      top: 4px;
+      left: 5px;
+      top: 4.5px;
       color: #dc2626;
     }
     .bk-list li:last-child { margin-bottom: 0; }
 
     .doa-wrap {
-      background: #f2f8f5;
-      border: 1.2px solid #b9dacb;
+      background: #f5f7f6;
+      border: 1.2px solid #cbd9d3;
       border-radius: 12px;
       padding: 10px 13px;
       margin-top: 9px;
@@ -969,12 +1392,42 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    .doa-head { font-family: Georgia, serif; font-size: 10.4pt; font-weight: 700; color: #0d4a3e; margin: 0 0 7px; }
+    .doa-head-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 7px;
+      flex-wrap: wrap;
+    }
+    .doa-head { font-family: Georgia, serif; font-size: 10.4pt; font-weight: 700; color: #0d4a3e; margin: 0; }
+    .doa-sanad-head { font-size: 7.1pt; font-weight: 700; color: #9a6516; background: #fef9eb; border: 0.8px solid #e5c574; padding: 1.5px 7px; border-radius: 999px; }
     .doa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .doa-item { background: #ffffff; border: 1px solid #d4e4dc; border-radius: 9px; padding: 7px 9px; page-break-inside: avoid; break-inside: avoid; }
-    .doa-lbl { font-size: 8pt; font-weight: 700; color: #0f5f53; margin-bottom: 3px; }
-    .doa-ar { font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 11.8pt; line-height: 1.85; text-align: right; color: #0f2922; margin: 3px 0; }
-    .doa-tr { font-size: 7.8pt; color: #364d45; margin-top: 3px; text-align: justify; }
+    .doa-item { background: #ffffff; border: 1px solid #d4e4dc; border-radius: 9px; padding: 8px 10px; page-break-inside: avoid; break-inside: avoid; display: flex; flex-direction: column; gap: 3px; }
+    .doa-lbl-row {
+      display: grid;
+      grid-template-columns: 15px 1fr;
+      column-gap: 4px;
+      align-items: baseline;
+      font-size: 8.1pt;
+      font-weight: 700;
+      color: #0f5f53;
+      line-height: 1.38;
+    }
+    .doa-num { font-weight: 800; color: #9a6516; text-align: right; }
+    .doa-title { display: block; }
+    .doa-ar { font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 11.8pt; line-height: 1.85; text-align: right; color: #0f2922; margin: 3px 0 2px; }
+    .doa-latin { font-size: 7.6pt; color: #0f4c5c; font-style: italic; line-height: 1.44; text-align: justify; }
+    .doa-latin strong { font-style: normal; color: #0d4a3e; }
+    .doa-tr { font-size: 7.7pt; color: #364d45; margin-top: 1px; text-align: justify; line-height: 1.46; }
+    .doa-sanad-pill {
+      margin-top: auto;
+      padding-top: 3px;
+      font-size: 6.9pt;
+      font-weight: 700;
+      color: #4b635a;
+      border-top: 0.6px dashed #d4e4dc;
+    }
 
     .foot-bar {
       display: flex;
@@ -993,9 +1446,9 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
 <body>
   <header class="hero-banner">
     <div>
-      <div class="hb-kicker">✦ ASTRA NASKAH • ${esc(s.editionTitle)}</div>
+      <div class="hb-kicker">✦ ASTRA NASKAH ✦ ${esc(s.editionTitle)}</div>
       <h1 class="hb-name">${esc(s.subjectTitle)}</h1>
-      <p class="hb-sub">${esc(s.dateDisplay)} • ${esc(s.editionSubtitle)}</p>
+      <p class="hb-sub">${esc(s.dateDisplay)} ✦ ${esc(s.editionSubtitle)}</p>
     </div>
     <div class="hb-pill">
       <div class="hb-score">${s.score}%</div>
@@ -1003,10 +1456,14 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
     </div>
   </header>
 
-  <section class="visuals-row">
-    <div class="vis-slot">${s.visuals.compassSvg}</div>
-    <div class="vis-slot">${s.visuals.rhythmSvg}</div>
-  </section>
+  ${
+    (s.visuals?.compassSvg || s.visuals?.rhythmSvg)
+      ? `<section class="visuals-row" style="${s.visuals?.compassSvg && s.visuals?.rhythmSvg ? '' : 'grid-template-columns:1fr;max-width:440px;margin-left:auto;margin-right:auto;'}">
+          ${s.visuals?.compassSvg ? `<div class="vis-slot">${s.visuals.compassSvg}</div>` : ''}
+          ${s.visuals?.rhythmSvg ? `<div class="vis-slot">${s.visuals.rhythmSvg}</div>` : ''}
+        </section>`
+      : ''
+  }
 
   <section class="takeaways">
     ${s.keyTakeaways
@@ -1032,17 +1489,24 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
     .join('')}
 
   <section class="doa-wrap">
-    <h3 class="doa-head">✦ ${esc(s.wiridTitle)}</h3>
+    <div class="doa-head-bar">
+      <h3 class="doa-head">✦ ${esc(s.wiridTitle)}</h3>
+      <span class="doa-sanad-head">✦ ${esc(s.sanadInfo?.label || 'Lentera Sanad')}</span>
+    </div>
     <div class="doa-grid">
       ${s.wiridItems
         .slice(0, 4)
-        .map(
-          (w) => `<div class="doa-item">
-            <div class="doa-lbl">${esc(w.label)}</div>
+        .map((w, idx) => {
+          const cleanTitle = String(w.label || '').replace(/^\d+\.\s*/, '').trim();
+          const sanadTxt = w.sanadLabel || (isEn ? 'Verified Source ✦ Lentera Sanad' : 'Rujukan Sanad ✦ Lentera Sanad');
+          return `<div class="doa-item">
+            <div class="doa-lbl-row"><span class="doa-num">${idx + 1}.</span><span class="doa-title">${esc(cleanTitle)}</span></div>
             <div class="doa-ar" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+            ${w.latin ? `<div class="doa-latin"><strong>${isEn ? 'Latin' : 'Latin'}:</strong> ${esc(w.latin)}</div>` : ''}
             ${w.translation ? `<div class="doa-tr"><strong>${isEn ? 'Meaning' : 'Artinya'}:</strong> “${esc(w.translation)}”</div>` : ''}
-          </div>`
-        )
+            <div class="doa-sanad-pill">✦ ${esc(sanadTxt)}</div>
+          </div>`;
+        })
         .join('')}
     </div>
   </section>
@@ -1050,7 +1514,7 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
   <footer class="foot-bar">
     <div>
       <strong>ASTRA NASKAH</strong> — ${esc(isEn ? 'Light-Reading 4-Book Edition (Complete Insights, Zero Jargon)' : 'Edisi Bahasa Ringan 4 Kitab (Inti Krusial Lengkap, Tanpa Istilah Kuno)')}<br/>
-      ${esc(isEn ? 'Destiny belongs solely to God Almighty. Printed on' : 'Segala takdir milik Allah SWT. Dicetak')} ${esc(printedDate)} • mundandr.github.io/astra-naskah
+      ${esc(isEn ? 'Prayers & Quran/Hadith references verified via Lentera Sanad. Printed' : 'Rujukan ayat & doa terverifikasi bersama Lentera Sanad. Dicetak')} ${esc(printedDate)} ✦ mundandr.github.io/astra-naskah
     </div>
     <div>${barcodeSvg}</div>
   </footer>
@@ -1135,9 +1599,24 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   const isEn = s.isEn;
 
   const [compassImg, rhythmImg] = await Promise.all([
-    svgToImage(s.visuals.compassSvg),
-    svgToImage(s.visuals.rhythmSvg),
+    s.visuals?.compassSvg ? svgToImage(s.visuals.compassSvg) : Promise.resolve(null),
+    s.visuals?.rhythmSvg ? svgToImage(s.visuals.rhythmSvg) : Promise.resolve(null),
   ]);
+
+  const drawMiniStar = (c, cx, cy, r = 4.6) => {
+    const inner = r * 0.36;
+    c.beginPath();
+    c.moveTo(cx, cy - r);
+    c.lineTo(cx + inner, cy - inner);
+    c.lineTo(cx + r, cy);
+    c.lineTo(cx + inner, cy + inner);
+    c.lineTo(cx, cy + r);
+    c.lineTo(cx - inner, cy + inner);
+    c.lineTo(cx - r, cy);
+    c.lineTo(cx - inner, cy - inner);
+    c.closePath();
+    c.fill();
+  };
 
   const W = 1240;
   const PAD = 42;
@@ -1175,11 +1654,12 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   });
 
   const HEADER_H = 152;
-  const VISUALS_H = 224;
+  const hasAnyVis = Boolean(compassImg || rhythmImg);
+  const VISUALS_H = hasAnyVis ? 224 : 0;
   const TAKEAWAYS_H = tkRows.reduce((a, r) => a + r.rowH + 14, 0);
   const BOOKS_H = measuredBooks.reduce((a, b) => a + b.totalH + 16, 0);
   const FOOTER_H = 92;
-  const H = PAD + HEADER_H + 20 + VISUALS_H + 20 + TAKEAWAYS_H + 14 + BOOKS_H + 12 + FOOTER_H + PAD;
+  const H = PAD + HEADER_H + 20 + (hasAnyVis ? VISUALS_H + 20 : 0) + TAKEAWAYS_H + 14 + BOOKS_H + 12 + FOOTER_H + PAD;
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -1218,7 +1698,7 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
 
   ctx.fillStyle = '#f5da9a';
   ctx.font = '800 12.8px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`✦  ASTRA NASKAH  •  ${s.editionTitle}`, PAD + 26, y + 34);
+  ctx.fillText(`✦  ASTRA NASKAH  ✦  ${s.editionTitle}`, PAD + 26, y + 34);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 33px Georgia, "Times New Roman", serif';
@@ -1247,12 +1727,21 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
 
   y += HEADER_H + 20;
 
-  // ── 2 LAYPERSON-FRIENDLY VISUAL DIAGRAMS (COMPASS + 6-YEAR RHYTHM) ──
-  const compW = Math.round(INNER_W * 0.42);
-  const rhytW = INNER_W - compW - COL_GAP;
-  if (compassImg) ctx.drawImage(compassImg, PAD, y, compW, VISUALS_H);
-  if (rhythmImg) ctx.drawImage(rhythmImg, PAD + compW + COL_GAP, y, rhytW, VISUALS_H);
-  y += VISUALS_H + 20;
+  // ── LAYPERSON-FRIENDLY VISUAL DIAGRAMS (ONLY THOSE RELEVANT TO THE TOPIC!) ──
+  if (hasAnyVis) {
+    if (compassImg && rhythmImg) {
+      const compW = Math.round(INNER_W * 0.42);
+      const rhytW = INNER_W - compW - COL_GAP;
+      ctx.drawImage(compassImg, PAD, y, compW, VISUALS_H);
+      ctx.drawImage(rhythmImg, PAD + compW + COL_GAP, y, rhytW, VISUALS_H);
+    } else if (compassImg) {
+      const cw = Math.round(INNER_W * 0.56);
+      ctx.drawImage(compassImg, PAD + Math.round((INNER_W - cw) / 2), y, cw, VISUALS_H);
+    } else if (rhythmImg) {
+      ctx.drawImage(rhythmImg, PAD, y, INNER_W, VISUALS_H);
+    }
+    y += VISUALS_H + 20;
+  }
 
   // ── 6 CRUCIAL LIFE-AREA CARDS (3 ROWS × 2 COLS) ──
   const tonePalette = {
@@ -1329,9 +1818,7 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
         ctx.stroke();
       }
       ctx.fillStyle = pt.warn ? '#dc2626' : bk.accent;
-      ctx.beginPath();
-      ctx.arc(PAD + 30, py - 5, 3.3, 0, Math.PI * 2);
-      ctx.fill();
+      drawMiniStar(ctx, PAD + 30, py - 5, 4.6);
 
       ctx.fillStyle = pt.warn ? '#7f1d1d' : '#243a33';
       ctx.font = '400 15px "Segoe UI", Arial, sans-serif';

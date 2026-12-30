@@ -136,6 +136,7 @@ import {
   listVisitorLogs,
   groupVisitorLogsByName,
   clearVisitorLogs,
+  deleteVisitorLogsByIds,
   logVisitorQuery,
   exportVisitorLogsCsv,
   getSupabaseConfig,
@@ -274,6 +275,7 @@ const state = {
   adminTab: 'logs',
   adminLogView: 'grouped',
   adminSearch: '',
+  adminSelectedLogIds: new Set(),
   activeView: 'intip',
   yurFilter: 'all',
   empCategory: 'all',
@@ -327,13 +329,13 @@ const state = {
     father: '',
     fatherTajulCustom: '',
     gender: 'L',
-    birthDate: '0571-04-20',
+    birthDate: '2000-08-17',
     partnerName: '',
     partnerFamousName: '',
     forceFullPartnerB12: false,
     partnerJawiCustom: '',
     partnerTajulCustom: '',
-    partnerDate: '0614-01-01',
+    partnerDate: '2002-04-20',
     akadDate: '',
     akadEventMode: 'akad',
     akadRangeDays: 180,
@@ -579,7 +581,9 @@ function updateResultLiveAgeBadge(now = new Date()) {
   const el = $('result-live-age');
   if (!el) return;
   const b = state.lastBundle;
-  if (!b || b.intent === 'main-kuis' || !b.birthCal?.gregorian?.isoDate) {
+  // Show Live Age ONLY on personal birth-date topics (NEVER on Jodoh, Hari Baik, Tanya Cepat, Nama Anak, or Kuis!)
+  const SHOW_LIVE_AGE_INTENTS = new Set(['profil', 'rezeki', 'langit-nyata', 'manazil-bulan']);
+  if (!b || !SHOW_LIVE_AGE_INTENTS.has(b.intent) || !b.birthCal?.gregorian?.isoDate) {
     el.classList.add('hidden');
     return;
   }
@@ -594,7 +598,7 @@ function updateResultLiveAgeBadge(now = new Date()) {
     const dYr = Number(deathIso.slice(0, 4));
     const lived = Math.max(0, dYr - birthYr);
     el.classList.remove('hidden');
-    el.innerHTML = `<span class="tla-k">${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
+    el.innerHTML = `<span class="tla-k"><span class="tla-live-star" aria-hidden="true">✦</span>${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
       <strong class="tla-v">${birthYr} – ${dYr} <span class="tla-sub">(${isEn ? `Aged ${lived}` : `Wafat ${lived} Thn`})</span></strong>`;
     return;
   }
@@ -607,19 +611,19 @@ function updateResultLiveAgeBadge(now = new Date()) {
     const livedYrs = Math.max(0, y2 - y1);
     const suf = spanM[3] ? ' M' : '';
     el.classList.remove('hidden');
-    el.innerHTML = `<span class="tla-k">${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
+    el.innerHTML = `<span class="tla-k"><span class="tla-live-star" aria-hidden="true">✦</span>${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
       <strong class="tla-v">${y1} – ${y2}${suf} <span class="tla-sub">(${isEn ? `Aged ${livedYrs}` : `Wafat ${livedYrs} Thn`})</span></strong>`;
     return;
   }
 
-  // 3. Historical figure born before 1912 without explicit death year (e.g. direct input 0571-04-20 or ancient figure)
+  // 3. Historical figure born before 1912 without explicit death year
   if (birthYr > 0 && birthYr < 1912) {
     const isProphetDefault = birthIso === '0571-04-20' && /muhammad/i.test(b.displayName || '');
     el.classList.remove('hidden');
     el.innerHTML = isProphetDefault
-      ? `<span class="tla-k">${isEn ? 'Historical Life Span' : 'Hidup – Wafat (Sirah)'}</span>
+      ? `<span class="tla-k"><span class="tla-live-star" aria-hidden="true">✦</span>${isEn ? 'Historical Life Span' : 'Hidup – Wafat (Sirah)'}</span>
          <strong class="tla-v">571 – 632 M <span class="tla-sub">(${isEn ? '63 Hijri Yrs' : 'Wafat 63 Thn Hijriah'})</span></strong>`
-      : `<span class="tla-k">${isEn ? 'Historical Figure' : 'Hidup – Wafat (Sejarah)'}</span>
+      : `<span class="tla-k"><span class="tla-live-star" aria-hidden="true">✦</span>${isEn ? 'Historical Figure' : 'Hidup – Wafat (Sejarah)'}</span>
          <strong class="tla-v">${isEn ? 'Born' : 'Lahir'} ${birthYr}${birthYr < 1000 ? ' M' : ''} <span class="tla-sub">(${isEn ? 'Deceased' : 'Wafat'})</span></strong>`;
     return;
   }
@@ -630,7 +634,7 @@ function updateResultLiveAgeBadge(now = new Date()) {
     return;
   }
   el.classList.remove('hidden');
-  el.innerHTML = `<span class="tla-k"><span class="tla-live-dot" aria-hidden="true"></span>${isEn ? 'Live Age Now' : 'Umur Live Sekarang'}</span>
+  el.innerHTML = `<span class="tla-k"><span class="tla-live-star" aria-hidden="true">✦</span>${isEn ? 'Live Age Now' : 'Umur Live Sekarang'}</span>
     <strong class="tla-v">${age.years} ${isEn ? 'Yrs' : 'Thn'} ${age.months} ${isEn ? 'Mo' : 'Bln'} ${age.days} ${isEn ? 'D' : 'Hr'} <span class="tla-clock font-mono">${age.clock}</span></strong>`;
 }
 
@@ -952,7 +956,7 @@ function applyLanguageUi() {
 
   setTxt('btn-side-front', t('sideFront'));
   setTxt('btn-side-back', t('sideBack'));
-  const doaPill = lang === 'en' ? '✦ +Prayers' : '✦ +Doa';
+  const doaPill = lang === 'en' ? '✦ Prayers' : '✦ Doa';
   const plainPill = lang === 'en' ? '✦ Light' : '✦ Ringan';
   setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
   setHtml('btn-export-png-card', `${uiIcon('layers', 14)} <span>${esc(t('btnPngCard'))}</span>`);
@@ -972,7 +976,10 @@ function applyLanguageUi() {
   const skyTitle = document.querySelector('.sky-showcase-title');
   if (skyTitle) skyTitle.textContent = t('sky3dTitle');
   const skyBtn = $('btn-toggle-3d-sky');
-  if (skyBtn) skyBtn.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
+  if (skyBtn) {
+    skyBtn.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
+    skyBtn.classList.toggle('is-sky-hidden-cue', !state.sky3dVisible);
+  }
 
   const footerAdmin = $('btn-open-admin');
   if (footerAdmin) footerAdmin.textContent = t('adminBtn');
@@ -1015,9 +1022,13 @@ function applyLanguageUi() {
 
 let _sky3dNudgeTimer = null;
 function trigger3dSkyNudge() {
-  if (state.sky3dVisible) return;
   const btn = $('btn-toggle-3d-sky');
   if (!btn) return;
+  btn.classList.toggle('is-sky-hidden-cue', !state.sky3dVisible);
+  if (state.sky3dVisible) {
+    btn.classList.remove('btn-3d-nudge');
+    return;
+  }
   btn.classList.remove('btn-3d-nudge');
   void btn.offsetWidth;
   btn.classList.add('btn-3d-nudge');
@@ -5109,7 +5120,7 @@ function renderAdminTabs() {
     { id: 'themes', icon: 'palette', label: 'Tema & Galeri 2D', badge: '26' },
     { id: 'kaedah', icon: 'shield', label: 'Yurisprudensi', badge: '14' },
     { id: 'settings', icon: 'sliders', label: 'Cloud & Keamanan', badge: '' },
-    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '55' },
+    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '71' },
   ];
   $('admin-tabs-bar').innerHTML = tabs
     .map(
@@ -5167,6 +5178,11 @@ function renderAdminBody() {
 
   if (state.adminTab === 'logs') {
     const allLogs = listVisitorLogs();
+    const validIdSet = new Set(allLogs.map((r) => String(r.id || '')));
+    // Prune stale selected IDs that no longer exist
+    for (const id of [...state.adminSelectedLogIds]) {
+      if (!validIdSet.has(id)) state.adminSelectedLogIds.delete(id);
+    }
     const q = state.adminSearch.trim().toLowerCase();
     const filtered = q
       ? allLogs.filter((r) => `${r.nama} ${r.topik} ${r.weton} ${r.pasangan} ${r.ibu} ${r.ringkasan}`.toLowerCase().includes(q))
@@ -5174,6 +5190,7 @@ function renderAdminBody() {
     const grouped = groupVisitorLogsByName(filtered);
     const recordsCount = listTrainingRecords().length;
     const isGrouped = state.adminLogView === 'grouped';
+    const selectedCount = state.adminSelectedLogIds.size;
 
     const logsContentHtml = !filtered.length
       ? `<div class="admin-empty-state">
@@ -5184,19 +5201,23 @@ function renderAdminBody() {
       : isGrouped
         ? `<div class="grouped-log-list">
             ${grouped
-              .map(
-                (g) => `<div class="grouped-log-card">
+              .map((g) => {
+                const groupIds = g.entries.map((r) => String(r.id || '')).filter(Boolean);
+                const allChecked = groupIds.length > 0 && groupIds.every((id) => state.adminSelectedLogIds.has(id));
+                return `<div class="grouped-log-card ${allChecked ? 'is-selected' : ''}">
                   <div class="grouped-log-head">
                     <div class="grouped-person-id">
+                      <input type="checkbox" class="admin-chk admin-grp-chk" data-group-ids="${esc(groupIds.join(','))}" ${allChecked ? 'checked' : ''} title="Pilih semua riwayat ${esc(g.displayName)}" aria-label="Pilih riwayat ${esc(g.displayName)}" />
                       <span class="person-avatar">${esc((g.displayName || 'T').slice(0, 1).toUpperCase())}</span>
                       <div>
                         <strong class="person-name">${esc(g.displayName)}</strong>
-                        <div class="person-meta">${esc(g.gender)}${g.birthDate && g.birthDate !== '-' ? ` • Lahir ${esc(g.birthDate)}` : ''} • Weton ${esc(g.latestWeton)}</div>
+                        <div class="person-meta">${esc(g.gender)}${g.birthDate && g.birthDate !== '-' ? ` ✦ Lahir ${esc(g.birthDate)}` : ''} ✦ Weton ${esc(g.latestWeton)}</div>
                       </div>
                     </div>
                     <div class="widget-row">
                       <span class="badge badge-verbatim">${g.totalRuns}× generate</span>
                       <span class="font-mono muted" style="font-size:0.72rem">${esc(g.latestTimestamp.replace('T', ' ').slice(0, 16))}</span>
+                      <button type="button" class="admin-del-btn" data-del-ids="${esc(groupIds.join(','))}" title="Hapus seluruh riwayat ${esc(g.displayName)}">Hapus</button>
                     </div>
                   </div>
                   ${
@@ -5223,27 +5244,36 @@ function renderAdminBody() {
                     <ul class="audit-list">
                       ${g.entries
                         .slice(0, 20)
-                        .map(
-                          (r) => `<li class="audit-item" style="font-size:0.74rem">
-                            <span class="font-mono">${esc(r.timestamp.replace('T', ' ').slice(0, 16))}</span> — <strong>${esc(r.topik)}</strong>
-                            ${r.pasangan && r.pasangan !== '-' ? ` • Pasangan: <strong>${esc(r.pasangan)}</strong>` : ''}
-                            <div class="muted">${esc(r.ringkasan)}</div>
-                          </li>`
-                        )
+                        .map((r) => {
+                          const rid = String(r.id || '');
+                          const isSel = state.adminSelectedLogIds.has(rid);
+                          return `<li class="audit-item audit-item-row" style="font-size:0.74rem">
+                            <input type="checkbox" class="admin-chk admin-row-chk" data-log-id="${esc(rid)}" ${isSel ? 'checked' : ''} aria-label="Pilih log ${esc(rid)}" />
+                            <div class="audit-item-main">
+                              <span class="font-mono">${esc(r.timestamp.replace('T', ' ').slice(0, 16))}</span> — <strong>${esc(r.topik)}</strong>
+                              ${r.pasangan && r.pasangan !== '-' ? ` ✦ Pasangan: <strong>${esc(r.pasangan)}</strong>` : ''}
+                              <div class="muted">${esc(r.ringkasan)}</div>
+                            </div>
+                            <button type="button" class="admin-del-btn is-mini" data-del-ids="${esc(rid)}" title="Hapus 1 baris log ini">✕</button>
+                          </li>`;
+                        })
                         .join('')}
                     </ul>
                   </details>
-                </div>`
-              )
+                </div>`;
+              })
               .join('')}
           </div>`
         : `<div class="table-scroll admin-table-wrap"><table class="data-table">
-            <thead><tr><th>Waktu</th><th>Nama</th><th>Gender</th><th>Topik</th><th>Tanggal</th><th>Weton</th><th>Ringkasan Hasil</th></tr></thead>
+            <thead><tr><th style="width:28px"><input id="admin-chk-all-flat" type="checkbox" class="admin-chk" ${filtered.length > 0 && filtered.slice(0, 80).every((r) => state.adminSelectedLogIds.has(String(r.id || ''))) ? 'checked' : ''} aria-label="Pilih semua baris" /></th><th>Waktu</th><th>Nama</th><th>Gender</th><th>Topik</th><th>Tanggal</th><th>Weton</th><th>Ringkasan Hasil</th><th>Aksi</th></tr></thead>
             <tbody>
               ${filtered
                 .slice(0, 80)
-                .map(
-                  (r) => `<tr>
+                .map((r) => {
+                  const rid = String(r.id || '');
+                  const isSel = state.adminSelectedLogIds.has(rid);
+                  return `<tr class="${isSel ? 'is-row-selected' : ''}">
+                    <td><input type="checkbox" class="admin-chk admin-row-chk" data-log-id="${esc(rid)}" ${isSel ? 'checked' : ''} aria-label="Pilih baris" /></td>
                     <td class="font-mono" style="white-space:nowrap;font-size:0.73rem">${esc(r.timestamp.replace('T', ' ').slice(0, 16))}</td>
                     <td><strong>${esc(r.nama)}</strong>${r.pasangan && r.pasangan !== '-' ? `<div class="muted" style="font-size:0.71rem">Pasangan: ${esc(r.pasangan)}</div>` : ''}</td>
                     <td>${esc(r.gender)}</td>
@@ -5251,8 +5281,9 @@ function renderAdminBody() {
                     <td class="font-mono" style="white-space:nowrap;font-size:0.74rem">${esc(r.tglLahir)}</td>
                     <td style="white-space:nowrap">${esc(r.weton)}</td>
                     <td style="font-size:0.75rem">${esc(r.ringkasan)}</td>
-                  </tr>`
-                )
+                    <td><button type="button" class="admin-del-btn is-mini" data-del-ids="${esc(rid)}" title="Hapus log ini">Hapus</button></td>
+                  </tr>`;
+                })
                 .join('')}
             </tbody>
           </table></div>`;
@@ -5269,9 +5300,14 @@ function renderAdminBody() {
               <button id="btn-view-grouped" type="button" class="side-tab ${isGrouped ? 'active' : ''}">Gabung Per Orang</button>
               <button id="btn-view-flat" type="button" class="side-tab ${!isGrouped ? 'active' : ''}">Tabel Baris</button>
             </div>
+            ${
+              selectedCount > 0
+                ? `<button id="btn-delete-selected-logs" type="button" class="btn admin-del-selected-btn admin-sm-btn">Hapus Terpilih (${selectedCount})</button>`
+                : ''
+            }
             <button id="btn-export-csv" type="button" class="btn btn-outline-sky admin-sm-btn">CSV</button>
             <button id="btn-export-jsonl-admin" type="button" class="btn btn-outline-sky admin-sm-btn">JSONL (${recordsCount})</button>
-            <button id="btn-clear-logs" type="button" class="btn btn-ghost admin-sm-btn">Bersihkan</button>
+            <button id="btn-clear-logs" type="button" class="btn btn-ghost admin-sm-btn">Hapus Semua</button>
           </div>
         </div>
       </div>
@@ -5290,6 +5326,49 @@ function renderAdminBody() {
         inp.setSelectionRange(inp.value.length, inp.value.length);
       }
     };
+    body.querySelectorAll('.admin-grp-chk').forEach((chk) => {
+      chk.onchange = () => {
+        const ids = String(chk.dataset.groupIds || '').split(',').filter(Boolean);
+        ids.forEach((id) => (chk.checked ? state.adminSelectedLogIds.add(id) : state.adminSelectedLogIds.delete(id)));
+        renderAdminBody();
+      };
+    });
+    body.querySelectorAll('.admin-row-chk').forEach((chk) => {
+      chk.onchange = () => {
+        const id = String(chk.dataset.logId || '');
+        if (!id) return;
+        if (chk.checked) state.adminSelectedLogIds.add(id);
+        else state.adminSelectedLogIds.delete(id);
+        renderAdminBody();
+      };
+    });
+    const chkAllFlat = $('admin-chk-all-flat');
+    if (chkAllFlat) {
+      chkAllFlat.onchange = () => {
+        filtered.slice(0, 80).forEach((r) => {
+          const id = String(r.id || '');
+          if (id) chkAllFlat.checked ? state.adminSelectedLogIds.add(id) : state.adminSelectedLogIds.delete(id);
+        });
+        renderAdminBody();
+      };
+    }
+    body.querySelectorAll('[data-del-ids]').forEach((btn) => {
+      btn.onclick = (ev) => {
+        ev.stopPropagation();
+        const ids = String(btn.dataset.delIds || '').split(',').filter(Boolean);
+        if (!ids.length) return;
+        deleteVisitorLogsByIds(ids);
+        ids.forEach((id) => state.adminSelectedLogIds.delete(id));
+        renderAdminBody();
+      };
+    });
+    $('btn-delete-selected-logs')?.addEventListener('click', () => {
+      const ids = [...state.adminSelectedLogIds];
+      if (!ids.length) return;
+      deleteVisitorLogsByIds(ids);
+      state.adminSelectedLogIds.clear();
+      renderAdminBody();
+    });
     $('btn-export-csv').onclick = () => {
       const blob = new Blob([exportVisitorLogsCsv()], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a');
@@ -5306,6 +5385,7 @@ function renderAdminBody() {
     };
     $('btn-clear-logs').onclick = () => {
       clearVisitorLogs();
+      state.adminSelectedLogIds.clear();
       renderAdminBody();
     };
     return;
@@ -5330,7 +5410,7 @@ function renderAdminBody() {
               return `<article class="admin-review-item">
                 <div class="admin-review-top">
                   <span class="review-stars">${stars}</span>
-                  <span class="review-topic-badge">${esc(r.topic_tag || 'Umum')}</span>
+                  <span class="review-topic-badge ${reviewTopicBadgeClass(r.topic_tag)}">${esc(r.topic_tag || 'Umum')}</span>
                 </div>
                 <p class="admin-review-body">"${esc(r.comment)}"</p>
                 <div class="admin-review-foot">
@@ -5804,6 +5884,20 @@ function renderKitabAdabView() {
 // ============================================================
 // AUTOTUTOR.PRO-STYLE PUBLIC VISITOR REVIEWS (ABOVE GLOSSARY!)
 // ============================================================
+// Distinct per-topic badge color resolver (NOT all blue!)
+function reviewTopicBadgeClass(tag) {
+  const s = String(tag || '').toLowerCase();
+  if (/jodoh|pasangan|couple|match/.test(s)) return 'rtb-jodoh';
+  if (/rezeki|karier|nasib|fortune|career/.test(s)) return 'rtb-rezeki';
+  if (/hari baik|hajat|date|direction/.test(s)) return 'rtb-haribaik';
+  if (/langit|bintang 13|real sky|astronomi/.test(s)) return 'rtb-langit';
+  if (/manazil|manāzil|bulan|lunar/.test(s)) return 'rtb-manazil';
+  if (/nama anak|bayi|baby/.test(s)) return 'rtb-anak';
+  if (/tanya|cepat|oracle|quick/.test(s)) return 'rtb-tanya';
+  if (/profil|watak|profile/.test(s)) return 'rtb-profil';
+  return 'rtb-umum';
+}
+
 function openReviewsModal(singleReview = null) {
   const titleEl = $('reviews-modal-title');
   const bodyEl = $('reviews-modal-body');
@@ -5815,10 +5909,10 @@ function openReviewsModal(singleReview = null) {
       <div class="reader-section">
         <div class="review-card-top">
           <span class="review-stars" style="font-size:1rem">${stars}</span>
-          <span class="review-topic-badge">${esc(singleReview.topic_tag || 'Umum')}</span>
+          <span class="review-topic-badge ${reviewTopicBadgeClass(singleReview.topic_tag)}">${esc(singleReview.topic_tag || 'Umum')}</span>
         </div>
         <p class="reader-text" style="margin-top:8px">"${esc(singleReview.comment)}"</p>
-        <div class="muted" style="font-size:0.76rem;margin-top:6px"><strong>${esc(singleReview.author_name)}</strong> • ${esc(singleReview.author_role || 'Pengunjung Nusantara')}</div>
+        <div class="muted" style="font-size:0.76rem;margin-top:6px"><strong>${esc(singleReview.author_name)}</strong> ✦ ${esc(singleReview.author_role || 'Pengunjung Nusantara')}</div>
       </div>
     `;
   } else {
@@ -5829,10 +5923,10 @@ function openReviewsModal(singleReview = null) {
         return `<div class="reader-section">
           <div class="review-card-top">
             <span class="review-stars">${stars}</span>
-            <span class="review-topic-badge">${esc(r.topic_tag || 'Umum')}</span>
+            <span class="review-topic-badge ${reviewTopicBadgeClass(r.topic_tag)}">${esc(r.topic_tag || 'Umum')}</span>
           </div>
           <p class="reader-text" style="font-size:0.84rem">"${esc(r.comment)}"</p>
-          <div class="muted" style="font-size:0.72rem"><strong>${esc(r.author_name)}</strong> • ${esc(r.author_role || 'Pengunjung Nusantara')}</div>
+          <div class="muted" style="font-size:0.72rem"><strong>${esc(r.author_name)}</strong> ✦ ${esc(r.author_role || 'Pengunjung Nusantara')}</div>
         </div>`;
       })
       .join('');
@@ -5876,7 +5970,7 @@ function renderReviewsSection() {
           return `<button type="button" class="review-card" data-rev-idx="${curPage * perPage + i}">
             <div class="review-card-top">
               <span class="review-stars" aria-label="${r.rating}/5">${stars}</span>
-              <span class="review-topic-badge">${esc(r.topic_tag || (isEn ? 'General' : 'Umum'))}</span>
+              <span class="review-topic-badge ${reviewTopicBadgeClass(r.topic_tag)}">${esc(r.topic_tag || (isEn ? 'General' : 'Umum'))}</span>
             </div>
             <p class="review-quote">"${esc(r.comment)}"</p>
             <div class="review-author-line">
@@ -6573,12 +6667,12 @@ function restoreFormSession() {
         saved.provinceId = '';
         saved.regencyId = '';
       }
-      // Migrate legacy placeholder default dates to Muhammad (0571-04-20) & Aisyah (0614-01-01) when inputs are blank
-      if (!String(saved.name || '').trim() && saved.birthDate === '1998-08-24') {
-        saved.birthDate = '0571-04-20';
+      // Migrate legacy placeholder default dates to modern 2000s sample dates when inputs are blank
+      if (!String(saved.name || '').trim() && (saved.birthDate === '1998-08-24' || saved.birthDate === '0571-04-20')) {
+        saved.birthDate = '2000-08-17';
       }
-      if (!String(saved.partnerName || '').trim() && saved.partnerDate === '2003-04-15') {
-        saved.partnerDate = '0614-01-01';
+      if (!String(saved.partnerName || '').trim() && (saved.partnerDate === '2003-04-15' || saved.partnerDate === '0614-01-01')) {
+        saved.partnerDate = '2002-04-20';
       }
       Object.assign(state.form, saved);
     }
@@ -6597,13 +6691,13 @@ function resetFormFields() {
     motherTajulCustom: '',
     father: '',
     fatherTajulCustom: '',
-    birthDate: '0571-04-20',
+    birthDate: '2000-08-17',
     partnerName: '',
     partnerFamousName: '',
     forceFullPartnerB12: false,
     partnerJawiCustom: '',
     partnerTajulCustom: '',
-    partnerDate: '0614-01-01',
+    partnerDate: '2002-04-20',
     childName: '',
     akadDate: '',
     provinceId: '',
@@ -6721,7 +6815,8 @@ async function init() {
     state.reviews = rows;
     renderReviewsSection();
   });
-  await applyThemeBackdrop();
+  // Load theme backdrop asynchronously so interactive buttons & 3D sky toggle bind IMMEDIATELY without network blocking!
+  applyThemeBackdrop().catch(() => {});
 
   document.querySelectorAll('.lang-pill').forEach((btn) => {
     btn.onclick = () => {
@@ -6833,24 +6928,36 @@ async function init() {
 
   // Mount Live Interactive 3D Celestial Orrery below main reading flow
   const homeOrreryMount = $('home-orrery-mount');
+  const ensureHomeOrreryMounted = () => {
+    if (homeOrreryMount && !state.homeOrrery) {
+      state.homeOrrery = mountSky3DOrrery(homeOrreryMount, {
+        isoDate: new Date().toISOString().slice(0, 10),
+        city: INDONESIA_CITIES[0],
+        compact: true,
+      });
+    }
+  };
   if (homeOrreryMount) {
-    state.homeOrrery = mountSky3DOrrery(homeOrreryMount, {
-      isoDate: new Date().toISOString().slice(0, 10),
-      city: INDONESIA_CITIES[0],
-      compact: true,
-    });
+    homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
+    if (state.sky3dVisible) ensureHomeOrreryMounted();
   }
   const btnToggle3d = $('btn-toggle-3d-sky');
   if (btnToggle3d && homeOrreryMount) {
-    // Respect user's last persisted 3D sky state (stays closed across reloads if last clicked Hide!)
-    homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
-    btnToggle3d.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
+    const syncSky3dToggleUi = () => {
+      homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
+      btnToggle3d.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
+      btnToggle3d.classList.toggle('is-sky-hidden-cue', !state.sky3dVisible);
+      if (state.sky3dVisible) {
+        btnToggle3d.classList.remove('btn-3d-nudge');
+        ensureHomeOrreryMounted();
+        state.homeOrrery?.forceResize?.();
+      }
+    };
+    syncSky3dToggleUi();
     btnToggle3d.onclick = () => {
       state.sky3dVisible = !state.sky3dVisible;
       try { localStorage.setItem('astra_sky3d_visible', state.sky3dVisible ? '1' : '0'); } catch {}
-      homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
-      btnToggle3d.classList.remove('btn-3d-nudge');
-      btnToggle3d.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
+      syncSky3dToggleUi();
     };
   }
 
@@ -7005,6 +7112,14 @@ async function init() {
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const tag = (document.activeElement?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      // Inside Weekly Reflection modal: ArrowLeft / ArrowRight glides smoothly between unlocked weeks!
+      const renModal = $('modal-renungan');
+      if (renModal && !renModal.classList.contains('hidden')) {
+        e.preventDefault();
+        const navBtn = e.key === 'ArrowLeft' ? $('btn-renungan-prev') : $('btn-renungan-next');
+        if (navBtn && !navBtn.disabled) navBtn.click();
+        return;
+      }
       const modalOpen = [...document.querySelectorAll('.modal-overlay')].some((m) => !m.classList.contains('hidden'));
       if (modalOpen) return;
       if (state.activeView === 'intip' && (!state.lastBundle || state.lastBundle.intent !== 'main-kuis')) {
@@ -7325,7 +7440,9 @@ function renderRenunganModalContent(mod, story, artMod = null) {
                 <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M5.5 3.6a.9.9 0 0 1 1.35-.78l10 6.4a.9.9 0 0 1 0 1.56l-10 6.4A.9.9 0 0 1 5.5 16.4V3.6Z"/></svg>
                 <span>${isEn ? 'Listen' : 'Dengarkan'}</span>
               </button>
-              <button id="btn-renungan-stop" type="button" class="btn-renungan-stop-ico hidden" title="Stop" aria-label="Hentikan suara">■</button>
+              <button id="btn-renungan-stop" type="button" class="btn-renungan-stop-ico hidden" title="Stop" aria-label="Hentikan suara">
+                <svg viewBox="0 0 20 20" width="11" height="11" fill="currentColor" aria-hidden="true"><rect x="4.5" y="4.5" width="11" height="11" rx="2.2"/></svg>
+              </button>
               <div class="renungan-voice-segment" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
                 <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female' : 'Wanita'}</button>
                 <button type="button" class="renungan-vseg-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male' : 'Pria'}</button>

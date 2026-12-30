@@ -308,23 +308,33 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
     const pA = b.kitabA.partnership.data;
     const jB = b.kitabB.jodohCelaka.data;
     const topAkad = b.akadPlanner?.recommendations?.[0];
+    const userIsMale = String(b.gender || 'L').toUpperCase() !== 'P';
+    const userRoleLbl = userIsMale ? `Mempelai Pria (${b.displayName})` : `Mempelai Wanita (${b.displayName})`;
+    const partnerRoleLbl = userIsMale ? `Mempelai Wanita (${b.partnerDisplay})` : `Mempelai Pria (${b.partnerDisplay})`;
+    const hasMomJodoh = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
 
     kitabSections = [
       {
         kitab: KITAB_IDENTITY.bintang12,
-        headline: `Keserasian Nama: ${pA.verdict} (Sisa ${pA.remainder}) • Bab Nikah ${b12.burj.name}`,
+        headline: `Keserasian Nama: ${pA.verdict} (Sisa ${pA.remainder}) ✦ Bab Nikah ${userRoleLbl}`,
         citation: `hlm. 3, 11 & ${sec.pages}`,
         cols: [
           [
-            { k: 'Dasar Hitung (hlm. 3 & 11)', v: `${b.b12NameSourceLabel || b.displayName} (${b.nameJawi}) + ${b.b12PartnerSourceLabel || b.partnerDisplay} (${b.partnerJawi}).` },
-            { k: 'Kesesuaian Pasangan (hlm. 11)', v: `${pA.verdict} — ${pA.text}` },
-            { k: 'Bab Perkawinan Anda (Rumah 7)', v: det.marriage || '-' },
-            { k: 'Bab Keturunan / Anak (Rumah 5)', v: det.children || '-' },
+            { k: 'Dasar Hitung Pasangan (hlm. 3 & 11)', v: `${userRoleLbl}: ${b.b12NameSourceLabel || b.displayName} (${b.nameJawi}) + ${partnerRoleLbl}: ${b.b12PartnerSourceLabel || b.partnerDisplay} (${b.partnerJawi}).` },
+            { k: 'Kesesuaian Pasangan Bersama (hlm. 11)', v: `${pA.verdict} — ${pA.text}` },
+            ...(hasMomJodoh
+              ? [
+                  { k: `Bab Perkawinan — ${userRoleLbl} (Rumah 7)`, v: det.marriage || '-' },
+                  { k: `Bab Keturunan / Anak — ${userRoleLbl} (Rumah 5)`, v: det.children || '-' },
+                ]
+              : [
+                  { k: `Catatan Individu — ${userRoleLbl}`, v: `Nama Ibu ${userRoleLbl} belum diisi, sehingga bab individu Rumah 5 & 7 tidak diterakan agar tidak keliru.` },
+                ]),
           ],
           [
-            { k: 'Unsur & Keserasian', v: `${b12.burj.name} (${b12.burj.element}) — ${b12.effectiveCompat.replace(/\.+$/, '')}.` },
-            { k: 'Perawakan Anda di Kitab', v: det.physique || '-' },
-            { k: 'Hari Baik & Warna Serasi', v: `Hari baik: ${cleanDisplay(sec.luckyDay)}. ${det.clothing || cleanDisplay(sec.ring)}` },
+            { k: `Unsur & Perawakan — ${userRoleLbl}`, v: hasMomJodoh ? `${b12.burj.name} (${b12.burj.element}) — ${b12.effectiveCompat.replace(/\.+$/, '')}. ${det.physique || ''}`.trim() : 'Isi nama ibu kandung untuk membuka catatan unsur & perawakan individu.' },
+            { k: `Catatan Individu — ${partnerRoleLbl}`, v: `Untuk rincian bab individu ${partnerRoleLbl} (Rumah 5, 7 & 12), cek juga profil ${b.partnerDisplay} bersama nama ibu kandungnya agar tidak tercampur dengan catatan ${userRoleLbl}.` },
+            { k: `Hari Baik & Warna — ${userRoleLbl}`, v: hasMomJodoh ? `Hari baik: ${cleanDisplay(sec.luckyDay)}. ${det.clothing || cleanDisplay(sec.ring)}` : 'Gunakan hari terbaik dari saran kalender akad di bawah.' },
           ],
         ],
       },
@@ -392,7 +402,7 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
         cols: [
           [
             { k: 'Ringkasan Sa\'ah Hari Ini', v: b.kitabA.saah.summary },
-            { k: 'Panjang 1 Jam Sa\'ah Siang', v: `± ${b.astroTarget.data.localSolar.dayHourMinutes} menit (menyesuaikan koordinat lintang/bujur riil ${b.city.name}).` },
+            { k: 'Panjang 1 Jam Sa\'ah Siang', v: `± ${b.astroTarget.data.localSolar.daySlotMin ?? 60} menit (menyesuaikan koordinat lintang/bujur riil ${b.city.name}).` },
           ],
           [
             { k: 'Panduan Jam Terbaik', v: 'Pilih jam berstatus Baik/Sangat Baik (Syams, Musytari, Zuhrah, Qamar — warna Biru/Hijau pada busur diagram).' },
@@ -402,15 +412,15 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
       },
       {
         kitab: KITAB_IDENTITY.tajulmuluk,
-        headline: `Tanggal ${dB.day} Hijriah (${dB.isNahas ? 'Hari Nahas — Waspada' : 'Hari Aman'}) & Naga Mengedar`,
+        headline: `Tanggal ${dB.day} Hijriah (${(dB.isNahasCipher || dB.isNahasHukama || dB.isNahasAkbar || dB.isKenangDay) ? 'Hari Nahas — Waspada' : 'Hari Aman'}) & Naga Mengedar`,
         citation: 'hlm. 17–22, 63–64 & 108–109',
         cols: [
           [
             { k: 'Kualitas Tanggal Lunar (hlm. 17–19)', v: dB.jafarDay },
-            { k: 'Ketika Lima (hlm. 21–22)', v: 'Utamakan waktu "Maisura" atau "Sri" untuk memulai urusan penting; hindari waktu Kala/Brahma.' },
+            { k: 'Ketika Lima (hlm. 21–22)', v: `Utamakan waktu "Maisura" atau "Sri" (${(dB.ketikaSlots || []).filter((k) => k.status === 'Baik').map((k) => `${k.slot} ${k.key}`).join(' ✦ ') || 'cek jadwal siang'}); hindari waktu Kala/Brahma.` },
           ],
           [
-            { k: 'Naga Mengedar (hlm. 63)', v: `Kepala di ${nB.naga.kepala} (hindari menghadapnya) • Ekor di ${nB.naga.ekor} • Mulai kerja: ${nB.naga.startWork}.` },
+            { k: 'Naga Mengedar (hlm. 63)', v: `Kepala di ${nB.naga.kepala} (hindari menghadapnya) ✦ Ekor di ${nB.naga.ekor} ✦ Mulai kerja: ${nB.naga.startWork}.` },
             { k: 'Jekian / Rijalul Ghaib (hlm. 64)', v: `Posisi: ${nB.jekian.dir} — ${nB.jekian.advice}` },
           ],
         ],
@@ -418,16 +428,16 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
       {
         kitab: KITAB_IDENTITY.betaljemur,
         headline: `Kompas Naga, Saat Agung & Rumah — ${b.targetCal.javanese.wetonLabel}`,
-        citation: 'No. 136, 140, 147, 176 & 220',
+        citation: 'No. 136, 140, 147, 151, 176 & 220',
         cols: [
           [
-            { k: 'Naga Tahun (No. 136)', v: `Kepala di ${dC.naga136.kepala} (pantang dihadapi) • Ekor di ${dC.naga136.ekor} • Punggung di ${dC.naga136.punggung}.` },
-            { k: 'Arah Keunggulan Hari (No. 220)', v: `Arah Menang: ${dC.judi220.menang} • Arah Kalah (hindari): ${dC.judi220.kalah}.` },
-            { k: 'Rijalolah (No. 140)', v: dC.rijalolah140.text },
+            { k: 'Naga Tahun (No. 136)', v: `Kepala di ${dC.naga136.kepala} (pantang dihadapi) ✦ Ekor di ${dC.naga136.ekor} ✦ Punggung di ${dC.naga136.punggung}.` },
+            { k: 'Arah Keunggulan Hari (No. 220)', v: `Arah Menang: ${dC.judi220.menang} ✦ Arah Kalah (hindari): ${dC.judi220.kalah}.` },
+            { k: 'Rijalolah (No. 140)', v: dC.rijal140?.text || '-' },
           ],
           [
-            { k: 'Waktu Baik Saat Agung (No. 147)', v: dC.saatAgung147.filter((x) => x.status === 'Baik').map((x) => `${x.name} (${x.range})`).join(' • ') },
-            { k: 'Bangun/Pindah Rumah (No. 176)', v: `Neptu Khusus ${dC.rumah176.neptu} → ${dC.rumah176.verdict}.` },
+            { k: 'Waktu Baik Saat Agung (No. 147)', v: dC.saatAgung147.filter((x) => x.status === 'Baik').map((x) => `${x.name} (${x.range})`).join(' ✦ ') || 'Ikuti jam Sa\'ah & Ketika Lima yang baik.' },
+            { k: 'Pindah & Bangun Rumah (No. 151 & 176)', v: `Pindah (No. 151): ${dC.pindah151?.text || '-'} ✦ Bangun (No. 176, Neptu Khusus ${dC.rumah176?.total ?? '-'}): ${dC.rumah176?.text || '-'}.` },
             { k: 'Saran Tanggal Terdekat', v: topRec ? `${formatIndonesianDate(topRec.isoDate)} (${topRec.cal?.javanese?.wetonLabel || topRec.wetonLabel || 'Hari Selaras'}, skor ${topRec.score}%).` : 'Awali setiap rencana baik dengan doa & persiapan matang.' },
           ],
         ],
@@ -448,19 +458,198 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
       'Kompas 8 Penjuru menandai arah selaras (Biru) dan arah kehati-hatian Naga (Merah) dari Betaljemur & Tajul Muluk.',
       'Busur 12 Sa\'ah Siang membagi waktu terbit hingga terbenam Matahari lokal menjadi 12 bagian jam planet Chaldean.',
     ];
+  } else if (b.intent === 'rezeki') {
+    // TOPIC-FOCUSED REZEKI, KARIER & NASIB (strictly provision, career, 6-yr cycle, work direction — NO marriage/children/physique dump!)
+    const hasMomRez = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
+    kitabSections = [
+      hasMomRez
+        ? {
+            kitab: KITAB_IDENTITY.bintang12,
+            headline: `Pola Rezeki & Hari Usaha — Buruj #${b12.burj.num} ${b12.burj.name} (${b12.burj.element})`,
+            citation: `Rumah 2 (Harta) & ${sec.pages} (${b12.gender})`,
+            cols: [
+              [
+                { k: 'Pola Rezeki & Harta (Rumah 2)', v: det.wealth || '-' },
+                { k: 'Hari & Bulan Paling Mendukung Usaha', v: `Hari mujur: ${cleanDisplay(sec.luckyDay)} ✦ Hari waspada: ${cleanDisplay(sec.badDay)} ✦ Bulan Qibti baik: ${cleanDisplay(sec.copticGood || 'Umum')}.` },
+              ],
+              [
+                { k: 'Arah & Langkah Usaha', v: `Arah usaha & perjalanan: ${cleanDisplay(sec.directions)}.` },
+                { k: 'Pantangan & Kehati-hatian Harta', v: det.enemies || 'Hindari transaksi tergesa-gesa atau janji bisnis tanpa perjanjian tertulis.', warn: true },
+              ],
+            ],
+          }
+        : {
+            kitab: KITAB_IDENTITY.bintang12,
+            headline: 'Bagian Buruj Rezeki Tidak Dihitung — Membutuhkan Nama Ibu Kandung (hlm. 3)',
+            citation: 'Batas Kejujuran Naskah (Tawaqquf)',
+            cols: [[{ k: 'Alasan Tidak Diterakan', v: 'Kitab Bintang Dua Belas (hlm. 3) mewajibkan Nama + Nama Ibu Kandung untuk membuka bab Rumah 2 (Harta).' }]],
+          },
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: hasMomRez
+          ? `Lauh Usaha: ${tmLauh.tablet} (Sisa ${tmLauh.r}) ✦ Arah Naga ${tmNaga.naga.ekor}`
+          : `Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H) ✦ Arah Naga Usaha`,
+        citation: 'hlm. 13, 17–19, 26–27 & 63',
+        cols: [
+          [
+            ...(hasMomRez ? [{ k: 'Lauh Syams al-Ma\'arif (hlm. 26–27)', v: `${tmLauh.tablet} (Sisa ${tmLauh.r}) — cermin ketahanan rezeki & ikhtiar.` }] : []),
+            { k: `Watak Tahun ${tmCal.daurYear.name} (hlm. 13)`, v: tmCal.yearOmen?.omen || 'Menjaga keseimbangan usaha halal, amanah, dan musyawarah.' },
+          ],
+          [
+            { k: 'Arah Memulai Usaha / Kerja (hlm. 63)', v: `Mulai dari Ekor Naga ${tmNaga.naga.ekor} (arah kerja: ${tmNaga.naga.startWork}); hindari menghadap Kepala Naga ${tmNaga.naga.kepala}.` },
+            { k: `Kualitas Tanggal Lahir (${tmDay.day} ${tmCal.monthName})`, v: tmDay.jafarDay },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `Bidang Usaha ${bp.wiji92.wiji} & Kurva Pal Srigati 108 Tahun (Neptu ${bp.nStd.total})`,
+        citation: 'Pasal No. 92 (Wiji 5), No. 96 (Pal Srigati), No. 104 (Pancasuda) & No. 116',
+        cols: [
+          [
+            { k: `Bidang Usaha & Profesi Cocok (No. 92 — ${bp.wiji92.wiji})`, v: adaptTextForGender(bp.wiji92.job, b.gender) },
+            { k: 'Pola Rezeki Pancasuda (No. 104)', v: bp.pancasuda104.text },
+          ],
+          [
+            { k: 'Puncak & Fase Hemat 6-Tahunan (No. 96)', v: `Puncak rezeki: usia ${peakRow.ageStart}–${peakRow.ageEnd} thn (skor ${peakRow.score}/9) ✦ Fase hemat/menabung: usia ${lowRow.ageStart}–${lowRow.ageEnd} thn (skor ${lowRow.score}/9).` },
+            { k: `Sedekah & Pantangan Usaha (${bp.nabi116.nabi} — No. 116)`, v: adaptTextForGender(bp.nabi116.desc, b.gender) },
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+    ];
+    diagramGuide = [
+      'Grafik Pal Srigati 108 Tahun memetakan naik-turun rezeki tiap 6 tahun (skala 1–9): maksimalkan ekspansi di titik puncak & perkuat tabungan di fase rendah.',
+      'Kompas Wiji 5 menunjukkan arah usaha paling selaras menurut Pasal No. 92 Betaljemur.',
+    ];
+  } else if (b.intent === 'tanya-cepat') {
+    // TOPIC-FOCUSED TANYA CEPAT (ONLY Fal Rasul + Ilmu Nujum 21x21 + Adab Istikharah!)
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: `Kitab al-Fal: #${b.fal?.entry?.num || 1} ${b.fal?.entry?.name || '-'} (${b.fal?.entry?.status || '-'})`,
+        citation: 'Bab Fal Rasul (hlm. 30–32) & Catatan Syaikh Ahmad al-Fatani',
+        cols: [
+          [
+            { k: 'Hasil 4 Lemparan Fal', v: `Pola: ${(b.form?.falBits || []).join(' ')} → #${b.fal?.entry?.num || 1} ${b.fal?.entry?.name || '-'}.` },
+            { k: 'Isi Petunjuk Naskah', v: b.fal?.entry?.omen || '-' },
+          ],
+          [
+            { k: 'Catatan Kritis Penyunting Kitab (hlm. 32)', v: 'Syaikh Ahmad al-Fatani menegaskan di pinggir naskah bahwa Fal Rasul hanyalah wawasan budaya—tetap utamakan shalat Istikharah & akal sehat.' },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `Ilmu Nujum 21×21: Bagian ${b.nujum?.data?.bagian || 1}, Huruf ${b.nujum?.data?.letter || 'A'}`,
+        citation: 'Pasal No. 337 (Matriks 441 Sel, hlm. 249–261)',
+        cols: [
+          [
+            { k: `Pertanyaan Pilihan #${b.nujum?.data?.q || 1}`, v: b.nujum?.data?.questionText || '-' },
+            { k: `Jawaban Matriks (Bagian ${b.nujum?.data?.bagian || 1} — Huruf ${b.nujum?.data?.letter || 'A'})`, v: b.nujum?.data?.answerText || '-' },
+          ],
+        ],
+      },
+    ];
+    diagramGuide = [
+      'Matriks 21×21 memetakan pertemuan nomor pertanyaan (1–21) dengan huruf pilihan (A–U) secara deterministik sesuai Pasal No. 337.',
+    ];
+  } else if (b.intent === 'manazil-bulan') {
+    // TOPIC-FOCUSED KITAB KE-4 MANAZIL AL-QAMAR ONLY (+ Astronomy Comparison)
+    kitabSections = [
+      ...buildManazilSection(),
+      {
+        kitab: KITAB_IDENTITY.astronomy,
+        headline: `Komparasi Presesi Bulan: Sidereal ${b.manazil?.data?.pos?.moonSiderealLon ?? '-'}° vs Tropis (Δ ${ab.ayanamsaDeg}°)`,
+        citation: 'IAU 1930 • Meeus Ch. 47 • Ayanamsa Lahiri',
+        cols: [
+          [
+            { k: 'Posisi Bulan Astronomis Nyata', v: `Rasi Bulan IAU: ${ab.moon.iau13.name} ✦ Fase: ${ab.moon.phaseLabel} (${ab.moon.illuminationPct}%) ✦ Nakshatra: ${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada}.` },
+          ],
+        ],
+      },
+    ];
+    diagramGuide = [
+      'Cakram 28 Manāzil al-Qamar menandai posisi stasiun Bulan sejati (Sidereal) serta stasiun seberangnya (Raqīb) dari Tabel Induk Al-Bīrūnī hlm. 351–352.',
+    ];
+  } else if (b.intent === 'langit-nyata') {
+    // TOPIC-FOCUSED BINTANG 13 LANGIT NYATA ONLY (+ Kebal Presesi Comparison)
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.astronomy,
+        headline: `Matahari Lahir Nyata di Rasi ${ab.sun.iau13.name} (IAU 1930: ${ab.sun.iau13.spanDeg}°, ${ab.sun.iau13.days} ✦ Δ ${ab.ayanamsaDeg}°)`,
+        citation: 'IAU 1930 (Eugène Delporte) • NASA Space Place • Ayanamsa Lahiri',
+        cols: [
+          [
+            { k: 'Zodiak Kalender vs Bintang 13 IAU', v: `Zodiak Tropis mencatat ${ab.sun.tropicalSign.latin} (${ab.sun.tropicalLon.toFixed(1)}°), namun akibat presesi poros Bumi 25.772 tahun, Matahari sejati berada di rasi ${ab.sun.iau13.name} (${ab.sun.iau13.approxDates}, bintang utama: ${ab.sun.iau13.brightStar || '-'}).` },
+            { k: 'Posisi Bulan & Nakshatra', v: `Bulan di ${ab.moon.iau13.name} ✦ Fase ${ab.moon.phaseLabel} (${ab.moon.illuminationPct}%) ✦ Nakshatra ${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada} ✦ Aspek Solunar: ${ab.solunarAspect.name}.` },
+          ],
+          [
+            { k: 'Mengapa 2 Kitab Nusantara Kebal Presesi?', v: `Kitab Bintang Dua Belas (Buruj ${b12.burj.name}) dihitung dari abjad huruf Jawi, dan Betaljemur No. 117 (${bp.bintang117.name}) dihitung dari Neptu Weton (${bp.nStd.total}) — keduanya tidak bergeser oleh presesi kalender.` },
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+    ];
+    diagramGuide = [
+      'Peta Astrolabe membandingkan 12 Zodiak Tropis (cincin luar) dengan 13 Rasi IAU nyata termasuk Ophiuchus (cincin dalam).',
+    ];
+  } else if (b.intent === 'nama-anak' && b.babyAdvisor) {
+    // TOPIC-FOCUSED SARAN NAMA ANAK (Child Name Audit Across 4 Books ONLY — NO adult marriage/enemies dump!)
+    const ch = b.babyAdvisor.checked;
+    const effB12 = ch.b12Child.data;
+    const effBp = ch.baProfile.data;
+    const effTmLauh = ch.tmLauh.data;
+    kitabSections = [
+      {
+        kitab: KITAB_IDENTITY.bintang12,
+        headline: `Buruj Calon Anak "${ch.childName}": ${effB12.burj.name} (${effB12.burj.element}) — ${ch.parentElementHarmony}`,
+        citation: `hlm. 3 & ${effB12.section.pages}`,
+        cols: [
+          [
+            { k: 'Arti & Ejaan Jawi Nama Anak', v: `${ch.childName} ("${ch.meaning}") ✦ Jawi: ${ch.dualChild.jawi.script}.` },
+            { k: 'Keserasian Unsur Anak & Ibu', v: `${ch.parentElementHarmony} ✦ Hari baik anak: ${cleanDisplay(effB12.section.luckyDay)}.` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.tajulmuluk,
+        headline: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) ✦ 28 Huruf Arab "${ch.dualChild.tajul.script}"`,
+        citation: 'hlm. 26–27 & 122',
+        cols: [
+          [
+            { k: 'Lauh Syams al-Ma\'arif Anak', v: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) ✦ Titik perhatian kesehatan (Mod 9): ${ch.tmPers.data.celakaText}.` },
+          ],
+        ],
+      },
+      {
+        kitab: KITAB_IDENTITY.betaljemur,
+        headline: `Uji Nama Anak No. 65 (${ch.isNo65Cocok ? 'Cocok Sempurna ÷5' : `Sisa ${effBp.nama65.rem}`}) & Weton ${ch.cal.javanese.wetonLabel}`,
+        citation: 'Pasal No. 65, No. 114 & No. 118',
+        cols: [
+          [
+            { k: 'Aksara Nglegena & Watak Nama (No. 65 & 114)', v: `Aksara: [${ch.childAksara.join(', ')}] ✦ No. 65: ${ch.isNo65Cocok ? 'Cocok (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`} ✦ No. 114: ${effBp.nama114?.watak || '-'}.` },
+            { k: 'Wuku & Pancasuda Lahir Anak', v: `Wuku ${effBp.wuku118.name} ✦ Pancasuda: ${effBp.pancasuda104.text}.` },
+          ],
+        ],
+      },
+      ...buildManazilSection(),
+    ];
+    diagramGuide = [
+      'Radar 4 Kitab Nama Anak mengukur kecocokan Aksara Jawa No. 65, Keserasian Unsur Bintang 12, Lauh Tajul Muluk, dan Skor Total.',
+    ];
   } else {
-    // PROFIL, REZEKI, NAMA ANAK, TANYA CEPAT, LANGIT NYATA — 4 STRICTLY ISOLATED KITAB SECTIONS!
-    const isBaby = b.intent === 'nama-anak' && b.babyAdvisor;
-    const effB12 = isBaby ? b.babyAdvisor.checked.b12Child.data : b12;
+    // PROFIL & WATAK DIRI — FULL 4 STRICTLY ISOLATED KITAB SECTIONS!
+    const effB12 = b12;
     const effSec = effB12.section;
     const effDet = effB12.details || {};
-    const effBp = isBaby ? b.babyAdvisor.checked.baProfile.data : bp;
-    const effTmLauh = isBaby ? b.babyAdvisor.checked.tmLauh.data : tmLauh;
+    const effBp = bp;
+    const effTmLauh = tmLauh;
     const effPeak = [...effBp.palSrigati96].sort((x, y) => y.numericScore - x.numericScore)[0];
     const effLow = [...effBp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
     const effFemale = effB12.gender === 'Perempuan';
 
-    const hasMomExp = Boolean(String(b.form?.mother || b.motherDisplay || '').trim()) || isBaby;
+    const hasMomExp = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
     const hasDadExp = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
     const hasAnyParentExp = hasMomExp || hasDadExp;
 
@@ -468,11 +657,11 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
       hasMomExp
         ? {
             kitab: KITAB_IDENTITY.bintang12,
-            headline: `Buruj #${effB12.burj.num}: ${effB12.burj.name} (${effB12.burj.latin}) — Unsur ${effB12.burj.element} • Planet ${effB12.burj.planet}`,
-            citation: `hlm. 3, 13–14 & ${effSec.pages} (${effB12.gender}) • Dekan #${effB12.solvedDecan?.index || 1} (${effB12.solvedDecan?.label || '-'})`,
+            headline: `Buruj #${effB12.burj.num}: ${effB12.burj.name} (${effB12.burj.latin}) — Unsur ${effB12.burj.element} ✦ Planet ${effB12.burj.planet}`,
+            citation: `hlm. 3, 13–14 & ${effSec.pages} (${effB12.gender}) ✦ Dekan #${effB12.solvedDecan?.index || 1} (${effB12.solvedDecan?.label || '-'})`,
             cols: [
               [
-                { k: 'Dasar Hitung (hlm. 3)', v: isBaby ? `Nama Calon Anak "${b.babyAdvisor.checked.childName}" + Ibu (${b.babyAdvisor.checked.meaning}).` : `${b.b12NameSourceLabel || b.displayName}.` },
+                { k: 'Dasar Hitung (hlm. 3)', v: `${b.b12NameSourceLabel || b.displayName}.` },
                 { k: 'Perawakan & Ciri Tubuh', v: effDet.physique || '-' },
                 { k: effFemale ? 'Perkawinan / Suami (Rumah 7)' : 'Perkawinan / Istri (Rumah 7)', v: effDet.marriage || '-' },
                 { k: 'Keturunan / Anak (Rumah 5)', v: effDet.children || '-' },
@@ -481,7 +670,7 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
                 { k: 'Rezeki & Harta (Rumah 2)', v: effDet.wealth || '-' },
                 { k: 'Kesehatan & Obat (Rumah 6)', v: effDet.health || '-' },
                 { k: 'Ciri Musuh & Pantangan (Rumah 12)', v: effDet.enemies || '-', warn: true },
-                { k: 'Hari, Arah, Usia & Pakaian', v: `Hari baik: ${cleanDisplay(effSec.luckyDay)} • Waspada: ${cleanDisplay(effSec.badDay)} • Arah: ${cleanDisplay(effSec.directions)} • Usia kritis: ${cleanDisplay(effSec.criticalAges)} • ${effDet.clothing || cleanDisplay(effSec.ring)}` },
+                { k: 'Hari, Arah, Usia & Pakaian', v: `Hari baik: ${cleanDisplay(effSec.luckyDay)} ✦ Waspada: ${cleanDisplay(effSec.badDay)} ✦ Arah: ${cleanDisplay(effSec.directions)} ✦ Usia kritis: ${cleanDisplay(effSec.criticalAges)} ✦ ${effDet.clothing || cleanDisplay(effSec.ring)}` },
               ],
             ],
           }
@@ -498,8 +687,8 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
       {
         kitab: KITAB_IDENTITY.tajulmuluk,
         headline: hasMomExp
-          ? `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) • Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`
-          : `Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H) • Kalender & Naga Lahir`,
+          ? `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) ✦ Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`
+          : `Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H) ✦ Kalender & Naga Lahir`,
         citation: hasMomExp
           ? 'hlm. 9–22, 26–27, 63 & 122 (28 Huruf Arab Murni)'
           : 'hlm. 9–22 & 63 (Khusus Bagian Berbasis Tanggal Lahir — Lauh Ibu Tidak Dihitung)',
@@ -515,61 +704,49 @@ export function buildCompanionNarrativeAndWirid(b, { lang = 'id' } = {}) {
             {
               k: hasAnyParentExp ? 'Titik Waspada & Naga (hlm. 63, 122)' : 'Naga Kuartal (hlm. 63)',
               v: hasAnyParentExp
-                ? `Kewaspadaan fisik Mod 9: ${tmPers.celakaText} • Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}.`
+                ? `Kewaspadaan fisik Mod 9: ${tmPers.celakaText} ✦ Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}.`
                 : `Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}. (Bagian Mod 9 orang tua hlm. 122 tidak diterakan karena nama Ibu/Ayah belum tersedia.)`,
             },
-            ...(b.intent === 'tanya-cepat' && b.kitabB.falRasul
-              ? [{ k: 'Fal Rasul 4 Lemparan (hlm. 142)', v: `${b.kitabB.falRasul.data.verdict} — ${b.kitabB.falRasul.data.text}` }]
-              : []),
           ],
         ],
       },
       {
         kitab: KITAB_IDENTITY.betaljemur,
-        headline: `${b.birthCal.javanese.wetonLabel} (Neptu ${effBp.nStd.total}) • ${effBp.bintang117.name} • Wuku ${effBp.wuku118.name}`,
+        headline: `${b.birthCal.javanese.wetonLabel} (Neptu ${effBp.nStd.total}) ✦ ${effBp.bintang117.name} ✦ Wuku ${effBp.wuku118.name}`,
         citation: 'No. 2, 65, 92, 96, 104, 106–107, 114 & 116–118',
         cols: [
           [
             { k: `Perbintangan Weton (No. 117 — ${effBp.bintang117.name})`, v: `${effBp.bintang117.note} Kawan: ${effBp.bintang117.ally}; Lawan: ${effBp.bintang117.enemy}; Jaya: ${effBp.bintang117.glory}; Apes: ${effBp.bintang117.misfortune}; ${effBp.bintang117.ring}.` },
             { k: `Ramalan Nabi (No. 116 — ${effBp.nabi116.nabi})`, v: adaptTextForGender(effBp.nabi116.desc, b.gender) },
-            { k: 'Aksara Nama Jawa (No. 65 & 114)', v: `No. 65: ${effBp.nama65.isCocok ? 'Cocok Sempurna (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`}${effBp.nama114 ? ` • No. 114: ${adaptTextForGender(String(effBp.nama114.watak).replace(/\.+$/, ''), b.gender)}` : ''}.` },
+            { k: 'Aksara Nama Jawa (No. 65 & 114)', v: `No. 65: ${effBp.nama65.isCocok ? 'Cocok Sempurna (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`}${effBp.nama114 ? ` ✦ No. 114: ${adaptTextForGender(String(effBp.nama114.watak).replace(/\.+$/, ''), b.gender)}` : ''}.` },
           ],
           [
-            { k: `Wuku ${effBp.wuku118.name} (No. 118)`, v: `Dewa: ${effBp.wuku118.dewa} • Kayu: ${effBp.wuku118.kayu} • Burung: ${effBp.wuku118.burung} • Candra: ${effBp.wuku118.candra} • Arah Kala 7 hr: duduk di ${effBp.wuku118.kala.seat} hadap ${effBp.wuku118.kala.facing}.` },
-            { k: 'Pancasuda & Watak (No. 104, 106–107)', v: `Rakam: ${effBp.pancasuda104.text} • ÷9: ${effBp.mod9_106.text} • ÷8: ${adaptTextForGender(effBp.mod8_107.text, b.gender)}` },
-            { k: 'Usaha & Pal Srigati (No. 92 & 96)', v: `${effBp.wiji92.wiji} (${effBp.wiji92.job}) • Puncak usia ${effPeak.ageStart}–${effPeak.ageEnd} thn (skor ${effPeak.score}/9); fase hemat usia ${effLow.ageStart}–${effLow.ageEnd} thn (skor ${effLow.score}/9).` },
-            ...(b.intent === 'tanya-cepat' && b.kitabC.ilmuNujum
-              ? [{ k: `Ilmu Nujum 21×21 (No. 337 — Bag. ${b.kitabC.ilmuNujum.data.bagian} ${b.kitabC.ilmuNujum.data.letter})`, v: b.kitabC.ilmuNujum.data.answerText }]
-              : []),
+            { k: `Wuku ${effBp.wuku118.name} (No. 118)`, v: `Dewa: ${effBp.wuku118.dewa} ✦ Kayu: ${effBp.wuku118.kayu} ✦ Burung: ${effBp.wuku118.burung} ✦ Candra: ${effBp.wuku118.candra} ✦ Arah Kala 7 hr: duduk di ${effBp.wuku118.kala.seat} hadap ${effBp.wuku118.kala.facing}.` },
+            { k: 'Pancasuda & Watak (No. 104, 106–107)', v: `Rakam: ${effBp.pancasuda104.text} ✦ ÷9: ${effBp.mod9_106.text} ✦ ÷8: ${adaptTextForGender(effBp.mod8_107.text, b.gender)}` },
+            { k: 'Usaha & Pal Srigati (No. 92 & 96)', v: `${effBp.wiji92.wiji} (${effBp.wiji92.job}) ✦ Puncak usia ${effPeak.ageStart}–${effPeak.ageEnd} thn (skor ${effPeak.score}/9); fase hemat usia ${effLow.ageStart}–${effLow.ageEnd} thn (skor ${effLow.score}/9).` },
           ],
         ],
       },
       ...buildManazilSection(),
       {
         kitab: KITAB_IDENTITY.astronomy,
-        headline: `Matahari Lahir Nyata di Rasi ${ab.sun.iau13.name} (IAU 1930: ${ab.sun.iau13.spanDeg}°, ${ab.sun.iau13.days} • Δ ${ab.ayanamsaDeg}°)`,
+        headline: `Matahari Lahir Nyata di Rasi ${ab.sun.iau13.name} (IAU 1930: ${ab.sun.iau13.spanDeg}°, ${ab.sun.iau13.days} ✦ Δ ${ab.ayanamsaDeg}°)`,
         citation: 'IAU 1930 (Eugène Delporte) • NASA Space Place • Ayanamsa Lahiri',
         cols: [
           [
             { k: 'Komparasi Zodiak vs Bintang 13 IAU', v: `Zodiak kalender Tropis mencatat ${ab.sun.tropicalSign.latin} (${ab.sun.tropicalLon.toFixed(1)}°), namun akibat presesi sumbu Bumi 25.772 tahun, posisi Matahari sejati berada di rasi ${ab.sun.iau13.name} (${ab.sun.iau13.approxDates}, bintang utama: ${ab.sun.iau13.brightStar || '-'}).` },
           ],
           [
-            { k: 'Bulan, Nakshatra & Solunar', v: `Fase Bulan: ${ab.moon.phaseLabel} (${ab.moon.illuminationPct}%) • Nakshatra Bulan: ${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada} • Aspek Solunar: ${ab.solunarAspect.name}.` },
+            { k: 'Bulan, Nakshatra & Solunar', v: `Fase Bulan: ${ab.moon.phaseLabel} (${ab.moon.illuminationPct}%) ✦ Nakshatra Bulan: ${ab.moon.nakshatra.name} Pada ${ab.moon.nakshatra.pada} ✦ Aspek Solunar: ${ab.solunarAspect.name}.` },
           ],
         ],
       },
     ];
 
-    diagramGuide =
-      b.intent === 'rezeki'
-        ? [
-            'Grafik Pal Srigati 108 Tahun memetakan siklus naik-turun tiap 6 tahun (skala 1–9): manfaatkan fase tinggi untuk menabung/ekspansi dan fase rendah untuk memperdalam keahlian.',
-            'Radar 4 Pilar merangkum keseimbangan Rezeki, Pancasuda, Nama Aksara, dan Watak Dasar dari Betaljemur.',
-          ]
-        : [
-            'Radar 4 Pilar merangkum keseimbangan Rezeki (Pal Srigati), Pancasuda (No. 104), Nama Aksara (No. 65), dan Watak Dasar (No. 106–107).',
-            'Grafik Pal Srigati 108 Tahun adalah peta refleksi tiap 6 tahun—jadikan pengingat bersyukur di masa lapang & bersiap bijak di masa ujian.',
-          ];
+    diagramGuide = [
+      'Radar 4 Pilar merangkum keseimbangan Rezeki (Pal Srigati), Pancasuda (No. 104), Nama Aksara (No. 65), dan Watak Dasar (No. 106–107).',
+      'Grafik Pal Srigati 108 Tahun adalah peta refleksi tiap 6 tahun—jadikan pengingat bersyukur di masa lapang & bersiap bijak di masa ujian.',
+    ];
   }
 
   // DYNAMIC RESULT-SPECIFIC DOA & AMALAN PLANNER (Strict per Intent + Buruj 1–12 Kitab A hlm. 101–104 + Evaluation Tier — NOT always Ayat Kursi!)
@@ -891,7 +1068,7 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         translation: 'Ya Tuhanku, masukkan aku (ke tempat dan keadaan apa saja) dengan cara yang benar, keluarkan pula aku dengan cara yang benar, dan berikanlah kepadaku dari sisi-Mu kekuasaan yang dapat menolongku.',
         sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=80&to=80',
         sanadLabel: 'Qur\'an Kemenag RI (QS. 17:80) ✦ Lentera Sanad',
-        note: `Menjadi pegangan tauhid atas catatan Tanggal ${tmDay?.day || ''} Hijriah (${tmDay?.isNahas ? 'Hari Nahas — ekstra hati-hati' : 'Hari Aman'}) & arah Naga Kuartal.`,
+        note: `Menjadi pegangan tauhid atas catatan Tanggal ${tmDay?.day || ''} Hijriah (${(tmDay?.isNahasCipher || tmDay?.isNahasHukama || tmDay?.isNahasAkbar || tmDay?.isKenangDay) ? 'Hari Nahas — ekstra hati-hati' : 'Hari Aman'}) & arah Naga Kuartal.`,
       };
     }
     if (b.intent === 'rezeki') {
