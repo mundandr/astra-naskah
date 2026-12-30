@@ -1,0 +1,990 @@
+// =========================================================================
+// ISOLATED PLUGIN: RENUNGAN TOKOH & AUDIO NARATOR (4 MINGGU × 12 BULAN = 48 PEKAN)
+// Strictly isolated from all Kitab calculation engines (zero cross-imports).
+// Features:
+//  1) 48 Credibly Sourced Historical Reflections (Month 1–12 × Week 1–4)
+//     with verified biographical citations & anti-hoax transparency notes.
+//  2) Dual-Gender Audio Narrator (Female / Male) with Lentera Sanad phonetic
+//     pronunciation lexicon & Chrome-safe sentence chunking.
+//  3) Warm 2D Editorial Gouache Caricatures (zero text, zero religious symbols)
+//     + automatic seamless Google Flow JPG/PNG loader (`./assets/renungan/`).
+// =========================================================================
+
+export const RENUNGAN_MONTH_NAMES_ID = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+export const RENUNGAN_MONTH_NAMES_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/**
+ * 12 Monthly Google Flow Caricature Prompts (Cicilan Batch 1: 12 Bulan × 4 Pekan = 48 Slot).
+ * Strict visual rule: ZERO text, ZERO letters/numbers, ZERO religious symbols, warm 2D editorial gouache illustration.
+ */
+export const GOOGLE_FLOW_CARICATURE_PROMPTS_12 = [
+  { month: 1, file: 'renungan-m01.jpg', theme: 'scholar-aviation', prompt: 'Warm 2D editorial storybook caricature illustration of a cheerful elderly Indonesian aviation engineer with round glasses holding a small wooden paper airplane beside a glowing brass desk lamp and starry night window, soft gouache painting style, warm amber and indigo tones, no text, no letters, no watermark, no religious symbols' },
+  { month: 2, file: 'renungan-m02.jpg', theme: 'literary-ink', prompt: 'Warm 2D editorial storybook caricature illustration of a serene Nusantara writer in a quiet study surrounded by stacked parchment books, antique fountain pen, and warm candlelight by a rain-streaked window, gouache watercolor aesthetic, no text, no letters, no watermark, no religious symbols' },
+  { month: 3, file: 'renungan-m03.jpg', theme: 'heritage-courage', prompt: 'Warm 2D editorial storybook caricature illustration of a dignified classical Acehnese heroine standing calmly on misty green highland hills overlooking a golden sunrise valley with fluttering silk scarf, painterly 2D gouache style, no text, no letters, no watermark, no religious symbols' },
+  { month: 4, file: 'renungan-m04.jpg', theme: 'diplomat-books', prompt: 'Warm 2D editorial storybook caricature illustration of a humble bespectacled thinker reading by an open wooden library window with potted jasmine and morning sunbeams, warm vintage storybook gouache style, no text, no letters, no watermark, no religious symbols' },
+  { month: 5, file: 'renungan-m05.jpg', theme: 'educator-lantern', prompt: 'Warm 2D editorial storybook caricature illustration of a gentle Javanese teacher carrying a glowing brass garden lantern along a quiet bamboo courtyard pathway at twilight, warm 2D gouache watercolor style, no text, no letters, no watermark, no religious symbols' },
+  { month: 6, file: 'renungan-m06.jpg', theme: 'humble-statesman', prompt: 'Warm 2D editorial storybook caricature illustration of a smiling humble elder statesman sipping warm tea at a simple wooden veranda table surrounded by tropical orchids and gentle evening breeze, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 7, file: 'renungan-m07.jpg', theme: 'astronomy-compass', prompt: 'Warm 2D editorial storybook caricature illustration of a classical medieval astronomer measuring the night sky with a brass astrolabe and geometric compass on an open stone rooftop terrace under deep cobalt stars, painterly 2D gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 8, file: 'renungan-m08.jpg', theme: 'science-wonder', prompt: 'Warm 2D editorial storybook caricature illustration of an eccentric silver-haired physicist with twinkling eyes sketching glowing golden orbital curves on a dark slate board in a cozy sunlit attic, warm 2D gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 9, file: 'renungan-m09.jpg', theme: 'traveler-manuscript', prompt: 'Warm 2D editorial storybook caricature illustration of a classical scholar-traveler writing travel journals beside a desert campfire under a luminous twilight horizon with silk scrolls, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 10, file: 'renungan-m10.jpg', theme: 'healer-botanical', prompt: 'Warm 2D editorial storybook caricature illustration of a calm classical physician examining dried botanical herbs and glass apothecary flasks bathed in golden afternoon window light, warm 2D gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 11, file: 'renungan-m11.jpg', theme: 'artisan-resolve', prompt: 'Warm 2D editorial storybook caricature illustration of a determined inventor crafting luminous glass bulbs and copper coils at a cluttered wooden workbench in warm golden glow, 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
+  { month: 12, file: 'renungan-m12.jpg', theme: 'twilight-reflection', prompt: 'Warm 2D editorial storybook caricature illustration of a peaceful silver-haired elder sitting by a quiet harbor lighthouse watching gentle golden ripples reflect the twilight sky, warm 2D editorial gouache, no text, no letters, no watermark, no religious symbols' },
+];
+
+// =========================================================================
+// 48 VERIFIED CREDIBLE WEEKLY REFLECTIONS (4 MINGGU × 12 BULAN)
+// Every entry is anchored in verifiable historical/biographical records.
+// =========================================================================
+export const WEEKLY_REFLECTIONS_48 = [
+  // ===================== BULAN 1 (JANUARI — PEKAN 1–4) =====================
+  {
+    weekSlot: 1, month: 1, weekInMonth: 1, theme: 'scholar-aviation',
+    figureName: 'B.J. Habibie', era: '1936–2019 ✦ Presiden RI ke-3 & Bapak Teknologi',
+    headlineId: 'Imtaq & Iptek: Pesan Otentik Habibie di Usia Senja',
+    headlineEn: 'Faith & Science: B.J. Habibie’s Authentic Legacy',
+    storyId: 'Sepeninggal Ibu Ainun pada 2010, hari-hari B.J. Habibie di rumah Patra Kuningan menjadi jauh lebih sunyi sementara putra-putranya sibuk berkarya di bidang masing-masing. Kesunyian itu ia salurkan dengan menulis buku "Habibie & Ainun" sebagai terapi duka dan terus berpesan di forum MPR RI serta Lemhannas bahwa kecerdasan ilmu teknologi (Iptek) tak akan pernah cukup tanpa fondasi iman dan takwa (Imtaq)—warisan nyata yang ia wujudkan sejak 1996 dengan mendirikan MAN Insan Cendekia.',
+    storyEn: 'After losing his beloved wife Ainun in 2010, B.J. Habibie faced quiet twilight years while his sons pursued their own careers. Channeling solitude into writing and national lectures, he famously emphasized that scientific mastery (Iptek) must always be anchored by faith and moral conscience (Imtaq)—a conviction embodied in his founding of MAN Insan Cendekia in 1996.',
+    lessonId: 'Setinggi apa pun prestasi dunia, hati dan keluarga tetap membutuhkan kompas iman agar tak kehilangan arah di masa tua.',
+    lessonEn: 'No matter how high worldly achievements climb, the heart and family still need a moral compass of faith.',
+    factNoteId: 'Catatan Verifikasi: Kisah viral WhatsApp bahwa Habibie menyesal anaknya tidak belajar agama telah dibantah sebagai hoaks oleh CekFakta & Komdigi; namun pesan asli beliau "pilih 100% Imtaq bila harus memilih, dan terbaik adalah Imtaq + Iptek seimbang" terekam resmi di arsip MPR RI & Antara.',
+    factNoteEn: 'Fact-Check Note: Viral messages claiming Habibie regretted his sons’ religious education were debunked by Indonesian fact-checkers; his documented speeches formally highlight balancing faith (Imtaq) and science (Iptek).',
+    sourceCitation: 'Arsip Pidato MPR RI / Lemhannas, Antara News & Biografi "Habibie & Ainun" (THC Mandiri, 2010)',
+  },
+  {
+    weekSlot: 2, month: 1, weekInMonth: 2, theme: 'scholar-aviation',
+    figureName: 'Mohammad Hatta', era: '1902–1980 ✦ Wakil Presiden RI Pertama',
+    headlineId: 'Sepasang Sepatu Bally yang Tak Pernah Terbeli',
+    headlineEn: 'The Bally Shoes Mohammad Hatta Never Bought',
+    storyId: 'Sepanjang hidupnya sejak dekade 1950-an, Bung Hatta menyimpan guntingan iklan sepatu Bally asal Swiss di dalam dompetnya. Meski pernah menjadi Wakil Presiden dan tokoh paling berpengaruh di negeri ini, gajinya habis untuk kebutuhan keluarga dan membantu kerabat, sehingga hingga wafat pada 1980 sepatu impian itu tetap tinggal sebagai potongan kertas kecil di dompetnya.',
+    storyEn: 'For decades, Indonesia’s first Vice President Mohammad Hatta kept a tiny newspaper clipping of Swiss Bally shoes inside his wallet. Despite holding the nation’s second-highest office, his strict refusal to touch public funds meant those shoes remained an unbought clipping until his passing in 1980.',
+    lessonId: 'Kemuliaan seorang pemimpin tidak diukur dari barang mewah yang dimilikinya, melainkan dari keutuhan amanah yang dijaganya sampai akhir hayat.',
+    lessonEn: 'True nobility is measured not by luxuries acquired, but by the integrity preserved until one’s final breath.',
+    sourceCitation: 'Kesaksian Meutia Hatta & Yayasan Hatta (Kompas / Tempo Arsip Sejarah)',
+  },
+  {
+    weekSlot: 3, month: 1, weekInMonth: 3, theme: 'scholar-aviation',
+    figureName: 'Mohammad Natsir', era: '1908–1993 ✦ Perdana Menteri RI & Pahlawan Nasional',
+    headlineId: 'Jas Bertambal Sang Perdana Menteri',
+    headlineEn: 'The Patched Suit of a Prime Minister',
+    storyId: 'Ketika menjabat sebagai Perdana Menteri RI pada 1950–1951, Mohammad Natsir berangkat ke kantor dengan jas yang sudah bertambal di bagian siku dan kemeja sederhana. Saking bersahajanya, seorang diplomat asing sempat mengira beliau pegawai biasa, dan saat ditawari hadiah mobil mewah usai lengser, ia menolaknya halus agar tak melukai nurani rakyat.',
+    storyEn: 'While serving as Indonesia’s Prime Minister in 1950–1951, Mohammad Natsir wore a neatly patched suit jacket and refused extravagant personal gifts upon leaving office, believing public service should never distance a leader from ordinary citizens.',
+    lessonId: 'Kesederhanaan yang lahir dari rasa cukup justru memancarkan wibawa yang tak mampu dibeli oleh kekuasaan.',
+    lessonEn: 'Voluntary simplicity born of contentment radiates a dignity that power alone can never purchase.',
+    sourceCitation: 'George McTurnan Kahin, "Nationalism and Revolution in Indonesia" & Biografi M. Natsir (Lukman Hakiem)',
+  },
+  {
+    weekSlot: 4, month: 1, weekInMonth: 4, theme: 'scholar-aviation',
+    figureName: 'Hoegeng Iman Santoso', era: '1921–2004 ✦ Kapolri ke-5 Teladan Kejujuran',
+    headlineId: 'Menolak Hadiah demi Tidur dengan Hati Tenang',
+    headlineEn: 'Refusing Gifts to Sleep with a Clear Conscience',
+    storyId: 'Saat baru ditugaskan di Medan, Jenderal Hoegeng mendapati rumahnya dipenuhi perabot mewah kiriman bandar setempat. Tanpa ragu, ia mengeluarkan seluruh perabot itu ke pinggir jalan dan memilih tidur bersama keluarga di hotel sederhana hingga rumah dinas bersih dari barang titipan—sebuah sikap yang membuat Gus Dur menyebutnya salah satu teladan kejujuran paling langka di Indonesia.',
+    storyEn: 'Upon discovering his official residence in Medan furnished with unsolicited luxury gifts from local power brokers, Police Chief Hoegeng immediately moved every item onto the street, choosing humble lodgings rather than compromising his duty.',
+    lessonId: 'Rezeki halal yang sedikit jauh lebih menenteramkan jiwa daripada limpahan harta yang mengikat kebebasan nurani.',
+    lessonEn: 'Modest honest earnings bring deeper peace than abundant wealth that enslaves one’s conscience.',
+    sourceCitation: 'Aris Santoso dkk., "Hoegeng: Polisi dan Menteri Teladan" (Kepustakaan Populer Gramedia)',
+  },
+
+  // ===================== BULAN 2 (FEBRUARI — PEKAN 1–4) =====================
+  {
+    weekSlot: 5, month: 2, weekInMonth: 1, theme: 'literary-ink',
+    figureName: 'Buya Hamka', era: '1908–1981 ✦ Ulama, Sastrawan & Ketua MUI Pertama',
+    headlineId: 'Lahirnya Tafsir Al-Azhar di Balik Jeruji Penjara',
+    headlineEn: 'Writing a Masterpiece from Behind Prison Bars',
+    storyId: 'Pada usia 56 tahun, Buya Hamka ditahan selama lebih dari dua tahun atas tuduhan yang tidak pernah terbukti di pengadilan. Alih-alih tenggelam dalam dendam, ia mensyukuri kesunyian tahanan sebagai ruang emas untuk menyelesaikan karya monumentalnya "Tafsir Al-Azhar" sebanyak 30 juz—dan kelak ia sendiri yang diminta mengimami shalat jenazah tokoh yang pernah memenjarakannya.',
+    storyEn: 'Detained for over two years without trial at age 56, Buya Hamka transformed confinement into quiet devotion, completing his monumental 30-volume Tafsir Al-Azhar—and later graciously led the funeral prayer for the very leader who had imprisoned him.',
+    lessonId: 'Ujian yang diterima dengan lapang dada dan tanpa dendam dapat mengubah ruang sempit menjadi warisan abadi bagi umat.',
+    lessonEn: 'Adversity met with patience and forgiveness can turn confinement into a timeless gift for generations.',
+    sourceCitation: 'Rusydi Hamka, "Pribadi dan Martabat Buya Prof. Dr. Hamka" (Pustaka Panjimas)',
+  },
+  {
+    weekSlot: 6, month: 2, weekInMonth: 2, theme: 'literary-ink',
+    figureName: 'Pramoedya Ananta Toer', era: '1925–2006 ✦ Sastrawan Besar Nusantara',
+    headlineId: 'Menuturkan Novel Lewat Lisan Sebelum Ada Kertas',
+    headlineEn: 'Telling Stories Aloud Before Paper Was Allowed',
+    storyId: 'Selama bertahun-tahun di Pulau Buru tanpa izin memiliki pena maupun kertas, Pramoedya menyusun alur "Bumi Manusia" di dalam ingatannya dan menceritakannya secara lisan setiap malam kepada sesama tahanan. Ketika akhirnya diizinkan mengetik di tahun 1973, kisah-kisah yang lahir dari ketekunan batin itu menjelma karya sastra dunia yang diterjemahkan ke lebih dari 40 bahasa.',
+    storyEn: 'Denied pen and paper for years on Buru Island, Pramoedya composed his Buru Quartet orally by narrating chapters nightly to fellow detainees until he could type them down—eventually reaching readers in over 40 languages.',
+    lessonId: 'Keterbatasan alat tak pernah sanggup memadamkan karya bila akal dan keteguhan hati tetap dirawat.',
+    lessonEn: 'Scarcity of tools cannot extinguish human creativity when discipline and inner conviction endure.',
+    sourceCitation: 'Pramoedya Ananta Toer, "Nyanyi Sunyi Seorang Bisu" (Lentera Dipantara)',
+  },
+  {
+    weekSlot: 7, month: 2, weekInMonth: 3, theme: 'literary-ink',
+    figureName: 'K.H. Ahmad Dahlan', era: '1868–1923 ✦ Pendiri Muhammadiyah',
+    headlineId: 'Mengulang Surah Al-Ma’un Hingga Menjadi Amal Nyata',
+    headlineEn: 'Repeating One Chapter Until It Became Action',
+    storyId: 'Murid-murid K.H. Ahmad Dahlan pernah heran karena beliau mengulang kajian Surah Al-Ma’un selama berbulan-bulan tanpa berpindah surah. Saat ditanya mengapa, beliau menjawab tenang bahwa ilmu belum benar-benar dipahami sebelum murid-muridnya turun mencari anak yatim dan fakir miskin di sekitar Yogyakarta untuk disantuni dan disekolahkan.',
+    storyEn: 'When students wondered why K.H. Ahmad Dahlan taught Surah Al-Ma’un repeatedly for months, he replied gently that memorizing verses is unfinished until they walk out and actually care for orphans and the poor.',
+    lessonId: 'Ilmu yang paling mulia bukanlah yang paling banyak dihafal, melainkan yang paling nyata meringankan beban sesama.',
+    lessonEn: 'The finest knowledge is not the most memorized, but the knowledge that visibly lifts others’ burdens.',
+    sourceCitation: 'Arsip Sejarah Muhammadiyah & Kesaksian K.H. Syuja’ (Suara Muhammadiyah)',
+  },
+  {
+    weekSlot: 8, month: 2, weekInMonth: 4, theme: 'literary-ink',
+    figureName: 'K.H. Hasyim Asy’ari', era: '1871–1947 ✦ Pendiri Nahdlatul Ulama & Pahlawan Nasional',
+    headlineId: 'Adab Guru Sebelum Luasnya Ilmu',
+    headlineEn: 'Character and Humility Above Mere Erudition',
+    storyId: 'Dalam kitab masyhurnya "Adabul ‘Alim wal Muta’allim", Hadratussyaikh Hasyim Asy’ari menulis dari pengalaman hidupnya sendiri yang tetap merendah meski telah menjadi rujukan ulama Nusantara. Bahkan saat Jepang menahan dan menyiksa beliau pada 1942 karena menolak penghormatan paksa ke arah Tokyo, beliau tetap teguh tanpa sedikit pun mengorbankan prinsip tauhid dan martabat bangsa.',
+    storyEn: 'In his classic treatise on scholarship and ethics, K.H. Hasyim Asy’ari modeled quiet humility alongside unshakable courage—refusing forced ideological rituals during the 1942 occupation despite severe hardship.',
+    lessonId: 'Tinggi derajat seseorang bukan karena kerasnya suara, melainkan teguhnya adab saat lapang dan kokohnya prinsip saat diuji.',
+    lessonEn: 'True stature lies in gentleness during ease and quiet firmness when principles are tested.',
+    sourceCitation: 'Kitab "Adabul ‘Alim wal Muta’allim" & Biografi Pahlawan Nasional Kemensos RI',
+  },
+
+  // ===================== BULAN 3 (MARET — PEKAN 1–4) =====================
+  {
+    weekSlot: 9, month: 3, weekInMonth: 1, theme: 'heritage-courage',
+    figureName: 'Cut Nyak Dhien', era: '1848–1908 ✦ Pahlawan Nasional dari Aceh',
+    headlineId: 'Tetap Mengajar Qur’an di Pengasingan Sumedang',
+    headlineEn: 'Teaching Faith in Exile Until the Final Breath',
+    storyId: 'Setelah puluhan tahun bergerilya di rimba Aceh dalam kondisi mata rabun dan encok berat, Cut Nyak Dhien diasingkan Belanda ke Sumedang agar terputus dari tanah airnya. Alih-alih menyerah pada keputusasaan, "Ibu Perbu" mengisi sisa usianya di pengasingan dengan mengajar mengaji dan mendidik masyarakat setempat dengan penuh kasih hingga akhir hayatnya.',
+    storyEn: 'Exiled to Sumedang after decades of resistance while suffering blindness and frail health, Cut Nyak Dhien refused bitterness—spending her final years quietly teaching Qur’anic recitation and wisdom to local villagers who fondly called her Ibu Perbu.',
+    lessonId: 'Ketika raga tak lagi mampu berjuang di medan lama, jiwa yang tulus selalu menemukan ladang kebaikan baru di mana pun berada.',
+    lessonEn: 'When the body can no longer fight old battles, a sincere soul still discovers new ground to serve humanity.',
+    sourceCitation: 'M.H. Szekely-Lulofs, "Cut Nyak Din" & Arsip Nasional RI / Pemkab Sumedang',
+  },
+  {
+    weekSlot: 10, month: 3, weekInMonth: 2, theme: 'heritage-courage',
+    figureName: 'Laksamana Malahayati', era: '1550–1615 ✦ Panglima Armada Inong Balee Aceh',
+    headlineId: 'Mengubah Duka Kehilangan Menjadi Kekuatan Penjaga Samudra',
+    headlineEn: 'Turning Bereavement into Maritime Leadership',
+    storyId: 'Usai suaminya gugur dalam pertempuran laut di Teluk Haru, Keumalahayati tidak larut dalam ratapan panjang. Ia menghimpun ribuan janda pejuang Aceh membentuk armada laut "Inong Balee", memimpin diplomasi kesultanan Aceh dengan utusan Inggris Ratu Elizabeth I, dan tercatat dalam sejarah sebagai salah satu laksamana perempuan pertama di dunia modern.',
+    storyEn: 'After losing her husband in a naval battle, Keumalahayati channeled grief into purpose—organizing Aceh’s famed Inong Balee fleet and negotiating directly with envoys of Queen Elizabeth I as one of history’s earliest female admirals.',
+    lessonId: 'Kehilangan yang paling perih bisa menjadi titik balik lahirnya keberanian besar bila diiringi doa dan tanggung jawab.',
+    lessonEn: 'Deep personal loss can become the catalyst for extraordinary leadership when anchored in resilience.',
+    sourceCitation: 'Anthony Reid, "Verandah of Violence" & SK Pahlawan Nasional RI No. 115/TK/2017',
+  },
+  {
+    weekSlot: 11, month: 3, weekInMonth: 3, theme: 'heritage-courage',
+    figureName: 'Syiah Kuala (Abdurrauf as-Singkili)', era: '1615–1693 ✦ Mufti Agung Kesultanan Aceh',
+    headlineId: 'Sembilan Belas Tahun Menuntut Ilmu Sebelum Membimbing Negeri',
+    headlineEn: 'Nineteen Years of Patient Study Before Guiding a Kingdom',
+    storyId: 'Sebelum menjadi Mufti Agung Kesultanan Aceh dan menyusun tafsir Al-Qur’an lengkap pertama berbahasa Melayu ("Tarjuman al-Mustafid"), Syekh Abdurrauf as-Singkili tekun belajar selama 19 tahun di Haramain dan Yaman dari puluhan guru lintas disiplin. Sekembalinya ke Aceh, ia memilih jalan damai dan bijak dalam meredakan perselisihan paham keagamaan tanpa kekerasan.',
+    storyEn: 'Before becoming Aceh’s Grand Mufti and authoring the earliest complete Malay Qur’an commentary, Abdurrauf as-Singkili studied patiently for nineteen years across Arabia and Yemen, returning home to heal scholarly disputes through calm wisdom.',
+    lessonId: 'Kematangan ilmu butuh kesabaran panjang, dan tanda orang berilmu sejati adalah kesejukan yang ia bawa saat terjadi perbedaan.',
+    lessonEn: 'True mastery takes patient years, and its clearest hallmark is the calm reconciliation it brings to disagreement.',
+    sourceCitation: 'Azyumardi Azra, "Jaringan Ulama Timur Tengah dan Kepulauan Nusantara Abad XVII–XVIII"',
+  },
+  {
+    weekSlot: 12, month: 3, weekInMonth: 4, theme: 'heritage-courage',
+    figureName: 'Sultan Iskandar Muda', era: '1583–1636 ✦ Sultan Aceh Darussalam',
+    headlineId: 'Hukum Berdiri Lebih Tinggi daripada Rasa Sayang Ayah',
+    headlineEn: 'When Justice Stands Higher Than a Father’s Affection',
+    storyId: 'Dalam catatan hikayat dan sejarah adat Aceh, Sultan Iskandar Muda dikenang karena pepatah terkenalnya "Mate aneuk meupat jeurat, gadoh adat pat tamita" (mati anak tampak makamnya, hilang adat ke mana dicari). Ketegasannya menegakkan keadilan hukum bahkan saat menyangkut keluarganya sendiri menjadi pelajaran abadi tentang tegaknya amanah kekuasaan.',
+    storyEn: 'Remembered across Acehnese history for his maxim that losing a child leaves a grave while losing law and custom leaves a nation adrift, Sultan Iskandar Muda upheld impartial justice even when it pained his own household.',
+    lessonId: 'Keadilan baru benar-benar bermakna ketika kita berani menegakkannya terlebih dahulu pada diri dan lingkar terdekat kita.',
+    lessonEn: 'Justice becomes truly credible only when we dare apply it first to ourselves and those closest to us.',
+    sourceCitation: 'Denys Lombard, "Kerajaan Aceh Zaman Sultan Iskandar Muda" (KPG)',
+  },
+
+  // ===================== BULAN 4 (APRIL — PEKAN 1–4) =====================
+  {
+    weekSlot: 13, month: 4, weekInMonth: 1, theme: 'diplomat-books',
+    figureName: 'R.A. Kartini', era: '1879–1904 ✦ Pelopor Emansipasi & Literasi Perempuan',
+    headlineId: 'Menerangi Bangsa dari Ruang Pingitan Lewat Pena',
+    headlineEn: 'Illuminating a Nation Through Quiet Letters',
+    storyId: 'Meski dibatasi tembok pingitan sejak usia 12 tahun dan wafat sangat muda pada usia 25 tahun, R.A. Kartini menjadikan surat-suratnya sebagai jendela gagasan tentang pendidikan, kesetaraan martabat manusia, dan pentingnya perempuan membaca Al-Qur’an beserta maknanya agar memahami ajaran agama dengan jernih.',
+    storyEn: 'Confined indoors from age twelve and passing at just twenty-five, R.A. Kartini used heartfelt correspondence to champion women’s literacy, human dignity, and understanding scripture with clarity rather than blind routine.',
+    lessonId: 'Usia yang singkat dan ruang gerak yang terbatas bukan penghalang untuk menyalakan lentera pemikiran lintas abad.',
+    lessonEn: 'A brief life or narrow walls cannot stop sincere ideas from lighting pathways across centuries.',
+    sourceCitation: 'J.H. Abendanon, "Door Duisternis tot Licht" / "Habis Gelap Terbitlah Terang"',
+  },
+  {
+    weekSlot: 14, month: 4, weekInMonth: 2, theme: 'diplomat-books',
+    figureName: 'H. Agus Salim', era: '1884–1954 ✦ Diplomat Ulung & Pahlawan Nasional',
+    headlineId: 'Leiden is Lijden: Memimpin adalah Jalan Menderita',
+    headlineEn: 'To Lead Is to Bear Hardship for Others',
+    storyId: 'Menguasai sembilan bahasa asing dan membawa pengakuan kedaulatan RI pertama dari Mesir, Haji Agus Salim menjalani hidupnya di rumah kontrakan sederhana di gang sempit Jakarta. Kepada anak-anaknya yang sempat bertanya tentang kesederhanaan mereka, ia mengajarkan prinsip "Leiden is Lijden"—memimpin berarti siap berkorban, bukan mencari kemewahan.',
+    storyEn: 'Fluent in nine languages and architect of Indonesia’s earliest diplomatic recognition abroad, Agus Salim lived in modest rented lanes in Jakarta, teaching his children that "to lead is to bear hardship," never to seek comfort.',
+    lessonId: 'Kepintaran bahasa dan tingginya jabatan akan makin bersinar ketika dibarengi kerendahan hati untuk hidup bersahaja.',
+    lessonEn: 'Brilliance and high office shine brightest when paired with the humility to live simply.',
+    sourceCitation: 'Kasman Singodimedjo & Panitia Buku Peringatan "Seratus Tahun Haji Agus Salim" (Sinar Harapan)',
+  },
+  {
+    weekSlot: 15, month: 4, weekInMonth: 3, theme: 'diplomat-books',
+    figureName: 'Jenderal Soedirman', era: '1916–1950 ✦ Panglima Besar TNI',
+    headlineId: 'Bergerilya dengan Satu Paru-Paru demi Janji Kepada Rakyat',
+    headlineEn: 'Leading Through Pain to Keep a Promise',
+    storyId: 'Pada akhir 1948, dalam kondisi sakit paru-paru berat dan hanya berfungsi sebelah, Jenderal Soedirman menolak saran dokter untuk beristirahat di kota. Ia memilih ditandu keluar Yogyakarta menembus hutan dan hujan berbulan-bulan bersama pasukannya, sambil terus menjaga wudhu dan shalat tepat waktu sebagai penopang batinnya.',
+    storyEn: 'Severely ill with only one functioning lung in 1948, General Soedirman declined safe rest and insisted on being carried on a litter through forests and rain alongside his troops, sustained by unwavering prayer and devotion to his people.',
+    lessonId: 'Tekad yang disandarkan kepada Tuhan sering kali sanggup menggerakkan raga melampaui batas yang dibayangkan manusia.',
+    lessonEn: 'Devotion anchored in faith can carry the human spirit far beyond physical limitations.',
+    sourceCitation: 'Tjokropranolo, "Panglima Besar TNI Jenderal Soedirman" (Surya Indah)',
+  },
+  {
+    weekSlot: 16, month: 4, weekInMonth: 4, theme: 'diplomat-books',
+    figureName: 'Sutan Sjahrir', era: '1909–1966 ✦ Perdana Menteri RI Pertama',
+    headlineId: 'Tetap Membaca dan Mencintai Kemanusiaan di Pembuangan',
+    headlineEn: 'Guarding Humanity and Curiosity in Remote Exile',
+    storyId: 'Saat dibuang kolonial ke Boven Digoel lalu Banda Neira, Sutan Sjahrir menolak membiarkan kebencian merusak kejernihan pikirannya. Ia tetap mengajar anak-anak pulau setempat di sore hari, membaca buku-buku filsafat, dan menulis renungan yang kelak membentuk diplomasi damai kemerdekaan Indonesia.',
+    storyEn: 'Exiled to remote Boven Digoel and Banda Neira, Sutan Sjahrir refused to let resentment cloud his mind—spending afternoons teaching local island children and writing reflections that shaped Indonesia’s peaceful diplomacy.',
+    lessonId: 'Kemenangan terbesar seseorang di masa sulit adalah menjaga hatinya agar tetap jernih dan tidak berubah menjadi pembenci.',
+    lessonEn: 'One’s highest victory in hardship is keeping the heart clear and free of hatred.',
+    sourceCitation: 'Sutan Sjahrir, "Renungan dan Perjuangan" (Djambatan)',
+  },
+
+  // ===================== BULAN 5 (MEI — PEKAN 1–4) =====================
+  {
+    weekSlot: 17, month: 5, weekInMonth: 1, theme: 'educator-lantern',
+    figureName: 'Ki Hajar Dewantara', era: '1889–1959 ✦ Bapak Pendidikan Nasional',
+    headlineId: 'Melepas Gelar Bangsawan agar Lebih Dekat dengan Murid',
+    headlineEn: 'Setting Aside Noble Titles to Walk Beside Students',
+    storyId: 'Terlahir sebagai bangsawan Keraton Pakualaman bernama Raden Mas Soewardi Soerjaningrat, pada usia 40 tahun beliau menanggalkan seluruh gelar kebangsawanannya dan mengganti nama menjadi Ki Hajar Dewantara. Tujuannya satu: agar tak ada sekat jarak antara dirinya sebagai pendidik dan rakyat kecil yang ingin belajar di Taman Siswa.',
+    storyEn: 'Born into Javanese nobility, Soewardi Soerjaningrat relinquished all aristocratic titles at age forty to become Ki Hajar Dewantara, removing every social barrier between himself and the ordinary families he taught at Taman Siswa.',
+    lessonId: 'Guru sejati tidak sibuk meminta dihormati, melainkan merendahkan bahunya agar orang lain bisa naik lebih tinggi.',
+    lessonEn: 'A true mentor never demands prestige; they lower the walls so others can climb higher.',
+    sourceCitation: 'Arsip Museum Dewantara Kirti Griya & Majelis Luhur Persatuan Tamansiswa',
+  },
+  {
+    weekSlot: 18, month: 5, weekInMonth: 2, theme: 'educator-lantern',
+    figureName: 'Rahmah El Yunusiyah', era: '1900–1969 ✦ Pendiri Diniyyah Puteri Padang Panjang',
+    headlineId: 'Sekolah Perempuan Minang yang Menginspirasi Al-Azhar Mesir',
+    headlineEn: 'A Highland Girls’ School That Inspired Al-Azhar University',
+    storyId: 'Pada usia 23 tahun di tahun 1923, Rahmah El Yunusiyah mendirikan sekolah khusus perempuan Diniyyah Puteri dengan 71 murid awal dari ruang sederhana di Padang Panjang. Kegigihannya memadukan ilmu agama dan keterampilan hidup membuat Rektor Universitas Al-Azhar Kairo berkunjung langsung pada 1955 dan mengadopsi gagasannya untuk membuka Kulliyatul Banat (fakultas khusus putri) di Mesir.',
+    storyEn: 'At just twenty-three in 1923, Rahmah El Yunusiyah founded Diniyyah Puteri in West Sumatra to empower young women in faith and practical knowledge—a model so compelling that Al-Azhar University in Cairo visited in 1955 and adopted it for its women’s college.',
+    lessonId: 'Kebaikan yang dimulai tulus dari sebuah kota kecil bisa bergema hingga menginspirasi peradaban dunia.',
+    lessonEn: 'Sincere service begun in a quiet town can echo far enough to inspire global institutions.',
+    sourceCitation: 'Jajat Burhanudin, "Ulama Perempuan Indonesia" (Gramedia) & Arsip Al-Azhar 1955',
+  },
+  {
+    weekSlot: 19, month: 5, weekInMonth: 3, theme: 'educator-lantern',
+    figureName: 'Siti Walidah (Nyai Ahmad Dahlan)', era: '1872–1946 ✦ Pendiri Aisyiyah & Pahlawan Nasional',
+    headlineId: 'Mengajar Buruh Batik Membaca di Sela Kerja Harian',
+    headlineEn: 'Teaching Working Women Literacy Between Daily Shifts',
+    storyId: 'Nyai Ahmad Dahlan melihat para perempuan buruh batik di Kauman Yogyakarta tak sempat mengecap sekolah formal. Ia membuka pengajian malam dan kelas membaca "Sopo Tresno" dengan sabar, menjemput satu per satu dari rumah mereka hingga lahirlah gerakan pendidikan perempuan Aisyiyah yang tersebar ke seluruh pelosok negeri.',
+    storyEn: 'Seeing female batik workers in Yogyakarta left without schooling, Nyai Ahmad Dahlan patiently opened evening literacy circles and walked door to door inviting them—sparking the nationwide Aisyiyah education movement.',
+    lessonId: 'Perubahan besar sering berawal dari kepedulian sederhana terhadap tetangga di sekitar kita yang selama ini luput diperhatikan.',
+    lessonEn: 'Lasting transformation often begins with noticing the overlooked neighbors right beside us.',
+    sourceCitation: 'Suratmin, "Nyai Ahmad Dahlan: Pahlawan Nasional" (Depdikbud RI)',
+  },
+  {
+    weekSlot: 20, month: 5, weekInMonth: 4, theme: 'educator-lantern',
+    figureName: 'K.H. Zainul Arifin', era: '1909–1963 ✦ Panglima Hizbullah & Ketua DPRGR',
+    headlineId: 'Mengutamakan Persatuan dan Kesantunan di Tengah Perbedaan Politik',
+    headlineEn: 'Choosing Courtesy and Unity Amid Sharp Political Divides',
+    storyId: 'Berasal dari Barus Sumatera Utara dan menempuh perjalanan panjang dari guru kampung hingga Wakil Perdana Menteri dan Ketua Parlemen, K.H. Zainul Arifin dikenal selalu menjaga tutur kata santun bahkan kepada lawan politiknya. Sikap adil dan jujurnya membuat semua fraksi menghormatinya hingga beliau wafat akibat luka saat melindungi kepala negara.',
+    storyEn: 'Rising from a village teacher in North Sumatra to Deputy Prime Minister and Speaker of Parliament, K.H. Zainul Arifin earned universal respect across rival factions through unwavering courtesy and calm fairness.',
+    lessonId: 'Perbedaan pandangan tidak pernah menjadi alasan untuk meruntuhkan kesantunan dan rasa hormat kepada sesama manusia.',
+    lessonEn: 'Sharp differences in opinion are never a license to abandon grace and human respect.',
+    sourceCitation: 'Arsip Pahlawan Nasional RI (SK Presiden No. 35 Tahun 1963)',
+  },
+
+  // ===================== BULAN 6 (JUNI — PEKAN 1–4) =====================
+  {
+    weekSlot: 21, month: 6, weekInMonth: 1, theme: 'humble-statesman',
+    figureName: 'K.H. Abdurrahman Wahid (Gus Dur)', era: '1940–2009 ✦ Presiden RI ke-4 & Guru Bangsa',
+    headlineId: 'Yang Lebih Penting dari Politik adalah Kemanusiaan',
+    headlineEn: 'Humanity Always Stands Above Politics',
+    storyId: 'Di tengah ketegangan politik berat pada 2001 ketika ribuan pendukungnya siap membela Istana, Gus Dur memilih melangkah keluar dengan tenang demi mencegah setetes pun darah rakyat tertumpah. Baginya jabatan boleh datang dan pergi, sebab pesan paling terkenal yang ia tinggalkan sederhana saja: tidak ada jabatan di dunia ini yang perlu dipertahankan mati-matian.',
+    storyEn: 'During the tense political crisis of 2001, rather than allowing supporters to clash in defense of his office, Gus Dur stepped down peacefully, reminding the nation that no worldly office is worth a single drop of human blood.',
+    lessonId: 'Kedewasaan jiwa tampak saat kita rela melepaskan kursi demi keselamatan dan kedamaian orang banyak.',
+    lessonEn: 'True maturity shines when we willingly let go of status to protect peace and human life.',
+    sourceCitation: 'Greg Barton, "Biografi Gus Dur" (LKiS) & Arsip Pidato Kebangsaan 2001',
+  },
+  {
+    weekSlot: 22, month: 6, weekInMonth: 2, theme: 'humble-statesman',
+    figureName: 'Sultan Hamengkubuwono IX', era: '1912–1988 ✦ Wakil Presiden RI ke-2 & Raja Yogyakarta',
+    headlineId: 'Raja yang Menyopiri Sendiri Pedagang Beras di Pasar',
+    headlineEn: 'The Sultan Who Drove a Market Seller Home Himself',
+    storyId: 'Suatu hari di Yogyakarta, seorang ibu pedagang pasar menyetop jip yang dikemudikan pria bersahaja dan meminta diantar membawa karung berasnya—tanpa tahu sang sopir adalah Sri Sultan Hamengkubuwono IX. Sultan mengangkat sendiri karung beras itu, mengantarnya sampai tujuan, dan hanya tersenyum ramah menolak uang ongkos sebelum berpamitan.',
+    storyEn: 'When an elderly market vendor flagged down a passing jeep and asked for a lift with her heavy rice sacks, Sultan Hamengkubuwono IX silently loaded her bags, drove her to market, and gently declined payment with a warm smile.',
+    lessonId: 'Orang yang benar-benar besar hatinya tak pernah merasa jatuh harga dirinya hanya karena melayani orang kecil.',
+    lessonEn: 'Those of genuinely great stature never feel diminished by quietly helping ordinary people.',
+    sourceCitation: 'Mohamad Roem dkk., "Tahta untuk Rakyat: Celah-Celah Kehidupan Sultan HB IX" (Gramedia)',
+  },
+  {
+    weekSlot: 23, month: 6, weekInMonth: 3, theme: 'humble-statesman',
+    figureName: 'Nelson Mandela', era: '1918–2013 ✦ Presiden Afrika Selatan & Peraih Nobel Perdamaian',
+    headlineId: 'Meninggalkan Kepahitan di Pintu Gerbang Penjara',
+    headlineEn: 'Leaving Bitterness Behind at the Prison Gate',
+    storyId: 'Setelah 27 tahun mendekam di penjara Pulau Robben karena memperjuangkan kesetaraan, Nelson Mandela keluar tanpa dendam dan justru mengundang mantan sipir penjaranya hadir pada pelantikan presiden. Ia berkata dengan jujur bahwa jika ia membawa kepahitan keluar dari gerbang penjara, maka sejatinya jiwanya masih tetap terpenjara.',
+    storyEn: 'Emerging after twenty-seven years in prison, Nelson Mandela invited his former jailer to his presidential inauguration, explaining that carrying bitterness out the prison gate would mean remaining a prisoner in spirit.',
+    lessonId: 'Memaafkan bukanlah tanda lemah, melainkan kunci untuk membebaskan diri sendiri dari belenggu masa lalu.',
+    lessonEn: 'Forgiveness is never weakness; it is the key that frees your own heart from the past.',
+    sourceCitation: 'Nelson Mandela, "Long Walk to Freedom" (Little, Brown & Co., 1994)',
+  },
+  {
+    weekSlot: 24, month: 6, weekInMonth: 4, theme: 'humble-statesman',
+    figureName: 'Baharuddin Lopa', era: '1935–2001 ✦ Jaksa Agung RI Teladan Integritas',
+    headlineId: 'Mengembalikan Parsel dan Mengisi Bensin Mobil Dinas dari Kantong Pribadi',
+    headlineEn: 'Returning Hampers and Guarding Every Public Rupiah',
+    storyId: 'Saat menjabat di Sulawesi Selatan hingga menjadi Jaksa Agung RI, Baharuddin Lopa melarang keras keluarganya menerima parsel hari raya dan memisahkan tegas catatan pemakaian mobil dinas dengan urusan pribadi. Ketika sebuah perjalanan dinas tak sengaja mampir ke acara keluarga, beliau turun dan mengisi bahan bakar dengan uang pribadinya sendiri.',
+    storyEn: 'From provincial prosecutor to Indonesia’s Attorney General, Baharuddin Lopa refused holiday hampers and insisted on paying fuel out of pocket whenever an official vehicle detoured for any personal family errand.',
+    lessonId: 'Kejujuran sejati diuji justru pada hal-hal kecil saat tidak ada satu pun manusia yang mengawasi kita.',
+    lessonEn: 'Real integrity is tested in small everyday moments when nobody else is watching.',
+    sourceCitation: 'Arsip Kejaksaan Agung RI & Biografi "Baharuddin Lopa: Penegak Hukum Sejati"',
+  },
+
+  // ===================== BULAN 7 (JULI — PEKAN 1–4) =====================
+  {
+    weekSlot: 25, month: 7, weekInMonth: 1, theme: 'astronomy-compass',
+    figureName: 'Abu Rayhan al-Biruni', era: '973–1048 M ✦ Polimatik & Pengarang Kitab Manāzil',
+    headlineId: 'Bertanya Masalah Ilmu di Detik Terakhir Kehidupan',
+    headlineEn: 'Asking a Question of Knowledge at Life’s Final Hour',
+    storyId: 'Diriwayatkan oleh sahabatnya ahli fikih Abu al-Hasan al-Walwaliji, saat menjenguk Al-Biruni yang terbaring lemah menjelang wafat pada usia 75 tahun, Al-Biruni justru masih menanyakan satu persoalan waris yang belum tuntas ia pahami. "Lebih baik aku berpulang dalam keadaan mengetahui jawaban ini daripada berpulang dalam ketidaktahuan," bisiknya tenang.',
+    storyEn: 'Visiting the seventy-five-year-old Al-Biruni on his deathbed, the jurist Al-Walwaliji heard him ask to clarify an unresolved legal-mathematical problem. "Is it not better to depart knowing this answer than to leave in ignorance?" Al-Biruni replied softly.',
+    lessonId: 'Semangat belajar tidak pernah mengenal kata pensiun; rasa ingin tahu yang tulus menghidupkan akal hingga akhir usia.',
+    lessonEn: 'Genuine curiosity knows no retirement; learning keeps the human spirit alive until its final breath.',
+    sourceCitation: 'Yaqut al-Hamawi, "Mu’jam al-Udaba’" & Edward Sachau, "Alberuni’s India"',
+  },
+  {
+    weekSlot: 26, month: 7, weekInMonth: 2, theme: 'astronomy-compass',
+    figureName: 'Muhammad ibn Musa al-Khawarizmi', era: '780–850 M ✦ Bapak Aljabar & Algoritma',
+    headlineId: 'Merumuskan Aljabar untuk Membantu Keadilan Sehari-Hari',
+    headlineEn: 'Inventing Algebra to Serve Everyday Fairness',
+    storyId: 'Di Baitul Hikmah Baghdad, Al-Khawarizmi menulis kitab "Al-Jabr wal Muqabalah" bukan sekadar permainan angka abstrak. Dalam pengantar kitabnya ia menegaskan tujuan mulianya: memudahkan masyarakat luas menghitung pembagian warisan yang adil, mengukur luas sawah, berdagang jujur, dan menggali saluran irigasi tanpa sengketa.',
+    storyEn: 'In ninth-century Baghdad, Al-Khawarizmi wrote his foundational Algebra treatise with a deeply practical civic aim: helping ordinary people calculate fair inheritances, land boundaries, honest commerce, and irrigation canals.',
+    lessonId: 'Kecerdasan sejati selalu kembali membumi untuk membawa manfaat dan keadilan bagi hidup orang banyak.',
+    lessonEn: 'True intellect stays grounded in practical compassion and fairness for everyday society.',
+    sourceCitation: 'Al-Khawarizmi, "Al-Kitab al-Mukhtasar fi Hisab al-Jabr wal-Muqabalah" (terj. F. Rosen)',
+  },
+  {
+    weekSlot: 27, month: 7, weekInMonth: 3, theme: 'astronomy-compass',
+    figureName: 'Ibn al-Haytham (Alhazen)', era: '965–1040 M ✦ Bapak Optik & Metode Ilmiah Modern',
+    headlineId: 'Berani Mengakui Kesalahan dan Menguji Ulang Lewat Eksperimen',
+    headlineEn: 'The Courage to Admit Error and Test Evidence',
+    storyId: 'Saat muda di Mesir, Ibn al-Haytham pernah yakin sanggup membendung banjir Sungai Nil, namun setelah meninjau langsung ke Aswan ia menyadari keterbatasan teknologi zamannya dan jujur mengaku salah. Selama masa pengasingan rumah setelahnya, ia justru menulis "Kitab al-Manazir" yang merumuskan metode eksperimen ilmiah dan menjelaskan bagaimana cahaya masuk ke mata manusia.',
+    storyEn: 'After candidly admitting his youthful plan to dam the Nile exceeded his era’s engineering, Ibn al-Haytham spent years in quiet study authoring his Book of Optics—pioneering controlled experimentation and modern visual science.',
+    lessonId: 'Mengakui kesalahan secara jujur bukanlah aib, melainkan gerbang menuju penemuan yang jauh lebih besar dan jernih.',
+    lessonEn: 'Honestly admitting an error is never shameful; it opens the door to far deeper discovery.',
+    sourceCitation: 'Ibn Abi Usaybi’ah, "Uyun al-Anba’" & Jim Al-Khalili, "Pathfinders"',
+  },
+  {
+    weekSlot: 28, month: 7, weekInMonth: 4, theme: 'astronomy-compass',
+    figureName: 'Fatimah al-Fihri', era: '800–880 M ✦ Pendiri Universitas Al-Qarawiyyin Fez',
+    headlineId: 'Mengubah Warisan Keluarga Menjadi Universitas Tertua di Dunia',
+    headlineEn: 'Turning a Family Inheritance into the World’s Oldest University',
+    storyId: 'Ketika menerima warisan besar dari ayahnya seorang saudagar di Fez, Maroko, Fatimah al-Fihri tidak menggunakannya untuk memperluas istana pribadi. Pada 859 M ia mewakafkan seluruh hartanya membangun Masjid dan pusat keilmuan Al-Qarawiyyin yang diakui UNESCO sebagai lembaga pendidikan tinggi tertua di dunia yang masih beroperasi sampai hari ini.',
+    storyEn: 'Upon inheriting wealth from her merchant father in Fez, Fatimah al-Fihri dedicated her fortune in 859 CE to founding Al-Qarawiyyin—recognized by UNESCO as the oldest continually operating degree-granting university in the world.',
+    lessonId: 'Harta yang dibelanjakan untuk diri sendiri akan habis, sedangkan harta yang diwakafkan bagi ilmu mengalir manfaatnya berabad-abad.',
+    lessonEn: 'Wealth spent solely on oneself fades away, while wealth invested in education endures for centuries.',
+    sourceCitation: 'UNESCO World Heritage Centre & Ibn Abi Zar’, "Rawd al-Qirtas"',
+  },
+
+  // ===================== BULAN 8 (AGUSTUS — PEKAN 1–4) =====================
+  {
+    weekSlot: 29, month: 8, weekInMonth: 1, theme: 'science-wonder',
+    figureName: 'Albert Einstein', era: '1879–1955 ✦ Fisikawan Teoretis & Peraih Nobel',
+    headlineId: 'Kerja di Kantor Paten yang Melahirkan Tahun Keajaiban Sains',
+    headlineEn: 'Four Breakthrough Papers Written After Office Hours',
+    storyId: 'Setelah lulus kuliah, Albert Einstein sempat dua tahun ditolak melamar posisi dosen dan bekerja sebagai pegawai pemeriksa paten kelas tiga di Bern, Swiss. Justru di sela-sela waktu luang kerja kantor yang sederhana itulah, pada 1905 ("Annus Mirabilis"), ia menerbitkan empat makalah fisika yang mengubah cara manusia memahami ruang, waktu, dan cahaya.',
+    storyEn: 'Turned down for academic posts after graduation, Einstein took a modest clerkship at the Swiss Patent Office—yet in his quiet after-hours during 1905, he authored four papers that forever transformed modern physics.',
+    lessonId: 'Jangan berkecil hati bila jalan kariermu belum sesuai rencana; pekerjaan sederhana tetap bisa menjadi rahim bagi karya besar.',
+    lessonEn: 'Never lose heart when career doors stall; humble daily work can still nurture extraordinary breakthroughs.',
+    sourceCitation: 'Walter Isaacson, "Einstein: His Life and Universe" (Simon & Schuster)',
+  },
+  {
+    weekSlot: 30, month: 8, weekInMonth: 2, theme: 'science-wonder',
+    figureName: 'Marie Curie', era: '1867–1934 ✦ Peraih 2 Nobel (Fisika & Kimia)',
+    headlineId: 'Menolak Mematenkan Penemuan demi Kemanusiaan',
+    headlineEn: 'Declining a Fortune to Share Knowledge Freely',
+    storyId: 'Setelah bertahun-tahun bekerja di gudang tua yang dingin hingga menemukan radium bersama Pierre Curie, mereka sepakat menolak mematenkan proses pemurniannya meski itu bisa menjadikan mereka sangat kaya raya. Saat Perang Dunia I meletus, Marie bahkan menyetir sendiri mobil sinar-X keliling ("Petites Curies") ke garis depan demi menyelamatkan ribuan korban luka.',
+    storyEn: 'After isolating radium in a drafty shed, Marie and Pierre Curie refused to patent the process so science could remain open to all—and during World War I, Marie personally drove mobile X-ray vans to help save wounded patients.',
+    lessonId: 'Ketulusan ilmuwan diukur saat ia lebih memilih menyelamatkan manusia ketimbang menumpuk kekayaan pribadi.',
+    lessonEn: 'A scholar’s true measure appears when saving lives matters more than private fortune.',
+    sourceCitation: 'Eve Curie, "Madame Curie: A Biography" & Nobel Prize Official Archives',
+  },
+  {
+    weekSlot: 31, month: 8, weekInMonth: 3, theme: 'science-wonder',
+    figureName: 'Nikola Tesla', era: '1856–1943 ✦ Penemu Arus Bolak-Balik (AC)',
+    headlineId: 'Menerangi Dunia Meski Hidup Sederhana di Akhir Hayat',
+    headlineEn: 'Lighting the Modern World While Living Simply',
+    storyId: 'Sistem listrik arus bolak-balik (AC) ciptaan Nikola Tesla hari ini mengalir menerangi hampir seluruh rumah dan kota di bumi. Namun di masa tuanya, Tesla memilih melepaskan royalti besar demi menyelamatkan kelangsungan teknologi listrik bagi publik, dan menghabiskan hari-hari tenangnya di sebuah kamar hotel kecil sambil memberi makan merpati di taman kota.',
+    storyEn: 'Nikola Tesla’s alternating-current system powers modern cities across Earth, yet he famously tore up lucrative royalty contracts to keep the venture alive, spending his quiet twilight years feeding city pigeons from a modest hotel room.',
+    lessonId: 'Keberhasilan hidup tidak selalu tampak pada saldo rekening akhir, melainkan pada seberapa luas cahaya manfaat yang kita tinggalkan.',
+    lessonEn: 'A life’s worth is not tallied by a final bank balance, but by how brightly its gifts illuminate the world.',
+    sourceCitation: 'W. Bernard Carlson, "Tesla: Inventor of the Electrical Age" (Princeton University Press)',
+  },
+  {
+    weekSlot: 32, month: 8, weekInMonth: 4, theme: 'science-wonder',
+    figureName: 'Katherine Johnson', era: '1918–2020 ✦ Matematikawan NASA Misi Apollo 11',
+    headlineId: 'Ketelitian yang Dipercaya Para Astronot Melebihi Komputer Awal',
+    headlineEn: 'Precision Trusted Above Early Electronic Computers',
+    storyId: 'Menghadapi diskriminasi ras dan gender di era 1960-an, Katherine Johnson tidak mundur melainkan membuktikan kualitas kerjanya lewat ketelitian luar biasa di NASA. Menjelang penerbangan orbital bersejarah 1962, astronot John Glenn secara khusus meminta Katherine memeriksa ulang hitungan komputer elektronik dengan tangan: "Jika dia bilang angkanya benar, saya siap terbang."',
+    storyEn: 'Facing both racial and gender barriers in the 1960s, NASA mathematician Katherine Johnson answered with peerless accuracy—so trusted that astronaut John Glenn asked her to personally verify the computer’s orbital math before liftoff.',
+    lessonId: 'Kerja tekun dan kualitas yang tak terbantahkan adalah jawaban paling elegan atas segala keraguan orang lain.',
+    lessonEn: 'Quiet excellence and indisputable mastery are the most dignified answers to every doubt.',
+    sourceCitation: 'NASA Biographical Archives & Margot Lee Shetterly, "Hidden Figures"',
+  },
+
+  // ===================== BULAN 9 (SEPTEMBER — PEKAN 1–4) =====================
+  {
+    weekSlot: 33, month: 9, weekInMonth: 1, theme: 'traveler-manuscript',
+    figureName: 'Imam al-Bukhari', era: '810–870 M ✦ Penyusun Shahih al-Bukhari',
+    headlineId: 'Menempuh Ribuan Kilometer demi Memverifikasi Satu Berita',
+    headlineEn: 'Traveling Miles to Verify One Single Report',
+    storyId: 'Suatu ketika Imam al-Bukhari menempuh perjalanan jauh demi menemui seseorang yang dikabarkan menyimpan sebuah hadits. Saat melihat orang itu memanggil kudanya yang lepas dengan mengangkat ujung jubah kosong seolah berisi pakan, Al-Bukhari segera berbalik pulang: "Jika terhadap hewan saja ia berdusta, bagaimana mungkin aku memercayainya menyampaikan riwayat Nabi?"',
+    storyEn: 'After traveling a long distance to collect a narration, Imam al-Bukhari watched his host lure a stray horse with an empty robe pretending it held feed. He turned back immediately, unwilling to trust anyone who practiced even small deceit.',
+    lessonId: 'Kejujuran kecil dalam keseharian menentukan apakah kata-kata kita pantas dipercaya dalam urusan besar.',
+    lessonEn: 'Small everyday honesty determines whether our word deserves trust in weighty matters.',
+    sourceCitation: 'Al-Khatib al-Baghdadi, "Tarikh Baghdad" & Ibn Hajar, "Hady al-Sari"',
+  },
+  {
+    weekSlot: 34, month: 9, weekInMonth: 2, theme: 'traveler-manuscript',
+    figureName: 'Imam asy-Syafi’i', era: '767–820 M ✦ Pendiri Mazhab Syafi’i',
+    headlineId: 'Tumbuh Yatim di Ruang Sempit, Menulis di Atas Tulang dan Tembikar',
+    headlineEn: 'Growing Up Poor Yet Writing on Potsherds for Knowledge',
+    storyId: 'Lahir yatim dalam keluarga miskin di Gaza lalu dibawa ibunya ke Makkah, Muhammad bin Idris asy-Syafi’i kecil tak mampu membeli kertas tulis. Ia memunguti potongan tembikar, tulang kering, dan sisi belakang kertas bekas kantor hakim untuk mencatat pelajaran, namun ketekunannya yang ditempa doa sang ibu menjadikannya salah satu imam besar umat Islam sepanjang masa.',
+    storyEn: 'Orphaned early and raised by a devoted mother without money for paper, young Imam al-Shafi’i took notes on potsherds and discarded scraps—growing through grit and reverence into one of history’s greatest jurists.',
+    lessonId: 'Kemiskinan harta di masa kecil bukanlah vonis masa depan bila ilmu dan doa ibu selalu dijaga.',
+    lessonEn: 'Early material scarcity never seals a person’s future when perseverance and a mother’s prayers endure.',
+    sourceCitation: 'Imam al-Baihaqi, "Manaqib al-Syafi’i" & Adz-Dzahabi, "Siyar A’lam al-Nubala’"',
+  },
+  {
+    weekSlot: 35, month: 9, weekInMonth: 3, theme: 'traveler-manuscript',
+    figureName: 'Ibnu Battutah', era: '1304–1369 M ✦ Penjelajah Nusantara & Dunia Abad 14',
+    headlineId: 'Berangkat Seorang Diri pada Usia 21, Pulang Membawa Peta Dunia',
+    headlineEn: 'Setting Out Alone at Twenty-One Across Three Continents',
+    storyId: 'Berangkat dari Tangier Maroko pada usia 21 tahun dengan niat menunaikan haji dan menuntut ilmu, Ibnu Battutah menempuh perjalanan hampir 30 tahun sejauh lebih dari 117.000 kilometer—termasuk singgah di Kesultanan Samudra Pasai Aceh pada 1345 dan memuji keramahtamahan serta ketekunan ulama dan masyarakat Nusantara.',
+    storyEn: 'Leaving Tangier at twenty-one to study and perform pilgrimage, Ibn Battuta journeyed nearly thirty years across 117,000 kilometers—visiting Aceh’s Samudra Pasai in 1345 and praising the warmth and scholarship of its people.',
+    lessonId: 'Melangkah keluar mengenal luasnya ciptaan Tuhan melapangkan pandangan dan memupuk kerendahan hati.',
+    lessonEn: 'Stepping out to witness the breadth of creation widens empathy and deepens humility.',
+    sourceCitation: 'Ibnu Battutah, "Rihlah" (Tuhfat al-Nuzzar, terj. H.A.R. Gibb / Ross Dunn)',
+  },
+  {
+    weekSlot: 36, month: 9, weekInMonth: 4, theme: 'traveler-manuscript',
+    figureName: 'Imam al-Ghazali', era: '1058–1111 M ✦ Hujjatul Islam & Pengarang Ihya’ Ulumuddin',
+    headlineId: 'Meninggalkan Kursi Profesor Termasyhur demi Membenahi Hati',
+    headlineEn: 'Leaving Prestigious Fame to Heal the Inner Heart',
+    storyId: 'Di puncak ketenarannya sebagai guru besar Madrasah Nizamiyah Baghdad dengan ratusan murid dan kehormatan istana, Imam al-Ghazali mendadak merenung jujur bahwa sebagian besar niatnya telah tercampur cinta pujian. Pada 1095 ia meninggalkan segala kemegahan itu selama sepuluh tahun untuk menyucikan hati, lalu melahirkan karya monumental "Ihya’ Ulumuddin".',
+    storyEn: 'At the pinnacle of academic prestige in Baghdad, Imam al-Ghazali confronted his own vanity, stepped away from fame for ten years of inner renewal, and emerged to write his timeless spiritual classic Ihya’ Ulum al-Din.',
+    lessonId: 'Berani berhenti sejenak untuk memeriksa keikhlasan niat adalah keberanian yang jauh lebih sulit daripada mengejar tepuk tangan.',
+    lessonEn: 'Pausing mid-success to examine one’s sincerity takes far greater courage than chasing applause.',
+    sourceCitation: 'Imam al-Ghazali, "Al-Munqidh min al-Dalal" (Autobiografi Spiritual)',
+  },
+
+  // ===================== BULAN 10 (OKTOBER — PEKAN 1–4) =====================
+  {
+    weekSlot: 37, month: 10, weekInMonth: 1, theme: 'healer-botanical',
+    figureName: 'Ibnu Sina (Avicenna)', era: '980–1037 M ✦ Bapak Kedokteran Modern',
+    headlineId: 'Menghargai Waktu Malam untuk Merampungkan Karya Kedokteran',
+    headlineEn: 'Using Quiet Nights to Heal Generations Ahead',
+    storyId: 'Di tengah kesibukan sebagai tabib sekaligus penasihat pemerintahan, Ibnu Sina tetap menyisihkan waktu malam yang sunyi di bawah cahaya pelita untuk mengajar murid dan menulis "Al-Qanun fi al-Tibb". Buku kedokteran yang ditulis penuh ketekunan itu kemudian menjadi rujukan utama fakultas kedokteran dunia selama lebih dari lima abad.',
+    storyEn: 'Balancing state duties with clinical care, Ibn Sina dedicated quiet lamp-lit evenings to teaching and authoring The Canon of Medicine—a reference that guided physicians across continents for over five centuries.',
+    lessonId: 'Waktu luang yang dikelola dengan disiplin akan melahirkan amal panjang yang tetap hidup jauh sesudah kita tiada.',
+    lessonEn: 'Quiet spare hours stewarded with discipline build works that serve humanity long after we are gone.',
+    sourceCitation: 'Autobiografi Ibnu Sina & Al-Juzjani (Dimitri Gutas, "Avicenna and the Aristotelian Tradition")',
+  },
+  {
+    weekSlot: 38, month: 10, weekInMonth: 2, theme: 'healer-botanical',
+    figureName: 'dr. Cipto Mangunkusumo', era: '1886–1943 ✦ Dokter Rakyat & Pahlawan Nasional',
+    headlineId: 'Masuk ke Daerah Wabah Pes Saat Orang Lain Menjauh',
+    headlineEn: 'Walking Into a Plague Zone Without Fear',
+    storyId: 'Ketika wabah pes mematikan melanda Malang pada 1911 dan banyak petugas enggan mendekat, dr. Cipto Mangunkusumo justru turun langsung merawat warga miskin di dusun-dusun terdampak tanpa pengaman memadai. Bahkan ia mengangkat seorang bayi perempuan yang kehilangan seluruh keluarganya karena wabah tersebut dan merawatnya penuh kasih.',
+    storyEn: 'When a deadly plague struck Malang in 1911, Dr. Cipto Mangunkusumo voluntarily entered impoverished villages to treat patients and even adopted a surviving infant girl who had lost her entire family.',
+    lessonId: 'Profesi apa pun akan berubah menjadi ibadah mulia ketika dijalankan dengan keberanian untuk menolong yang paling lemah.',
+    lessonEn: 'Any profession rises into sacred service when practiced with courage for the most vulnerable.',
+    sourceCitation: 'M. Balfas, "Dr. Tjipto Mangoenkoesoemo: Demokrat Sedjati" (Djambatan)',
+  },
+  {
+    weekSlot: 39, month: 10, weekInMonth: 3, theme: 'healer-botanical',
+    figureName: 'Florence Nightingale', era: '1820–1910 ✦ Pelopor Keperawatan Modern & Statistik Medis',
+    headlineId: 'Menyelamatkan Ribuan Jiwa dengan Kebersihan dan Data',
+    headlineEn: 'Saving Thousands Through Cleanliness and Honest Data',
+    storyId: 'Saat tiba di rumah sakit militer yang penuh sesak dan kotor pada 1854, Florence Nightingale tidak hanya berkeliling malam hari membawa lentera merawat pasien, tetapi juga dengan teliti mencatat data penyebab kematian. Lewat diagram statistik yang ia buat, ia membuktikan bahwa sanitasi dan udara bersih menyelamatkan lebih banyak nyawa daripada obat semata.',
+    storyEn: 'Arriving at overcrowded military wards in 1854, Florence Nightingale combined nocturnal lantern rounds with meticulous statistical charts—proving that clean sanitation and fresh air saved far more lives than battlefield cures alone.',
+    lessonId: 'Kasih sayang yang dipadukan dengan kecermatan data mampu mengubah sistem yang rusak menjadi penyelamat banyak jiwa.',
+    lessonEn: 'Compassion paired with careful evidence can reform broken systems and save countless lives.',
+    sourceCitation: 'Florence Nightingale Museum London & Royal Statistical Society Archives',
+  },
+  {
+    weekSlot: 40, month: 10, weekInMonth: 4, theme: 'healer-botanical',
+    figureName: 'dr. Wahidin Soedirohoesodo', era: '1852–1917 ✦ Penggagas Dana Pelajar & Kebangkitan Nasional',
+    headlineId: 'Berkeliling Jawa di Usia Senja Mengumpulkan Beasiswa untuk Pemuda',
+    headlineEn: 'Touring Java in Old Age to Fund Student Scholarships',
+    storyId: 'Di usia pensiun ketika banyak orang memilih beristirahat, dr. Wahidin justru berkeliling pulau Jawa sejak 1906 untuk mengetuk pintu para dermawan menggalang "Studiefonds" (dana beasiswa) bagi anak-anak cerdas dari keluarga tak mampu. Pertemuannya dengan mahasiswa STOVIA seperti Soetomo kemudian memantik lahirnya Boedi Oetomo tahun 1908.',
+    storyEn: 'Rather than retiring quietly, elderly physician Dr. Wahidin traveled across Java in 1906 rallying scholarship funds for bright underprivileged youth—inspiring medical students to found Indonesia’s 1908 national awakening.',
+    lessonId: 'Usia lanjut bukan alasan berhenti menanam benih; satu gagasan tulus di usia senja bisa membangunkan satu generasi.',
+    lessonEn: 'Later years are never too late to plant seeds; one sincere initiative can awaken an entire generation.',
+    sourceCitation: 'Akira Nagazumi, "Bangkitnya Nasionalisme Indonesia" (Pustaka Utama Grafiti)',
+  },
+
+  // ===================== BULAN 11 (NOVEMBER — PEKAN 1–4) =====================
+  {
+    weekSlot: 41, month: 11, weekInMonth: 1, theme: 'artisan-resolve',
+    figureName: 'Thomas Alva Edison', era: '1847–1931 ✦ Penemu Lampu Pijar & Pemegang 1.093 Paten',
+    headlineId: 'Ketekunan Seorang Ibu dan Ribuan Percobaan yang Tak Sia-Sia',
+    headlineEn: 'A Mother’s Faith and Thousands of Patient Trials',
+    storyId: 'Saat kecil, Edison sempat dianggap sulit mengikuti pelajaran di sekolah formal hingga akhirnya ibunya, Nancy Elliott, mengajarinya sendiri di rumah dengan penuh kesabaran dan mendorong rasa ingin tahunya. Kebiasaan tak takut gagal itulah yang kelak membuat Edison tenang melewati ribuan percobaan filamen lampu sebelum berhasil menyalakan cahaya bagi dunia.',
+    storyEn: 'Struggling in formal schooling as a boy, Thomas Edison was homeschooled with patience by his mother Nancy, cultivating a fearless persistence that carried him through thousands of filament experiments.',
+    lessonId: 'Kegagalan bukan lawan dari keberhasilan, melainkan anak tangga yang mempersempit jalan menuju jawaban yang benar.',
+    lessonEn: 'Failure is not the opposite of success; each honest trial narrows the path toward what works.',
+    sourceCitation: 'Edmund Morris, "Edison" (Random House) & Thomas Edison National Historical Park',
+  },
+  {
+    weekSlot: 42, month: 11, weekInMonth: 2, theme: 'artisan-resolve',
+    figureName: 'Abraham Lincoln', era: '1809–1865 ✦ Presiden AS ke-16',
+    headlineId: 'Bangkit Berulang Kali dari Kekalahan Politik dan Duka Keluarga',
+    headlineEn: 'Rising Repeatedly From Defeat and Deep Grief',
+    storyId: 'Sebelum terpilih sebagai Presiden AS ke-16 yang menghapus perbudakan, Abraham Lincoln berkali-kali merasakan kegagalan usaha, kekalahan pemilihan legislatif dan senat, serta kehilangan orang-orang tercinta. Namun ia belajar membaca hukum secara otodidak dengan cahaya perapian dan tak pernah membiarkan kekalahan mengikis empatinya pada sesama.',
+    storyEn: 'Before becoming the sixteenth U.S. President who ended slavery, Abraham Lincoln endured business setbacks, multiple electoral defeats, and personal bereavement—yet taught himself law by firelight and kept his empathy intact.',
+    lessonId: 'Orang yang tenang menerima kekalahan hari ini sedang ditempa agar tidak sombong saat kelak diberi amanah besar.',
+    lessonEn: 'Accepting today’s defeats with grace prepares a person to carry tomorrow’s trust without arrogance.',
+    sourceCitation: 'Doris Kearns Goodwin, "Team of Rivals" (Simon & Schuster)',
+  },
+  {
+    weekSlot: 43, month: 11, weekInMonth: 3, theme: 'artisan-resolve',
+    figureName: 'Muhammad Ali', era: '1942–2016 ✦ Legenda Tinju Dunia & Aktivis Kemanusiaan',
+    headlineId: 'Rela Melepas Gelar Juara Dunia demi Memegang Teguh Nurani',
+    headlineEn: 'Giving Up a World Crown to Stand by Conscience',
+    storyId: 'Di puncak karier emasnya pada usia 25 tahun (1967), gelar juara dunia kelas berat Muhammad Ali dicabut dan izin bertinjunya dibekukan selama lebih dari tiga tahun karena sikap nuraninya menolak wajib militer Perang Vietnam. Ia memilih kehilangan puncak kejayaan dan penghasilan daripada mengkhianati keyakinannya, sebelum bangkit merebut kembali mahkota juara dunia.',
+    storyEn: 'At his athletic prime in 1967, Muhammad Ali was stripped of his heavyweight title and barred from boxing for over three years for refusing the Vietnam draft on conscientious grounds—choosing principle over fortune before returning to reclaim the crown.',
+    lessonId: 'Harga diri dan keteguhan keyakinan jauh lebih mahal daripada mahkota sorotan yang sifatnya sementara.',
+    lessonEn: 'Inner conviction and self-respect are worth far more than any fleeting spotlight.',
+    sourceCitation: 'Jonathan Eig, "Ali: A Life" & Mahkamah Agung AS (Clay v. United States, 1971)',
+  },
+  {
+    weekSlot: 44, month: 11, weekInMonth: 4, theme: 'artisan-resolve',
+    figureName: 'Susi Susanti', era: '1971–sekarang ✦ Peraih Emas Olimpiade Pertama Indonesia',
+    headlineId: 'Air Mata Haru di Barcelona 1992 dan Disiplin Latihan Tanpa Sorotan',
+    headlineEn: 'Tears at Barcelona 1992 Born of Unseen Daily Discipline',
+    storyId: 'Air mata haru Susi Susanti saat Indonesia Raya berkumandang pertama kalinya di podium Olimpiade Barcelona 1992 bukanlah kebetulan satu malam. Di balik emas bersejarah itu tersimpan latihan lari, penguatan mental, dan ribuan pukulan berulang sejak remaja yang ia jalani konsisten bahkan saat sedang lelah dan tak ada kamera menyorot.',
+    storyEn: 'Susi Susanti’s tearful triumph winning Indonesia’s very first Olympic gold medal in Barcelona 1992 was forged through years of relentless daily drills and mental resilience long before the stadium lights turned on.',
+    lessonId: 'Hasil gemilang yang dipuji orang dalam hitungan menit selalu dibayar oleh ketekunan sunyi yang dilakukan bertahun-tahun.',
+    lessonEn: 'Victories cheered in minutes are always paid for through quiet consistency over years.',
+    sourceCitation: 'Arsip PBSI & Komite Olimpiade Internasional (Barcelona 1992)',
+  },
+
+  // ===================== BULAN 12 (DESEMBER — PEKAN 1–4) =====================
+  {
+    weekSlot: 45, month: 12, weekInMonth: 1, theme: 'twilight-reflection',
+    figureName: 'Umar bin Abdul Aziz', era: '682–720 M ✦ Khalifah Teladan Keadilan',
+    headlineId: 'Mematikan Pelita Negara Saat Membahas Urusan Pribadi',
+    headlineEn: 'Extinguishing the Public Lamp for Private Conversation',
+    storyId: 'Ketika menjabat sebagai khalifah dan suatu malam seorang tamu datang mengajaknya berbincang di ruang kerja, Umar bin Abdul Aziz bertanya apakah pembicaraan itu menyangkut urusan negara atau urusan pribadi. Begitu sang tamu menjawab urusan pribadi, Umar segera mematikan pelita bermiyak kas negara lalu menyalakan pelita miliknya sendiri.',
+    storyEn: 'When a nighttime visitor came to speak on private family matters, Caliph Umar ibn Abd al-Aziz immediately extinguished the lamp fueled by the public treasury and lit his own modest candle instead.',
+    lessonId: 'Rasa takut kepada Tuhan membuat seseorang sangat berhati-hati memisahkan mana hak pribadi dan mana amanah publik.',
+    lessonEn: 'Consciousness of God makes a leader fiercely careful to separate personal privilege from public trust.',
+    sourceCitation: 'Ibn Abd al-Hakam, "Sirat Umar ibn Abd al-Aziz" & Ibn al-Jawzi',
+  },
+  {
+    weekSlot: 46, month: 12, weekInMonth: 2, theme: 'twilight-reflection',
+    figureName: 'Salahuddin al-Ayyubi', era: '1137–1193 M ✦ Panglima Pembebas Yerusalem',
+    headlineId: 'Harta Peninggalan Tak Cukup untuk Biaya Pemakaman Sendiri',
+    headlineEn: 'A Conqueror Who Left No Personal Fortune Behind',
+    storyId: 'Meski memerintah wilayah luas dari Mesir hingga Suriah dan dikenang dunia Barat maupun Timur atas sikap ksatrianya yang mengampuni penduduk sipil Yerusalem pada 1187, saat Salahuddin wafat pada 1193 para sahabatnya mendapati harta pribadinya hanya tersisa 1 dinar emas dan 47 dirham perak—karena hampir seluruh pendapatannya telah dibagikan untuk sedekah dan rakyat.',
+    storyEn: 'Despite ruling vast lands and earning lasting respect from friend and foe alike for sparing civilians in 1187, Saladin died in 1193 leaving barely one gold dinar and forty-seven silver dirhams—having given almost everything away in charity.',
+    lessonId: 'Kekuasaan tertinggi baru mencapai puncak keindahannya saat dipadukan dengan kasih sayang pada yang kalah dan tangan yang ringan memberi.',
+    lessonEn: 'Power reaches its highest grace when paired with mercy in victory and openhanded generosity.',
+    sourceCitation: 'Baha al-Din ibn Shaddad, "Al-Nawadir al-Sultaniyyah" (Saksi Mata Sejarah)',
+  },
+  {
+    weekSlot: 47, month: 12, weekInMonth: 3, theme: 'twilight-reflection',
+    figureName: 'Syafruddin Prawiranegara', era: '1911–1989 ✦ Ketua PDRI & Gubernur BI Pertama',
+    headlineId: 'Menjaga Republik Tetap Hidup lalu Mengembalikan Mandat Tanpa Pamrih',
+    headlineEn: 'Saving a Republic and Returning Power Without Ambition',
+    storyId: 'Ketika Ibu Kota Yogyakarta jatuh dan para pemimpin ditawan pada Desember 1948, Syafruddin Prawiranegara membentuk Pemerintah Darurat Republik Indonesia (PDRI) di rimba Sumatera demi membuktikan kepada dunia bahwa Indonesia masih tegak. Begitu keadaan pulih pada Juli 1949, ia segera mengembalikan mandat kekuasaan penuh kepada Soekarno–Hatta tanpa menuntut jabatan apa pun.',
+    storyEn: 'When Yogyakarta fell in December 1948, Syafruddin Prawiranegara kept the Indonesian Republic alive from Sumatran forests via the Emergency Government—and promptly handed full authority back once leaders returned, asking for no personal reward.',
+    lessonId: 'Pengabdian yang tulus tidak pernah sibuk menuntut panggung; ia hadir saat dibutuhkan lalu mundur dengan lapang dada.',
+    lessonEn: 'Sincere service never craves the spotlight; it steps up in crisis and steps back with quiet grace.',
+    sourceCitation: 'Ajip Rosidi, "Sjafruddin Prawiranegara Lebih Takut kepada Allah SWT" (Inti Idayu)',
+  },
+  {
+    weekSlot: 48, month: 12, weekInMonth: 4, theme: 'twilight-reflection',
+    figureName: 'K.H. Maimoen Zubair (Mbah Moen)', era: '1928–2019 ✦ Ulama Sepuh Pesantren Sarang',
+    headlineId: 'Pesan Ketenangan di Penghujung Tahun: Syukur dalam Setiap Keadaan',
+    headlineEn: 'Year-End Serenity: Gratitude in Every Season of Life',
+    storyId: 'Sepanjang lebih dari sembilan dekade usianya mengasuh santri di Sarang, Rembang, Mbah Moen dikenal tidak pernah lelah menasihati generasi muda agar memandang hidup dengan kacamata syukur, menjaga bakti pada orang tua, dan merawat kerukunan bangsa. Di usia 90 tahun ia wafat dengan tenang saat menunaikan ibadah haji di Makkah, meninggalkan jejak kesejukan lintas golongan.',
+    storyEn: 'Across nine decades mentoring students in Rembang, K.H. Maimoen Zubair gently reminded young and old alike to nurture gratitude, honor parents, and safeguard social harmony—departing peacefully at age ninety during pilgrimage in Makkah.',
+    lessonId: 'Menutup satu tahun perjalanan dengan syukur, memaafkan kekhilafan, dan memuliakan orang tua adalah bekal terbaik melangkah ke hari esok.',
+    lessonEn: 'Closing each year with gratitude, forgiveness, and devotion to one’s parents is the finest compass for tomorrow.',
+    sourceCitation: 'Arsip Pondok Pesantren Al-Anwar Sarang & Kemenag RI (2019)',
+  },
+];
+
+// =========================================================================
+// DETERMINISTIC WEEKLY ROTATOR (4 MINGGU × 12 BULAN = 48 SLOT)
+// =========================================================================
+export function getWeeklySlotIndex(now = new Date()) {
+  const m = Math.max(0, Math.min(11, now.getMonth())); // 0..11
+  const w = Math.min(3, Math.floor((now.getDate() - 1) / 7)); // 0..3
+  return m * 4 + w; // 0..47
+}
+
+export function getCurrentWeeklyReflection(now = new Date()) {
+  const idx = getWeeklySlotIndex(now);
+  return enrichReflectionAsset(WEEKLY_REFLECTIONS_48[idx] || WEEKLY_REFLECTIONS_48[0], idx);
+}
+
+export function getReflectionByIndex(index = 0) {
+  const n = WEEKLY_REFLECTIONS_48.length;
+  const safe = ((Number(index) || 0) % n + n) % n;
+  return enrichReflectionAsset(WEEKLY_REFLECTIONS_48[safe], safe);
+}
+
+export function getRandomReflection(excludeWeekSlot = -1) {
+  const pool = WEEKLY_REFLECTIONS_48.filter((r) => r.weekSlot !== excludeWeekSlot);
+  const pick = pool[Math.floor(Math.random() * pool.length)] || WEEKLY_REFLECTIONS_48[0];
+  const idx = WEEKLY_REFLECTIONS_48.findIndex((r) => r.weekSlot === pick.weekSlot);
+  return enrichReflectionAsset(pick, Math.max(0, idx));
+}
+
+function enrichReflectionAsset(item, index) {
+  const mPad = String(item.month).padStart(2, '0');
+  const wPad = String(item.weekSlot).padStart(2, '0');
+  return {
+    ...item,
+    index,
+    monthNameId: RENUNGAN_MONTH_NAMES_ID[item.month - 1] || 'Januari',
+    monthNameEn: RENUNGAN_MONTH_NAMES_EN[item.month - 1] || 'January',
+    // Progressive Google Flow stock slots (supports per-week OR monthly image drops seamlessly!)
+    flowWeekImage: `./assets/renungan/renungan-w${wPad}.jpg`,
+    flowMonthImage: `./assets/renungan/renungan-m${mPad}.jpg`,
+  };
+}
+
+// =========================================================================
+// WARM 2D EDITORIAL GOUACHE CARICATURE RENDERER (ZERO TEXT, ZERO RELIGIOUS SYMBOLS!)
+// Seamless built-in visual layer + auto-upgrades when Google Flow JPG exists!
+// =========================================================================
+const CARICATURE_PALETTES = {
+  'scholar-aviation':  { sky1: '#0f172a', sky2: '#1e3a5f', glow: '#f59e0b', coat: '#1e293b', accent: '#38bdf8', skin: '#e2b18a', hair: '#cbd5e1', prop: 'plane', glasses: true, head: 'peci' },
+  'literary-ink':      { sky1: '#1e1b2e', sky2: '#3b2f4a', glow: '#fbbf24', coat: '#334155', accent: '#f59e0b', skin: '#d79f76', hair: '#cbd5e1', prop: 'quill', glasses: true, head: 'peci' },
+  'heritage-courage':  { sky1: '#064e3b', sky2: '#115e59', glow: '#fcd34d', coat: '#0f766e', accent: '#f59e0b', skin: '#e2b18a', hair: '#1b1918', prop: 'hills', glasses: false, head: 'shawl' },
+  'diplomat-books':    { sky1: '#172554', sky2: '#1e40af', glow: '#fde68a', coat: '#1e3a5f', accent: '#93c5fd', skin: '#e2b18a', hair: '#64748b', prop: 'books', glasses: true, head: 'short' },
+  'educator-lantern':  { sky1: '#1f2937', sky2: '#065f46', glow: '#f59e0b', coat: '#3f3f46', accent: '#34d399', skin: '#d79f76', hair: '#463022', prop: 'lantern', glasses: false, head: 'blangkon' },
+  'humble-statesman':  { sky1: '#0c4a6e', sky2: '#155e75', glow: '#fde047', coat: '#1e293b', accent: '#38bdf8', skin: '#d79f76', hair: '#64748b', prop: 'tea', glasses: true, head: 'peci' },
+  'astronomy-compass': { sky1: '#0b1026', sky2: '#312e81', glow: '#facc15', coat: '#1e1b4b', accent: '#818cf8', skin: '#d79f76', hair: '#463022', prop: 'astrolabe', glasses: false, head: 'wrap' },
+  'science-wonder':    { sky1: '#0f172a', sky2: '#1e3a8a', glow: '#60a5fa', coat: '#334155', accent: '#fbbf24', skin: '#f4ceb6', hair: '#e2e8f0', prop: 'orbit', glasses: false, head: 'fluffy' },
+  'traveler-manuscript': { sky1: '#271712', sky2: '#7c2d12', glow: '#fb923c', coat: '#451a03', accent: '#fcd34d', skin: '#d79f76', hair: '#2c2019', prop: 'scroll', glasses: false, head: 'wrap' },
+  'healer-botanical':  { sky1: '#064e3b', sky2: '#166534', glow: '#86efac', coat: '#14532d', accent: '#fde047', skin: '#e2b18a', hair: '#2c2019', prop: 'herb', glasses: false, head: 'short' },
+  'artisan-resolve':   { sky1: '#1c1917', sky2: '#44403c', glow: '#fbbf24', coat: '#292524', accent: '#f59e0b', skin: '#ecc09f', hair: '#94a3b8', prop: 'bulb', glasses: false, head: 'short' },
+  'twilight-reflection': { sky1: '#0f172a', sky2: '#4c1d95', glow: '#fbbf24', coat: '#1e293b', accent: '#c084fc', skin: '#d79f76', hair: '#cbd5e1', prop: 'harbor', glasses: false, head: 'peci' },
+};
+
+export function renderRenunganCaricatureSvg(story = WEEKLY_REFLECTIONS_48[0]) {
+  const themeKey = story?.theme || 'scholar-aviation';
+  const p = CARICATURE_PALETTES[themeKey] || CARICATURE_PALETTES['scholar-aviation'];
+  const uid = `rc${story?.weekSlot || 1}`;
+  const isFemale = /Cut Nyak|Malahayati|Kartini|Rahmah|Siti Walidah|Fatimah|Marie Curie|Katherine|Florence|Susi Susanti/i.test(story?.figureName || '');
+
+  // Symbolic narrative prop on right side (pure 2D editorial vector, zero text, zero religious symbols)
+  let propSvg = '';
+  if (p.prop === 'plane') {
+    propSvg = `<g transform="translate(174 36) rotate(-14)">
+      <polygon points="0,18 46,0 24,26 17,19" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="17,19 46,0 20,28" fill="#fde68a"/>
+      <path d="M-24 30 Q-6 26 2 20" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.8"/>
+    </g>`;
+  } else if (p.prop === 'quill' || p.prop === 'scroll') {
+    propSvg = `<g transform="translate(176 42)">
+      <rect x="4" y="34" width="38" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+      <line x1="10" y1="42" x2="36" y2="42" stroke="#b45309" stroke-width="1.4" opacity="0.5"/>
+      <line x1="10" y1="49" x2="32" y2="49" stroke="#b45309" stroke-width="1.4" opacity="0.5"/>
+      <path d="M34 38 C46 18 44 4 36 0 C28 10 26 24 30 38 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="1.3"/>
+      <line x1="36" y1="4" x2="29" y2="44" stroke="#92400e" stroke-width="1.5"/>
+    </g>`;
+  } else if (p.prop === 'astrolabe' || p.prop === 'orbit') {
+    propSvg = `<g transform="translate(195 54)">
+      <circle cx="0" cy="0" r="22" fill="none" stroke="${p.glow}" stroke-width="1.8" opacity="0.85"/>
+      <ellipse cx="0" cy="0" rx="28" ry="10" transform="rotate(-24)" fill="none" stroke="${p.accent}" stroke-width="1.4" opacity="0.8"/>
+      <circle cx="0" cy="0" r="5" fill="${p.glow}"/>
+      <circle cx="22" cy="-8" r="3" fill="#fef08a"/>
+    </g>`;
+  } else if (p.prop === 'bulb' || p.prop === 'lantern') {
+    propSvg = `<g transform="translate(194 46)">
+      <circle cx="0" cy="0" r="24" fill="${p.glow}" opacity="0.22"/>
+      <path d="M-11 -4 A12 12 0 1 1 11 -4 C11 4 6 8 6 14 L-6 14 C-6 8 -11 4 -11 -4 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1.6"/>
+      <rect x="-5" y="14" width="10" height="6" rx="2" fill="#94a3b8"/>
+      <path d="M-3 4 Q0 -4 3 4" fill="none" stroke="#d97706" stroke-width="1.5"/>
+    </g>`;
+  } else if (p.prop === 'herb') {
+    propSvg = `<g transform="translate(186 58)">
+      <path d="M0 16 Q2 -10 18 -20 Q16 6 0 16 Z" fill="#4ade80" stroke="#15803d" stroke-width="1.3"/>
+      <path d="M0 16 Q-14 -4 -18 -16 Q-2 -8 0 16 Z" fill="#86efac" stroke="#15803d" stroke-width="1.3"/>
+      <line x1="0" y1="16" x2="0" y2="26" stroke="#15803d" stroke-width="2"/>
+    </g>`;
+  } else {
+    propSvg = `<g transform="translate(178 48)">
+      <rect x="0" y="16" width="38" height="10" rx="2.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.2"/>
+      <rect x="4" y="6" width="34" height="10" rx="2.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/>
+      <circle cx="22" cy="-8" r="10" fill="${p.glow}" opacity="0.35"/>
+      <circle cx="22" cy="-8" r="5" fill="${p.glow}"/>
+    </g>`;
+  }
+
+  // Headwear / Hairstyle (warm caricature silhouette)
+  let headTop = '';
+  if (isFemale && (p.head === 'shawl' || /Cut Nyak|Malahayati|Rahmah|Siti Walidah|Fatimah/i.test(story?.figureName || ''))) {
+    headTop = `<path d="M62 72 C62 34 128 34 128 72 L134 114 C118 124 72 124 56 114 Z" fill="${p.coat}" stroke="${p.glow}" stroke-width="1.4"/>
+      <ellipse cx="95" cy="70" rx="23" ry="26" fill="${p.skin}"/>`;
+  } else if (isFemale) {
+    headTop = `<path d="M66 64 C66 36 124 36 124 64 L127 104 C115 110 75 110 63 104 Z" fill="${p.hair}"/>
+      <ellipse cx="95" cy="70" rx="23" ry="26" fill="${p.skin}"/>
+      <path d="M72 60 C78 42 114 42 120 60 C110 52 84 52 72 60 Z" fill="${p.hair}"/>`;
+  } else if (p.head === 'peci') {
+    headTop = `<ellipse cx="95" cy="72" rx="23" ry="26" fill="${p.skin}"/>
+      <path d="M72 56 C74 37 116 37 118 56 Z" fill="#111827" stroke="#475569" stroke-width="1.2"/>
+      <path d="M74 53 Q95 57 116 53" fill="none" stroke="${p.glow}" stroke-width="1.2" opacity="0.6"/>`;
+  } else if (p.head === 'wrap') {
+    headTop = `<ellipse cx="95" cy="72" rx="23" ry="26" fill="${p.skin}"/>
+      <path d="M67 57 C66 34 124 34 123 57 C110 51 80 51 67 57 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+      <path d="M72 48 Q95 40 118 48" fill="none" stroke="${p.glow}" stroke-width="1.5" opacity="0.65"/>`;
+  } else if (p.head === 'blangkon') {
+    headTop = `<ellipse cx="95" cy="72" rx="23" ry="26" fill="${p.skin}"/>
+      <path d="M71 57 C72 40 118 40 119 57 C107 52 83 52 71 57 Z" fill="#78350f" stroke="#d97706" stroke-width="1.3"/>`;
+  } else if (p.head === 'fluffy') {
+    headTop = `<circle cx="72" cy="58" r="14" fill="${p.hair}"/><circle cx="118" cy="58" r="14" fill="${p.hair}"/>
+      <circle cx="84" cy="44" r="14" fill="${p.hair}"/><circle cx="106" cy="44" r="14" fill="${p.hair}"/>
+      <ellipse cx="95" cy="72" rx="23" ry="25" fill="${p.skin}"/>`;
+  } else {
+    headTop = `<ellipse cx="95" cy="72" rx="23" ry="26" fill="${p.skin}"/>
+      <path d="M71 62 C72 38 118 38 119 62 C110 50 82 50 71 62 Z" fill="${p.hair}"/>`;
+  }
+
+  const glassesSvg = p.glasses
+    ? `<g fill="none" stroke="#1e293b" stroke-width="1.8">
+        <circle cx="86" cy="71" r="6.5" fill="rgba(255,255,255,0.18)"/>
+        <circle cx="104" cy="71" r="6.5" fill="rgba(255,255,255,0.18)"/>
+        <line x1="92.5" y1="71" x2="97.5" y2="71"/>
+      </g>`
+    : '';
+
+  return `<svg viewBox="0 0 240 144" class="renungan-caricature-svg" role="img" aria-label="Ilustrasi karikatur editorial tokoh">
+    <defs>
+      <linearGradient id="${uid}-bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${p.sky1}"/>
+        <stop offset="100%" stop-color="${p.sky2}"/>
+      </linearGradient>
+      <radialGradient id="${uid}-halo" cx="42%" cy="46%" r="48%">
+        <stop offset="0%" stop-color="${p.glow}" stop-opacity="0.45"/>
+        <stop offset="100%" stop-color="${p.glow}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="240" height="144" rx="16" fill="url(#${uid}-bg)"/>
+    <circle cx="98" cy="68" r="76" fill="url(#${uid}-halo)"/>
+    <!-- Soft painterly hills & ambient stars (zero text, zero religious symbols) -->
+    <path d="M0 118 Q62 96 130 112 T240 106 L240 144 L0 144 Z" fill="rgba(15,23,42,0.42)"/>
+    <circle cx="28" cy="24" r="1.6" fill="#fef08a" opacity="0.8"/>
+    <circle cx="52" cy="18" r="1.1" fill="#ffffff" opacity="0.6"/>
+    <circle cx="150" cy="22" r="1.5" fill="#fef08a" opacity="0.75"/>
+    <circle cx="218" cy="24" r="1.3" fill="#ffffff" opacity="0.65"/>
+    <path d="M36 42 L38 47 L43 49 L38 51 L36 56 L34 51 L29 49 L34 47 Z" fill="${p.glow}" opacity="0.75"/>
+    <!-- Expressive editorial caricature bust -->
+    <path d="M52 144 C54 112 72 102 95 102 C118 102 136 112 138 144 Z" fill="${p.coat}"/>
+    <path d="M85 102 L95 118 L105 102 Z" fill="#f8fafc" opacity="0.9"/>
+    <rect x="89" y="92" width="12" height="14" rx="5" fill="${p.skin}"/>
+    ${headTop}
+    <!-- Warm smiling caricature features -->
+    <circle cx="86" cy="71" r="2.2" fill="#1e293b"/>
+    <circle cx="104" cy="71" r="2.2" fill="#1e293b"/>
+    <circle cx="86.8" cy="70.2" r="0.7" fill="#ffffff"/>
+    <circle cx="104.8" cy="70.2" r="0.7" fill="#ffffff"/>
+    <ellipse cx="79" cy="79" rx="4.2" ry="2.4" fill="#f43f5e" opacity="0.24"/>
+    <ellipse cx="111" cy="79" rx="4.2" ry="2.4" fill="#f43f5e" opacity="0.24"/>
+    <path d="M88 83 Q95 89 102 83" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+    ${glassesSvg}
+    <!-- Storytelling editorial prop -->
+    ${propSvg}
+  </svg>`;
+}
+
+// =========================================================================
+// LENTERA SANAD PHONETIC LEXICON + DUAL FEMALE/MALE WEB SPEECH NARRATOR
+// =========================================================================
+export function sanitizeSpeechText(rawText, lang = 'id') {
+  let s = String(rawText || '').trim();
+  if (!s) return '';
+  if (lang === 'id') {
+    const replacements = [
+      [/\bAl-Qur['’]?an\b/gi, 'Al Kuran'],
+      [/\bQur['’]?an\b/gi, 'Kuran'],
+      [/\bImtaq\b/gi, 'Imtak'],
+      [/\bIptek\b/gi, 'Iptek'],
+      [/\bSyafi['’]?i\b/gi, 'Syafii'],
+      [/\bAsy-Syafi['’]?i\b/gi, 'As Syafii'],
+      [/\bAl-Bukhari\b/gi, 'Al Bukhori'],
+      [/\bShahih\b/gi, 'Sahih'],
+      [/\bAl-Ma['’]?un\b/gi, 'Al Maun'],
+      [/\bIhya['’]?\s+Ulumuddin\b/gi, 'Ihya Ulumuddin'],
+      [/\bB\.J\.\b/g, 'B J'],
+      [/\bK\.H\.\b/g, 'Kiai Haji'],
+      [/\bR\.A\.\b/g, 'Raden Ajeng'],
+      [/\bdr\.\b/g, 'dokter'],
+      [/\bProf\.\b/g, 'Profesor'],
+      [/\bDr\.\b/g, 'Doktor'],
+      [/\bH\.\s+/g, 'Haji '],
+      [/\bRI\b/g, 'Republik Indonesia'],
+      [/\bMPR\b/g, 'M P R'],
+      [/\bTNI\b/g, 'T N I'],
+      [/\bPDRI\b/g, 'P D R I'],
+      [/\bSWT\b/g, 'Subhanahu wa Taala'],
+      [/\bSAW\b/g, 'Sallallahu alaihi wasallam'],
+      [/\s*✦\s*/g, '. '],
+      [/[“”"]/g, ''],
+      [/\s*—\s*/g, ', '],
+    ];
+    for (const [re, rep] of replacements) s = s.replace(re, rep);
+  } else {
+    s = s.replace(/\s*✦\s*/g, '. ').replace(/[“”"]/g, '').replace(/\s*—\s*/g, ', ');
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function splitNarrationChunks(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return [];
+  const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+  const chunks = [];
+  let buf = '';
+  for (const sent of sentences) {
+    const t = sent.trim();
+    if (!t) continue;
+    if ((buf + ' ' + t).trim().length > 175 && buf) {
+      chunks.push(buf.trim());
+      buf = t;
+    } else {
+      buf = `${buf} ${t}`.trim();
+    }
+  }
+  if (buf) chunks.push(buf.trim());
+  return chunks;
+}
+
+function pickBestVoice(voices, lang = 'id', gender = 'female') {
+  if (!Array.isArray(voices) || !voices.length) return null;
+  const targetPrefix = lang === 'en' ? 'en' : 'id';
+  const femaleHints = /gadis|damayanti|google bahasa indonesia|female|woman|jenny|aria|samantha|zira|victoria|sara|emma|claire|amelie|karen/i;
+  const maleHints = /ardi|male|man|guy|davis|david|daniel|mark|alex|george|ryan|andrew|christopher|ravi/i;
+
+  const langVoices = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(targetPrefix));
+  const msBackup = lang === 'id' ? voices.filter((v) => /^ms\b/i.test(String(v.lang || ''))) : [];
+  const pool = langVoices.length ? langVoices : (msBackup.length ? msBackup : voices);
+
+  const hintRe = gender === 'male' ? maleHints : femaleHints;
+  const exactGender = pool.find((v) => hintRe.test(`${v.name} ${v.voiceURI}`));
+  if (exactGender) return { voice: exactGender, exactGenderMatch: true };
+  return { voice: pool[0] || null, exactGenderMatch: false };
+}
+
+export function createRenunganAudioPlayer({ onStateChange } = {}) {
+  let state = {
+    supported: typeof window !== 'undefined' && 'speechSynthesis' in window,
+    playing: false,
+    paused: false,
+    gender: 'female', // 'female' | 'male'
+    activeVoiceName: '',
+    chunkIndex: 0,
+    totalChunks: 0,
+  };
+  let runToken = 0;
+
+  const emit = () => {
+    if (typeof onStateChange === 'function') onStateChange({ ...state });
+  };
+
+  const stop = () => {
+    runToken++;
+    if (state.supported) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+    state = { ...state, playing: false, paused: false, chunkIndex: 0, totalChunks: 0 };
+    emit();
+  };
+
+  const setGender = (gender) => {
+    state = { ...state, gender: gender === 'male' ? 'male' : 'female' };
+    emit();
+  };
+
+  const speakStory = (story, lang = 'id', genderOverride = null) => {
+    if (genderOverride) setGender(genderOverride);
+    if (!state.supported || !story) return false;
+    stop();
+    const token = ++runToken;
+    const isEn = lang === 'en';
+    const rawNarration = isEn
+      ? `${story.figureName}. ${story.headlineEn}. ${story.storyEn} Reflection: ${story.lessonEn}`
+      : `Kisah renungan ${story.figureName}. ${story.headlineId}. ${story.storyId} Hikmah untuk kita: ${story.lessonId}`;
+    const speechReady = sanitizeSpeechText(rawNarration, lang);
+    const chunks = splitNarrationChunks(speechReady);
+    if (!chunks.length) return false;
+
+    const voices = window.speechSynthesis.getVoices() || [];
+    const picked = pickBestVoice(voices, lang, state.gender);
+    const exactMatch = Boolean(picked?.exactGenderMatch);
+
+    // Distinct natural pitch & tempo calibration so Female vs Male sounds clear on every OS/browser!
+    const pitch = state.gender === 'male'
+      ? (exactMatch ? 0.94 : 0.76)
+      : (exactMatch ? 1.04 : 1.16);
+    const rate = state.gender === 'male' ? 0.93 : 0.97;
+
+    state = {
+      ...state,
+      playing: true,
+      paused: false,
+      activeVoiceName: picked?.voice?.name || (state.gender === 'male' ? 'Narator Pria' : 'Narator Wanita'),
+      chunkIndex: 0,
+      totalChunks: chunks.length,
+    };
+    emit();
+
+    const speakNext = (idx) => {
+      if (token !== runToken) return;
+      if (idx >= chunks.length) {
+        state = { ...state, playing: false, paused: false, chunkIndex: chunks.length };
+        emit();
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(chunks[idx]);
+      u.lang = isEn ? 'en-US' : 'id-ID';
+      if (picked?.voice) u.voice = picked.voice;
+      u.pitch = pitch;
+      u.rate = rate;
+      u.volume = 1.0;
+      u.onstart = () => {
+        if (token !== runToken) return;
+        state = { ...state, playing: true, paused: false, chunkIndex: idx };
+        emit();
+      };
+      u.onend = () => {
+        if (token !== runToken) return;
+        speakNext(idx + 1);
+      };
+      u.onerror = () => {
+        if (token !== runToken) return;
+        state = { ...state, playing: false, paused: false };
+        emit();
+      };
+      try {
+        window.speechSynthesis.speak(u);
+      } catch {
+        state = { ...state, playing: false, paused: false };
+        emit();
+      }
+    };
+
+    speakNext(0);
+    return true;
+  };
+
+  const togglePause = () => {
+    if (!state.supported || !state.playing) return;
+    try {
+      if (state.paused) {
+        window.speechSynthesis.resume();
+        state = { ...state, paused: false };
+      } else {
+        window.speechSynthesis.pause();
+        state = { ...state, paused: true };
+      }
+      emit();
+    } catch {}
+  };
+
+  return {
+    speakStory,
+    togglePause,
+    stop,
+    setGender,
+    getState: () => ({ ...state }),
+  };
+}

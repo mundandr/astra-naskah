@@ -87,6 +87,11 @@ function loadOb3Module() {
   if (!_ob3ModPromise) _ob3ModPromise = import('./plugins/open-badges-studio/index.js');
   return _ob3ModPromise;
 }
+let _renunganModPromise = null;
+function loadRenunganModule() {
+  if (!_renunganModPromise) _renunganModPromise = import('./plugins/renungan-tokoh-audio/index.js');
+  return _renunganModPromise;
+}
 import {
   resolveCardAtelierVariant,
   renderAtelierFrameOverlaySvg,
@@ -565,17 +570,47 @@ function updateResultLiveAgeBadge(now = new Date()) {
     return;
   }
   const isEn = getLang() === 'en';
-  // Detect historical deceased figures (e.g. "1809–1865" or "1879–1904") so we stay 100% factual
+  const birthIso = String(b.birthCal.gregorian.isoDate || '');
+  const birthYr = Number(birthIso.slice(0, 4)) || 0;
+  const deathIso = String(b.figureMeta?.deathDate || '').trim();
   const eraStr = String(b.figureMeta?.era || '');
-  const spanM = eraStr.match(/\b(\d{4})\s*[–-]\s*(\d{4})\b/);
-  if (spanM) {
-    const livedYrs = Math.max(0, Number(spanM[2]) - Number(spanM[1]));
+
+  // 1. Explicit deathDate on verified figure -> exact Hidup – Wafat lifespan (NEVER ticking live age!)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(deathIso)) {
+    const dYr = Number(deathIso.slice(0, 4));
+    const lived = Math.max(0, dYr - birthYr);
     el.classList.remove('hidden');
-    el.innerHTML = `<span class="tla-k">${isEn ? 'Historical Lifespan' : 'Rentang Hayat Tokoh'}</span>
-      <strong class="tla-v">${livedYrs} ${isEn ? 'Yrs' : 'Thn'} <span class="tla-sub">(${spanM[1]}–${spanM[2]})</span></strong>`;
+    el.innerHTML = `<span class="tla-k">${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
+      <strong class="tla-v">${birthYr} – ${dYr} <span class="tla-sub">(${isEn ? `Aged ${lived}` : `Wafat ${lived} Thn`})</span></strong>`;
     return;
   }
-  const age = computeExactLiveAge(b.birthCal.gregorian.isoDate, now);
+
+  // 2. Era string lifespan range (supports 3-digit & 4-digit years, e.g. "571–632 M" or "1936–2019")
+  const spanM = eraStr.match(/\b(\d{3,4})\s*[–-]\s*(\d{3,4})(\s*M)?\b/i);
+  if (spanM) {
+    const y1 = Number(spanM[1]);
+    const y2 = Number(spanM[2]);
+    const livedYrs = Math.max(0, y2 - y1);
+    const suf = spanM[3] ? ' M' : '';
+    el.classList.remove('hidden');
+    el.innerHTML = `<span class="tla-k">${isEn ? 'Life Span (Passed Away)' : 'Hidup – Wafat / Meninggal'}</span>
+      <strong class="tla-v">${y1} – ${y2}${suf} <span class="tla-sub">(${isEn ? `Aged ${livedYrs}` : `Wafat ${livedYrs} Thn`})</span></strong>`;
+    return;
+  }
+
+  // 3. Historical figure born before 1912 without explicit death year (e.g. direct input 0571-04-20 or ancient figure)
+  if (birthYr > 0 && birthYr < 1912) {
+    const isProphetDefault = birthIso === '0571-04-20' && /muhammad/i.test(b.displayName || '');
+    el.classList.remove('hidden');
+    el.innerHTML = isProphetDefault
+      ? `<span class="tla-k">${isEn ? 'Historical Life Span' : 'Hidup – Wafat (Sirah)'}</span>
+         <strong class="tla-v">571 – 632 M <span class="tla-sub">(${isEn ? '63 Hijri Yrs' : 'Wafat 63 Thn Hijriah'})</span></strong>`
+      : `<span class="tla-k">${isEn ? 'Historical Figure' : 'Hidup – Wafat (Sejarah)'}</span>
+         <strong class="tla-v">${isEn ? 'Born' : 'Lahir'} ${birthYr}${birthYr < 1000 ? ' M' : ''} <span class="tla-sub">(${isEn ? 'Deceased' : 'Wafat'})</span></strong>`;
+    return;
+  }
+
+  const age = computeExactLiveAge(birthIso, now);
   if (!age) {
     el.classList.add('hidden');
     return;
@@ -712,8 +747,8 @@ function initFloatingScrollThemeOrb() {
 function openWiridDoaModal() {
   if (!state.lastBundle) return;
   const guide = buildCompanionNarrativeAndWirid(state.lastBundle);
-  $('insight-modal-source').textContent = 'AMALAN, DOA & WIRID PENJAGA HATI — TERCETAK LENGKAP DI PDF & PNG LENGKAP';
-  $('insight-modal-title').textContent = guide.wiridTitle || 'Amalan, Doa & Wirid Harian';
+  $('insight-modal-source').textContent = 'AMALAN & DOA 4 KITAB ✦ ARAB, LATIN & TERJEMAHAN RESMI KEMENAG RI • TERHUBUNG LENTERA SANAD';
+  $('insight-modal-title').textContent = guide.wiridTitle || 'Amalan, Doa & Wirid 4 Kitab';
   $('insight-modal-body').innerHTML = `
     <div class="doa-modal-stack">
       ${(guide.wiridItems || [])
@@ -723,13 +758,26 @@ function openWiridDoaModal() {
             <div class="doa-modal-lbl">${esc(w.label)}</div>
             ${w.guide ? `<div class="doa-modal-guide">${esc(w.guide)}</div>` : ''}
             <div class="doa-modal-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+            ${w.latin ? `<div class="doa-modal-latin"><strong>Bacaan Latin:</strong> ${esc(w.latin)}</div>` : ''}
+            ${w.translation ? `<div class="doa-modal-tr"><strong>Terjemahan:</strong> “${esc(w.translation)}”</div>` : ''}
             <div class="doa-modal-note">${esc(w.note)}</div>
+            ${
+              w.sanadUrl
+                ? `<div class="doa-sanad-bar">
+                    <span class="doa-sanad-pill">✦ ${esc(w.sanadLabel || 'Terverifikasi Lentera Sanad')}</span>
+                    <a href="${esc(w.sanadUrl)}" target="_blank" rel="noopener noreferrer" class="doa-sanad-link">Cek Sumber Resmi ↗</a>
+                  </div>`
+                : ''
+            }
           </div>`
         )
         .join('')}
-      <div class="reader-section reader-good" style="margin-top:4px">
-        <div class="reader-label"><span class="icon-lead" style="color:var(--emerald)">${uiIcon('printer', 14)}</span><span class="icon-text-col">Siap Disimpan &amp; Dicetak Utuh</span></div>
-        <p class="reader-text">Seluruh bacaan doa &amp; amalan khusus sesuai hasil kartu Anda di atas ikut tersimpan <strong>utuh tanpa terpotong</strong> pada tombol <strong>Cetak PDF</strong> dan <strong>PNG Lengkap</strong>.</p>
+      <div class="lentera-sanad-bridge">
+        <div class="lsb-copy">
+          <div class="lsb-kicker">✦ TERHUBUNG PROYEK LENTERA SANAD (@LenteraSanad)</div>
+          <p class="lsb-text">Seluruh ayat Al-Qur'an, transliterasi Latin, dan terjemahan di atas mengikuti jalur verifikasi resmi <strong>Qur'an Kemenag RI</strong> &amp; standar sanad <strong>Lentera Sanad</strong> (Shahih → Hasan) — ikut tercetak utuh pada <strong>Cetak PDF</strong> &amp; <strong>PNG Lengkap</strong>.</p>
+        </div>
+        <a href="https://www.youtube.com/@LenteraSanad" target="_blank" rel="noopener noreferrer" class="lsb-btn">Buka Lentera Sanad ↗</a>
       </div>
     </div>
   `;
@@ -848,6 +896,7 @@ function applyLanguageUi() {
   const setHtml = (id, val) => { const el = $(id); if (el) el.innerHTML = val; };
 
   setTxt('brand-slogan', t('brandSub'));
+  setTxt('renungan-btn-label', t('btnRenungan'));
   setTxt('btn-open-verify', t('btnVerifyCode'));
   setTxt('nav-label-intip', t('navIntip'));
   setTxt('nav-label-kuis', t('navQuiz'));
@@ -3082,7 +3131,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
           <div class="praja-self-showcase">
             <div class="pss-emblem">${ev.p1.matched ? renderPrajaMiniEmblemSvg(ev.p1.praja.id, { variant: 'self', size: 42 }) : uiIcon('scroll', 24)}</div>
             <div class="pss-body">
-              <div class="pss-kicker">✦ PRAJA PRIBADI ANDA (${esc(name1.toUpperCase())})</div>
+              <div class="pss-kicker"><span class="prk-star">✦</span><span class="prk-txt">PRAJA PRIBADI ANDA (${esc(name1.toUpperCase())})</span></div>
               <div class="pss-title-row">
                 <strong class="pss-title">${ev.p1.matched ? `${esc(ev.p1.praja.acehName)} (${esc(ev.p1.praja.indoName)})` : 'Belum Terdokumentasi'}</strong>
                 ${ev.p1.matched ? `<span class="pss-pill">${esc(ev.p1.praja.hijaiyah)}</span>` : ''}
@@ -3093,7 +3142,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
           <div class="praja-match-showcase" style="margin-top:0">
             <div class="pms-emblem">${ev.p2.matched ? renderPrajaMiniEmblemSvg(ev.p2.praja.id, { variant: 'match', size: 42 }) : uiIcon('scroll', 24)}</div>
             <div class="pms-body">
-              <div class="pms-kicker">✦ PRAJA PASANGAN (${esc(name2.toUpperCase())})</div>
+              <div class="pms-kicker"><span class="prk-star">✦</span><span class="prk-txt">PRAJA PASANGAN (${esc(name2.toUpperCase())})</span></div>
               <div class="pms-title-row">
                 <strong class="pms-title">${ev.p2.matched ? `${esc(ev.p2.praja.acehName)} (${esc(ev.p2.praja.indoName)})` : 'Belum Terdokumentasi'}</strong>
                 ${ev.p2.matched ? `<span class="pms-pill">${esc(ev.p2.praja.hijaiyah)}</span>` : ''}
@@ -3167,7 +3216,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
   const prajaSelfShowcaseHtml = `<div class="praja-self-showcase">
     <div class="pss-emblem">${renderPrajaMiniEmblemSvg(p1.praja.id, { variant: 'self', size: 44 })}</div>
     <div class="pss-body">
-      <div class="pss-kicker">✦ PRAJA PRIBADI ANDA • UJUNG NAMA "${esc(name1.toUpperCase())}"</div>
+      <div class="pss-kicker"><span class="prk-star">✦</span><span class="prk-txt">PRAJA PRIBADI ANDA • UJUNG NAMA "${esc(name1.toUpperCase())}"</span></div>
       <div class="pss-title-row">
         <strong class="pss-title">${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</strong>
         <span class="pss-pill">${esc(matchedEndPill)} ✦ ${esc(p1.praja.hijaiyah)}</span>
@@ -3183,7 +3232,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
     ? `<div class="praja-match-showcase">
         <div class="pms-emblem">${renderPrajaMiniEmblemSvg(prajaBest.partnerId, { variant: 'match', size: 44 })}</div>
         <div class="pms-body">
-          <div class="pms-kicker">✦ PASANGAN PALING SERASI TERDOKUMENTASI (KHUSUS WARISAN WEB)</div>
+          <div class="pms-kicker"><span class="prk-star">✦</span><span class="prk-txt">PASANGAN PALING SERASI TERDOKUMENTASI (KHUSUS WARISAN WEB)</span></div>
           <div class="pms-title-row">
             <strong class="pms-title">${esc(prajaBest.title)}</strong>
             <span class="pms-pill">${esc(prajaBest.ending)}</span>
@@ -4678,6 +4727,7 @@ function renderVariantCardsBar() {
       variantSpec: sp,
       canonicalRootOverride: baseRoot,
     });
+    if (state.lastBundle?.figureMeta) b.figureMeta = state.lastBundle.figureMeta;
     displayBundleResult(b, { showToast: false, isTokohPreview: state.isTokohPreview });
   };
 
@@ -6514,6 +6564,7 @@ async function init() {
     };
   });
 
+  $('btn-open-renungan')?.addEventListener('click', () => openRenunganModal());
   $('btn-open-verify')?.addEventListener('click', () => openVerifyBarcodeModal(''));
   $('btn-open-hijri-cal')?.addEventListener('click', async () => {
     const modal = $('modal-hijri-calendar');
@@ -6860,13 +6911,230 @@ async function init() {
   });
 
   document.querySelectorAll('.modal-close').forEach((btn) => {
-    btn.onclick = () => $(btn.dataset.close).classList.add('hidden');
+    btn.onclick = () => {
+      if (btn.dataset.close === 'modal-renungan' && state.renunganAudio) state.renunganAudio.stop();
+      $(btn.dataset.close).classList.add('hidden');
+    };
   });
   document.querySelectorAll('.modal-overlay').forEach((ov) => {
     ov.addEventListener('click', (e) => {
-      if (e.target === ov) ov.classList.add('hidden');
+      if (e.target === ov) {
+        if (ov.id === 'modal-renungan' && state.renunganAudio) state.renunganAudio.stop();
+        ov.classList.add('hidden');
+      }
     });
   });
+}
+
+// =========================================================================
+// WEEKLY CREDIBLE REFLECTION & DUAL-VOICE AUDIO MODAL CONTROLLER
+// (4 Minggu × 12 Bulan = 48 Pekan • Isolated Plugin `renungan-tokoh-audio`)
+// =========================================================================
+async function openRenunganModal(slotIndex = null) {
+  const modal = $('modal-renungan');
+  const body = $('renungan-modal-body');
+  if (!modal || !body) return;
+  modal.classList.remove('hidden');
+  const isEn = getLang() === 'en';
+  body.innerHTML = `<div class="muted" style="text-align:center;padding:34px 16px">${isEn ? 'Loading verified weekly story & voice narrator...' : 'Memuat kisah renungan terverifikasi & narator audio...'}</div>`;
+
+  const mod = await loadRenunganModule();
+  if (!state.renunganAudio) {
+    state.renunganAudio = mod.createRenunganAudioPlayer({
+      onStateChange: (audioSt) => updateRenunganAudioUi(audioSt),
+    });
+  }
+  const activeStory = slotIndex === null
+    ? mod.getCurrentWeeklyReflection(new Date())
+    : mod.getReflectionByIndex(slotIndex);
+  state.activeRenunganStory = activeStory;
+  renderRenunganModalContent(mod, activeStory);
+}
+
+function updateRenunganAudioUi(audioSt) {
+  const wave = $('renungan-wave-viz');
+  const playBtn = $('btn-renungan-play');
+  const pauseBtn = $('btn-renungan-pause');
+  const stopBtn = $('btn-renungan-stop');
+  const statusEl = $('renungan-audio-status');
+  const isEn = getLang() === 'en';
+
+  if (wave) wave.classList.toggle('is-speaking', Boolean(audioSt.playing && !audioSt.paused));
+  if (playBtn) {
+    playBtn.disabled = Boolean(audioSt.playing && !audioSt.paused);
+    playBtn.classList.toggle('is-active', Boolean(audioSt.playing && !audioSt.paused));
+  }
+  if (pauseBtn) {
+    pauseBtn.classList.toggle('hidden', !audioSt.playing);
+    pauseBtn.textContent = audioSt.paused ? (isEn ? '▶ Resume' : '▶ Lanjut') : (isEn ? '⏸ Pause' : '⏸ Jeda');
+  }
+  if (stopBtn) stopBtn.classList.toggle('hidden', !audioSt.playing);
+  if (statusEl) {
+    const voiceLabel = audioSt.gender === 'male'
+      ? (isEn ? 'Male Narrator' : 'Suara Pria')
+      : (isEn ? 'Female Narrator' : 'Suara Wanita');
+    if (!audioSt.supported) {
+      statusEl.textContent = isEn ? 'Audio narration is unavailable in this browser.' : 'Fitur suara tidak tersedia di peramban ini.';
+    } else if (audioSt.playing && audioSt.paused) {
+      statusEl.textContent = isEn ? `Paused (${voiceLabel})` : `Dijeda (${voiceLabel})`;
+    } else if (audioSt.playing) {
+      statusEl.textContent = isEn
+        ? `Reading aloud • ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`
+        : `Sedang membacakan • ${voiceLabel} (${Math.min(audioSt.chunkIndex + 1, audioSt.totalChunks)}/${audioSt.totalChunks})`;
+    } else {
+      statusEl.textContent = isEn
+        ? `Ready • Select Female or Male voice & tap Listen`
+        : `Siap diputar • Pilih Suara Wanita atau Pria lalu klik Dengarkan`;
+    }
+  }
+  document.querySelectorAll('[data-renungan-voice]').forEach((b) => {
+    const active = b.dataset.renunganVoice === audioSt.gender;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+
+function renderRenunganModalContent(mod, story) {
+  const body = $('renungan-modal-body');
+  const kicker = $('renungan-modal-kicker');
+  const titleEl = $('renungan-modal-title');
+  if (!body || !story) return;
+
+  const isEn = getLang() === 'en';
+  const curSlot = mod.getWeeklySlotIndex(new Date()) + 1;
+  const isThisWeek = story.weekSlot === curSlot;
+  const monthLabel = isEn ? story.monthNameEn : story.monthNameId;
+
+  if (kicker) {
+    kicker.textContent = isEn
+      ? `${isThisWeek ? 'THIS WEEK’S FEATURED REFLECTION' : 'VERIFIED REFLECTION ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4 (#${story.weekSlot}/48)`
+      : `${isThisWeek ? 'RENUNGAN TERVERIFIKASI PEKAN INI' : 'ARSIP RENUNGAN TERVERIFIKASI'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4 (#${story.weekSlot}/48)`;
+  }
+  if (titleEl) {
+    titleEl.textContent = isEn ? story.headlineEn : story.headlineId;
+  }
+
+  const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', playing: false, paused: false, supported: true };
+  const monthOptions = (isEn ? mod.RENUNGAN_MONTH_NAMES_EN : mod.RENUNGAN_MONTH_NAMES_ID)
+    .map((mName, idx) => `<option value="${idx}" ${idx + 1 === story.month ? 'selected' : ''}>${isEn ? 'Month' : 'Bulan'} ${idx + 1} — ${esc(mName)}</option>`)
+    .join('');
+
+  const factNote = isEn ? story.factNoteEn : story.factNoteId;
+  const svgArt = mod.renderRenunganCaricatureSvg(story);
+
+  body.innerHTML = `
+    <div class="renungan-hero-grid">
+      <div class="renungan-art-panel">
+        <div class="renungan-art-frame">
+          <div class="renungan-svg-fallback">${svgArt}</div>
+          <img id="renungan-flow-img" class="renungan-flow-img hidden" alt="${esc(story.figureName)}" loading="lazy" />
+          <span class="renungan-week-chip">${esc(monthLabel)} • P${story.weekInMonth}</span>
+        </div>
+        <div class="renungan-figure-plate">
+          <strong class="renungan-fig-name">${esc(story.figureName)}</strong>
+          <span class="renungan-fig-era">${esc(story.era)}</span>
+        </div>
+      </div>
+
+      <div class="renungan-story-col">
+        <!-- Dual-Gender Audio Narrator Studio -->
+        <div class="renungan-audio-bar">
+          <div class="renungan-voice-pills" role="group" aria-label="${isEn ? 'Choose Narrator Voice' : 'Pilih Suara Narator'}">
+            <button type="button" class="renungan-voice-btn ${audioSt.gender === 'female' ? 'active' : ''}" data-renungan-voice="female" aria-pressed="${audioSt.gender === 'female'}">♀ ${isEn ? 'Female Voice' : 'Suara Wanita'}</button>
+            <button type="button" class="renungan-voice-btn ${audioSt.gender === 'male' ? 'active' : ''}" data-renungan-voice="male" aria-pressed="${audioSt.gender === 'male'}">♂ ${isEn ? 'Male Voice' : 'Suara Pria'}</button>
+          </div>
+          <div class="renungan-playback-row">
+            <button id="btn-renungan-play" type="button" class="btn-renungan-play">▶ ${isEn ? 'Listen Brief' : 'Dengarkan Singkat'}</button>
+            <button id="btn-renungan-pause" type="button" class="btn-renungan-ctrl hidden">⏸ ${isEn ? 'Pause' : 'Jeda'}</button>
+            <button id="btn-renungan-stop" type="button" class="btn-renungan-ctrl hidden">■ Stop</button>
+            <div id="renungan-wave-viz" class="renungan-wave-viz" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div id="renungan-audio-status" class="renungan-audio-status"></div>
+        </div>
+
+        <p class="renungan-story-text">${esc(isEn ? story.storyEn : story.storyId)}</p>
+
+        <blockquote class="renungan-lesson-box">
+          <span class="renungan-lesson-kicker">✦ ${isEn ? 'KEY REFLECTION' : 'HIKMAH & RENUNGAN'}</span>
+          <p>${esc(isEn ? story.lessonEn : story.lessonId)}</p>
+        </blockquote>
+
+        ${factNote ? `<div class="renungan-fact-note"><strong>✓ ${isEn ? 'Credibility & Fact-Check' : 'Verifikasi Fakta & Anti-Hoaks'}:</strong> ${esc(factNote)}</div>` : ''}
+
+        <div class="renungan-source-row">
+          <span class="renungan-src-label">${isEn ? 'Verified Source' : 'Rujukan Kredibel'}:</span>
+          <span>${esc(story.sourceCitation)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="renungan-footer-nav">
+      <div class="renungan-nav-group">
+        <button id="btn-renungan-prev" type="button" class="btn btn-ghost renungan-nav-btn">◀ ${isEn ? 'Prev Week' : 'Pekan Lalu'}</button>
+        <button id="btn-renungan-random" type="button" class="btn btn-outline-sky renungan-nav-btn">✦ ${isEn ? 'Random Story' : 'Kisah Acak (48)'}</button>
+        <button id="btn-renungan-next" type="button" class="btn btn-ghost renungan-nav-btn">${isEn ? 'Next Week' : 'Pekan Berikut'} ▶</button>
+      </div>
+      <div class="renungan-month-picker-wrap">
+        <select id="renungan-month-select" class="renungan-month-select" aria-label="${isEn ? 'Jump to month' : 'Pilih bulan'}">${monthOptions}</select>
+        ${!isThisWeek ? `<button id="btn-renungan-today" type="button" class="btn btn-ghost renungan-nav-btn">${isEn ? 'This Week' : 'Pekan Ini'}</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  // Progressive Google Flow caricature image upgrade: tries per-week JPG -> monthly JPG -> keeps crisp 2D SVG cleanly!
+  const imgEl = $('renungan-flow-img');
+  if (imgEl) {
+    let triedMonth = false;
+    imgEl.onload = () => imgEl.classList.remove('hidden');
+    imgEl.onerror = () => {
+      if (!triedMonth) {
+        triedMonth = true;
+        imgEl.src = story.flowMonthImage;
+      } else {
+        imgEl.classList.add('hidden');
+      }
+    };
+    imgEl.src = story.flowWeekImage;
+  }
+
+  // Bind Dual-Voice Selector & Audio Controls
+  body.querySelectorAll('[data-renungan-voice]').forEach((btn) => {
+    btn.onclick = () => {
+      const g = btn.dataset.renunganVoice;
+      if (!state.renunganAudio) return;
+      const wasPlaying = state.renunganAudio.getState().playing;
+      state.renunganAudio.setGender(g);
+      if (wasPlaying) state.renunganAudio.speakStory(story, getLang(), g);
+    };
+  });
+  $('btn-renungan-play')?.addEventListener('click', () => {
+    state.renunganAudio?.speakStory(story, getLang());
+  });
+  $('btn-renungan-pause')?.addEventListener('click', () => {
+    state.renunganAudio?.togglePause();
+  });
+  $('btn-renungan-stop')?.addEventListener('click', () => {
+    state.renunganAudio?.stop();
+  });
+
+  // Bind 48-Week Navigation (4 Minggu × 12 Bulan)
+  const jumpTo = (nextStory) => {
+    state.renunganAudio?.stop();
+    state.activeRenunganStory = nextStory;
+    renderRenunganModalContent(mod, nextStory);
+  };
+  $('btn-renungan-prev')?.addEventListener('click', () => jumpTo(mod.getReflectionByIndex(story.index - 1)));
+  $('btn-renungan-next')?.addEventListener('click', () => jumpTo(mod.getReflectionByIndex(story.index + 1)));
+  $('btn-renungan-random')?.addEventListener('click', () => jumpTo(mod.getRandomReflection(story.weekSlot)));
+  $('btn-renungan-today')?.addEventListener('click', () => jumpTo(mod.getCurrentWeeklyReflection(new Date())));
+  $('renungan-month-select')?.addEventListener('change', (e) => {
+    const mIdx = Number(e.target.value) || 0;
+    jumpTo(mod.getReflectionByIndex(mIdx * 4));
+  });
+
+  updateRenunganAudioUi(state.renunganAudio ? state.renunganAudio.getState() : audioSt);
 }
 
 init();

@@ -2,7 +2,7 @@
 // plus Calendar anchors (1945-08-17 & 2026-01-01) and Neil deGrasse Tyson Astronomy Overlay (Precession & Ophiuchus)!
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
-import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo } from '../src/core/card-exporter.js';
+import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
 import {
   buildBundleCacheKey,
   getCachedBundle,
@@ -13,7 +13,16 @@ import {
 import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
 import { groupVisitorLogsByName } from '../src/core/visitor-log.js';
 import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDates, HAJAT_TYPES, QUIZ_QUESTIONS_BANK } from '../src/core/bonus-features.js';
-import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList, getFigureAccuracyBadge } from '../src/core/empirical-cases.js';
+import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList, getFigureAccuracyBadge, searchVerifiedFiguresLocal } from '../src/core/empirical-cases.js';
+import {
+  WEEKLY_REFLECTIONS_48,
+  GOOGLE_FLOW_CARICATURE_PROMPTS_12,
+  getWeeklySlotIndex,
+  getCurrentWeeklyReflection,
+  getReflectionByIndex,
+  renderRenunganCaricatureSvg,
+  sanitizeSpeechText,
+} from '../src/plugins/renungan-tokoh-audio/index.js';
 import {
   THREE_KITABS_PROFILE,
   YURISPRUDENSI_CORPUS,
@@ -1581,6 +1590,77 @@ export function runAllGoldenTests() {
       }
     }
     return `Doa Dinamis 4 Kitab OK (Al-Jauza→Thaha 25–28, Rezeki→1000 Dinar, 4 Tag Kitab) ✦ Khazanah Panoramik OK ✦ 13/13 Emblem Praja 2D OK`;
+  });
+
+  test('Lentera Sanad Bridge, Doa Latin+Terjemahan & Fuzzy Search', 'Seluruh Doa 4 Kitab dilengkapi Transliterasi Latin + Terjemahan Resmi Kemenag RI + tautan Lentera Sanad (@LenteraSanad), PDF memuat .wirid-latin/.wirid-tr, & pencarian toleran salah ketik', () => {
+    if (!LENTERA_SANAD_BRIDGE?.channelUrl?.includes('@LenteraSanad') || !LENTERA_SANAD_BRIDGE?.quranApiSource?.includes('quran.kemenag.go.id')) {
+      throw new Error('Bridge Lentera Sanad (@LenteraSanad & Kemenag RI) belum lengkap!');
+    }
+    const calM = resolveCalendarContext('0571-04-20', { afterAsar: false });
+    const astroM = runAstronomyOverlay({ isoDate: '0571-04-20', timeStr: '10:00', city: INDONESIA_CITIES[0] });
+    const burujM = calcBuruj({ nameJawi: 'محمد', motherJawi: 'اميناه', gender: 'L' });
+    const mockM = {
+      intent: 'profil',
+      displayName: 'Muhammad',
+      gender: 'L',
+      birthCal: calM,
+      targetCal: calM,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Muhammad', mother: 'Aminah', father: 'Abdullah' },
+      evaluation: { level: 3, score: 58 },
+      cardTheme: { monthName: 'April', edition: 'Senja Emas', tierName: 'Seimbang', colorName: 'Jingga', accent: '#f97316', primary: '#ea580c', bgFile: './assets/themes/month-04-april.jpg' },
+      kitabA: { buruj: burujM },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'محمد', motherArabic: 'اميناه', hijriDay: 12 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1, hijriMonth: 3 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 12, weekdayIndex: 1 }), personalProfile: calcPersonalTajulProfile({ nameArabic: 'محمد', motherArabic: 'اميناه' }), nagaJekian: { data: { naga: { kepala: 'Timur', ekor: 'Barat' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calM, aksaraKeys: ['ma', 'ha'] }) },
+      astroBirth: astroM,
+      astroTarget: astroM,
+      manazil: runManazilAlQamarSuite({ isoDate: '0571-04-20', timeStr: '10:00', tzHours: 7 }),
+    };
+    const guide = buildCompanionNarrativeAndWirid(mockM);
+    for (const w of guide.wiridItems) {
+      if (!w.latin || w.latin.length < 15) throw new Error(`Doa "${w.title}" belum memiliki transliterasi Latin!`);
+      if (!w.translation || w.translation.length < 15) throw new Error(`Doa "${w.title}" belum memiliki terjemahan Indonesia!`);
+      if (!w.sanadUrl) throw new Error(`Doa "${w.title}" belum memiliki tautan verifikasi sumber!`);
+    }
+    const pdfHtml = buildEditorialPdfHtml(mockM);
+    if (!pdfHtml.includes('wirid-latin') || !pdfHtml.includes('wirid-tr') || !pdfHtml.includes('Lentera Sanad')) {
+      throw new Error('PDF HTML belum menampilkan Latin, Terjemahan & rujukan Lentera Sanad!');
+    }
+    const fuzzyHit = searchVerifiedFiguresLocal('habibi', 5);
+    if (!fuzzyHit.some((f) => /Habibie/i.test(f.fullName))) {
+      throw new Error('Pencarian toleran salah ketik ("habibi" -> B.J. Habibie) gagal!');
+    }
+    return `4/4 Doa punya Latin + Terjemahan Kemenag RI + Sanad Lentera Sanad OK ✦ PDF Latin/Terjemahan OK ✦ Fuzzy Search OK`;
+  });
+
+  test('Plugin Renungan Tokoh (48 Pekan = 4×12) + Audio & Karikatur 2D', 'Tepat 48 kisah kredibel (4 minggu × 12 bulan), anti-hoaks B.J. Habibie terverifikasi, 12 prompt Google Flow tanpa teks/simbol agama, fonetik Lentera Sanad & karikatur 2D SVG bebas teks', () => {
+    assertEq(WEEKLY_REFLECTIONS_48.length, 48, 'Tepat 48 slot renungan (4 minggu × 12 bulan)');
+    assertEq(GOOGLE_FLOW_CARICATURE_PROMPTS_12.length, 12, 'Tepat 12 prompt cicilan karikatur bulanan Google Flow');
+    for (let m = 1; m <= 12; m++) {
+      const inMonth = WEEKLY_REFLECTIONS_48.filter((r) => r.month === m);
+      assertEq(inMonth.length, 4, `Bulan ${m} harus memiliki tepat 4 kisah mingguan`);
+    }
+    const habibie = getReflectionByIndex(0);
+    if (!habibie.figureName.includes('Habibie') || !habibie.factNoteId || !habibie.sourceCitation) {
+      throw new Error('Slot #1 B.J. Habibie harus menyertakan sumber kredibel & catatan anti-hoaks!');
+    }
+    const slotJan1 = getWeeklySlotIndex(new Date('2026-01-03T10:00:00Z'));
+    const slotDec4 = getWeeklySlotIndex(new Date('2026-12-30T10:00:00Z'));
+    assertEq(slotJan1, 0, 'Januari pekan 1 -> slot 0');
+    assertEq(slotDec4, 47, 'Desember pekan 4 -> slot 47');
+    const cur = getCurrentWeeklyReflection(new Date('2026-06-16T10:00:00Z'));
+    assertEq(cur.month, 6, 'Juni -> bulan 6');
+    assertEq(cur.weekInMonth, 3, 'Tanggal 16 -> pekan 3');
+
+    const speech = sanitizeSpeechText('B.J. Habibie menekankan Imtaq, Al-Qur’an & Imam asy-Syafi’i', 'id');
+    if (!speech.includes('Al Kuran') || !speech.includes('Imtak') || !speech.includes('Syafii')) {
+      throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
+    }
+    const svg = renderRenunganCaricatureSvg(habibie);
+    if (!svg.includes('<svg') || svg.includes('<text')) {
+      throw new Error('Karikatur 2D SVG harus valid dan 100% tanpa elemen <text>!');
+    }
+    return `48/48 Kisah Kredibel (4×12) OK ✦ Anti-Hoaks Habibie OK ✦ Fonetik Audio Wanita/Pria OK ✦ Karikatur 2D Tanpa Teks OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

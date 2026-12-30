@@ -2267,10 +2267,10 @@ select option {
 }
 
 [data-theme="light"] .btn-theme-float {
-  background: rgba(255, 255, 255, 0.94);
-  color: #0284c7;
-  border-color: rgba(2, 132, 199, 0.45);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 0 14px rgba(2, 132, 199, 0.18);
+  background: linear-gradient(145deg, #f5f3ff, #eef2ff);
+  color: #6d28d9;
+  border-color: rgba(124, 58, 237, 0.48);
+  box-shadow: 0 8px 24px rgba(76, 29, 149, 0.18), 0 0 16px rgba(124, 58, 237, 0.24);
 }
 
 .btn-theme-float.is-docked {
@@ -2396,15 +2396,140 @@ select option {
 
 .btn-doa-tag {
   margin-left: auto;
-  font-size: 0.58rem;
+  flex-shrink: 0;
+  font-size: 0.56rem;
   font-weight: 800;
-  padding: 1.5px 6px;
+  padding: 1.5px 5px;
   border-radius: 999px;
   background: rgba(251, 191, 36, 0.22);
   border: 1px solid rgba(251, 191, 36, 0.52);
   color: #fde68a;
   white-space: nowrap;
 }
+
+.rail-act-btn {
+  padding-left: 9px !important;
+  padding-right: 9px !important;
+  gap: 5px !important;
+  font-size: 0.74rem !important;
+  white-space: nowrap;
+}
+
+/* Transliterasi Latin, Terjemahan Kemenag RI & Lentera Sanad Bridge inside Doa Modal */
+.doa-modal-latin {
+  font-size: 0.76rem;
+  font-style: italic;
+  line-height: 1.52;
+  color: #c4b5fd;
+  margin: 4px 0 6px;
+}
+
+[data-theme="light"] .doa-modal-latin { color: #4338ca; }
+
+.doa-modal-tr {
+  font-size: 0.78rem;
+  line-height: 1.54;
+  color: #f1f5f9;
+  background: rgba(16, 185, 129, 0.10);
+  border-left: 3px solid #10b981;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin: 0 0 7px;
+  text-align: justify;
+}
+
+[data-theme="light"] .doa-modal-tr {
+  color: #0f172a;
+  background: #ecfdf5;
+  border-left-color: #059669;
+}
+
+.doa-sanad-bar {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(201, 164, 76, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doa-sanad-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #e0c068;
+  letter-spacing: 0.03em;
+}
+
+[data-theme="light"] .doa-sanad-pill { color: #047857; }
+
+.doa-sanad-link {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  text-decoration: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(14, 165, 233, 0.12);
+}
+
+[data-theme="light"] .doa-sanad-link {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-color: rgba(2, 132, 199, 0.32);
+}
+
+.lentera-sanad-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(10, 74, 46, 0.42), rgba(43, 30, 18, 0.72));
+  border: 1.3px solid rgba(201, 164, 76, 0.56);
+}
+
+[data-theme="light"] .lentera-sanad-bridge {
+  background: linear-gradient(135deg, #ecfdf5, #fffbeb);
+  border-color: rgba(180, 83, 9, 0.45);
+}
+
+.lsb-copy { flex: 1; min-width: 210px; }
+.lsb-kicker {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e0c068;
+  margin-bottom: 3px;
+}
+[data-theme="light"] .lsb-kicker { color: #047857; }
+.lsb-text {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: #f4ecd8;
+  text-align: justify;
+}
+[data-theme="light"] .lsb-text { color: #1e293b; }
+.lsb-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0a4a2e, #167a4b);
+  border: 1px solid #d8b764;
+  color: #f4ecd8;
+  font-size: 0.73rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(10, 74, 46, 0.28);
+}
+.lsb-btn:hover { filter: brightness(1.1); }
 
 [data-theme="light"] .btn-doa-tag {
   background: #fef3c7;
@@ -2584,11 +2709,25 @@ select option {
 }
 
 .pss-kicker {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
   font-size: 0.63rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   color: #fde68a;
+  line-height: 1.38;
   margin-bottom: 4px;
+}
+
+.prk-star {
+  flex-shrink: 0;
+  line-height: 1.38;
+}
+
+.prk-txt {
+  flex: 1;
+  min-width: 0;
 }
 
 [data-theme="light"] .pss-kicker { color: #b45309; }
@@ -2716,10 +2855,14 @@ select option {
 }
 
 .pms-kicker {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
   font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   color: #fde68a;
+  line-height: 1.38;
   margin-bottom: 3px;
 }
 
@@ -9455,5 +9598,437 @@ html[data-theme="light"] .btn-primary:disabled {
 
   .card-flip-cta-bar {
     display: none !important;
+  }
+}
+
+/* =========================================================================
+   ANIMATED "KISAH RENUNGAN" NAVBAR PILL + CENTER ILLUMINATED MODAL
+   + DUAL-VOICE AUDIO WAVEFORM + 2D EDITORIAL CARICATURE STUDIO
+   ========================================================================= */
+.btn-renungan-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.18));
+  color: #fde68a;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.20);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-renungan-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 74%);
+  transform: translateX(-130%);
+  animation: renunganSheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes renunganSheen {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+.btn-renungan-pill:hover {
+  transform: translateY(-1px) scale(1.02);
+  border-color: rgba(251, 191, 36, 0.9);
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.34);
+}
+
+[data-theme="light"] .btn-renungan-pill {
+  background: linear-gradient(135deg, #fffbeb 0%, #ecfdf5 100%);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #92400e;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.16);
+}
+
+[data-theme="light"] .btn-renungan-pill:hover {
+  background: linear-gradient(135deg, #fef3c7 0%, #d1fae5 100%);
+  color: #78350f;
+}
+
+.renungan-orb-icon {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: #fbbf24;
+  animation: renunganStarSpin 7s ease-in-out infinite;
+}
+
+[data-theme="light"] .renungan-orb-icon {
+  color: #d97706;
+}
+
+@keyframes renunganStarSpin {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.16); }
+}
+
+.renungan-live-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  animation: renunganPulseDot 2.4s ease-out infinite;
+}
+
+@keyframes renunganPulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+.modal-renungan {
+  max-width: 820px;
+  width: min(94vw, 820px);
+  border: 1.5px solid rgba(245, 158, 11, 0.34);
+  box-shadow: 0 28px 80px rgba(2, 6, 23, 0.65), 0 0 40px rgba(245, 158, 11, 0.14);
+  animation: renunganPopCenter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .modal-renungan {
+  border-color: rgba(217, 119, 6, 0.30);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22), 0 0 28px rgba(245, 158, 11, 0.12);
+}
+
+@keyframes renunganPopCenter {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.renungan-modal-head {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(16, 185, 129, 0.08));
+  border-bottom: 1px solid var(--border);
+}
+
+.renungan-hero-grid {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.renungan-art-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.renungan-art-frame {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(245, 158, 11, 0.42);
+  background: #0f172a;
+  aspect-ratio: 5 / 3;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.32);
+}
+
+.renungan-svg-fallback,
+.renungan-caricature-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.renungan-flow-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.renungan-week-chip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 3;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  backdrop-filter: blur(6px);
+}
+
+.renungan-figure-plate {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.renungan-fig-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.renungan-fig-era {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.renungan-story-col {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.renungan-audio-bar {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(16, 185, 129, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-theme="light"] .renungan-audio-bar {
+  background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+.renungan-voice-pills {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.renungan-voice-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.renungan-voice-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.30);
+}
+
+.renungan-playback-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-renungan-play {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #0b1428;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.30);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.btn-renungan-play:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.btn-renungan-play:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.btn-renungan-ctrl {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.renungan-wave-viz {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 4px;
+}
+
+.renungan-wave-viz span {
+  width: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--accent-sky);
+  opacity: 0.4;
+  transition: height 0.2s ease, opacity 0.2s ease;
+}
+
+.renungan-wave-viz.is-speaking span {
+  opacity: 1;
+  background: linear-gradient(to top, #0ea5e9, #fbbf24);
+  animation: renunganWaveBounce 0.9s ease-in-out infinite;
+}
+
+.renungan-wave-viz.is-speaking span:nth-child(2) { animation-delay: 0.12s; }
+.renungan-wave-viz.is-speaking span:nth-child(3) { animation-delay: 0.24s; }
+.renungan-wave-viz.is-speaking span:nth-child(4) { animation-delay: 0.36s; }
+.renungan-wave-viz.is-speaking span:nth-child(5) { animation-delay: 0.22s; }
+.renungan-wave-viz.is-speaking span:nth-child(6) { animation-delay: 0.10s; }
+.renungan-wave-viz.is-speaking span:nth-child(7) { animation-delay: 0.30s; }
+
+@keyframes renunganWaveBounce {
+  0%, 100% { height: 5px; }
+  50% { height: 18px; }
+}
+
+.renungan-audio-status {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+.renungan-story-text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  text-align: justify;
+  color: var(--text);
+}
+
+.renungan-lesson-box {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border-left: 3.5px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.10);
+}
+
+[data-theme="light"] .renungan-lesson-box {
+  background: #fffbeb;
+  border-left-color: #d97706;
+}
+
+.renungan-lesson-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f59e0b;
+  margin-bottom: 4px;
+}
+
+[data-theme="light"] .renungan-lesson-kicker {
+  color: #b45309;
+}
+
+.renungan-lesson-box p {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.54;
+  color: var(--text);
+}
+
+.renungan-fact-note {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(16, 185, 129, 0.48);
+  background: rgba(16, 185, 129, 0.09);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: justify;
+  color: var(--text);
+}
+
+[data-theme="light"] .renungan-fact-note {
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+.renungan-source-row {
+  font-size: 0.73rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.renungan-src-label {
+  font-weight: 700;
+  color: var(--accent-sky);
+}
+
+.renungan-footer-nav {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.renungan-nav-group,
+.renungan-month-picker-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.renungan-nav-btn {
+  padding: 6px 11px !important;
+  font-size: 0.75rem !important;
+}
+
+.renungan-month-select {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .renungan-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .btn-renungan-pill {
+    padding: 5px 10px;
+    font-size: 0.73rem;
   }
 }

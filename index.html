@@ -66,6 +66,11 @@
       </div>
 
       <div class="top-actions">
+        <button id="btn-open-renungan" type="button" class="btn-header-pill btn-renungan-pill" title="Buka kisah renungan & motivasi tokoh terverifikasi pekan ini (Audio Wanita & Pria + Karikatur)">
+          <span class="renungan-orb-icon" aria-hidden="true">✦</span>
+          <span id="renungan-btn-label">Kisah Renungan</span>
+          <span class="renungan-live-pulse" aria-hidden="true"></span>
+        </button>
         <button id="btn-open-verify" type="button" class="btn-header-pill" title="Cek keaslian barcode kartu Astra Naskah">Cek Barcode</button>
         <div class="lang-switch" role="group" aria-label="Pilih Bahasa / Select Language">
           <button id="btn-lang-id" type="button" class="lang-pill active" data-lang="id">ID</button>
@@ -311,6 +316,20 @@
         <button type="button" class="btn-theme-icon modal-close" data-close="modal-reviews" aria-label="Tutup">✕</button>
       </div>
       <div id="reviews-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY CREDIBLE FIGURE REFLECTION & DUAL-VOICE AUDIO MODAL (4 MINGGU × 12 BULAN = 48 PEKAN) -->
+  <div id="modal-renungan" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="renungan-modal-title">
+    <div class="modal-card modal-renungan glass">
+      <div class="modal-head renungan-modal-head">
+        <div>
+          <div id="renungan-modal-kicker" class="kitab-source-ribbon">RENUNGAN &amp; MOTIVASI PEKAN INI ✦ 4 MINGGU × 12 BULAN</div>
+          <h3 id="renungan-modal-title">Kisah Singkat Penyejuk Hati</h3>
+        </div>
+        <button type="button" class="btn-theme-icon modal-close" data-close="modal-renungan" aria-label="Tutup">✕</button>
+      </div>
+      <div id="renungan-modal-body" class="modal-body renungan-modal-body"></div>
     </div>
   </div>
 

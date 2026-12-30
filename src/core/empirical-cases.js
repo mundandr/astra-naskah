@@ -1199,33 +1199,139 @@ export function getAllVerifiedFigures() {
   return extendedFiguresPool.length ? [...EMPIRICAL_FIGURES, ...extendedFiguresPool] : EMPIRICAL_FIGURES;
 }
 
+function compactSearchKey(s) {
+  return String(s || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function boundedLevenshtein(a, b, maxDist = 2) {
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+  let prev = new Array(lb + 1);
+  let curr = new Array(lb + 1);
+  for (let j = 0; j <= lb; j++) prev[j] = j;
+  for (let i = 1; i <= la; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= lb; j++) {
+      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+      const v = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      curr[j] = v;
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[lb];
+}
+
 export function searchVerifiedFiguresLocal(query, limit = 10) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return [];
-  const qTokens = q.split(/\s+/).filter((t) => t.length >= 2);
+  const qCompact = compactSearchKey(q);
+  const qTokens = q
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
   const all = getAllVerifiedFigures();
+  const exact = [];
   const starts = [];
   const contains = [];
   const seenKeys = new Set();
+
+  const pushUnique = (bucket, f) => {
+    const dedupKey = `${normPersonNameKey(f.fullName)}|${f.birthDate || ''}`;
+    if (seenKeys.has(dedupKey)) return false;
+    seenKeys.add(dedupKey);
+    bucket.push(f);
+    return true;
+  };
+
   for (const f of all) {
     const fn = String(f.famousName || '').toLowerCase();
     const fl = String(f.fullName || '').toLowerCase();
-    const al = [
+    const aliasArr = [
       ...(Array.isArray(f.aliases) ? f.aliases : []),
       ...(Array.isArray(f.alternateNames) ? f.alternateNames : []),
-    ].join(' ').toLowerCase();
+    ];
+    const al = aliasArr.join(' ').toLowerCase();
+    const aliasStrict = qCompact.length >= 3 && aliasArr.some((a) => compactSearchKey(a) === qCompact);
+    const aliasPrefix = !aliasStrict && qCompact.length >= 4 && aliasArr.some((a) => compactSearchKey(a).startsWith(qCompact));
+    const fnCompact = compactSearchKey(fn);
+    const flCompact = compactSearchKey(fl);
+    const isExact = fn === q || fl === q || fnCompact === qCompact || flCompact === qCompact || aliasStrict;
+    if (isExact) {
+      pushUnique(exact, f);
+      continue;
+    }
     const hay = `${fn} ${fl} ${al} ${String(f.era || '').toLowerCase()} ${String(f.category || '').toLowerCase()}`;
-    const isStart = fn.startsWith(q) || fl.startsWith(q) || (al && al.includes(q));
+    const isStart = aliasPrefix || fn.startsWith(q) || fl.startsWith(q) || (qCompact.length >= 4 && (fnCompact.includes(qCompact) || flCompact.includes(qCompact) || compactSearchKey(al).includes(qCompact)));
     const isHit = isStart || hay.includes(q) || (qTokens.length >= 2 && qTokens.every((tk) => hay.includes(tk)));
     if (!isHit) continue;
-    const dedupKey = `${normPersonNameKey(f.fullName)}|${f.birthDate || ''}`;
-    if (seenKeys.has(dedupKey)) continue;
-    seenKeys.add(dedupKey);
-    if (isStart) starts.push(f);
-    else contains.push(f);
-    if (starts.length >= limit) break;
+    if (isStart) pushUnique(starts, f);
+    else pushUnique(contains, f);
+    if (exact.length + starts.length >= limit * 2) break;
   }
-  return [...starts, ...contains].slice(0, limit);
+
+  let results = [...exact, ...starts, ...contains].slice(0, limit);
+
+  // Lightweight typo/phonetic fallback (ONLY when ZERO exact/contains hits found, e.g. "tom hidleson", "crist hamsword")
+  if (results.length === 0 && qCompact.length >= 4) {
+    const fuzzy = [];
+    for (const f of all) {
+      const dedupKey = `${normPersonNameKey(f.fullName)}|${f.birthDate || ''}`;
+      if (seenKeys.has(dedupKey)) continue;
+      const candWords = `${f.famousName || ''} ${f.fullName || ''} ${(f.aliases || []).join(' ')}`
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3);
+      if (qTokens.length >= 2) {
+        let totalDist = 0;
+        let matchedAll = true;
+        for (const qt of qTokens) {
+          const maxD = qt.length >= 6 ? 2 : 1;
+          let best = maxD + 1;
+          for (const cw of candWords) {
+            if (cw.startsWith(qt) || qt.startsWith(cw)) { best = 0; break; }
+            const d = boundedLevenshtein(qt, cw, maxD);
+            if (d < best) best = d;
+            if (best === 0) break;
+          }
+          if (best > maxD) { matchedAll = false; break; }
+          totalDist += best;
+        }
+        if (matchedAll) {
+          seenKeys.add(dedupKey);
+          fuzzy.push({ f, score: totalDist });
+        }
+      } else {
+        const fnC = compactSearchKey(f.famousName);
+        const d = boundedLevenshtein(qCompact, fnC, 2);
+        if (d <= 2) {
+          seenKeys.add(dedupKey);
+          fuzzy.push({ f, score: d });
+        }
+      }
+      if (fuzzy.length >= 16) break;
+    }
+    fuzzy.sort((a, b) => a.score - b.score);
+    results = [...results, ...fuzzy.map((x) => x.f)].slice(0, limit);
+  }
+
+  return results;
 }
 
 /**

@@ -589,6 +589,15 @@ export function buildCompanionNarrativeAndWirid(b) {
   };
 }
 
+// Official Lentera Sanad (`@LenteraSanad`) — Qur'an Kemenag RI & Hadits Shahih Reference Metadata
+export const LENTERA_SANAD_BRIDGE = Object.freeze({
+  channelName: 'Lentera Sanad',
+  handle: '@LenteraSanad',
+  channelUrl: 'https://www.youtube.com/@LenteraSanad',
+  quranApiSource: 'Qur\'an Kemenag RI (quran.kemenag.go.id)',
+  hadithSource: 'Hadits.id (Shahih → Hasan)',
+});
+
 function buildDynamicWiridPlan(b, { b12, ev }) {
   const isBaby = b.intent === 'nama-anak' && b.babyAdvisor;
   const effB12 = isBaby ? b.babyAdvisor.checked.b12Child.data : b12;
@@ -607,6 +616,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
   const mzRating = mzSid?.rating || 'mumtazij';
   const mzLabel = mzSid ? `Manzilah #${mzSid.num} ${mzSid.name}` : 'Manāzil al-Qamar';
 
+  const AYAT_KURSI_AR = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
+  const AYAT_KURSI_LATIN = 'Allāhu lā ilāha illā huw(a), al-ḥayyul-qayyūm(u), lā ta\'khużuhū sinatuw wa lā naum(un), lahū mā fis-samāwāti wa mā fil-arḍ(i), man żal-lażī yasyfa‘u ‘indahū illā bi\'iżnih(ī), ya‘lamu mā baina aidīhim wa mā khalfahum, wa lā yuḥīṭūna bisyai\'im min ‘ilmihī illā bimā syā\'(a), wasi‘a kursiyyuhus-samāwāti wal-arḍ(a), wa lā ya\'ūduhū ḥifẓuhumā, wa huwal-‘aliyyul-‘aẓīm(u).';
+  const AYAT_KURSI_TR = 'Allah, tidak ada tuhan selain Dia, Yang Maha Hidup lagi terus-menerus mengurus (makhluk-Nya). Dia tidak dilanda kantuk dan tidak pula tidur. Milik-Nyalah apa yang ada di langit dan di bumi. Tidak ada yang dapat memberi syafaat di sisi-Nya tanpa izin-Nya. Dia mengetahui apa yang ada di hadapan dan di belakang mereka. Mereka tidak mengetahui sesuatu pun dari ilmu-Nya, kecuali apa yang Dia kehendaki. Kursi-Nya meliputi langit dan bumi, Dia tidak merasa berat memelihara keduanya, dan Dialah Yang Maha Tinggi lagi Maha Agung.';
+
   // ── 1. KITAB A (Bintang Dua Belas — Khusus Buruj 1–12 hlm. 101–104 atau Topik Khusus) ──
   const buildKitabADoa = () => {
     if (b.intent === 'jodoh') {
@@ -617,6 +630,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Doa Keluarga Sakinah (QS. Al-Furqan: 74)',
         guide: 'Baca utuh 1× (atau 3×) selesai shalat fardhu mendoakan keserasian pasangan:',
         arab: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
+        latin: 'Rabbanā hab lanā min azwājinā wa żurriyyātinā qurrata a‘yuniw waj‘alnā lil-muttaqīna imāmā(n).',
+        translation: 'Wahai Tuhan kami, anugerahkanlah kepada kami penyejuk mata dari pasangan dan keturunan kami serta jadikanlah kami sebagai pemimpin bagi orang-orang yang bertakwa.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/25?from=74&to=74',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 25:74) ✦ Lentera Sanad',
         note: `Diselaraskan dengan hasil Keserasian Nama & Bab Perkawinan Kitab A (${b.kitabA?.partnership?.data?.verdict || burjName}).`,
       };
     }
@@ -628,6 +645,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Doa Kelapangan & Kemudahan Urusan (QS. Thaha: 25–28)',
         guide: 'Baca utuh 1× pada jam Sa\'ah baik sebelum memulai akad, rapat, usaha, atau perjalanan:',
         arab: 'رَبِّ اشْرَحْ لِي صَدْرِي ﴿٢٥﴾ وَيَسِّرْ لِي أَمْرِي ﴿٢٦﴾ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ﴿٢٧﴾ يَفْقَهُوا قَوْلِي ﴿٢٨﴾',
+        latin: 'Rabbisyraḥ lī ṣadrī. Wa yassir lī amrī. Waḥlul ‘uqdatam mil lisānī. Yafqahū qaulī.',
+        translation: 'Wahai Tuhanku, lapangkanlah dadaku, mudahkanlah untukku urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka mengerti perkataanku.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/20?from=25&to=28',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 20:25–28) ✦ Lentera Sanad',
         note: 'Doa Nabi Musa AS memohon kelapangan dada, kelancaran tutur, dan kemudahan segala hajat di waktu yang direncanakan.',
       };
     }
@@ -639,6 +660,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Seribu Dinar — Jalan Keluar & Rezeki (QS. At-Talaq: 2–3)',
         guide: 'Baca utuh 1× (atau 3×) selesai Subuh & Dhuha sebelum berikhtiar:',
         arab: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ﴿٢﴾ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا ﴿٣﴾',
+        latin: 'Wa may yattaqillāha yaj‘al lahū makhrajā(n). Wa yarzuqhu min ḥaiṡu lā yaḥtasib(u), wa may yatawakkal ‘alallāhi fa huwa ḥasbuh(ū), innallāha bāligu amrih(ī), qad ja‘alallāhu likulli syai\'in qadrā(n).',
+        translation: 'Siapa yang bertakwa kepada Allah, niscaya Dia akan membukakan jalan keluar baginya dan menganugerahkan kepadanya rezeki dari arah yang tidak dia duga. Siapa yang bertawakal kepada Allah, niscaya Allah akan mencukupkan keperluannya. Sesungguhnya Allahlah yang menuntaskan urusan-Nya; sungguh Allah telah membuat ketentuan bagi setiap sesuatu.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/65?from=2&to=3',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 65:2–3) ✦ Lentera Sanad',
         note: `Menjadi penguat ikhtiar halal bagi hasil Rumah 2 (Harta & Rezeki) ${hasMom ? `Buruj ${burjName}` : 'Anda'}.`,
       };
     }
@@ -647,20 +672,27 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         kitabTag: 'KITAB A • BINTANG DUA BELAS (CALON BUAH HATI)',
         shortSub: 'Doa Perlindungan Anak (HR. Bukhari)',
         wide: true,
-        label: '1. Doa Perlindungan Anak (HR. Bukhari)',
+        label: '1. Doa Perlindungan Anak (HR. Bukhari No. 3371)',
         guide: 'Baca utuh 1× pagi & petang sambil mendoakan keselamatan buah hati:',
         arab: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+        latin: 'U‘īżukumā bikalimātillāhit-tāmmati min kulli syaiṭāniw wa hāmmatiw wa min kulli ‘ainil lāmmah.',
+        translation: 'Aku memohon perlindungan untuk kalian berdua dengan kalimat-kalimat Allah yang sempurna dari segala gangguan setan, binatang berbisa, dan setiap pandangan mata yang mendatangkan mudarat.',
+        sanadUrl: 'https://www.hadits.id/hadits/bukhari/3120',
+        sanadLabel: 'Shahih Al-Bukhari ✦ Lentera Sanad',
         note: `Doa Nabi Ibrahim yang dibacakan Rasulullah SAW bagi cucu beliau — selaras dengan nama calon anak (${burjName}).`,
       };
     }
 
-    const AYAT_KURSI_AR = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
     const burujMap = {
       1: {
         shortSub: 'Ali Imran 18 & Ayat Kursi • Hamal',
         label: '1. Ayat Kursi & Kesaksian Tauhid (QS. Al-Baqarah: 255 • Bab Al-Hamal hlm. 101)',
         guide: 'Baca utuh 1× dari awal hingga akhir (bukan dipotong) pagi & petang sesuai rujukan bab Buruj Al-Hamal:',
         arab: AYAT_KURSI_AR,
+        latin: AYAT_KURSI_LATIN,
+        translation: AYAT_KURSI_TR,
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/2?from=255&to=255',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 2:255) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 101–102 merujuk khusus QS. Ali Imran: 18, Ar-Ra\'d: 11, dan Ayat Kursi sebagai benteng tauhid bagi Buruj Al-Hamal.',
       },
       2: {
@@ -668,6 +700,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Surah Al-Insyirah Utuh (QS. Al-Insyirah: 1–8 • Bab Ats-Tsaur hlm. 102)',
         guide: 'Baca utuh 1× (atau 3×) selesai shalat fardhu untuk melapangkan jalan & meredakan beban hati:',
         arab: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنْكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنْقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانْصَبْ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَارْغَبْ ﴿٨﴾',
+        latin: 'Alam nasyraḥ laka ṣadrak(a). Wa waḍa‘nā ‘anka wizrak(a). Allażī anqaḍa ẓahrak(a). Wa rafa‘nā laka żikrak(a). Fa\'inna ma‘al-‘usri yusrā(n). Inna ma‘al-‘usri yusrā(n). Fa iżā faragta fanṣab. Wa ilā rabbika fargab.',
+        translation: 'Bukankah Kami telah melapangkan dadamu (Nabi Muhammad), meringankan beban darimu yang memberatkan punggungmu, dan meninggikan sebutan namamu? Maka sesungguhnya beserta kesulitan ada kemudahan. Sesungguhnya beserta kesulitan ada kemudahan. Apabila engkau telah selesai dari suatu kebajikan, teruslah bekerja keras dan hanya kepada Tuhanmu berharaplah.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/94?from=1&to=8',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 94:1–8) ✦ Lentera Sanad',
         note: 'Meneguhkan kesabaran unsur Tanah (Ats-Tsaur) bahwa setiap ujian pasti disertai kelapangan dari Allah SWT.',
       },
       3: {
@@ -675,6 +711,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Doa Nabi Musa — Kelapangan & Kefasihan (QS. Thaha: 25–28 • Bab Al-Jauza\' hlm. 102)',
         guide: 'Baca utuh 1× setiap pagi & sebelum bermusyawarah atau mengambil keputusan penting:',
         arab: 'رَبِّ اشْرَحْ لِي صَدْرِي ﴿٢٥﴾ وَيَسِّرْ لِي أَمْرِي ﴿٢٦﴾ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ﴿٢٧﴾ يَفْقَهُوا قَوْلِي ﴿٢٨﴾',
+        latin: 'Rabbisyraḥ lī ṣadrī. Wa yassir lī amrī. Waḥlul ‘uqdatam mil lisānī. Yafqahū qaulī.',
+        translation: 'Wahai Tuhanku, lapangkanlah dadaku, mudahkanlah untukku urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka mengerti perkataanku.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/20?from=25&to=28',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 20:25–28) ✦ Lentera Sanad',
         note: 'Selaras dengan watak unsur Angin (Al-Jauza\') agar kecerdasan akal dan tutur kata selalu membawa manfaat serta keteduhan.',
       },
       4: {
@@ -682,6 +722,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Kursi & Syifa\' (QS. Al-Baqarah: 255 & Al-Isra\': 82 • Bab As-Sarathan hlm. 102)',
         guide: 'Baca utuh 1× dari awal hingga akhir pada pagi, petang & sebelum tidur sesuai rujukan bab As-Sarathan:',
         arab: `${AYAT_KURSI_AR}\nوَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ`,
+        latin: `${AYAT_KURSI_LATIN} Wa nunazzilu minal-qur\'āni mā huwa syifā\'uw wa raḥmatul lil-mu\'minīn(a).`,
+        translation: `${AYAT_KURSI_TR} Dan Kami turunkan dari Al-Qur'an sesuatu yang menjadi penawar (penyembuh) dan rahmat bagi orang-orang mukmin.`,
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=82&to=82',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 2:255 & 17:82) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 102 merujuk khusus QS. Al-Isra\': 82 (Syifa\') & Ayat Kursi bagi Buruj As-Sarathan sebagai penjaga kesehatan lahir batin.',
       },
       5: {
@@ -689,6 +733,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Keteguhan & Tawakal (QS. At-Taubah: 129 • Bab Al-Asad hlm. 102)',
         guide: 'Baca utuh 7× pagi & 7× petang (HR. Abu Dawud) untuk keteduhan jiwa & wibawa yang bijak:',
         arab: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
+        latin: 'Ḥasbiyallāhu lā ilāha illā huw(a), ‘alaihi tawakkaltu wa huwa rabbul-‘arsyil-‘aẓīm(i).',
+        translation: 'Cukuplah Allah bagiku. Tidak ada tuhan selain Dia. Hanya kepada-Nya aku bertawakal dan Dia adalah Tuhan pemilik ‘Arasy (singgasana) yang agung.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/9?from=129&to=129',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 9:129) ✦ Lentera Sanad',
         note: 'Menyejukkan sifat tegas unsur Api (Al-Asad) agar hati selalu tenang dan hanya bersandar kepada Allah SWT.',
       },
       6: {
@@ -696,6 +744,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Syifa\' & Asmaul Husna (QS. Al-Isra\': 82 • Bab As-Sunbulah hlm. 102–103)',
         guide: 'Baca utuh ayat di bawah 1× lalu zikirkan Asmaul Husna 33× pagi & petang:',
         arab: 'وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ الظَّالِمِينَ إِلَّا خَسَارًا\nيَا حَفِيظُ يَا لَطِيفُ يَا شَافِي (33×)',
+        latin: 'Wa nunazzilu minal-qur\'āni mā huwa syifā\'uw wa raḥmatul lil-mu\'minīn(a), wa lā yazīduẓ-ẓālimīna illā khasārā(n). Yā Ḥafīẓu, Yā Laṭīfu, Yā Syāfī (33×).',
+        translation: 'Kami turunkan dari Al-Qur’an sesuatu yang menjadi penawar dan rahmat bagi orang-orang mukmin, sedangkan bagi orang-orang zalim hanya menambah kerugian. Wahai Yang Maha Menjaga, Maha Lembut, Maha Menyembuhkan.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=82&to=82',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 17:82) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 102–103 merujuk khusus Asmaul Husna & QS. Al-Isra\': 82 bagi Buruj As-Sunbulah.',
       },
       7: {
@@ -703,6 +755,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Seribu Dinar — Keseimbangan & Jalan Keluar (QS. At-Talaq: 2–3 • Bab Al-Mizan hlm. 103)',
         guide: 'Baca utuh 1× selesai Subuh untuk menjaga keadilan langkah & kelapangan rezeki:',
         arab: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ﴿٢﴾ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا ﴿٣﴾',
+        latin: 'Wa may yattaqillāha yaj‘al lahū makhrajā(n). Wa yarzuqhu min ḥaiṡu lā yaḥtasib(u), wa may yatawakkal ‘alallāhi fa huwa ḥasbuh(ū), innallāha bāligu amrih(ī), qad ja‘alallāhu likulli syai\'in qadrā(n).',
+        translation: 'Siapa yang bertakwa kepada Allah, niscaya Dia membukakan jalan keluar baginya dan menganugerahkan rezeki dari arah yang tidak diduga. Siapa yang bertawakal kepada Allah, niscaya Allah mencukupkan keperluannya.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/65?from=2&to=3',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 65:2–3) ✦ Lentera Sanad',
         note: 'Menyelaraskan watak timbangan Al-Mizan agar ikhtiar usaha dan tawakal selalu berbuah berkah.',
       },
       8: {
@@ -710,6 +766,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Lauh Mahfuz & Bismillah al-Kafi (QS. Al-Buruj: 20–22 • Bab Al-Aqrab hlm. 103)',
         guide: 'Baca utuh 1× (atau 3×) pagi & petang sesuai rujukan bab Buruj Al-Aqrab:',
         arab: 'وَاللَّهُ مِنْ وَرَائِهِمْ مُحِيطٌ ﴿٢٠﴾ بَلْ هُوَ قُرْآنٌ مَجِيدٌ ﴿٢١﴾ فِي لَوْحٍ مَحْفُوظٍ ﴿٢٢﴾\nبِسْمِ اللَّهِ الْكَافِي، بِسْمِ اللَّهِ الشَّافِي',
+        latin: 'Wallāhu miw warā\'ihim muḥīṭ(un). Bal huwa qur\'ānum majīd(un). Fī lauḥim maḥfūẓ(in). Bismillāhil-kāfī, bismillāhisy-syāfī.',
+        translation: 'Padahal Allah mengepung dari belakang mereka. Bahkan, ia adalah Al-Qur’an yang mulia yang tersimpan dalam Lauhul Mahfuz. Dengan nama Allah Yang Maha Mencukupi, dengan nama Allah Yang Maha Menyembuhkan.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/85?from=20&to=22',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 85:20–22) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 103 merujuk langsung QS. Al-Buruj: 20–22 dan zikir Bismillah al-Kafi/Syafi bagi Buruj Al-Aqrab.',
       },
       9: {
@@ -717,6 +777,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Al-Mu\'awwidzatain Utuh (QS. Al-Falaq 1–5 & An-Nas 1–6 • Bab Al-Qaus hlm. 103)',
         guide: 'Baca utuh kedua surah di bawah 3× pagi, 3× petang & sebelum tidur:',
         arab: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾',
+        latin: 'Qul a‘ūżu birabbil-falaq(i). Min syarri mā khalaq(a). Wa min syarri gāsiqin iżā waqab(a). Wa min syarrin-naffāṡāti fil-‘uqad(i). Wa min syarri ḥāsidin iżā ḥasad(a). Qul a‘ūżu birabbin-nās(i). Malikin-nās(i). Ilāhin-nās(i). Min syarril-waswāsil-khannās(i). Allażī yuwaswisu fī ṣudūrin-nās(i). Minal jinnati wan-nās(i).',
+        translation: 'Katakanlah: Aku berlindung kepada Tuhan yang menguasai fajar, dari kejahatan makhluk-Nya, dari kejahatan malam apabila gelap gulita, dari kejahatan para penyihir, dan dari kejahatan orang dengki apabila ia dengki. Dan aku berlindung kepada Tuhan, Raja, dan Sembahan manusia, dari bisikan setan yang bersembunyi di dada manusia, dari golongan jin dan manusia.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/113?from=1&to=5',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 113 & 114) ✦ Lentera Sanad',
         note: 'Pelindung nabawi dari sifat hasad dan marabahaya perjalanan bagi pemilik Buruj Al-Qaus.',
       },
       10: {
@@ -724,6 +788,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Doa Benteng Tahassantu Billah (Rujukan Kitab A hlm. 103 • Bab Al-Jady)',
         guide: 'Baca utuh 1× pagi & petang dengan penuh tawakal kepada Allah Yang Maha Hidup:',
         arab: 'تَحَصَّنْتُ بِذِي الْعِزَّةِ وَالْجَبَرُوتِ، وَاعْتَصَمْتُ بِرَبِّ الْمَلَكُوتِ، وَتَوَكَّلْتُ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ، اللَّهُمَّ اصْرِفْ عَنَّا الْأَذَى إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+        latin: 'Taḥaṣṣantu biżil-‘izzati wal-jabarūt, wa‘taṣamtu birabbil-malakūt, wa tawakkaltu ‘alal-ḥayyil-lażī lā yamūt, Allāhumaṣrif ‘annal-ażā innaka ‘alā kulli syai\'in qadīr.',
+        translation: 'Aku membentengi diri dengan Zat Pemilik kemuliaan dan keperkasaan, aku berpegang teguh kepada Tuhan semesta kerajaan langit dan bumi, dan aku bertawakal kepada Yang Maha Hidup dan tidak pernah mati. Ya Allah, palingkanlah dari kami segala marabahaya, sesungguhnya Engkau Maha Kuasa atas segala sesuatu.',
+        sanadUrl: 'https://www.youtube.com/@LenteraSanad',
+        sanadLabel: 'Doa Ma\'tsur Klasik ✦ Lentera Sanad',
         note: 'Kitab A hlm. 103 menuliskan khusus Doa Benteng Tahassantu Billah al-Hayy al-Qayyum bagi Buruj Al-Jady.',
       },
       11: {
@@ -731,6 +799,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Ayat Kesaksian Tauhid (QS. Ali Imran: 18–19 • Bab Ad-Dali hlm. 104)',
         guide: 'Baca utuh 1× selesai shalat Subuh & Maghrib sesuai rujukan bab Buruj Ad-Dali:',
         arab: 'شَهِدَ اللَّهُ أَنَّهُ لَا إِلَٰهَ إِلَّا هُوَ وَالْمَلَائِكَةُ وَأُولُو الْعِلْمِ قَائِمًا بِالْقِسْطِ ۚ لَا إِلَٰهَ إِلَّا هُوَ الْعَزِيزُ الْحَكِيمُ ﴿١٨﴾ إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلَامُ ﴿١٩﴾',
+        latin: 'Syahidallāhu annahū lā ilāha illā huw(a), wal-malā\'ikatu wa ulul-‘ilmi qā\'imam bil-qisṭ(i), lā ilāha illā huwal-‘azīzul-ḥakīm(u). Innad-dīna ‘indallāhil-islām(u).',
+        translation: 'Allah menyatakan bahwa tidak ada tuhan selain Dia, Yang menegakkan keadilan; demikian pula para malaikat dan orang-orang berilmu. Tidak ada tuhan selain Dia, Yang Maha Perkasa lagi Maha Bijaksana. Sesungguhnya agama yang diridai di sisi Allah ialah Islam.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/3?from=18&to=19',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 3:18–19) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 104 merujuk khusus QS. Ali Imran: 18–19 bagi pemilik Buruj Ad-Dali.',
       },
       12: {
@@ -738,6 +810,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '1. Hijab Dinding Badan: Ayat Kursi & Al-Falaq (QS. Al-Baqarah: 255 • Bab Al-Hut hlm. 104)',
         guide: 'Baca utuh 1× Ayat Kursi lalu 3× Al-Falaq pada pagi, petang & sebelum tidur:',
         arab: AYAT_KURSI_AR,
+        latin: AYAT_KURSI_LATIN,
+        translation: AYAT_KURSI_TR,
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/2?from=255&to=255',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 2:255) ✦ Lentera Sanad',
         note: 'Kitab A hlm. 104 merujuk rangkaian Al-Fatihah, Ayat Kursi & Al-Mu\'awwidzatain bagi Buruj Al-Hut.',
       },
     };
@@ -749,7 +825,6 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         ...picked,
       };
     }
-    // No mother name -> honest Kitab A note + general tauhid Quranic prayer matching spectrum level!
     return ev.level <= 2
       ? {
           kitabTag: 'KITAB A • AMALAN PENGUAT HATI (TANPA NAMA IBU)',
@@ -758,6 +833,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
           label: '1. Surah Al-Falaq Utuh (QS. Al-Falaq: 1–5)',
           guide: 'Baca utuh 3× pagi & petang (Buruj Kitab A tidak dihitung tanpa nama Ibu; doa ini sebagai penguat penjagaan diri):',
           arab: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾',
+          latin: 'Qul a‘ūżu birabbil-falaq(i). Min syarri mā khalaq(a). Wa min syarri gāsiqin iżā waqab(a). Wa min syarrin-naffāṡāti fil-‘uqad(i). Wa min syarri ḥāsidin iżā ḥasad(a).',
+          translation: 'Katakanlah: Aku berlindung kepada Tuhan yang menjaga fajar, dari kejahatan makhluk yang Dia ciptakan, dari kejahatan malam apabila telah gelap gulita, dari kejahatan para penyihir yang meniup pada buhul-buhul, dan dari kejahatan orang yang dengki apabila ia dengki.',
+          sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/113?from=1&to=5',
+          sanadLabel: 'Qur\'an Kemenag RI (QS. 113:1–5) ✦ Lentera Sanad',
           note: 'Memohon perlindungan Allah SWT dari segala marabahaya dan sifat dengki.',
         }
       : {
@@ -767,6 +846,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
           label: '1. Surah Al-Insyirah Utuh (QS. Al-Insyirah: 1–8)',
           guide: 'Baca utuh 1× (atau 3×) selesai shalat (Buruj Kitab A tidak dihitung tanpa nama Ibu):',
           arab: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنْكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنْقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانْصَبْ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَارْغَبْ ﴿٨﴾',
+          latin: 'Alam nasyraḥ laka ṣadrak(a). Wa waḍa‘nā ‘anka wizrak(a). Allażī anqaḍa ẓahrak(a). Wa rafa‘nā laka żikrak(a). Fa\'inna ma‘al-‘usri yusrā(n). Inna ma‘al-‘usri yusrā(n). Fa iżā faragta fanṣab. Wa ilā rabbika fargab.',
+          translation: 'Bukankah Kami telah melapangkan dadamu, meringankan beban darimu, dan meninggikan sebutan namamu? Maka sesungguhnya beserta kesulitan ada kemudahan. Sesungguhnya beserta kesulitan ada kemudahan. Apabila engkau selesai dari suatu urusan, tetaplah bekerja keras dan hanya kepada Tuhanmu berharaplah.',
+          sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/94?from=1&to=8',
+          sanadLabel: 'Qur\'an Kemenag RI (QS. 94:1–8) ✦ Lentera Sanad',
           note: 'Melapangkan dada dan menumbuhkan keyakinan akan kemudahan dari Allah SWT.',
         };
   };
@@ -776,9 +859,13 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
     if (b.intent === 'jodoh') {
       return {
         kitabTag: 'KITAB B • TAJUL MULUK (MATRIKS JODOH & KASIH-BENCI)',
-        label: '2. Doa Keberkahan Akad & Penyejuk Hati (HR. Abu Dawud)',
+        label: '2. Doa Keberkahan Akad & Penyejuk Hati (HR. Abu Dawud No. 2130)',
         guide: 'Baca utuh 1× lalu zikirkan "Ya Latif" 33× untuk melembutkan komunikasi pasangan:',
         arab: 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\nيَا لَطِيفُ (33×)',
+        latin: 'Bārakallāhu laka wa bāraka ‘alaika wa jama‘a bainakumā fī khair. Yā Laṭīf (33×).',
+        translation: 'Semoga Allah memberkahimu, melimpahkan keberkahan atasmu, dan menghimpun kalian berdua dalam kebaikan. Wahai Zat Yang Maha Lembut.',
+        sanadUrl: 'https://www.hadits.id/hadits/dawud/1819',
+        sanadLabel: 'Shahih Sunan Abu Dawud ✦ Lentera Sanad',
         note: `Selaras hasil Tajul Muluk (${b.kitabB?.jodohCelaka?.data?.pair?.status || 'Matriks 45 Pasangan'}) agar kasih sayang tetap terjaga dari salah paham.`,
       };
     }
@@ -788,15 +875,23 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '2. Doa Keberkahan Langkah & Tempat (QS. Al-Isra\': 80)',
         guide: 'Baca utuh 1× sebelum melangkah keluar rumah atau memulai pekerjaan di tanggal rencana:',
         arab: 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا',
+        latin: 'Rabbi adkhilnī mudkhala ṣidqiw wa akhrijnī mukhraja ṣidqiw waj‘al lī mil ladunka sulṭānan naṣīrā(n).',
+        translation: 'Ya Tuhanku, masukkan aku (ke tempat dan keadaan apa saja) dengan cara yang benar, keluarkan pula aku dengan cara yang benar, dan berikanlah kepadaku dari sisi-Mu kekuasaan yang dapat menolongku.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/17?from=80&to=80',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 17:80) ✦ Lentera Sanad',
         note: `Menjadi pegangan tauhid atas catatan Tanggal ${tmDay?.day || ''} Hijriah (${tmDay?.isNahas ? 'Hari Nahas — ekstra hati-hati' : 'Hari Aman'}) & arah Naga Kuartal.`,
       };
     }
     if (b.intent === 'rezeki') {
       return {
         kitabTag: 'KITAB B • TAJUL MULUK (LAUH & HARTA)',
-        label: '2. Doa Kecukupan Rezeki Halal (HR. Tirmidzi)',
+        label: '2. Doa Kecukupan Rezeki Halal (HR. Tirmidzi No. 3563)',
         guide: 'Baca utuh 1× setiap pagi & zikirkan Ya Fattah Ya Razzaq 33×:',
         arab: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ\nيَا فَتَّاحُ يَا رَزَّاقُ (33×)',
+        latin: 'Allāhummakfinī biḥalālika ‘an ḥarāmika wa agninī bifaḍlika ‘amman siwāk. Yā Fattāḥu Yā Razzāq (33×).',
+        translation: 'Ya Allah, cukupkanlah aku dengan rezeki halal-Mu sehingga terhindar dari yang haram, dan kayakanlah aku dengan karunia-Mu agar tidak bergantung kepada selain-Mu. Wahai Yang Maha Pembuka lagi Maha Pemberi Rezeki.',
+        sanadUrl: 'https://www.hadits.id/hadits/tirmidzi/3486',
+        sanadLabel: 'Hasan Sunan At-Tirmidzi ✦ Lentera Sanad',
         note: `Selaras status Tajul Muluk (${hasMom && tmLauh ? tmLauh.tablet : 'Kalender Hijriah'}) agar rezeki datang dari pintu halal yang menenteramkan.`,
       };
     }
@@ -806,6 +901,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '2. Doa Syukur & Penjaga Nikmat (QS. An-Naml: 19)',
         guide: 'Baca utuh 1× selesai shalat sebagai pengikat keberkahan & kerendahan hati:',
         arab: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ',
+        latin: 'Rabbi auzi‘nī an asykura ni‘matakal-latī an‘amta ‘alayya wa ‘alā wālidayya wa an a‘mala ṣāliḥan tarḍāhu.',
+        translation: 'Ya Tuhanku, anugerahkanlah aku ilham dan kemampuan untuk tetap mensyukuri nikmat-Mu yang telah Engkau anugerahkan kepadaku dan kepada kedua orang tuaku, serta untuk tetap mengerjakan kebajikan yang Engkau ridai.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/27?from=19&to=19',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 27:19) ✦ Lentera Sanad',
         note: `Menanggapi hasil baik Tajul Muluk (${hasMom && tmLauh ? `${tmLauh.tablet} Sisa ${tmLauh.r}` : `Tgl ${tmDay?.day || ''} Hijriah Aman`}) agar nikmat selalu diberkahi dan jauh dari sifat lalai.`,
       };
     }
@@ -814,6 +913,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
       label: '2. Doa Nabi Yunus — Jalan Keluar & Tawakal (QS. Al-Anbiya\': 87)',
       guide: 'Baca utuh 3× (atau 11×) lalu zikirkan Hasbunallahu wa ni\'mal wakil 33×:',
       arab: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ\nحَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ (33×)',
+      latin: 'Lā ilāha illā anta subḥānaka innī kuntu minaẓ-ẓālimīn(a). Ḥasbunallāhu wa ni‘mal-wakīl (33×).',
+      translation: 'Tidak ada tuhan selain Engkau. Maha Suci Engkau. Sesungguhnya aku termasuk orang-orang yang zalim. Cukuplah Allah menjadi Penolong kami dan Dia sebaik-baik Pelindung.',
+      sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/21?from=87&to=87',
+      sanadLabel: 'Qur\'an Kemenag RI (QS. 21:87) ✦ Lentera Sanad',
       note: `Penguat hati atas catatan kehati-hatian Tajul Muluk (${hasMom && tmLauh ? `${tmLauh.tablet} Sisa ${tmLauh.r}` : 'Tanggal Waspada'}): bukan pertanda buruk mutlak, melainkan pengingat memperbanyak doa & istighfar.`,
     };
   };
@@ -823,9 +926,13 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
     if (isBaby) {
       return {
         kitabTag: `KITAB C • BETALJEMUR (WUKU ${wukuName.toUpperCase()})`,
-        label: '3. Doa Keturunan Shalih & Berilmu (QS. Ali Imran: 38)',
+        label: '3. Doa Keturunan Shalih & Berilmu (QS. Ali Imran: 38 & HR. Bukhari)',
         guide: 'Baca utuh 1× selesai shalat fardhu mendoakan masa depan buah hati:',
         arab: 'رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ\nاللَّهُمَّ فَقِّهْهُ فِي الدِّينِ وَعَلِّمْهُ التَّأْوِيلَ',
+        latin: 'Rabbi hab lī mil ladunka żurriyyatan ṭayyibah(tan), innaka samī‘ud-du‘ā\'(i). Allāhumma faqqihhu fid-dīni wa ‘allimhut-ta\'wīl.',
+        translation: 'Wahai Tuhanku, karuniakanlah kepadaku keturunan yang baik dari sisi-Mu; sesungguhnya Engkau Maha Mendengar doa. Ya Allah, fahamkanlah ia dalam urusan agama dan ajarkanlah kepadanya hikmah takwil.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/3?from=38&to=38',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 3:38) & Bukhari ✦ Lentera Sanad',
         note: `Menyelaraskan doa orang tua dengan catatan Weton & Wuku ${wukuName} pada Kitab Betaljemur.`,
       };
     }
@@ -835,7 +942,11 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '3. Doa Keteguhan Hati & Sedekah Tolak Bala (QS. Ali Imran: 8)',
         guide: 'Baca utuh 1× selesai shalat & rutinkan sedekah ikhlas kepada yang membutuhkan:',
         arab: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ',
-        note: `Menjawab catatan kehati-hatian Pancasuda & Bab ${nabi116Name} (No. 116) / Wuku ${wukuName} (No. 118): dalam adab Islam, simbol sedekah tradisi kitab diwujudkan melalui sedekah halal ikhlas kepada fakir miskin (HR. Thabrani: sedekah menolak bala).`,
+        latin: 'Rabbanā lā tuzig qulūbanā ba‘da iż hadaitanā wa hab lanā mil ladunka raḥmah(tan), innaka antal-wahhāb(u).',
+        translation: 'Wahai Tuhan kami, janganlah Engkau jadikan hati kami berpaling setelah Engkau berikan petunjuk kepada kami, dan anugerahkanlah kepada kami rahmat dari hadirat-Mu. Sesungguhnya Engkau Maha Pemberi.',
+        sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/3?from=8&to=8',
+        sanadLabel: 'Qur\'an Kemenag RI (QS. 3:8) ✦ Lentera Sanad',
+        note: `Menjawab catatan kehati-hatian Pancasuda & Bab ${nabi116Name} (No. 116) / Wuku ${wukuName} (No. 118): dalam adab Islam, simbol sedekah tradisi kitab diwujudkan melalui sedekah halal ikhlas kepada fakir miskin.`,
       };
     }
     return {
@@ -843,6 +954,10 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
       label: '3. Doa Sapu Jagat & Keberkahan Sedekah (QS. Al-Baqarah: 201)',
       guide: 'Baca utuh 1× (atau 3×) selesai shalat & iringi dengan sedekah Subuh ikhlas:',
       arab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      latin: 'Rabbanā ātinā fid-dun-yā ḥasanataw wa fil-ākhirati ḥasanataw wa qinā ‘ażāban-nār(i).',
+      translation: 'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari azab neraka.',
+      sanadUrl: 'https://quran.kemenag.go.id/quran/per-ayat/surah/2?from=201&to=201',
+      sanadLabel: 'Qur\'an Kemenag RI (QS. 2:201) ✦ Lentera Sanad',
       note: `Menyelaraskan potensi baik Weton ${b.birthCal?.javanese?.wetonLabel || ''}, Bab ${nabi116Name} (No. 116), dan Wuku ${wukuName} (No. 118) dengan sedekah ikhlas & kebaikan dunia-akhirat.`,
     };
   };
@@ -855,23 +970,35 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
         label: '4. Doa Keberkahan & Istiqamah Langkah (HR. Ahmad)',
         guide: 'Baca utuh 1× pagi hari lalu lanjutkan Shalawat 11×:',
         arab: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَزِدْنَا مِنْ فَضْلِكَ\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (11×)',
+        latin: 'Allāhumma bārik lanā fīmā razaqtanā wa zidnā min faḍlik. Allāhumma ṣalli ‘alā sayyidinā Muḥammad (11×).',
+        translation: 'Ya Allah, berkahilah kami pada apa yang telah Engkau rezekikan kepada kami dan tambahkanlah bagi kami karunia-Mu. Ya Allah, limpahkanlah shalawat atas junjungan kami Nabi Muhammad.',
+        sanadUrl: 'https://www.youtube.com/@LenteraSanad',
+        sanadLabel: 'Doa Sunnah ✦ Lentera Sanad',
         note: `Sesuai status Baik (Sa'd) pada ${mzLabel} (hlm. 351): jadikan momentum lapang untuk menebar manfaat dan menjaga adab.`,
       };
     }
     if (mzRating === 'nahs') {
       return {
         kitabTag: `KITAB D • MANĀZIL AL-BĪRŪNĪ (${mzLabel.toUpperCase()} — NAḤS / WASPADA)`,
-        label: '4. Doa Perlindungan dari Kesedihan & Keraguan (HR. Bukhari)',
+        label: '4. Doa Perlindungan dari Kesedihan & Keraguan (HR. Bukhari No. 6369)',
         guide: 'Baca utuh 1× pagi & petang lalu Istighfar 33× untuk menenangkan pikiran:',
         arab: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ\nأَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)',
+        latin: 'Allāhumma innī a‘ūżu bika minal-hammi wal-ḥazan, wa a‘ūżu bika minal-‘ajzi wal-kasal. Astagfirullāhal-‘aẓīm (33×).',
+        translation: 'Ya Allah, sesungguhnya aku berlindung kepada-Mu dari rasa gundah dan kesedihan, serta aku berlindung kepada-Mu dari kelemahan dan kemalasan. Aku memohon ampun kepada Allah Yang Maha Agung.',
+        sanadUrl: 'https://www.hadits.id/hadits/bukhari/5892',
+        sanadLabel: 'Shahih Al-Bukhari ✦ Lentera Sanad',
         note: `Sesuai catatan Waspada Klasik (Naḥs) pada ${mzLabel} (hlm. 351): pengingat menunda keputusan tergesa, menjaga lisan, dan memperbanyak istighfar.`,
       };
     }
     return {
       kitabTag: `KITAB D • MANĀZIL AL-BĪRŪNĪ (${mzLabel.toUpperCase()} — SEIMBANG)`,
-      label: '4. Doa Memohon Pilihan Terbaik (HR. Tirmidzi)',
+      label: '4. Doa Memohon Pilihan Terbaik (HR. Tirmidzi No. 3516)',
       guide: 'Baca utuh 1× sebelum mengambil keputusan penting, lalu Istighfar 33×:',
       arab: 'اللَّهُمَّ خِرْ لِي وَاخْتَرْ لِي\nأَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)',
+      latin: 'Allāhumma khir lī wakhtar lī. Astagfirullāhal-‘aẓīm (33×).',
+      translation: 'Ya Allah, pilihkanlah yang terbaik untukku dan tentukanlah bagiku jalan yang paling maslahat. Aku memohon ampun kepada Allah Yang Maha Agung.',
+      sanadUrl: 'https://www.hadits.id/hadits/tirmidzi/3438',
+      sanadLabel: 'Sunan At-Tirmidzi ✦ Lentera Sanad',
       note: `Sesuai sifat Campuran/Seimbang (Mumtazij) pada ${mzLabel} (hlm. 351): memohon petunjuk Allah agar selalu memilih jalan yang paling maslahat.`,
     };
   };
@@ -898,7 +1025,7 @@ function buildDynamicWiridPlan(b, { b12, ev }) {
     title: titleByIntent[b.intent] || `Doa & Amalan Khusus 4 Kitab (${hasMom ? burjName : b.birthCal?.javanese?.wetonLabel || 'Profil'})`,
     buttonTitle: btnTitleByIntent[b.intent] || 'Lihat Doa 4 Kitab',
     buttonSub: itemA.shortSub || 'Sesuai hasil 4 kitab Anda',
-    buttonTip: `Klik untuk membaca 4 rangkaian doa & amalan yang disesuaikan langsung dengan hasil Kitab A (${hasMom ? burjName : 'Umum'}), Kitab B (${tmIsHayat ? 'Hayat/Aman' : 'Waspada'}), Kitab C (${wukuName}), dan Kitab D (${mzLabel}).`,
+    buttonTip: `Klik untuk membaca 4 rangkaian doa lengkap (Arab, Latin & Terjemahan Kemenag RI / Lentera Sanad) sesuai hasil Kitab A (${hasMom ? burjName : 'Umum'}), Kitab B (${tmIsHayat ? 'Hayat/Aman' : 'Waspada'}), Kitab C (${wukuName}), dan Kitab D (${mzLabel}).`,
     items: [itemA, itemB, itemC, itemD],
   };
 }
@@ -1715,6 +1842,30 @@ export function buildEditorialPdfHtml(bundle) {
       border-radius: 8px;
       border: 1px solid #f0dca8;
     }
+    .wirid-latin {
+      font-size: 7.5pt;
+      font-style: italic;
+      color: #3730a3;
+      line-height: 1.45;
+      margin: 0 0 4px;
+    }
+    .wirid-tr {
+      font-size: 7.6pt;
+      color: #0f172a;
+      line-height: 1.45;
+      background: #f8fafc;
+      border-left: 2.5px solid #047857;
+      padding: 4px 7px;
+      border-radius: 4px;
+      margin: 0 0 5px;
+      text-align: justify;
+    }
+    .wirid-sanad {
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #047857;
+      margin-top: 3px;
+    }
     .wirid-note {
       font-size: 7.8pt;
       color: #475569;
@@ -1888,7 +2039,10 @@ export function buildEditorialPdfHtml(bundle) {
                       <div class="wirid-lbl">${esc(w.label)}</div>
                       ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
                       <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+                      ${w.latin ? `<div class="wirid-latin"><strong>Latin:</strong> ${esc(w.latin)}</div>` : ''}
+                      ${w.translation ? `<div class="wirid-tr"><strong>Artinya:</strong> "${esc(w.translation)}"</div>` : ''}
                       <div class="wirid-note">${esc(w.note)}</div>
+                      ${w.sanadLabel ? `<div class="wirid-sanad">✦ ${esc(w.sanadLabel)}</div>` : ''}
                     </div>`
                   )
                   .join('')}
