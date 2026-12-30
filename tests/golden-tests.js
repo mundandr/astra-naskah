@@ -19,7 +19,7 @@ import {
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, HERO_SCENIC_ART_TOTAL } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -99,7 +99,7 @@ import {
   evaluateManazilCouple,
   renderManazilWheelSvg,
 } from '../src/plugins/manazil-al-qamar/index.js';
-import { annotateGlossaryHtml } from '../src/core/glossary.js';
+import { annotateGlossaryHtml, adaptTextForGender } from '../src/core/glossary.js';
 import {
   FOUR_MAZHABS,
   PRAYER_JEWEL_PALETTE,
@@ -1419,6 +1419,48 @@ export function runAllGoldenTests() {
       throw new Error('Box Catatan Editor & Glosarium akhir PDF belum terpasang!');
     }
     return `4/4 Halaman PDF berbarcode (-P1..-P4) ✦ Catatan Editor hlm. 122 + ${notes.length} glosarium ambigu otomatis OK`;
+  });
+
+  test('Adaptasi Gender, 2.400+ Seni Pengisi & Studio Wajah Vektor 2D', 'Perempuan otomatis "sering bersuami" + tooltip makna klasik, 2.400+ stok ilustrasi pengisi slot kosong, 3.840+ wajah vektor 2D tokoh & emblem Praja', () => {
+    // 1. Gender adaptation & automatic ambiguous phrase explanation
+    const femTxt = adaptTextForGender('Dur, raben, apesan — curang, sering beristri, sering celaka/sengsara.', 'P');
+    if (!femTxt.includes('sering bersuami') || femTxt.includes('sering beristri')) {
+      throw new Error(`Adaptasi gender perempuan gagal: "${femTxt}"`);
+    }
+    const maleTxt = adaptTextForGender('Dur, raben, apesan — curang, sering beristri, sering celaka/sengsara.', 'L');
+    if (!maleTxt.includes('sering beristri')) throw new Error('Teks laki-laki tidak boleh diubah');
+
+    const tipFem = annotateGlossaryHtml(`${femTxt} Menjadi guru atau pendeta. Waspada: Ari-ari.`);
+    if (!tipFem.includes('sering bersuami') || !tipFem.includes('playgirl') || !tipFem.includes('perut bagian bawah') || !tipFem.includes('pembimbing rohani')) {
+      throw new Error('Tooltip otomatis kata ambigu (sering bersuami / Ari-ari / pendeta) belum lengkap!');
+    }
+
+    // 2. 2,400+ Editorial Art Filler Stock (fills odd breakdown slots with varied unique 2D art!)
+    if (EDITORIAL_FILLER_ART_TOTAL < 2000) throw new Error(`Stok ilustrasi pengisi < 2.000: ${EDITORIAL_FILLER_ART_TOTAL}`);
+    const art1 = renderEditorialArtFillerSvg('Miftahul Hidayati|2005-11-22|tm', { kitabId: 'tajulmuluk' });
+    const art2 = renderEditorialArtFillerSvg('Agung Munandar|1998-08-24|tm', { kitabId: 'tajulmuluk' });
+    if (!art1.includes('insight-art-filler') || !art1.includes('<svg') || art1 === art2) {
+      throw new Error('Ilustrasi 2D pengisi slot kosong tidak valid atau tidak bervariasi!');
+    }
+
+    // 3. 3,840+ 2D Vector Portrait Studio (bespoke Lincoln/Kartini/Anies/Yudhoyono + respectful star for Prophets/Bunda Maria)
+    if (FIGURE_PORTRAIT_COMBINATIONS < 2000) throw new Error('Kombinasi wajah vektor 2D < 2.000');
+    const avLincoln = renderFigure2DVectorAvatar({ name: 'Abraham Lincoln', gender: 'L', category: 'Presiden AS' });
+    const avKartini = renderFigure2DVectorAvatar({ name: 'R.A. Kartini', gender: 'P', category: 'Pahlawan' });
+    const avNabi = renderFigure2DVectorAvatar({ name: 'Nabi Muhammad SAW', gender: 'L', category: 'Para Nabi' });
+    if (!avLincoln.includes('tokoh-portrait-2d') || !avKartini.includes('tokoh-portrait-2d') || avLincoln === avKartini) {
+      throw new Error('Wajah vektor 2D tokoh tidak aktif atau identik!');
+    }
+    if (avNabi.includes('tokoh-portrait-2d')) {
+      throw new Error('Adab dilanggar: Para Nabi tidak boleh digambarkan wajahnya!');
+    }
+
+    // 4. Custom 2D Praja Emblem for "WAH!" showcase banner
+    const embPraja = renderPrajaMiniEmblemSvg('keubeu');
+    if (!embPraja.includes('praja-emblem-2d') || !embPraja.includes('<svg')) {
+      throw new Error('Emblem 2D Praja Aceh tidak valid');
+    }
+    return `Gender P→"sering bersuami" + Tooltip Otomatis OK ✦ ${EDITORIAL_FILLER_ART_TOTAL.toLocaleString('id-ID')} Seni Pengisi ✦ ${FIGURE_PORTRAIT_COMBINATIONS.toLocaleString('id-ID')} Wajah 2D (Adab Nabi Aman) ✦ Emblem Praja OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

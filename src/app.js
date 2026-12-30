@@ -12,7 +12,7 @@ import {
   recordComputeDuration,
   getCalcGuardMetrics,
 } from './core/calc-guard.js';
-import { GLOSSARY_TERMS, GLOSSARY_BY_KEY, annotateGlossaryHtml, italicizeEnglishTermsInHtml } from './core/glossary.js';
+import { GLOSSARY_TERMS, GLOSSARY_BY_KEY, annotateGlossaryHtml, italicizeEnglishTermsInHtml, adaptTextForGender } from './core/glossary.js';
 import {
   HAJAT_TYPES,
   evaluateHajatDate3Kitabs,
@@ -183,6 +183,8 @@ import {
   renderMiniManazilPhaseSvg,
   renderWeeklyRhythmAndMetersSvg,
   renderFigure2DVectorAvatar,
+  renderEditorialArtFillerSvg,
+  renderPrajaMiniEmblemSvg,
 } from './plugins/icon-art-studio/index.js';
 
 const INTENTS = [
@@ -357,7 +359,8 @@ function esc(str) {
 }
 
 function gl(str) {
-  return annotateGlossaryHtml(str);
+  const g = state.lastBundle?.gender || state.form?.gender || 'L';
+  return annotateGlossaryHtml(adaptTextForGender(str, g));
 }
 
 function openGlossaryModal(key) {
@@ -491,20 +494,88 @@ function renderAuditDrawer(steps = [], badges = [], label = 'Lihat Rumus & Halam
   </details>`;
 }
 
-// Render clickable plain-Indonesian insight tile with 5-Tier Blue-to-Red Severity Coloring!
+// Render clickable plain-Indonesian insight tile with 5-Tier Blue-to-Red Severity Coloring + Gender-Aware Phrasing!
 function renderClickableInsightTile(item) {
   state.activeInsightsMap.set(item.id, item);
-  const lv = item.toneLevel || classifyTextToneLevel(`${item.title} ${item.short}`);
+  const g = state.lastBundle?.gender || state.form?.gender || 'L';
+  const titleTxt = adaptTextForGender(item.title, g);
+  const shortTxt = adaptTextForGender(item.short, g);
+  const lv = item.toneLevel || classifyTextToneLevel(`${titleTxt} ${shortTxt}`);
   const meta = resolveToneMeta(lv);
   return `<button type="button" class="insight-tile tone-lv-${meta.level}" data-insight-id="${esc(item.id)}">
     <div class="insight-head-row">
       <div class="kv-k">${esc(item.kicker)}</div>
       <span class="tone-pill tone-pill-${meta.level}">${esc(meta.label)}</span>
     </div>
-    <div class="kv-v tone-text-${meta.level}">${italicizeEnglishTermsInHtml(esc(item.title))}</div>
-    <div class="kv-note">${italicizeEnglishTermsInHtml(esc(item.short))}</div>
+    <div class="kv-v tone-text-${meta.level}">${italicizeEnglishTermsInHtml(esc(titleTxt))}</div>
+    <div class="kv-note">${italicizeEnglishTermsInHtml(esc(shortTxt))}</div>
     <div class="insight-cta"><span>Baca penjabaran &amp; pantangan</span> ${uiIcon('arrowRight', 13)}</div>
   </button>`;
+}
+
+// Render 2-column insight grid and automatically fill any odd empty slot with a unique 2D artwork from our 2,400+ stock!
+function renderInsightGridWithArtFiller(cards, { kitabId = 'tajulmuluk', seed = '' } = {}) {
+  const list = Array.isArray(cards) ? cards.filter(Boolean) : [];
+  const tilesHtml = list.map(renderClickableInsightTile).join('');
+  const needsFiller = list.length > 0 && list.length % 2 === 1;
+  const fillerHtml = needsFiller ? renderEditorialArtFillerSvg(seed || 'ASTRA', { kitabId }) : '';
+  return `<div class="kv-grid">${tilesHtml}${fillerHtml}</div>`;
+}
+
+function computeExactLiveAge(birthIsoDate, now = new Date()) {
+  const m = String(birthIsoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const by = Number(m[1]), bm = Number(m[2]) - 1, bd = Number(m[3]);
+  const birth = new Date(by, bm, bd, 0, 0, 0);
+  if (Number.isNaN(birth.getTime()) || birth > now) return null;
+  let years = now.getFullYear() - by;
+  let months = now.getMonth() - bm;
+  let days = now.getDate() - bd;
+  if (days < 0) {
+    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthDays;
+    months -= 1;
+  }
+  if (months < 0) {
+    months += 12;
+    years -= 1;
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  return {
+    years,
+    months,
+    days,
+    clock: `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`,
+  };
+}
+
+function updateResultLiveAgeBadge(now = new Date()) {
+  const el = $('result-live-age');
+  if (!el) return;
+  const b = state.lastBundle;
+  if (!b || b.intent === 'main-kuis' || !b.birthCal?.gregorian?.isoDate) {
+    el.classList.add('hidden');
+    return;
+  }
+  const isEn = getLang() === 'en';
+  // Detect historical deceased figures (e.g. "1809–1865" or "1879–1904") so we stay 100% factual
+  const eraStr = String(b.figureMeta?.era || '');
+  const spanM = eraStr.match(/\b(\d{4})\s*[–-]\s*(\d{4})\b/);
+  if (spanM) {
+    const livedYrs = Math.max(0, Number(spanM[2]) - Number(spanM[1]));
+    el.classList.remove('hidden');
+    el.innerHTML = `<span class="tla-k">${isEn ? 'Historical Lifespan' : 'Rentang Hayat Tokoh'}</span>
+      <strong class="tla-v">${livedYrs} ${isEn ? 'Yrs' : 'Thn'} <span class="tla-sub">(${spanM[1]}–${spanM[2]})</span></strong>`;
+    return;
+  }
+  const age = computeExactLiveAge(b.birthCal.gregorian.isoDate, now);
+  if (!age) {
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.innerHTML = `<span class="tla-k"><span class="tla-live-dot" aria-hidden="true"></span>${isEn ? 'Live Age Now' : 'Umur Live Sekarang'}</span>
+    <strong class="tla-v">${age.years} ${isEn ? 'Yrs' : 'Thn'} ${age.months} ${isEn ? 'Mo' : 'Bln'} ${age.days} ${isEn ? 'D' : 'Hr'} <span class="tla-clock font-mono">${age.clock}</span></strong>`;
 }
 
 function openInsightModal(id) {
@@ -573,6 +644,7 @@ function updateLiveClock() {
   if (elJawaFull) elJawaFull.innerHTML = `${esc(snap.cal.jawa.formatted)} <span class="nowrap-paren" style="opacity:.8">(${esc(jawaNoteDisplay)})</span>`;
   if (elHijri) elHijri.textContent = snap.cal.hijri.formatted;
   if (elHijriNote) elHijriNote.innerHTML = joinSep([esc(hijriDayDisplay), esc(hijriNoteDisplay)]);
+  updateResultLiveAgeBadge(new Date());
 
   // Compact space-saving yellow/amber prayer & fasting reminder cue inside "WAKTU SEKARANG"
   const elCue = $('live-prayer-cue');
@@ -2273,18 +2345,20 @@ function renderTwoSidedCollectibleCard(b) {
       ? `lebih hati-hati di hari ${gl(badDayClean)} dan usia ${esc(critAgesClean)}`
       : `lebih hati-hati pada rentang usia ${esc(critAgesClean)}`;
     const mzTempClean = String(mzBack?.sidereal?.temperamentId || '').replace(/\.+$/, '').trim();
+    const mzMeaningClean = String(mzBack?.sidereal?.meaningId || '').replace(/\.+$/, '').trim();
+    const tmYearOmenClean = String(tmCal?.yearOmen?.omen || 'Menjaga keseimbangan ikhtiar, amanah, dan musyawarah.').replace(/\.+$/, '').trim();
     backGridHtml = `
       <div class="heirloom-block hb-ba span-full">
-        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Inti Usaha, Wuku & Siklus (No. 65, 92, 96, 106–118)' })}
+        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Usaha, Wuku & Siklus (No. 65, 92, 96, 106–118)' })}
         <div class="hb-headline">Fokus Usaha, Wuku Lahir &amp; Langkah Bijak</div>
         <p class="hb-desc"><strong>Bidang cocok:</strong> ${gl(bp.wiji92.job)} <strong>Pembawaan inti:</strong> ${gl(baWatak9)}; ${gl(baWatak8.toLowerCase())}. <strong>Karakter nama:</strong> ${gl(baNamaAction)}. <strong>Puncak &amp; fase hemat:</strong> maksimalkan peluang pada usia ${baPeak.ageStart}–${baPeak.ageEnd} thn (skor ${baPeak.score}/9) dan perkuat tabungan menjelang usia ${baLow.ageStart}–${baLow.ageEnd} thn (skor ${baLow.score}/9). <strong>Rincian Wuku:</strong> ${gl(wukuInfoStr)}</p>
       </div>
       ${
         hasMomCard
           ? `<div class="heirloom-block hb-b12">
-               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia (${esc(b12Sec.pages)})` })}
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia Kritis (${esc(b12Sec.pages)})` })}
                <div class="hb-headline">Arah Melangkah, Rezeki &amp; Relasi</div>
-               <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> ${waspadaClause}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(trimWordsSafe(b12ExtraWealth, 240))}.` : ''}</p>
+               <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> ${waspadaClause}.${b12ExtraWealth ? ` <strong>Rezeki &amp; relasi:</strong> ${gl(trimWordsSafe(b12ExtraWealth, 240))}.` : ''}</p>
              </div>`
           : `<div class="heirloom-block hb-b12 hb-missing-parent">
                ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Nama Ibu Belum Tersedia' })}
@@ -2293,14 +2367,14 @@ function renderTwoSidedCollectibleCard(b) {
              </div>`
       }
       <div class="heirloom-block hb-tm">
-        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: hasMomCard ? 'Arah Naga, Lauh & Kesehatan (hlm. 26, 63–64, 122)' : 'Arah Naga & Jekian (hlm. 63–64)' })}
-        <div class="hb-headline">${hasMomCard ? 'Panduan Arah, Lauh &amp; Perawatan Diri' : 'Panduan Arah Naga &amp; Jekian'}</div>
-        <p class="hb-desc"><strong>Arah mendukung:</strong> awali urusan besar dari arah ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}${tmNagaB.jekian?.dir ? ` (Jekian: ${esc(tmNagaB.jekian.dir)})` : ''}.${hasMomCard ? ` <strong>Tabel Lauh:</strong> ${gl(`${tmLauh.tablet} (Sisa ${tmLauh.r})`)} — ${tmLauh.isHayat ? 'bertenaga aktif untuk memulai ikhtiar.' : 'utamakan kehati-hatian, istikharah & sedekah.'}` : ' <strong>Tabel Lauh:</strong> tidak diterakan (butuh Nama Ibu).'}${hasAnyParentCard ? ` <strong>Titik rawan:</strong> jaga area ${esc(tmPersB.celakaText)}.` : ''}</p>
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Arah Naga, Jekian & Daur Tahun (hlm. 13, 63–64, 122)' })}
+        <div class="hb-headline">Panduan Arah Naga, Daur Tahun &amp; Titik Rawan</div>
+        <p class="hb-desc"><strong>Arah melangkah:</strong> awali urusan dari ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}${tmNagaB.jekian?.dir ? ` (Jekian: ${esc(tmNagaB.jekian.dir)})` : ''}. <strong>Watak Tahun ${esc(tmCal.daurYear.name)}:</strong> ${gl(tmYearOmenClean)}.${hasAnyParentCard ? ` <strong>Titik rawan Mod 9:</strong> jaga kesehatan area ${gl(tmPersB.celakaText)}.` : ''}</p>
       </div>
       ${mzBack ? `<div class="heirloom-block hb-manazil">
         ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Bīrūnī hlm. 351–352 ✦ Al-Tafhīm §166` })}
         <div class="hb-headline">${gl(`#${mzBack.sidereal.num} ${mzBack.sidereal.name}`)} (${esc(mzBack.sufiRef?.hr || mzBack.sidereal.star.split('(')[0].trim())})</div>
-        <p class="hb-desc"><strong>Makna &amp; panduan:</strong> ${gl(mzBack.sidereal.meaningId)} ${gl(mzBack.sidereal.guidanceId)} <strong>Stasiun penyeimbang (Raqīb):</strong> #${mzBack.raqib?.num} ${gl(mzBack.raqib?.name || '-')} (${esc(mzTempClean)}).</p>
+        <p class="hb-desc"><strong>Makna &amp; panduan:</strong> ${gl(mzMeaningClean)}. ${gl(mzBack.sidereal.guidanceId)} <strong>Stasiun penyeimbang (Raqīb):</strong> #${mzBack.raqib?.num} ${gl(mzBack.raqib?.name || '-')} (${esc(mzTempClean)}).</p>
       </div>` : ''}
       <div class="heirloom-block hb-astro">
         ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: 'Matahari IAU, Bulan Riil & Nakshatra' })}
@@ -2739,28 +2813,28 @@ function renderTwoSidedCollectibleCard(b) {
     ? (b12DetL.clothing || `Utamakan warna serasi unsur ${burj.element}`).split('.')[0].trim()
     : '';
   const backNotesBandHtml = b.intent === 'profil'
-    ? `<section class="card-notes-band card-back-notes-band" aria-label="Ringkasan Ikhtiar dan Amalan 4 Kitab">
+    ? `<section class="card-notes-band card-back-notes-band" aria-label="Kewaspadaan Kritis, Busana, Kesehatan dan Amalan">
         <div class="card-notes-divider">
           <span class="cnd-line"></span>
-          <span class="cnd-pill">✦ IKHTIAR, PANTANGAN &amp; AMALAN RINGKAS</span>
+          <span class="cnd-pill">✦ KEWASPADAAN KRITIS, BUSANA, KESEHATAN &amp; AMALAN</span>
           <span class="cnd-line"></span>
         </div>
         <div class="card-notes-grid-2x2">
           <div class="lsc-row lsc-fact is-b12">
-            <strong>Pantangan &amp; Kewaspadaan Utama</strong>
-            ${gl(hasMomLayout ? `${b12PantangShort}. ${b12ClothingShort}.` : 'Pantangan Kitab Bintang 12 tidak diterakan karena membutuhkan Nama Ibu Kandung (hlm. 3).')}
+            <strong>Bahaya &amp; Pantangan Kritis (Pengingat Utama)</strong>
+            ${gl(hasMomLayout ? `${b12PantangShort}. Hari waspada: ${cleanBadDayL}.` : 'Pantangan musuh Kitab Bintang 12 tidak diterakan karena membutuhkan Nama Ibu Kandung (hlm. 3).')}
           </div>
           <div class="lsc-row lsc-fact is-tm">
-            <strong>Hari &amp; Arah Terbaik Memulai Hajat</strong>
-            ${gl(`${hasMomLayout ? `Hari baik: ${cleanLuckyDayL} ✦ ` : ''}Arah usaha: ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}.`)}
+            <strong>Busana, Cincin &amp; Etika Tidur (Kitab A)</strong>
+            ${gl(hasMomLayout ? `${b12ClothingShort || `Utamakan warna serasi unsur ${burj.element}`}. ${cleanPlainCardCopy(b12Sec.ring || '').split('.')[0].trim()}.` : `Perkuat ketenangan langkah bersama unsur Weton ${bp.wetonLabel} & arah usaha ${cleanWijiShort}.`)}
           </div>
           <div class="lsc-row lsc-fact is-ba">
-            <strong>Kesehatan &amp; Ketahanan Diri</strong>
-            ${gl(`${b12HealthShort}.${hasAnyParentLayout ? ` Titik waspada Tajul Muluk: ${tmPersL?.celakaText || '-'}.` : ''}`)}
+            <strong>Kesehatan &amp; Obat Tradisi (Kitab A &amp; B)</strong>
+            ${gl(`${b12HealthShort}.${hasAnyParentLayout ? ` Titik rawan Mod 9: ${tmPersL?.celakaText || '-'}.` : ''}`)}
           </div>
           <div class="lsc-row lsc-fact is-mz">
             <strong>Amalan &amp; Doa Pembuka Kebaikan</strong>
-            ${gl(`Awali urusan besar dengan shalat Istikharah, bacaan Ayat Kursi sebelum bepergian, sedekah rutin, serta tawakal kepada Tuhan Yang Maha Esa.`)}
+            ${gl(`Awali urusan besar dengan shalat Istikharah, bacaan Ayat Kursi utuh pagi–petang, sedekah rutin, serta tawakal kepada Tuhan Yang Maha Esa.`)}
           </div>
         </div>
       </section>`
@@ -2859,7 +2933,8 @@ function renderTwoSidedCollectibleCard(b) {
       </div>
     </article>
 
-    <article class="card-face card-back-face ${cardPatCls} ${!isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars};background-image:url('${ct.backBgFile}')">
+    <article class="card-face card-back-face ${cardPatCls} ${!isFront ? 'flip-pop' : 'face-hidden-screen'}" style="${styleVars}">
+      <div class="card-back-art-layer" style="background-image:url('${ct.backBgFile}')" aria-hidden="true"></div>
       <div class="card-back-scrim"></div>
       ${atelierFrameSvg}
 
@@ -2987,6 +3062,47 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
     </article>`;
   }
 
+  const bestPrajaMatchMap = {
+    keubeu: {
+      partnerId: 'cicem',
+      title: 'Praja Cicém (Burung)',
+      ending: 'Akhiran -ti ✦ Huruf Ta (ت)',
+      analogy: 'Ibarat burung di punggung kerbau yang saling menjaga dan mendatangkan keteduhan — pasangan paling serasi dalam riwayat pesisir Aceh.',
+    },
+    cicem: {
+      partnerId: 'keubeu',
+      title: 'Praja Keubeu (Kerbau)',
+      ending: 'Akhiran -di / -dar ✦ Huruf Dal (د)',
+      analogy: 'Ibarat burung di punggung kerbau yang saling membantu dengan damai — pasangan paling serasi terdokumentasi dalam warisan lisan Aceh.',
+    },
+    krueng: {
+      partnerId: 'kameng',
+      title: 'Praja Kamèng (Kambing)',
+      ending: 'Akhiran -ri ✦ Huruf Ra (ر)',
+      analogy: 'Air sungai yang mengalir tenang memberi kehidupan — pasangan terdokumentasi yang saling menyejukkan dalam tradisi Aceh.',
+    },
+    kameng: {
+      partnerId: 'krueng',
+      title: 'Praja Krueng (Sungai)',
+      ending: 'Akhiran -wi ✦ Huruf Wau (و)',
+      analogy: 'Bertemu sumber air yang sejuk dan menenangkan — pasangan terdokumentasi paling selaras dalam riwayat Aceh.',
+    },
+  };
+  const prajaBest = bestPrajaMatchMap[p1.praja.id] || null;
+  const prajaBestShowcaseHtml = prajaBest
+    ? `<div class="praja-match-showcase">
+        <div class="pms-emblem">${renderPrajaMiniEmblemSvg(prajaBest.partnerId)}</div>
+        <div class="pms-body">
+          <div class="pms-kicker">✦ PASANGAN PALING SERASI TERDOKUMENTASI (KHUSUS WARISAN WEB)</div>
+          <div class="pms-title-row">
+            <strong class="pms-title">${esc(prajaBest.title)}</strong>
+            <span class="pms-pill">${esc(prajaBest.ending)}</span>
+          </div>
+          <p class="pms-note">${esc(prajaBest.analogy)}</p>
+        </div>
+      </div>`
+    : '';
+
   return `<article class="result-card glass card-full aceh-praja-card is-matched" data-praja="${esc(p1.praja.id)}">
     ${renderAcehPrajaBgSvg(p1.praja.id)}
     <div class="praja-card-content">
@@ -3000,19 +3116,8 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
       <div class="kv-box praja-glass-box">
         <div class="kv-k">Analisis Ujung Nama "${esc(name1)}" (9 Huruf Hijaiyah Terverifikasi Aceh ✦ Khusus Web)</div>
         <div class="kv-v">${esc(p1.summary)}</div>
-        <div class="kv-note mz-prose">${
-          `<strong>Watak tradisi Aceh:</strong> ${esc(p1.praja.traits)} ${p1.variantNote ? `<br/><em>${esc(p1.variantNote)}</em> ` : ''}${
-            p1.praja.id === 'keubeu'
-              ? '<strong>Pasangan terdokumentasi paling serasi:</strong> 🐦 <strong>Praja Cicém (Burung)</strong> (akhiran -ti / huruf Ta riwayat pesisir) — ibarat burung di punggung kerbau yang saling membantu dengan damai.'
-              : p1.praja.id === 'cicem'
-                ? '<strong>Pasangan terdokumentasi paling serasi:</strong> 🐃 <strong>Praja Keubeu (Kerbau)</strong> (akhiran -di/-dar / huruf Dal).'
-                : p1.praja.id === 'krueng'
-                  ? '<strong>Pasangan terdokumentasi serasi:</strong> 🐐 <strong>Praja Kamèng (Kambing)</strong> (akhiran -ri / huruf Ra).'
-                  : p1.praja.id === 'kameng'
-                    ? '<strong>Pasangan terdokumentasi serasi:</strong> 🌊 <strong>Praja Krueng (Sungai)</strong> (akhiran -wi / huruf Wau).'
-                    : ''
-          }`
-        }</div>
+        <div class="kv-note mz-prose">${`<strong>Watak tradisi Aceh:</strong> ${esc(p1.praja.traits)}${p1.variantNote ? `<br/><em>${esc(p1.variantNote)}</em>` : ''}`}</div>
+        ${prajaBestShowcaseHtml}
       </div>
       ${archiveDrawer}
     </div>
@@ -3276,7 +3381,7 @@ function renderKitabBreakdown(b) {
           </div>
           ${
             hasMomBd
-              ? `<div class="kv-grid">${b12Cards.map(renderClickableInsightTile).join('')}</div>
+              ? `${renderInsightGridWithArtFiller(b12Cards, { kitabId: 'bintang12', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|b12` })}
                  ${renderAuditDrawer(b.kitabA.buruj.auditTrail, b.kitabA.buruj.badges, 'Lihat Rumus, Ejaan Jawi & Halaman Asli Kitab', jawiVerifierHtml)}`
               : `<p class="muted" style="font-size:0.84rem;line-height:1.55;margin:6px 0 0">Sesuai kaidah asli <em>Bintang Dua Belas</em> (hlm. 3), penentuan Buruj 12 mewajibkan penjumlahan huruf <strong>Nama + Nama Ibu Kandung</strong>. Karena nama ibu belum tersedia untuk data ini, bagian Buruj sengaja tidak diterakan agar tidak keliru.</p>`
           }
@@ -3290,9 +3395,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(tmCombinedBadges)}
           </div>
-          <div class="kv-grid">
-            ${filteredTmCards.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(filteredTmCards, { kitabId: 'tajulmuluk', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|tm` })}
           ${!hasMomBd ? `<p class="muted" style="font-size:0.78rem;margin:8px 0 0">Catatan kejujuran: Tabel <em>Lauh Syams al-Ma'arif</em>${!hasAnyParentBd ? ' dan kewaspadaan Mod 9 orang tua (hlm. 122)' : ''} tidak diterakan karena memerlukan Nama Ibu Kandung.</p>` : ''}
           ${renderAuditDrawer(tmCombinedSteps, tmCombinedBadges, 'Lihat Rumus Arab 28 Huruf & Halaman Asli Tajul Muluk', tmLetterHtml)}
         </article>
@@ -3305,9 +3408,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(b.kitabC.birthProfile.badges)}
           </div>
-          <div class="kv-grid">
-            ${baCards.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(baCards, { kitabId: 'betaljemur', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|ba` })}
           ${renderAuditDrawer(b.kitabC.birthProfile.auditTrail, b.kitabC.birthProfile.badges)}
         </article>
         ${renderManazilAlQamarCard(b, { showFullAtlas: false })}
@@ -3333,9 +3434,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(pA.badges)}
           </div>
-          <div class="kv-grid">
-            ${renderClickableInsightTile(otherJodoh.bintang12)}
-          </div>
+          ${renderInsightGridWithArtFiller([otherJodoh.bintang12], { kitabId: 'bintang12', seed: `${b.displayName}|${b.partnerDisplay}|b12` })}
           ${renderAuditDrawer(pA.auditTrail, pA.badges)}
         </article>
 
@@ -3347,9 +3446,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(jB.badges)}
           </div>
-          <div class="kv-grid">
-            ${otherJodoh.tajulMuluk.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(otherJodoh.tajulMuluk, { kitabId: 'tajulmuluk', seed: `${b.displayName}|${b.partnerDisplay}|tm` })}
           ${renderAuditDrawer(jB.auditTrail, jB.badges)}
         </article>
 
@@ -3361,9 +3458,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(mC.badges)}
           </div>
-          <div class="kv-grid">
-            ${baJodohCards.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(baJodohCards, { kitabId: 'betaljemur', seed: `${b.displayName}|${b.partnerDisplay}|ba` })}
           ${renderAuditDrawer(mC.auditTrail, mC.badges)}
         </article>
 
@@ -3468,9 +3563,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(dB.badges)}
           </div>
-          <div class="kv-grid">
-            ${hbIns.tajulMuluk.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(hbIns.tajulMuluk, { kitabId: 'tajulmuluk', seed: `${b.targetCal.gregorian.isoDate}|hb-tm` })}
           ${renderAuditDrawer(dB.auditTrail, dB.badges)}
         </article>
 
@@ -3482,9 +3575,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(dC.badges)}
           </div>
-          <div class="kv-grid">
-            ${hbIns.betaljemur.map(renderClickableInsightTile).join('')}
-          </div>
+          ${renderInsightGridWithArtFiller(hbIns.betaljemur, { kitabId: 'betaljemur', seed: `${b.targetCal.gregorian.isoDate}|hb-ba` })}
           ${renderAuditDrawer(dC.auditTrail, dC.badges)}
         </article>
 
@@ -4528,6 +4619,7 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
       ? ''
       : `${renderSpectrumBarSvg(bundle.evaluation.level, bundle.cardTheme.tierName)}<div class="toolbar-spec-copy"><span class="toolbar-spec-tier">${esc(bundle.cardTheme.tierName)}</span><span class="toolbar-spec-score font-mono">${bundle.evaluation.score}%</span></div>`;
   }
+  updateResultLiveAgeBadge(new Date());
   $('results-section').style.setProperty('--active-spectrum-border', bundle.cardTheme.border);
   $('results-section').style.setProperty('--active-spectrum-accent', bundle.cardTheme.accent);
 
@@ -5624,6 +5716,7 @@ function loadFigureIntoMainCard(fig) {
     intentOverride: 'profil',
     variantSpec: specs[0],
   });
+  bundle.figureMeta = fig;
   // Tokoh preview: ZERO Anti-Syirik toast & keep Penjabaran Lengkap 4 Kitab hidden until clicked!
   displayBundleResult(bundle, { showToast: false, isTokohPreview: true });
   $('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

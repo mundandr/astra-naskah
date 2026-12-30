@@ -1987,24 +1987,34 @@ select option {
   text-justify: inter-word;
 }
 
-/* Back of Collectible Card (Google Flow Guilloché Art Canvas!) */
+/* Back of Collectible Card (Luminous 2D Editorial Art Backdrop + Frosted Midnight Glass!) */
 .card-back-face {
+  background-color: #060e20;
+}
+
+.card-back-art-layer {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center;
+  opacity: 0.84;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .card-back-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(155deg, rgba(5, 10, 24, 0.78) 0%, rgba(7, 13, 28, 0.85) 55%, rgba(4, 8, 20, 0.91) 100%);
+  background: linear-gradient(155deg, rgba(6, 12, 28, 0.48) 0%, rgba(8, 15, 34, 0.60) 52%, rgba(5, 10, 24, 0.72) 100%);
   z-index: 1;
+  pointer-events: none;
 }
 
 .card-back-face .heirloom-block {
-  background: rgba(8, 15, 32, 0.78);
-  border-color: rgba(148, 163, 184, 0.28);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 16px rgba(2, 6, 23, 0.36);
+  background: rgba(8, 16, 36, 0.70);
+  border-color: rgba(148, 163, 184, 0.30);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.38);
 }
 
 .card-back-face .hb-headline {
@@ -2020,8 +2030,234 @@ select option {
 }
 
 .card-back-face .card-diagram-box {
-  background: rgba(7, 13, 28, 0.76);
-  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(7, 13, 28, 0.70);
+  border-color: rgba(148, 163, 184, 0.30);
+  backdrop-filter: blur(8px);
+}
+
+/* Grand Result Toolbar Right Group + Live Ticking Age Badge */
+.toolbar-hero-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.toolbar-live-age {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.10));
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
+}
+
+[data-theme="light"] .toolbar-live-age {
+  background: linear-gradient(135deg, #ecfdf5, #f0f9ff);
+  border-color: rgba(5, 150, 105, 0.34);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+}
+
+.tla-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.59rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #34d399;
+}
+
+[data-theme="light"] .tla-k { color: #047857; }
+
+.tla-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+  animation: liveAgePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes liveAgePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+.tla-v {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-main, #f8fafc);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .tla-v { color: #0f172a; }
+
+.tla-clock,
+.tla-sub {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-left: 4px;
+}
+
+[data-theme="light"] .tla-clock,
+[data-theme="light"] .tla-sub { color: #0369a1; }
+
+/* 2,400+ Unique 2D Editorial Art Filler Tile (Fills Any Odd Empty Breakdown Grid Slot!) */
+.insight-art-filler {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 144px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.iaf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.iaf-caption {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: linear-gradient(to top, rgba(4, 10, 24, 0.86), rgba(4, 10, 24, 0.12));
+  color: #f8fafc;
+}
+
+.iaf-k {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fde68a;
+}
+
+.iaf-code {
+  font-size: 0.63rem;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* "WAH!" Illuminated Jewel Showcase Card for Aceh Praja Best Match (Web-Exclusive Heirloom!) */
+.praja-match-showcase {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(245, 158, 11, 0.16) 55%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.58);
+  box-shadow: 0 10px 28px rgba(16, 185, 129, 0.16), inset 0 1px 0 rgba(254, 243, 199, 0.28);
+}
+
+[data-theme="light"] .praja-match-showcase {
+  background: linear-gradient(135deg, #ecfdf5 0%, #fffbeb 58%, #f0fdfa 100%);
+  border-color: rgba(217, 119, 6, 0.52);
+  box-shadow: 0 8px 22px rgba(5, 150, 105, 0.12), inset 0 1px 0 #ffffff;
+}
+
+.pms-emblem {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #064e3b, #0f172a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(251, 191, 36, 0.25);
+}
+
+.pms-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pms-kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #fde68a;
+  margin-bottom: 3px;
+}
+
+[data-theme="light"] .pms-kicker { color: #b45309; }
+
+.pms-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pms-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #fef08a, #6ee7b7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.02em;
+}
+
+[data-theme="light"] .pms-title {
+  background: linear-gradient(90deg, #047857, #b45309);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pms-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+}
+
+[data-theme="light"] .pms-pill {
+  background: #fef3c7;
+  border-color: rgba(217, 119, 6, 0.42);
+  color: #92400e;
+}
+
+.pms-note {
+  margin: 5px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.44;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .pms-note { color: #334155; }
+
+.tokoh-portrait-2d svg {
+  border-radius: 10px;
+  display: block;
 }
 
 /* Compact Special 4-Tier Figure Data Completeness / Accuracy Badges (Lengkap / Ibu Saja / Ayah Saja / Tanpa Ortu) */

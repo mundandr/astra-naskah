@@ -7,7 +7,7 @@
 //  - Spacious, Un-Cramped A4 Editorial PDF (`10pt`, `line-height: 1.56`, crisp system/Georgia kerning, zero squished letters!)
 
 import { formatIndonesianDate } from './calendar.js';
-import { ARCHAIC_PHRASE_TOOLTIPS, GLOSSARY_TERMS } from './glossary.js';
+import { ARCHAIC_PHRASE_TOOLTIPS, GLOSSARY_TERMS, adaptTextForGender } from './glossary.js';
 import {
   GOOGLE_FLOW_ART_STOCK,
   renderBuruj2DArtSvg,
@@ -542,12 +542,12 @@ export function buildCompanionNarrativeAndWirid(b) {
         cols: [
           [
             { k: `Perbintangan Weton (No. 117 — ${effBp.bintang117.name})`, v: `${effBp.bintang117.note} Kawan: ${effBp.bintang117.ally}; Lawan: ${effBp.bintang117.enemy}; Jaya: ${effBp.bintang117.glory}; Apes: ${effBp.bintang117.misfortune}; ${effBp.bintang117.ring}.` },
-            { k: `Ramalan Nabi (No. 116 — ${effBp.nabi116.nabi})`, v: effBp.nabi116.desc },
-            { k: 'Aksara Nama Jawa (No. 65 & 114)', v: `No. 65: ${effBp.nama65.isCocok ? 'Cocok Sempurna (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`}${effBp.nama114 ? ` • No. 114: ${String(effBp.nama114.watak).replace(/\.+$/, '')}` : ''}.` },
+            { k: `Ramalan Nabi (No. 116 — ${effBp.nabi116.nabi})`, v: adaptTextForGender(effBp.nabi116.desc, b.gender) },
+            { k: 'Aksara Nama Jawa (No. 65 & 114)', v: `No. 65: ${effBp.nama65.isCocok ? 'Cocok Sempurna (habis dibagi 5)' : `Sisa ${effBp.nama65.rem}`}${effBp.nama114 ? ` • No. 114: ${adaptTextForGender(String(effBp.nama114.watak).replace(/\.+$/, ''), b.gender)}` : ''}.` },
           ],
           [
             { k: `Wuku ${effBp.wuku118.name} (No. 118)`, v: `Dewa: ${effBp.wuku118.dewa} • Kayu: ${effBp.wuku118.kayu} • Burung: ${effBp.wuku118.burung} • Candra: ${effBp.wuku118.candra} • Arah Kala 7 hr: duduk di ${effBp.wuku118.kala.seat} hadap ${effBp.wuku118.kala.facing}.` },
-            { k: 'Pancasuda & Watak (No. 104, 106–107)', v: `Rakam: ${effBp.pancasuda104.text} • ÷9: ${effBp.mod9_106.text} • ÷8: ${effBp.mod8_107.text}` },
+            { k: 'Pancasuda & Watak (No. 104, 106–107)', v: `Rakam: ${effBp.pancasuda104.text} • ÷9: ${effBp.mod9_106.text} • ÷8: ${adaptTextForGender(effBp.mod8_107.text, b.gender)}` },
             { k: 'Usaha & Pal Srigati (No. 92 & 96)', v: `${effBp.wiji92.wiji} (${effBp.wiji92.job}) • Puncak usia ${effPeak.ageStart}–${effPeak.ageEnd} thn (skor ${effPeak.score}/9); fase hemat usia ${effLow.ageStart}–${effLow.ageEnd} thn (skor ${effLow.score}/9).` },
             ...(b.intent === 'tanya-cepat' && b.kitabC.ilmuNujum
               ? [{ k: `Ilmu Nujum 21×21 (No. 337 — Bag. ${b.kitabC.ilmuNujum.data.bagian} ${b.kitabC.ilmuNujum.data.letter})`, v: b.kitabC.ilmuNujum.data.answerText }]

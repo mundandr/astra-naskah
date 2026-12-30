@@ -315,7 +315,49 @@ export const ARCHAIC_PHRASE_TOOLTIPS = Object.freeze([
   ['Lucky', 'Istilah terjemahan Sachau (1879) dari tabel Al-Bīrūnī hlm. 351 untuk Sa‘d (Baik Klasik) — stasiun yang dinilai selaras.'],
   ['Middling', 'Istilah terjemahan Sachau (1879) dari tabel Al-Bīrūnī hlm. 351 untuk Mutawassiṭ (Sedang / netral).'],
   ['Mixed', 'Istilah terjemahan Sachau (1879) dari tabel Al-Bīrūnī hlm. 351 untuk Mumtazij (Campuran peluang & ujian).'],
+  // Comprehensive Audit of Ambiguous / Easily Misinterpreted Phrases Across All 4 Kitabs!
+  ['sering bersuami', 'Makna Klasik Betaljemur (No. 107, adaptasi perempuan): Bukan berarti "playgirl" atau suka berganti pasangan! Dalam primbon lama, ungkapan ini menandai potensi ujian kesetiaan atau menikah lebih dari sekali (karena pisah/wafat) jika komunikasi & komitmen tidak dijaga.'],
+  ['sering beristri', 'Makna Klasik Betaljemur (No. 107): Bukan berarti otomatis "playboy" atau selingkuh! Dalam primbon lama, ungkapan ini menandai potensi ujian kesetiaan atau menikah lebih dari sekali (pisah/wafat) bila kurang menjaga komunikasi & amanah rumah tangga.'],
+  ['curang', 'Catatan Tafsir Betaljemur (No. 107): Bukan vonis sifat jahat, melainkan peringatan keras agar selalu menjaga kejujuran, amanah, dan menjauhi jalan pintas dalam bekerja maupun berelasi.'],
+  ['pendeta', 'Arti Modern (Terjemahan Jawa Lama Betaljemur): Maksudnya ulama, guru besar, pembimbing rohani, akademisi, atau penasihat masyarakat yang dihormati.'],
+  ['sering celaka/sengsara', 'Pengingat Klasik (Betaljemur No. 107): Bukan takdir buruk mutlak, melainkan anjuran ekstra hati-hati mengambil keputusan besar, menjaga keselamatan, dan memperbanyak sedekah.'],
+  ['Ari-ari', 'Istilah Melayu-Jawi (Tajul Muluk hlm. 122): Area perut bagian bawah / bawah pusar (bukan plasenta bayi); pengingat menjaga kesehatan pencernaan dan organ perut bawah.'],
+  ['Farajnya', 'Istilah Melayu Klasik (Tajul Muluk hlm. 122): Area organ reproduksi & saluran kemih perempuan; pengingat menjaga kebersihan serta kesehatan diri.'],
+  ['Zakarnya', 'Padanan Editor (Tajul Muluk hlm. 122): Area saluran kemih & organ reproduksi laki-laki; pengingat menjaga kebersihan serta kesehatan diri.'],
+  ['memicu \'ain', 'Istilah Tradisi Klasik (Bintang 12): Pandangan iri atau dengki orang lain; sikapi dengan kerendahan hati, tidak pamer berlebihan, dan rutin membaca doa perlindungan.'],
+  ['pola ganjil (1–3 kali)', 'Catatan Klasik Bintang 12: Pola tradisi yang mengingatkan bahwa pernikahan pertama sering membawa ujian awal—tetap bisa awet 1× seumur hidup dengan kesabaran & musyawarah.'],
+  ['ora duwe manuk', 'Pralambang Wuku Marakeh ("tidak berburung"): kiasan Jawa agar lebih kuat berpijak di basis sendiri dan menyiapkan rencana ekstra matang bila merantau jauh.'],
+  ['berkulit gelap', 'Ciri simbolis naskah abad ke-19 (Kitab Bintang 12 Rumah 12): jangan dijadikan prasangka fisik/ras—cukup waspadai niat curang dari siapa pun.'],
+  ['berkulit putih', 'Ciri simbolis naskah abad ke-19 (Kitab Bintang 12 Rumah 12): jangan dijadikan prasangka fisik/ras—cukup waspadai tipu daya dari siapa pun.'],
+  ['orang besar', 'Arti Modern: Atasan, pimpinan lembaga, pejabat berwenang, atau tokoh berpengaruh di lingkungan Anda.'],
+  ['priyayi', 'Istilah Jawa Klasik: Pegawai tinggi, kalangan terhormat, atau profesional mapan.'],
+  ['tamak', 'Pengingat Klasik (Betaljemur No. 107): Anjuran melatih rasa cukup (qana‘ah) dan berbagi agar hati selalu tenang serta terhindar dari keserakahan.'],
+  ['bodoh tetapi baik hati', 'Terjemahan Jawa Lama (No. 114): Maksudnya berhati polos, tulus, dan mudah percaya orang—pengingat agar tetap teliti sebelum mempercayakan urusan penting.'],
+  ['suhunan', 'Istilah Jawa (No. 116): Otak hewan (pantangan simbolis tradisi); cukup sikapi sebagai pengingat pola makan sehat & seimbang.'],
+  ['mandi tuk pitu', 'Tradisi Jawa (No. 116): Mandi air dari tujuh sumber mata air sebagai simbol penyucian diri; dalam Islam cukup menjaga wudhu, kebersihan, dan doa.'],
+  ['kain dodod', 'Busana adat keraton Jawa; dalam tradisi No. 116 bermakna anjuran bersedekah pakaian layak pakai kepada yang membutuhkan.'],
+  ['berlayar', 'Arti Modern: Perjalanan jauh, ekspedisi, atau merantau lintas daerah maupun luar negeri.'],
+  ['berhuma', 'Arti Modern: Bercocok tanam, bertani, atau merintis usaha produktif baru.'],
+  ['menang perang', 'Arti Modern: Unggul dalam persaingan sehat, negosiasi, atau perjuangan mempertahankan hak—bukan anjuran kekerasan.'],
+  ['Dewa Batara', 'Simbol pewayangan/kearifan budaya Jawa kuno sebagai penanda karakter pekan Wuku, BUKAN sesembahan.'],
 ]);
+
+/**
+ * Gender-Aware Classical Text Adapter:
+ * Preserves full fidelity of the 4 kitabs while adjusting male-default Javanese phrasing
+ * (e.g. Betaljemur No. 107 "sering beristri") when the visitor selected Perempuan ('P'),
+ * so female readers NEVER see confusing male-addressed prose!
+ */
+export function adaptTextForGender(text, gender = 'L') {
+  const s = String(text ?? '');
+  if (String(gender || 'L').toUpperCase() !== 'P') return s;
+  return s
+    .replace(/\bsering beristri\b/gi, (m) => (m[0] === 'S' ? 'Sering bersuami' : 'sering bersuami'))
+    .replace(/\bbanyak istrinya\b/gi, 'sering bersuami')
+    .replace(/\bbersama anak istri\b/gi, 'bersama suami & anak')
+    .replace(/\bbelum beristri\b/gi, 'belum menikah')
+    .replace(/(?<!Pria\s)\bberistri\b/gi, (m) => (m[0] === 'B' ? 'Bersuami' : 'bersuami'));
+}
 
 const ARCHAIC_LOOKUP = new Map(ARCHAIC_PHRASE_TOOLTIPS.map(([p, tip]) => [p.toLowerCase(), tip]));
 const ARCHAIC_SAFE_PATTERN = new RegExp(
