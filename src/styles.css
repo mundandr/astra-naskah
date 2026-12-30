@@ -2048,6 +2048,11 @@ select option {
   z-index: 4;
 }
 
+.card-back-notes-band {
+  background: rgba(8, 15, 32, 0.56);
+  backdrop-filter: blur(4px);
+}
+
 .card-notes-divider {
   display: flex;
   align-items: center;

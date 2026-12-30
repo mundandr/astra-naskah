@@ -2231,21 +2231,39 @@ function renderTwoSidedCollectibleCard(b) {
     const baLow = [...bp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
     const tmNagaB = b.kitabB.nagaJekian.data;
     const tmPersB = b.kitabB.personalProfile.data;
+    const mzBack = b.manazil?.data;
+    const wukuInfoStr = bp.wuku118?.dewa
+      ? `Wuku #${bp.wuku118.num} ${bp.wuku118.name} (Dewa ${bp.wuku118.dewa}, Kayu ${bp.wuku118.kayu}, Burung ${bp.wuku118.burung}; Kala di ${bp.wuku118.kala?.seat || '-'} menghadap ${bp.wuku118.kala?.facing || '-'}).`
+      : `Wuku ${bp.wuku118.name}.`;
+    const b12ExtraWealth = [b12Det.wealth, b12Det.marriage, b12Det.children]
+      .filter(Boolean)
+      .map((s) => s.split('.')[0].trim())
+      .join('; ');
     backGridHtml = `
       <div class="heirloom-block hb-ba span-full">
-        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Inti Usaha, Watak & Langkah (No. 65, 92, 96, 106–114)' })}
-        <div class="hb-headline">Fokus Usaha &amp; Sikap yang Disarankan</div>
-        <p class="hb-desc"><strong>Bidang cocok:</strong> ${gl(bp.wiji92.job)} <strong>Pembawaan inti:</strong> ${gl(baWatak9)}; ${gl(baWatak8.toLowerCase())}. <strong>Karakter nama:</strong> ${gl(baNamaAction)}. <strong>Langkah bijak:</strong> manfaatkan masa puncak usia ${baPeak.ageStart}–${baPeak.ageEnd} thn untuk berkembang, dan siapkan tabungan sebelum fase hemat usia ${baLow.ageStart}–${baLow.ageEnd} thn.</p>
+        ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'Inti Usaha, Wuku & Siklus (No. 65, 92, 96, 106–118)' })}
+        <div class="hb-headline">Fokus Usaha, Wuku Lahir &amp; Langkah Bijak</div>
+        <p class="hb-desc"><strong>Bidang cocok:</strong> ${gl(bp.wiji92.job)} <strong>Pembawaan inti:</strong> ${gl(baWatak9)}; ${gl(baWatak8.toLowerCase())}. <strong>Karakter nama:</strong> ${gl(baNamaAction)}. <strong>Puncak &amp; fase hemat:</strong> maksimalkan peluang pada usia ${baPeak.ageStart}–${baPeak.ageEnd} thn (skor ${baPeak.score}/9) dan perkuat tabungan menjelang usia ${baLow.ageStart}–${baLow.ageEnd} thn (skor ${baLow.score}/9). <strong>Rincian Wuku:</strong> ${gl(wukuInfoStr)}</p>
       </div>
       <div class="heirloom-block hb-b12">
-        ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Usia & Tindakan (${esc(b12Sec.pages)})` })}
-        <div class="hb-headline">Arah Melangkah &amp; Hari Perlu Hati-hati</div>
-        <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Yang perlu dijaga:</strong> lebih waspada di hari ${gl(cleanPlainCardCopy(b12Sec.badDay).replace(/\.+$/, ''))} dan rentang usia ${esc(cleanPlainCardCopy(b12Sec.criticalAges).replace(/\.+$/, ''))}; utamakan doa dan persiapan matang.</p>
+        ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia (${esc(b12Sec.pages)})` })}
+        <div class="hb-headline">Arah Melangkah, Rezeki &amp; Relasi</div>
+        <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> lebih hati-hati di hari ${gl(cleanPlainCardCopy(b12Sec.badDay).replace(/\.+$/, ''))} dan usia ${esc(cleanPlainCardCopy(b12Sec.criticalAges).replace(/\.+$/, ''))}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(b12ExtraWealth.slice(0, 220))}.` : ''}</p>
       </div>
       <div class="heirloom-block hb-tm">
-        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Arah & Kesehatan (hlm. 63–64 & 122)' })}
-        <div class="hb-headline">Panduan Arah &amp; Titik Kesehatan</div>
-        <p class="hb-desc"><strong>Arah mendukung:</strong> mulai urusan penting dari arah ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap langsung ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}. <strong>Perawatan diri:</strong> jaga kesehatan area ${esc(tmPersB.celakaText)} dan awali perjalanan dengan doa keselamatan.</p>
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Arah Naga, Lauh & Kesehatan (hlm. 26, 63–64, 122)' })}
+        <div class="hb-headline">Panduan Arah, Lauh &amp; Perawatan Diri</div>
+        <p class="hb-desc"><strong>Arah mendukung:</strong> awali urusan besar dari arah ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}${tmNagaB.jekian?.dir ? ` (Jekian: ${esc(tmNagaB.jekian.dir)})` : ''}. <strong>Tabel Lauh:</strong> ${gl(`${tmLauh.tablet} (Sisa ${tmLauh.r})`)} — ${tmLauh.isHayat ? 'bertenaga aktif untuk memulai ikhtiar.' : 'utamakan kehati-hatian, istikharah & sedekah.'} <strong>Titik rawan:</strong> jaga area ${esc(tmPersB.celakaText)}.</p>
+      </div>
+      ${mzBack ? `<div class="heirloom-block hb-manazil">
+        ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Bīrūnī hlm. 351–352 ✦ Al-Tafhīm §166` })}
+        <div class="hb-headline">${gl(`#${mzBack.sidereal.num} ${mzBack.sidereal.name}`)} (${esc(mzBack.sufiRef?.hr || mzBack.sidereal.star.split('(')[0].trim())})</div>
+        <p class="hb-desc"><strong>Makna &amp; panduan:</strong> ${gl(mzBack.sidereal.meaningId)} ${gl(mzBack.sidereal.guidanceId)} <strong>Stasiun penyeimbang (Raqīb):</strong> #${mzBack.raqib?.num} ${gl(mzBack.raqib?.name || '-')} (${esc(mzBack.sidereal.temperamentId)}).</p>
+      </div>` : ''}
+      <div class="heirloom-block hb-astro">
+        ${renderKitabBadgeFrame('astronomy', { compact: true, metaText: 'Matahari IAU, Bulan Riil & Nakshatra' })}
+        <div class="hb-headline">${gl(`Bulan ${ab.moon.iau13.name} ✦ Nakshatra ${ab.moon.nakshatra?.name || '-'}`)}</div>
+        <p class="hb-desc"><strong>Bintang utama Matahari:</strong> ${gl(ab.sun.iau13.brightStar.split('(')[0].trim())} (${esc(ab.sun.iau13.name)}). <strong>Bulan lahir:</strong> ${gl(ab.moon.phaseLabel)} (${ab.moon.illuminationPct}%). <strong>Nakshatra:</strong> ${gl(`${ab.moon.nakshatra?.name || '-'} Pada ${ab.moon.nakshatra?.pada || 1} — ${ab.moon.nakshatra?.theme || '-'}`)}. ${ab.eclipse ? `<strong>Fenomena langka:</strong> ${esc(ab.eclipse.labelId)}.` : ''}</p>
       </div>
     `;
   } else if (b.intent === 'jodoh') {
@@ -2542,7 +2560,7 @@ function renderTwoSidedCollectibleCard(b) {
   const cleanLuckyDayL = cleanPlainCardCopy(b12Sec.luckyDay).split('.')[0].trim();
   const cleanBadDayL = cleanPlainCardCopy(b12Sec.badDay).split('.')[0].trim();
   const cleanWijiShort = bp.wiji92.wiji.split('(')[0].trim();
-  const b12PantangShort = (b12DetL.enemy || b12DetL.clothing || `Hari waspada ${cleanBadDayL}`).split('.')[0].trim();
+  const b12PantangShort = (b12DetL.enemies || b12DetL.clothing || `Hari waspada ${cleanBadDayL}`).split('.')[0].trim();
   const tmNoteShort = tmPersL?.celakaText
     ? `Titik rawan Mod 9: ${tmPersL.celakaText}${tmDayL?.jafarDay ? ` ✦ Tgl lahir: ${tmDayL.jafarDay.split('.')[0].trim()}` : ''}.`
     : (tmDayL?.jafarDay || 'Lihat rincian Tajul Muluk di sisi belakang.');
@@ -2644,6 +2662,53 @@ function renderTwoSidedCollectibleCard(b) {
       </section>`
     : '';
 
+  // Full-Width 2×2 Companion Band on BACK CARD too (balances back card length & depth with the rich front card!)
+  const b12HealthShort = (b12DetL.health || 'Jaga pola istirahat dan kesehatan saat perubahan musim').split('.')[0].trim();
+  const b12ClothingShort = (b12DetL.clothing || `Utamakan warna serasi unsur ${burj.element}`).split('.')[0].trim();
+  const backNotesBandHtml = b.intent === 'profil'
+    ? `<section class="card-notes-band card-back-notes-band" aria-label="Ringkasan Ikhtiar dan Amalan 4 Kitab">
+        <div class="card-notes-divider">
+          <span class="cnd-line"></span>
+          <span class="cnd-pill">✦ IKHTIAR, PANTANGAN &amp; AMALAN RINGKAS</span>
+          <span class="cnd-line"></span>
+        </div>
+        <div class="card-notes-grid-2x2">
+          <div class="lsc-row lsc-fact is-b12">
+            <strong>Pantangan &amp; Kewaspadaan Utama</strong>
+            ${gl(`${b12PantangShort}. ${b12ClothingShort}.`)}
+          </div>
+          <div class="lsc-row lsc-fact is-tm">
+            <strong>Hari &amp; Arah Terbaik Memulai Hajat</strong>
+            ${gl(`Hari baik: ${cleanLuckyDayL} ✦ Arah usaha: ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}.`)}
+          </div>
+          <div class="lsc-row lsc-fact is-ba">
+            <strong>Kesehatan &amp; Ketahanan Diri</strong>
+            ${gl(`${b12HealthShort}. Titik waspada Tajul Muluk: ${tmPersL?.celakaText || '-'}.`)}
+          </div>
+          <div class="lsc-row lsc-fact is-mz">
+            <strong>Amalan &amp; Doa Pembuka Kebaikan</strong>
+            ${gl(`Awali urusan besar dengan shalat Istikharah, bacaan Ayat Kursi sebelum bepergian, sedekah rutin, serta tawakal kepada Tuhan Yang Maha Esa.`)}
+          </div>
+        </div>
+      </section>`
+    : `<section class="card-notes-band card-back-notes-band" aria-label="Langkah Praktis dan Doa">
+        <div class="card-notes-divider">
+          <span class="cnd-line"></span>
+          <span class="cnd-pill">✦ PANDUAN IKHTIAR &amp; PENGINGAT BIJAK</span>
+          <span class="cnd-line"></span>
+        </div>
+        <div class="card-notes-grid-2x2">
+          <div class="lsc-row lsc-fact is-b12">
+            <strong>Hari Baik &amp; Arah Mendukung</strong>
+            ${gl(`Hari mujur: ${cleanLuckyDayL} ✦ ${cleanWijiShort}${tmNagaL ? ` ✦ Mulai dari Ekor Naga ${tmNagaL.naga.ekor}` : ''}.`)}
+          </div>
+          <div class="lsc-row lsc-fact is-mz">
+            <strong>Langkah Utama &amp; Tawakal</strong>
+            ${gl('Jadikan hitungan 4 kitab sebagai wawasan budaya & pengingat kehati-hatian; utamakan musyawarah, akal sehat, doa, dan sedekah.')}
+          </div>
+        </div>
+      </section>`;
+
   const cardPatCls = `card-pat-${ct.patternId || 'diamond'}`;
 
   const kickerParts = [
@@ -2732,6 +2797,7 @@ function renderTwoSidedCollectibleCard(b) {
       <div class="card-body">
         ${backDiagramSvg ? `<div class="card-diagram-box">${backDiagramSvg}</div>` : ''}
         <div class="card-highlights-grid">${backGridHtml}</div>
+        ${backNotesBandHtml}
         <div class="card-footer-seal" style="align-items:flex-end">
           <span class="seal-row"><span class="icon-lead" style="color:${ct.accent}">${uiIcon('shield', 13)}</span><span class="icon-text-col">Utamakan doa, akal sehat, dan ikhtiar terbaik.</span></span>
           <div class="card-barcode-stack" title="Barcode Orisinil Astra Naskah — Lacak keaslian lewat tombol Cek Barcode">

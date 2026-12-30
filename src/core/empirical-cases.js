@@ -984,10 +984,75 @@ export const EMPIRICAL_FIGURES = Object.freeze([
   },
 ]);
 
-// Extended 1,000+ Verified Wikidata Figures Pool (Loaded seamlessly from assets/data/verified-figures.json!)
+// Extended 10,000+ Verified Wikidata Figures Pool (Loaded seamlessly from assets/data/verified-figures.json!)
 let extendedFiguresPool = [];
 let extendedFiguresLoaded = false;
 let extendedFiguresPromise = null;
+
+function normPersonNameKey(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function deduplicateFiguresList(primaryList, secondaryList = []) {
+  const seenIds = new Set();
+  const seenNames = new Set();
+  const byDob = new Map();
+  const out = [];
+
+  const register = (f) => {
+    if (f.id) seenIds.add(f.id);
+    const nf = normPersonNameKey(f.fullName);
+    const nm = normPersonNameKey(f.famousName);
+    const nMom = normPersonNameKey(f.motherName);
+    if (nf) seenNames.add(nf);
+    if (nm) seenNames.add(nm);
+    if (f.birthDate) {
+      if (!byDob.has(f.birthDate)) byDob.set(f.birthDate, []);
+      byDob.get(f.birthDate).push({ full: nf, famous: nm, mom: nMom });
+    }
+  };
+
+  const isDup = (f) => {
+    if (!f || (!f.famousName && !f.fullName)) return true;
+    if (f.id && seenIds.has(f.id)) return true;
+    const nf = normPersonNameKey(f.fullName);
+    const nm = normPersonNameKey(f.famousName);
+    if ((nf && seenNames.has(nf)) || (nm && seenNames.has(nm))) return true;
+    if (f.birthDate && byDob.has(f.birthDate)) {
+      const nMom = normPersonNameKey(f.motherName);
+      for (const ex of byDob.get(f.birthDate)) {
+        if (nMom && ex.mom && nMom === ex.mom) return true;
+        const aList = [nf, nm].filter(Boolean);
+        const bList = [ex.full, ex.famous].filter(Boolean);
+        for (const a of aList) {
+          for (const b of bList) {
+            if (a === b) return true;
+            if (a.length >= 5 && b.length >= 5 && (a.includes(b) || b.includes(a))) return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  for (const f of primaryList || []) {
+    if (isDup(f)) continue;
+    out.push(f);
+    register(f);
+  }
+  for (const f of secondaryList || []) {
+    if (isDup(f)) continue;
+    out.push(f);
+    register(f);
+  }
+  return out;
+}
 
 export async function loadExtendedVerifiedFigures() {
   if (extendedFiguresLoaded) return getAllVerifiedFigures();
@@ -998,8 +1063,8 @@ export async function loadExtendedVerifiedFigures() {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data?.figures) && data.figures.length) {
-          const existingNames = new Set(EMPIRICAL_FIGURES.map((f) => f.famousName.toLowerCase()));
-          extendedFiguresPool = data.figures.filter((f) => f?.famousName && !existingNames.has(f.famousName.toLowerCase()));
+          const merged = deduplicateFiguresList(EMPIRICAL_FIGURES, data.figures);
+          extendedFiguresPool = merged.slice(EMPIRICAL_FIGURES.length);
           extendedFiguresLoaded = true;
         }
       }
@@ -1022,16 +1087,20 @@ export function searchVerifiedFiguresLocal(query, limit = 10) {
   const all = getAllVerifiedFigures();
   const starts = [];
   const contains = [];
+  const seenKeys = new Set();
   for (const f of all) {
     const fn = String(f.famousName || '').toLowerCase();
     const fl = String(f.fullName || '').toLowerCase();
     const al = Array.isArray(f.aliases) ? f.aliases.join(' ').toLowerCase() : '';
     const hay = `${fn} ${fl} ${al} ${String(f.era || '').toLowerCase()} ${String(f.category || '').toLowerCase()}`;
-    if (fn.startsWith(q) || fl.startsWith(q) || (al && al.includes(q))) {
-      starts.push(f);
-    } else if (hay.includes(q) || (qTokens.length >= 2 && qTokens.every((tk) => hay.includes(tk)))) {
-      contains.push(f);
-    }
+    const isStart = fn.startsWith(q) || fl.startsWith(q) || (al && al.includes(q));
+    const isHit = isStart || hay.includes(q) || (qTokens.length >= 2 && qTokens.every((tk) => hay.includes(tk)));
+    if (!isHit) continue;
+    const dedupKey = `${normPersonNameKey(f.fullName)}|${f.birthDate || ''}`;
+    if (seenKeys.has(dedupKey)) continue;
+    seenKeys.add(dedupKey);
+    if (isStart) starts.push(f);
+    else contains.push(f);
     if (starts.length >= limit) break;
   }
   return [...starts, ...contains].slice(0, limit);

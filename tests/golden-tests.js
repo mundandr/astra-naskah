@@ -13,7 +13,7 @@ import {
 import { parseAksaraJawaNglegena, resolveDualScripts, extractDefaultFamousName } from '../src/core/transliteration.js';
 import { groupVisitorLogsByName } from '../src/core/visitor-log.js';
 import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDates, HAJAT_TYPES, QUIZ_QUESTIONS_BANK } from '../src/core/bonus-features.js';
-import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro } from '../src/core/empirical-cases.js';
+import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList } from '../src/core/empirical-cases.js';
 import {
   THREE_KITABS_PROFILE,
   YURISPRUDENSI_CORPUS,
@@ -1245,7 +1245,16 @@ export function runAllGoldenTests() {
     assertEq(parsedAriel, 'Nazril Irham', 'Ekstraksi nama asli Ariel Peterpan (komma + dikenal)');
     const parsedLesti = extractBirthNameFromWikiIntro('Lestiani (lahir 5 Agustus 1999), lebih dikenal dengan nama Lesti Kejora adalah penyanyi dangdut.', 'Lesti Kejora');
     assertEq(parsedLesti, 'Lestiani', 'Ekstraksi nama asli Lesti Kejora (kurung lahir)');
-    return `0 Latar 3D Futuristik ✦ Mini Manāzil & Ritme 7 Hari OK ✦ 12 Motif Vektor 2D OK ✦ Ariel→${parsedAriel}, Lesti→${parsedLesti}`;
+    // Strict deduplication check: Prabowo (curated) + Prabowo Subianto (Wikidata, same DOB) MUST merge into 1!
+    const dedupTest = deduplicateFiguresList(
+      [{ id: 'prabowo', famousName: 'Prabowo', fullName: 'Prabowo Subianto', birthDate: '1951-10-17', motherName: 'Dora Marie Sigar' }],
+      [
+        { id: 'wd-q2107268', famousName: 'Prabowo Subianto', fullName: 'Prabowo Subianto', birthDate: '1951-10-17', motherName: 'Dora Marie Sigar' },
+        { id: 'aceh-bergek', famousName: 'Bergek', fullName: 'Zuhdi', birthDate: '1992-06-06', motherName: 'Rosmawati' },
+      ]
+    );
+    assertEq(dedupTest.length, 2, 'Deduplikasi ketat harus membuang duplikat Prabowo Subianto');
+    return `0 Latar 3D Futuristik ✦ Mini Manāzil & Ritme 7 Hari OK ✦ 12 Motif Vektor 2D OK ✦ Ariel→${parsedAriel}, Lesti→${parsedLesti} ✦ 0 Duplikat Prabowo`;
   });
 
   const passed = results.filter((r) => r.pass).length;
