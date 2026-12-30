@@ -2047,9 +2047,10 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
 
 /**
  * 2,400+ Unique 2D Flat-Editorial Gouache Art Filler Stock (10 Palettes × 6 Horizons × 5 Celestial/Botanical Motifs × 8 Frame Accents)!
- * Automatically fills any odd/empty bottom-right grid slot inside the 4-Kitab Breakdown cards so ZERO empty voids remain!
+ * Renders seamlessly OUTSIDE the inner insight boxes at the bottom of `.result-card` (right below "Lihat Rumus...")
+ * so it melts into the card surface and dynamically fills ALL empty vertical space with ZERO boxy borders!
  */
-export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'tajulmuluk', subtitle = '' } = {}) {
+export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'tajulmuluk', subtitle = '', panoramic = true } = {}) {
   let h = 2166136261;
   const key = `${kitabId}|${seedStr}`;
   for (let i = 0; i < key.length; i++) {
@@ -2076,29 +2077,29 @@ export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'taju
   ];
   const kitabPalShift = { bintang12: 0, tajulmuluk: 1, betaljemur: 2, manazil: 3, astronomy: 4 };
   const [c0, c1, c2, gold, soft] = palettes[(palIdx + (kitabPalShift[kitabId] || 0)) % palettes.length];
-  const gid = `efg_${idx.toString(36)}`;
+  const gid = `efg_${idx.toString(36)}_${(h >>> 12).toString(36).slice(0, 3)}`;
 
   const landscapes = [
-    `<path d="M0 126Q90 92 180 116T360 108V175H0Z" fill="${c1}" opacity="0.58"/><path d="M0 144Q110 118 220 138T360 132V175H0Z" fill="${c0}" opacity="0.88"/>`,
-    `<path d="M0 138L72 96L146 128L236 86L312 122L360 106V175H0Z" fill="${c1}" opacity="0.54"/><path d="M0 148Q90 134 180 146T360 142V175H0Z" fill="${c0}" opacity="0.86"/>`,
-    `<path d="M0 132Q60 114 120 130T240 124T360 132V175H0Z" fill="${c2}" opacity="0.34"/><path d="M0 148Q75 132 150 148T300 144T360 150V175H0Z" fill="${c0}" opacity="0.82"/>`,
-    `<circle cx="180" cy="148" r="78" fill="${c1}" opacity="0.32"/><path d="M0 140Q180 104 360 140V175H0Z" fill="${c0}" opacity="0.86"/>`,
-    `<path d="M0 124C80 106 140 138 220 118C280 102 325 124 360 116V175H0Z" fill="${c1}" opacity="0.52"/><path d="M0 148C100 134 210 158 360 136V175H0Z" fill="${c0}" opacity="0.86"/>`,
-    `<ellipse cx="90" cy="154" rx="115" ry="38" fill="${c1}" opacity="0.55"/><ellipse cx="278" cy="152" rx="120" ry="42" fill="${c0}" opacity="0.88"/>`,
+    `<path d="M0 132Q140 88 290 120T640 108V195H0Z" fill="${c1}" opacity="0.54"/><path d="M0 156Q185 124 370 148T640 136V195H0Z" fill="${c0}" opacity="0.86"/>`,
+    `<path d="M0 144L115 98L235 132L385 88L515 126L640 106V195H0Z" fill="${c1}" opacity="0.50"/><path d="M0 158Q160 136 330 154T640 144V195H0Z" fill="${c0}" opacity="0.84"/>`,
+    `<path d="M0 138Q110 116 220 134T440 126T640 136V195H0Z" fill="${c2}" opacity="0.32"/><path d="M0 156Q135 138 270 156T540 148T640 154V195H0Z" fill="${c0}" opacity="0.84"/>`,
+    `<circle cx="320" cy="176" r="118" fill="${c1}" opacity="0.30"/><path d="M0 148Q320 104 640 148V195H0Z" fill="${c0}" opacity="0.86"/>`,
+    `<path d="M0 130C140 108 245 144 385 120C485 102 565 128 640 118V195H0Z" fill="${c1}" opacity="0.48"/><path d="M0 156C175 138 360 164 640 138V195H0Z" fill="${c0}" opacity="0.86"/>`,
+    `<ellipse cx="165" cy="170" rx="205" ry="44" fill="${c1}" opacity="0.50"/><ellipse cx="485" cy="168" rx="215" ry="48" fill="${c0}" opacity="0.86"/>`,
   ];
 
   const motifs = [
-    `<circle cx="268" cy="54" r="24" fill="${gold}" opacity="0.22"/><circle cx="268" cy="54" r="15" fill="${gold}" opacity="0.88"/><ellipse cx="268" cy="54" rx="34" ry="10" transform="rotate(-18 268 54)" fill="none" stroke="${soft}" stroke-width="1.2" opacity="0.65"/>`,
-    `<circle cx="262" cy="54" r="22" fill="none" stroke="${gold}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.72"/><circle cx="262" cy="54" r="12" fill="none" stroke="${soft}" stroke-width="1.1" opacity="0.65"/><polygon points="262,36 265,51 280,54 265,57 262,72 259,57 244,54 259,51" fill="${gold}" opacity="0.88"/>`,
-    `<g opacity="0.82"><path d="M250 118C252 84 276 62 308 56C296 86 278 108 250 118Z" fill="${c2}" opacity="0.45"/><path d="M274 126C282 98 302 80 328 76C318 100 300 118 274 126Z" fill="${gold}" opacity="0.38"/><circle cx="294" cy="48" r="12" fill="${gold}" opacity="0.82"/></g>`,
-    `<polyline points="48,48 92,34 140,56 196,38 248,62 302,42" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="2.5 3" opacity="0.58"/>${[[48,48],[92,34],[140,56],[196,38],[248,62],[302,42]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2===0?2.6:1.9}" fill="${i===3?gold:'#fff'}" opacity="0.9"/>`).join('')}`,
-    `<circle cx="266" cy="56" r="18" fill="${gold}" opacity="0.86"/><circle cx="275" cy="51" r="14.5" fill="${c0}" opacity="0.92"/><circle cx="234" cy="44" r="2.2" fill="${soft}"/><circle cx="298" cy="70" r="1.8" fill="${gold}"/>`,
+    `<circle cx="515" cy="64" r="30" fill="${gold}" opacity="0.18"/><circle cx="515" cy="64" r="18" fill="${gold}" opacity="0.88"/><ellipse cx="515" cy="64" rx="44" ry="12" transform="rotate(-16 515 64)" fill="none" stroke="${soft}" stroke-width="1.3" opacity="0.65"/><circle cx="115" cy="72" r="36" fill="none" stroke="${soft}" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.34"/>`,
+    `<circle cx="508" cy="64" r="28" fill="none" stroke="${gold}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.72"/><circle cx="508" cy="64" r="15" fill="none" stroke="${soft}" stroke-width="1.1" opacity="0.65"/><polygon points="508,42 511.5,60.5 530,64 511.5,67.5 508,86 504.5,67.5 486,64 504.5,60.5" fill="${gold}" opacity="0.9"/><path d="M72 84Q210 38 355 76" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="3 4" opacity="0.38"/>`,
+    `<g opacity="0.84"><path d="M476 132C482 90 512 64 554 56C538 92 514 118 476 132Z" fill="${c2}" opacity="0.45"/><path d="M510 140C522 106 548 84 584 78C570 108 544 128 510 140Z" fill="${gold}" opacity="0.36"/><circle cx="536" cy="52" r="14" fill="${gold}" opacity="0.86"/></g>`,
+    `<polyline points="62,64 148,44 238,74 334,46 430,78 532,50" fill="none" stroke="${soft}" stroke-width="1.1" stroke-dasharray="3 3.5" opacity="0.60"/>${[[62,64],[148,44],[238,74],[334,46],[430,78],[532,50]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2===0?3.1:2.2}" fill="${i===3?gold:'#fff'}" opacity="0.92"/>`).join('')}`,
+    `<circle cx="516" cy="64" r="22" fill="${gold}" opacity="0.88"/><circle cx="527" cy="58" r="18" fill="${c0}" opacity="0.92"/><circle cx="468" cy="48" r="2.5" fill="${soft}"/><circle cx="560" cy="80" r="2" fill="${gold}"/><ellipse cx="220" cy="66" rx="92" ry="20" transform="rotate(-8 220 66)" fill="none" stroke="${soft}" stroke-width="0.9" stroke-dasharray="2.5 4" opacity="0.32"/>`,
   ];
 
-  const starDots = Array.from({ length: 12 }, (_, i) => {
-    const sx = ((idx * 37 + i * 61) % 324) + 18;
-    const sy = ((idx * 29 + i * 43) % 92) + 14;
-    const sr = (i + frameIdx) % 3 === 0 ? 1.7 : 1.05;
+  const starDots = Array.from({ length: 18 }, (_, i) => {
+    const sx = ((idx * 41 + i * 73) % 596) + 22;
+    const sy = ((idx * 29 + i * 47) % 102) + 14;
+    const sr = (i + frameIdx) % 3 === 0 ? 1.85 : 1.1;
     return `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${i % 4 === 0 ? gold : '#ffffff'}" opacity="${(0.32 + (i % 5) * 0.12).toFixed(2)}"/>`;
   }).join('');
 
@@ -2111,19 +2112,19 @@ export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'taju
     astronomy: 'Sains Langit IAU',
   };
 
-  return `<div class="insight-art-filler" aria-hidden="true">
-    <svg viewBox="0 0 360 175" preserveAspectRatio="xMidYMid slice" class="iaf-svg">
+  return `<div class="insight-art-filler ${panoramic ? 'is-panoramic' : ''}" aria-hidden="true">
+    <svg viewBox="0 0 640 190" preserveAspectRatio="xMidYMid slice" class="iaf-svg">
       <defs>
-        <radialGradient id="${gid}" cx="68%" cy="42%" r="72%">
+        <radialGradient id="${gid}" cx="74%" cy="46%" r="74%">
           <stop offset="0%" stop-color="${c1}" stop-opacity="0.72"/>
-          <stop offset="58%" stop-color="${c0}" stop-opacity="0.34"/>
+          <stop offset="56%" stop-color="${c0}" stop-opacity="0.38"/>
           <stop offset="100%" stop-color="${c0}" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <rect width="360" height="175" fill="url(#${gid})"/>
+      <rect width="640" height="190" fill="url(#${gid})"/>
       ${starDots}
       ${motifs[motifIdx]}
-      <g opacity="0.62">${landscapes[landIdx]}</g>
+      <g opacity="0.68">${landscapes[landIdx]}</g>
     </svg>
     <div class="iaf-caption">
       <span class="iaf-k"><span class="iaf-star">✦</span><span class="iaf-name">${kitabNames[kitabId] || 'Khazanah Nusantara'}</span></span>
@@ -2133,17 +2134,34 @@ export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'taju
 }
 
 /**
- * Crisp 2D Vector Emblem for Aceh Praja Best-Match Showcase Banner (ZERO plain system emoji!).
+ * Crisp Gilded 2D Vector Emblems for ALL 13 Acehnese Praja (ZERO plain system emojis!).
+ * variant: 'self' (Royal Sapphire-Gold) | 'match' (Royal Emerald-Gold)
  */
-export function renderPrajaMiniEmblemSvg(prajaId = 'keubeu') {
+export function renderPrajaMiniEmblemSvg(prajaId = 'keubeu', { variant = 'match', size = 38 } = {}) {
+  const isSelf = variant === 'self';
+  const ringBg = isSelf ? 'rgba(56, 189, 248, 0.20)' : 'rgba(16, 185, 129, 0.20)';
+  const ringStroke = isSelf ? '#fcd34d' : '#fbbf24';
+  const fillSoft = isSelf ? '#38bdf8' : '#34d399';
+  const strokeMain = isSelf ? '#bae6fd' : '#a7f3d0';
+
   const motifs = {
+    uroe: `<circle cx="18" cy="18" r="6" fill="#fde047" stroke="#f59e0b" stroke-width="1.3"/><path d="M18 6v3.5M18 26.5V30M6 18h3.5M26.5 18H30M9.6 9.6l2.5 2.5M23.9 23.9l2.5 2.5M26.4 9.6l-2.5 2.5M12.1 23.9l-2.5 2.5" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round"/>`,
     keubeu: `<path d="M9 17c-2.5-3.2-2-6.8 1.5-8.2-.4 2.4.8 4 3.2 4.6h8.6c2.4-.6 3.6-2.2 3.2-4.6 3.5 1.4 4 5 1.5 8.2" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><path d="M12 16.5h12l-1.5 9.5c-.4 2.2-2.2 3.5-4.5 3.5s-4.1-1.3-4.5-3.5Z" fill="#fbbf24" fill-opacity="0.28" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.4" cy="20.5" r="1.1" fill="#fef9c3"/><circle cx="20.6" cy="20.5" r="1.1" fill="#fef9c3"/>`,
-    cicem: `<path d="M8 22c4-7 10-10 17-9-2 3-2 6 1 8-6 3-12 3-18 1Z" fill="#34d399" fill-opacity="0.32" stroke="#a7f3d0" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 16c2-4 6-6 10-6" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="22.5" cy="15.5" r="1.1" fill="#fef9c3"/>`,
-    krueng: `<path d="M7 15q5.5-4 11 0t11 0M7 21q5.5-4 11 0t11 0M9 26.5q4.5-3 9 0t9 0" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>`,
-    kameng: `<path d="M13 13c-1.5-3.5.5-5.5 3-4.5M23 13c1.5-3.5-.5-5.5-3-4.5" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 14h11l-2 11.5L18 29l-3.5-3.5Z" fill="#34d399" fill-opacity="0.26" stroke="#a7f3d0" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="19.2" r="1" fill="#fef9c3"/><circle cx="20.4" cy="19.2" r="1" fill="#fef9c3"/>`,
+    cicem: `<path d="M7.5 22.5c4.2-7.4 10.6-10.5 18-9.2-2.1 3.1-2.1 6.1 1.2 8.2-6.2 3.2-12.6 3.2-19.2 1Z" fill="${fillSoft}" fill-opacity="0.34" stroke="${strokeMain}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 16.5c2.4-4.2 6.5-6.2 10.8-6" fill="none" stroke="#fde68a" stroke-width="1.65" stroke-linecap="round"/><circle cx="23" cy="15.6" r="1.15" fill="#fef9c3"/>`,
+    cangguk: `<ellipse cx="18" cy="21" rx="8.5" ry="6" fill="${fillSoft}" fill-opacity="0.32" stroke="${strokeMain}" stroke-width="1.5"/><circle cx="13.8" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/><circle cx="22.2" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/><circle cx="13.8" cy="14.5" r="1" fill="#fef08a"/><circle cx="22.2" cy="14.5" r="1" fill="#fef08a"/><path d="M14.5 22.2q3.5 2.4 7 0" fill="none" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
+    kameng: `<path d="M13 13c-1.5-3.5.5-5.5 3-4.5M23 13c1.5-3.5-.5-5.5-3-4.5" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 14h11l-2 11.5L18 29l-3.5-3.5Z" fill="${fillSoft}" fill-opacity="0.28" stroke="${strokeMain}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="19.2" r="1" fill="#fef9c3"/><circle cx="20.4" cy="19.2" r="1" fill="#fef9c3"/>`,
+    uleu: `<path d="M10 26c0-4 6-4 6-8s-5-4-5-8c0-3 3.5-4 7-3.5 3.5.5 6.5 2.5 6.5 5.5 0 3.5-6 3.5-6 7.5 0 3.5 5.5 3.5 5.5 7" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="10.2" r="1.3" fill="${strokeMain}"/>`,
+    merak: `<path d="M18 27V14M18 14c-6-5-10-2-9 3M18 14c6-5 10-2 9 3M18 14c-3-7 3-7 0 0" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/><circle cx="11.5" cy="13.5" r="1.7" fill="${fillSoft}"/><circle cx="24.5" cy="13.5" r="1.7" fill="${fillSoft}"/><circle cx="18" cy="9.5" r="1.9" fill="#fde047"/>`,
+    kleueng: `<path d="M7 15c4.5-3.5 8-3 11 1 3-4 6.5-4.5 11-1-3 3.5-5.5 5-8 5.5l-3 7.5-3-7.5c-2.5-.5-5-2-8-5.5Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="15.5" r="1.3" fill="#fef9c3"/>`,
+    krueng: `<path d="M7 14.5q5.5-4 11 0t11 0M7 20.5q5.5-4 11 0t11 0M9 26.2q4.5-3 9 0t9 0" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>`,
+    guda: `<path d="M12 27c1-5 2-9 5-13 2.5-3 6-4.5 9-3.5-1 3.5-3 5-5 5.5 1.5 2 1 6-1 11Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.55" stroke-linejoin="round"/><circle cx="21.5" cy="13.5" r="1.1" fill="#fef9c3"/>`,
+    rimung: `<path d="M11 13l-2-4 5 2h8l5-2-2 4c2 3 1.5 8-1.5 11.5L18 28l-5.5-3.5C9.5 21 9 16 11 13Z" fill="#f59e0b" fill-opacity="0.28" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15" cy="18.5" r="1.1" fill="#fef9c3"/><circle cx="21" cy="18.5" r="1.1" fill="#fef9c3"/>`,
+    manok: `<path d="M12 24c0-5 3-9 8-9 2 0 4 1 5 3-2 1-3 2-3 4 0 2-2 4-5 4h-5Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 15c0-2.5 2-3.5 3.5-2.5" fill="none" stroke="#fb7185" stroke-width="1.7" stroke-linecap="round"/>`,
+    kapai: `<path d="M9 22h18l-2.8 5H11.8Z" fill="#fbbf24" fill-opacity="0.32" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 9v13M18 10l7 7.5H18" fill="none" stroke="${strokeMain}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
-  return `<svg class="praja-emblem-2d" viewBox="0 0 36 36" width="38" height="38" aria-hidden="true">
-    <circle cx="18" cy="18" r="16.5" fill="rgba(16, 185, 129, 0.18)" stroke="#fbbf24" stroke-width="1.3"/>
+  return `<svg class="praja-emblem-2d" viewBox="0 0 36 36" width="${size}" height="${size}" aria-hidden="true">
+    <circle cx="18" cy="18" r="16.5" fill="${ringBg}" stroke="${ringStroke}" stroke-width="1.35"/>
+    <circle cx="18" cy="18" r="13.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.7" stroke-dasharray="2 2.2"/>
     ${motifs[prajaId] || motifs.keubeu}
   </svg>`;
 }

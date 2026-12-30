@@ -760,15 +760,16 @@ export function runAllGoldenTests() {
     }
     assertEq(Boolean(akadRecs[0]?.cal?.javanese?.wetonLabel && hajatRecs[0]?.cal?.javanese?.wetonLabel), true, 'Rekomendasi Akad & Hajat memiliki wetonLabel valid');
 
-    // Also verify balanced 4-sheet justified PDF HTML & zero "slot" wording!
+    // Also verify continuous-flow justified PDF HTML (zero half-blank pages, repeating barcode tfoot) & zero "slot" wording!
     const pdfHtml = buildEditorialPdfHtml(mockJodohBundle);
-    const sheetCount = (pdfHtml.match(/class="sheet"/g) || []).length;
-    assertEq(sheetCount, 4, 'PDF memiliki tepat 4 halaman seimbang (.sheet) agar ayat tidak terpotong');
+    if (!pdfHtml.includes('class="print-shell"') || !pdfHtml.includes('class="pdf-running-foot"') || !pdfHtml.includes('break-inside: avoid')) {
+      throw new Error('PDF belum menggunakan tata letak bersambung utuh (print-shell + pdf-running-foot + break-inside: avoid)');
+    }
     if (!pdfHtml.includes('text-align: justify')) throw new Error('PDF belum menggunakan text-align: justify');
     if (pdfHtml.includes('[object Object]') || /\bundefined\b/.test(pdfHtml)) throw new Error('PDF mengandung [object Object] / undefined');
     const userStrings = JSON.stringify(HAJAT_TYPES) + JSON.stringify(QUIZ_QUESTIONS_BANK) + pdfHtml;
     if (/\bslot\b/i.test(userStrings)) throw new Error('Masih ada kata "slot" pada teks pengguna!');
-    return `Kunci Presisi ${guard.passed}/${guard.total} OK • O(1) Cache Hit • 3 Kitab Jodoh Verbatim 100% • 4 Hal PDF Justify • 0 kata "slot"`;
+    return `Kunci Presisi ${guard.passed}/${guard.total} OK • O(1) Cache Hit • 3 Kitab Jodoh Verbatim 100% • PDF Bersambung Utuh Justify • 0 kata "slot"`;
   });
 
   test('Sains Bintang 13', 'IAU 1930 Delporte (13 Rasi Ekliptika 360° Kontinu, Ophiuchus #13, Scorpius 6.6°, Virgo 44°) & 4 Sumber Otoritatif', () => {
@@ -1410,15 +1411,17 @@ export function runAllGoldenTests() {
       manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '02:00', tzHours: 7 }),
     };
     const html = buildEditorialPdfHtml(mockBundle);
-    for (const p of ['AN-P-0EBD6B-P1', 'AN-P-0EBD6B-P2', 'AN-P-0EBD6B-P3', 'AN-P-0EBD6B-P4']) {
-      if (!html.includes(p)) throw new Error(`Barcode anti-sunting halaman ${p} tidak ditemukan di PDF!`);
+    // Continuous-flow PDF: repeating native <tfoot> barcode on every printed page, ZERO forced half-blank sheet breaks!
+    if (!html.includes('AN-P-0EBD6B') || !html.includes('pdf-running-foot') || !html.includes('class="pf-barcode"')) {
+      throw new Error('Footer barcode anti-sunting tiap halaman (tfoot) tidak ditemukan di PDF!');
     }
-    const barcodeCount = (html.match(/class="pf-barcode"/g) || []).length;
-    assertEq(barcodeCount, 4, 'Semua 4 halaman PDF wajib memiliki barcode footer masing-masing');
+    if (html.includes('page-break-after: always')) {
+      throw new Error('Masih ada pemisah paksa page-break-after: always yang membuat halaman PDF setengah kosong!');
+    }
     if (!html.includes('editor-glossary-box') || !html.includes('Catatan Editor (Tajul Muluk hlm. 122)')) {
       throw new Error('Box Catatan Editor & Glosarium akhir PDF belum terpasang!');
     }
-    return `4/4 Halaman PDF berbarcode (-P1..-P4) ✦ Catatan Editor hlm. 122 + ${notes.length} glosarium ambigu otomatis OK`;
+    return `PDF bersambung utuh (0 halaman kosong, tfoot barcode tiap laman) ✦ Catatan Editor hlm. 122 + ${notes.length} glosarium ambigu otomatis OK`;
   });
 
   test('Adaptasi Gender, 2.400+ Seni Pengisi & Studio Wajah Vektor 2D', 'Perempuan otomatis "sering bersuami" + tooltip makna klasik, 2.400+ stok ilustrasi pengisi slot kosong, 3.840+ wajah vektor 2D tokoh & emblem Praja', () => {
@@ -1522,6 +1525,62 @@ export function runAllGoldenTests() {
       throw new Error('Simbol suci Sahabat/Ahlul Bait harus unik berbeda-beda!');
     }
     return `Dekoder VP 25.401 tokoh OK ✦ De Bruyne ginger, Rosé platinum, Cut Zuhra hijab, Beby Tsabina non-hijab, Nabi (K-Pop) aman ✦ 23 Simbol Suci Unik OK`;
+  });
+
+  test('Doa Dinamis 4 Kitab, Khazanah Panoramik & 13 Emblem Praja Aceh', 'Doa & amalan berubah sesuai hasil 4 kitab (Al-Jauza→Thaha 25–28 bukan Ayat Kursi; As-Sarathan→Al-Isra 82 & Kursi; Jodoh→Al-Furqan 74), 4 tag kitab terpisah, seni Khazanah panoramik di luar kotak & 13 emblem 2D Praja', () => {
+    const calP = resolveCalendarContext('1951-10-17', { afterAsar: false });
+    const astroP = runAstronomyOverlay({ isoDate: '1951-10-17', timeStr: '10:00', city: INDONESIA_CITIES[0] });
+    const burujJauza = calcBuruj({ nameJawi: 'فرابووو', motherJawi: 'دورا ماري سيݢر', gender: 'L' });
+    const mockJauza = {
+      intent: 'profil',
+      displayName: 'Prabowo Subianto',
+      gender: 'L',
+      birthCal: calP,
+      targetCal: calP,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Prabowo Subianto', mother: 'Dora Marie Sigar' },
+      evaluation: { level: 4, score: 74 },
+      cardTheme: { monthName: 'Oktober', edition: 'Rimba Zamrud', tierName: 'Baik', colorName: 'Hijau', accent: '#10b981', primary: '#059669', bgFile: './assets/themes/month-10-oktober.jpg' },
+      kitabA: { buruj: { ...burujJauza, data: { ...burujJauza.data, burj: { ...burujJauza.data.burj, num: 3, name: 'Al-Jauza\'' } } } },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'برابووو', motherArabic: 'دورا', hijriDay: 16 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1371, hijriMonth: 1 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 16, weekdayIndex: 3 }), personalProfile: calcPersonalTajulProfile({ nameArabic: 'برابووو', motherArabic: 'دورا' }), nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calP, aksaraKeys: ['pa', 'ra'] }) },
+      astroBirth: astroP,
+      astroTarget: astroP,
+      manazil: runManazilAlQamarSuite({ isoDate: '1951-10-17', timeStr: '10:00', tzHours: 7 }),
+    };
+    const gJauza = buildCompanionNarrativeAndWirid(mockJauza);
+    assertEq(gJauza.wiridItems.length, 4, 'Tepat 4 rangkaian doa sesuai hasil 4 kitab');
+    if (gJauza.wiridItems[0].arab.includes('الْحَيُّ الْقَيُّومُ') || !gJauza.wiridItems[0].arab.includes('رَبِّ اشْرَحْ لِي صَدْرِي')) {
+      throw new Error('Buruj Al-Jauza\' seharusnya mendapat Doa QS. Thaha: 25–28 (BUKAN Ayat Kursi)!');
+    }
+    for (const tag of ['KITAB A', 'KITAB B', 'KITAB C', 'KITAB D']) {
+      if (!gJauza.wiridItems.some((w) => String(w.kitabTag || '').includes(tag))) {
+        throw new Error(`Tag sumber ${tag} belum hadir di daftar Doa 4 Kitab!`);
+      }
+    }
+    if (gJauza.wiridItems.some((w) => w.arab.includes('...') || w.arab.includes('…'))) {
+      throw new Error('Ada doa Arab terpotong "..."!');
+    }
+
+    // Rezeki intent must prescribe Ayat Seribu Dinar (QS. At-Talaq: 2-3)
+    const gRezeki = buildCompanionNarrativeAndWirid({ ...mockJauza, intent: 'rezeki' });
+    if (!gRezeki.wiridItems[0].arab.includes('وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا')) {
+      throw new Error('Topik Rezeki harus memunculkan Ayat Seribu Dinar (QS. At-Talaq: 2-3)!');
+    }
+
+    // Panoramic Khazanah canvas & all 13 Praja 2D emblems
+    const pano = renderEditorialArtFillerSvg('Prabowo|tm', { kitabId: 'tajulmuluk', panoramic: true });
+    if (!pano.includes('is-panoramic') || !pano.includes('640 190')) {
+      throw new Error('Seni Khazanah panoramik di luar kotak tidak aktif!');
+    }
+    const prajaIds = ['uroe', 'keubeu', 'cicem', 'cangguk', 'kameng', 'uleu', 'merak', 'kleueng', 'krueng', 'guda', 'rimung', 'manok', 'kapai'];
+    for (const pid of prajaIds) {
+      const svg = renderPrajaMiniEmblemSvg(pid, { variant: 'self', size: 44 });
+      if (!svg.includes('<svg') || !svg.includes('praja-emblem-2d')) {
+        throw new Error(`Emblem 2D Praja Aceh "${pid}" tidak valid!`);
+      }
+    }
+    return `Doa Dinamis 4 Kitab OK (Al-Jauza→Thaha 25–28, Rezeki→1000 Dinar, 4 Tag Kitab) ✦ Khazanah Panoramik OK ✦ 13/13 Emblem Praja 2D OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

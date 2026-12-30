@@ -376,12 +376,6 @@ export function buildCompanionNarrativeAndWirid(b) {
       'Diagram Donat merangkum proporsi indikator Baik (Biru), Sedang (Kuning), dan Waspada (Merah) dari seluruh rumus jodoh kitab klasik.',
       'Grafik Pal Srigati 108 Tahun memetakan ritme 6-tahunan sebagai bahan persiapan matang dalam membangun rumah tangga.',
     ];
-    wiridTitle = 'Doa & Amalan Keharmonisan Rumah Tangga (Sunnah)';
-    wiridItems = [
-      { label: '1. Doa Keluarga Sakinah (QS. Al-Furqan: 74)', guide: 'Baca utuh 1× (atau diulang 3×) selesai shalat fardhu:', arab: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا\nقُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا', note: 'Memohon pasangan dan keturunan penyejuk hati serta teladan dalam kebaikan.' },
-      { label: '2. Doa Keberkahan Akad (HR. Abu Dawud)', guide: 'Baca utuh 1× mendoakan pasangan & keluarga:', arab: 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ\nوَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ', note: 'Semoga Allah melimpahkan berkah dan menghimpun keduanya dalam kebaikan.' },
-      { label: '3. Wirid Penyejuk Hati & Istighfar', guide: 'Baca baris pertama 33×, lalu lanjutkan baris kedua 33×:', arab: 'يَا لَطِيفُ (33×)\nأَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)', note: 'Melembutkan tutur kata, meredam amarah, dan menguatkan kasih sayang.' },
-    ];
   } else if (b.intent === 'hari-baik') {
     const dC = b.kitabC.directionsArch.data;
     const dB = b.kitabB.dailyOmens.data;
@@ -452,12 +446,6 @@ export function buildCompanionNarrativeAndWirid(b) {
     diagramGuide = [
       'Kompas 8 Penjuru menandai arah selaras (Biru) dan arah kehati-hatian Naga (Merah) dari Betaljemur & Tajul Muluk.',
       'Busur 12 Sa\'ah Siang membagi waktu terbit hingga terbenam Matahari lokal menjadi 12 bagian jam planet Chaldean.',
-    ];
-    wiridTitle = 'Doa Memulai Hajat & Perjalanan Baik';
-    wiridItems = [
-      { label: '1. Doa Kemudahan Urusan (QS. Thaha: 25–28)', guide: 'Baca utuh 1× sebelum memulai akad, rapat, usaha, atau perjalanan:', arab: 'رَبِّ اشْرَحْ لِي صَدْرِي\nوَيَسِّرْ لِي أَمْرِي', note: 'Memohon kelapangan dada dan kemudahan segala urusan.' },
-      { label: '2. Doa Keberkahan Tempat (QS. Al-Isra: 80)', guide: 'Baca utuh 1× saat melangkah masuk atau berpindah tempat:', arab: 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ\nوَأَخْرِجْنِي مُخْرَجَ صِدْقٍ', note: 'Memohon jalan masuk dan keluar penuh keberkahan serta pertolongan.' },
-      { label: '3. Basmalah & Shalawat Pembuka', guide: 'Baca baris pertama 1×, lalu shalawat 11× dengan khusyuk:', arab: 'بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (11×)', note: 'Setiap hari menjadi baik bila diawali niat lurus dan ikhtiar matang.' },
     ];
   } else {
     // PROFIL, REZEKI, NAMA ANAK, TANYA CEPAT, LANGIT NYATA — 4 STRICTLY ISOLATED KITAB SECTIONS!
@@ -581,55 +569,12 @@ export function buildCompanionNarrativeAndWirid(b) {
             'Radar 4 Pilar merangkum keseimbangan Rezeki (Pal Srigati), Pancasuda (No. 104), Nama Aksara (No. 65), dan Watak Dasar (No. 106–107).',
             'Grafik Pal Srigati 108 Tahun adalah peta refleksi tiap 6 tahun—jadikan pengingat bersyukur di masa lapang & bersiap bijak di masa ujian.',
           ];
-
-    wiridTitle =
-      b.intent === 'rezeki'
-        ? 'Amalan & Wirid Kelapangan Rezeki Halal'
-        : isBaby
-          ? 'Doa Perlindungan & Keberkahan untuk Buah Hati'
-          : 'Amalan, Doa & Wirid Penjaga Hati (Harian)';
-
-    wiridItems =
-      b.intent === 'rezeki'
-        ? [
-            { label: '1. Doa Rezeki Halal (HR. Tirmidzi)', guide: 'Baca utuh 1× (atau 3×) setiap pagi sebelum memulai usaha/pekerjaan:', arab: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ\nوَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ', note: 'Memohon kecukupan dari rezeki halal serta kemandirian hati.' },
-            { label: '2. Wirid Kelapangan & Tawakal', guide: 'Baca baris pertama 33×, lalu lanjutkan baris kedua 33×:', arab: 'يَا فَتَّاحُ يَا رَزَّاقُ (33×)\nحَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ (33×)', note: 'Menumbuhkan ketenangan batin dan keyakinan penuh kepada Allah SWT.' },
-            { label: '3. Amalan Pagi: Dhuha & Sedekah Subuh', guide: 'Rutinkan Dhuha & Sedekah Subuh, lalu baca doa berkah di bawah 1×:', arab: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا\nوَارْزُقْنَا خَيْرًا مِنْهُ', note: 'Ikhtiar lahir yang sungguh-sungguh dibarengi doa keberkahan rezeki halal.' },
-          ]
-        : isBaby
-          ? [
-              { label: '1. Doa Perlindungan Anak (HR. Bukhari)', guide: 'Baca utuh 1× pagi & petang sambil mendoakan buah hati:', arab: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ\nمِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ وَعَيْنٍ لَامَّةٍ', note: 'Doa Nabi Ibrahim yang biasa dibacakan Rasulullah SAW bagi cucu beliau.' },
-              { label: '2. Doa Keturunan Shalih (QS. Ali Imran: 38)', guide: 'Baca utuh 1× setelah shalat fardhu:', arab: 'رَبِّ هَبْ لِي مِنْ لَدُنْكَ\nذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ', note: 'Memohon anak berakhlak mulia, sehat, cerdas, dan penuh keberkahan.' },
-              { label: '3. Doa Pemahaman Ilmu & Hikmah', guide: 'Baca utuh 1× mendoakan kebijaksanaan anak:', arab: 'اللَّهُمَّ فَقِّهْهُ فِي الدِّينِ\nوَعَلِّمْهُ التَّأْوِيلَ', note: 'Memohon pemahaman agama yang jernih dan kebijaksanaan hidup.' },
-            ]
-          : [
-              {
-                wide: true,
-                label: '1. Ayat Kursi Lengkap (QS. Al-Baqarah: 255) — Baca Utuh 1×',
-                guide: 'Petunjuk jelas: Baca SELURUH teks ayat di bawah dari awal sampai akhir sebanyak 1× penuh (bukan dipotong), diamalkan pagi, petang & sebelum tidur:',
-                arab: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-                note: 'Ayat pelindung diri yang agung; menguatkan tauhid bahwa penjagaan, rezeki, serta seluruh urusan langit dan bumi mutlak dalam kekuasaan Allah SWT.',
-              },
-              {
-                label: '2. Doa Sapu Jagat (QS. Al-Baqarah: 201)',
-                guide: 'Baca utuh 1× (atau diulang 3×) selesai shalat & awal hari:',
-                arab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً\nوَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
-                note: 'Memohon kebaikan dunia, kebaikan akhirat, dan ketenangan langkah.',
-              },
-              {
-                label: '3. Zikir Tawakal & Penenang Hati',
-                guide: 'Baca kalimat zikir di bawah sebanyak 33× pagi & petang:',
-                arab: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
-                note: 'Artinya: "Cukuplah Allah menjadi Penolong kami dan Dia sebaik-baik Pelindung."',
-              },
-              {
-                label: '4. Istighfar & Shalawat Harian',
-                guide: 'Baca baris pertama 33×, lalu lanjutkan baris kedua 33×:',
-                arab: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (33×)',
-                note: 'Menjaga kejernihan akal, kelapangan dada, dan adab diri.',
-              },
-            ];
   }
+
+  // DYNAMIC RESULT-SPECIFIC DOA & AMALAN PLANNER (Strict per Intent + Buruj 1–12 Kitab A hlm. 101–104 + Evaluation Tier — NOT always Ayat Kursi!)
+  const dynamicPlan = buildDynamicWiridPlan(b, { b12, ev });
+  wiridTitle = dynamicPlan.title;
+  wiridItems = dynamicPlan.items;
 
   return {
     spectrumNarrative,
@@ -637,7 +582,324 @@ export function buildCompanionNarrativeAndWirid(b) {
     diagramGuide,
     wiridTitle,
     wiridItems,
+    wiridButtonTitle: dynamicPlan.buttonTitle,
+    wiridButtonSub: dynamicPlan.buttonSub,
+    wiridButtonTip: dynamicPlan.buttonTip,
     legend: SPECTRUM_LEGEND,
+  };
+}
+
+function buildDynamicWiridPlan(b, { b12, ev }) {
+  const isBaby = b.intent === 'nama-anak' && b.babyAdvisor;
+  const effB12 = isBaby ? b.babyAdvisor.checked.b12Child.data : b12;
+  const hasMom = Boolean(String(b.form?.mother || b.motherDisplay || '').trim()) || isBaby;
+  const burjNum = hasMom ? Number(effB12?.burj?.num || 0) : 0;
+  const burjName = effB12?.burj?.name || '';
+  const tmLauh = isBaby ? b.babyAdvisor.checked.tmLauh.data : b.kitabB?.lauh?.data;
+  const tmDay = b.kitabB?.dailyOmens?.data;
+  const tmIsHayat = hasMom ? Boolean(tmLauh?.isHayat) : !(tmDay?.isNahas);
+  const bp = isBaby ? b.babyAdvisor.checked.baProfile.data : b.kitabC?.birthProfile?.data;
+  const nabi116Name = bp?.nabi116?.nabi || 'Weton Lahir';
+  const wukuName = bp?.wuku118?.name || 'Wuku';
+  const pancaText = String(bp?.pancasuda104?.text || '');
+  const pancaNeedsCare = /lebu katiup|satria wirang|bumi kapetak|pisang punggel/i.test(pancaText);
+  const mzSid = b.manazil?.data?.sidereal || null;
+  const mzRating = mzSid?.rating || 'mumtazij';
+  const mzLabel = mzSid ? `Manzilah #${mzSid.num} ${mzSid.name}` : 'Manāzil al-Qamar';
+
+  // ── 1. KITAB A (Bintang Dua Belas — Khusus Buruj 1–12 hlm. 101–104 atau Topik Khusus) ──
+  const buildKitabADoa = () => {
+    if (b.intent === 'jodoh') {
+      return {
+        kitabTag: 'KITAB A • BINTANG DUA BELAS (BAB NIKAH)',
+        shortSub: 'QS. Al-Furqan 74 • Sakinah',
+        wide: true,
+        label: '1. Doa Keluarga Sakinah (QS. Al-Furqan: 74)',
+        guide: 'Baca utuh 1× (atau 3×) selesai shalat fardhu mendoakan keserasian pasangan:',
+        arab: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
+        note: `Diselaraskan dengan hasil Keserasian Nama & Bab Perkawinan Kitab A (${b.kitabA?.partnership?.data?.verdict || burjName}).`,
+      };
+    }
+    if (b.intent === 'hari-baik') {
+      return {
+        kitabTag: 'KITAB A • BINTANG DUA BELAS (SA\'AH 24 JAM)',
+        shortSub: 'QS. Thaha 25–28 • Doa Hajat',
+        wide: true,
+        label: '1. Doa Kelapangan & Kemudahan Urusan (QS. Thaha: 25–28)',
+        guide: 'Baca utuh 1× pada jam Sa\'ah baik sebelum memulai akad, rapat, usaha, atau perjalanan:',
+        arab: 'رَبِّ اشْرَحْ لِي صَدْرِي ﴿٢٥﴾ وَيَسِّرْ لِي أَمْرِي ﴿٢٦﴾ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ﴿٢٧﴾ يَفْقَهُوا قَوْلِي ﴿٢٨﴾',
+        note: 'Doa Nabi Musa AS memohon kelapangan dada, kelancaran tutur, dan kemudahan segala hajat di waktu yang direncanakan.',
+      };
+    }
+    if (b.intent === 'rezeki') {
+      return {
+        kitabTag: 'KITAB A • BINTANG DUA BELAS (RUMAH 2 REZEKI)',
+        shortSub: 'QS. At-Talaq 2–3 • Ayat 1000 Dinar',
+        wide: true,
+        label: '1. Ayat Seribu Dinar — Jalan Keluar & Rezeki (QS. At-Talaq: 2–3)',
+        guide: 'Baca utuh 1× (atau 3×) selesai Subuh & Dhuha sebelum berikhtiar:',
+        arab: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ﴿٢﴾ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا ﴿٣﴾',
+        note: `Menjadi penguat ikhtiar halal bagi hasil Rumah 2 (Harta & Rezeki) ${hasMom ? `Buruj ${burjName}` : 'Anda'}.`,
+      };
+    }
+    if (isBaby) {
+      return {
+        kitabTag: 'KITAB A • BINTANG DUA BELAS (CALON BUAH HATI)',
+        shortSub: 'Doa Perlindungan Anak (HR. Bukhari)',
+        wide: true,
+        label: '1. Doa Perlindungan Anak (HR. Bukhari)',
+        guide: 'Baca utuh 1× pagi & petang sambil mendoakan keselamatan buah hati:',
+        arab: 'أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+        note: `Doa Nabi Ibrahim yang dibacakan Rasulullah SAW bagi cucu beliau — selaras dengan nama calon anak (${burjName}).`,
+      };
+    }
+
+    const AYAT_KURSI_AR = 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ';
+    const burujMap = {
+      1: {
+        shortSub: 'Ali Imran 18 & Ayat Kursi • Hamal',
+        label: '1. Ayat Kursi & Kesaksian Tauhid (QS. Al-Baqarah: 255 • Bab Al-Hamal hlm. 101)',
+        guide: 'Baca utuh 1× dari awal hingga akhir (bukan dipotong) pagi & petang sesuai rujukan bab Buruj Al-Hamal:',
+        arab: AYAT_KURSI_AR,
+        note: 'Kitab A hlm. 101–102 merujuk khusus QS. Ali Imran: 18, Ar-Ra\'d: 11, dan Ayat Kursi sebagai benteng tauhid bagi Buruj Al-Hamal.',
+      },
+      2: {
+        shortSub: 'QS. Al-Insyirah 1–8 • Ats-Tsaur',
+        label: '1. Surah Al-Insyirah Utuh (QS. Al-Insyirah: 1–8 • Bab Ats-Tsaur hlm. 102)',
+        guide: 'Baca utuh 1× (atau 3×) selesai shalat fardhu untuk melapangkan jalan & meredakan beban hati:',
+        arab: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنْكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنْقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانْصَبْ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَارْغَبْ ﴿٨﴾',
+        note: 'Meneguhkan kesabaran unsur Tanah (Ats-Tsaur) bahwa setiap ujian pasti disertai kelapangan dari Allah SWT.',
+      },
+      3: {
+        shortSub: 'QS. Thaha 25–28 • Al-Jauza\'',
+        label: '1. Doa Nabi Musa — Kelapangan & Kefasihan (QS. Thaha: 25–28 • Bab Al-Jauza\' hlm. 102)',
+        guide: 'Baca utuh 1× setiap pagi & sebelum bermusyawarah atau mengambil keputusan penting:',
+        arab: 'رَبِّ اشْرَحْ لِي صَدْرِي ﴿٢٥﴾ وَيَسِّرْ لِي أَمْرِي ﴿٢٦﴾ وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي ﴿٢٧﴾ يَفْقَهُوا قَوْلِي ﴿٢٨﴾',
+        note: 'Selaras dengan watak unsur Angin (Al-Jauza\') agar kecerdasan akal dan tutur kata selalu membawa manfaat serta keteduhan.',
+      },
+      4: {
+        shortSub: 'QS. Al-Isra 82 & Ayat Kursi • Sarathan',
+        label: '1. Ayat Kursi & Syifa\' (QS. Al-Baqarah: 255 & Al-Isra\': 82 • Bab As-Sarathan hlm. 102)',
+        guide: 'Baca utuh 1× dari awal hingga akhir pada pagi, petang & sebelum tidur sesuai rujukan bab As-Sarathan:',
+        arab: `${AYAT_KURSI_AR}\nوَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ`,
+        note: 'Kitab A hlm. 102 merujuk khusus QS. Al-Isra\': 82 (Syifa\') & Ayat Kursi bagi Buruj As-Sarathan sebagai penjaga kesehatan lahir batin.',
+      },
+      5: {
+        shortSub: 'QS. At-Taubah 129 • Al-Asad',
+        label: '1. Ayat Keteguhan & Tawakal (QS. At-Taubah: 129 • Bab Al-Asad hlm. 102)',
+        guide: 'Baca utuh 7× pagi & 7× petang (HR. Abu Dawud) untuk keteduhan jiwa & wibawa yang bijak:',
+        arab: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
+        note: 'Menyejukkan sifat tegas unsur Api (Al-Asad) agar hati selalu tenang dan hanya bersandar kepada Allah SWT.',
+      },
+      6: {
+        shortSub: 'QS. Al-Isra 82 & Asmaul Husna • Sunbulah',
+        label: '1. Ayat Syifa\' & Asmaul Husna (QS. Al-Isra\': 82 • Bab As-Sunbulah hlm. 102–103)',
+        guide: 'Baca utuh ayat di bawah 1× lalu zikirkan Asmaul Husna 33× pagi & petang:',
+        arab: 'وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ الظَّالِمِينَ إِلَّا خَسَارًا\nيَا حَفِيظُ يَا لَطِيفُ يَا شَافِي (33×)',
+        note: 'Kitab A hlm. 102–103 merujuk khusus Asmaul Husna & QS. Al-Isra\': 82 bagi Buruj As-Sunbulah.',
+      },
+      7: {
+        shortSub: 'QS. At-Talaq 2–3 • Al-Mizan',
+        label: '1. Ayat Seribu Dinar — Keseimbangan & Jalan Keluar (QS. At-Talaq: 2–3 • Bab Al-Mizan hlm. 103)',
+        guide: 'Baca utuh 1× selesai Subuh untuk menjaga keadilan langkah & kelapangan rezeki:',
+        arab: 'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا ﴿٢﴾ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَنْ يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا ﴿٣﴾',
+        note: 'Menyelaraskan watak timbangan Al-Mizan agar ikhtiar usaha dan tawakal selalu berbuah berkah.',
+      },
+      8: {
+        shortSub: 'QS. Al-Buruj 20–22 • Al-Aqrab',
+        label: '1. Ayat Lauh Mahfuz & Bismillah al-Kafi (QS. Al-Buruj: 20–22 • Bab Al-Aqrab hlm. 103)',
+        guide: 'Baca utuh 1× (atau 3×) pagi & petang sesuai rujukan bab Buruj Al-Aqrab:',
+        arab: 'وَاللَّهُ مِنْ وَرَائِهِمْ مُحِيطٌ ﴿٢٠﴾ بَلْ هُوَ قُرْآنٌ مَجِيدٌ ﴿٢١﴾ فِي لَوْحٍ مَحْفُوظٍ ﴿٢٢﴾\nبِسْمِ اللَّهِ الْكَافِي، بِسْمِ اللَّهِ الشَّافِي',
+        note: 'Kitab A hlm. 103 merujuk langsung QS. Al-Buruj: 20–22 dan zikir Bismillah al-Kafi/Syafi bagi Buruj Al-Aqrab.',
+      },
+      9: {
+        shortSub: 'Al-Falaq & An-Nas • Al-Qaus',
+        label: '1. Al-Mu\'awwidzatain Utuh (QS. Al-Falaq 1–5 & An-Nas 1–6 • Bab Al-Qaus hlm. 103)',
+        guide: 'Baca utuh kedua surah di bawah 3× pagi, 3× petang & sebelum tidur:',
+        arab: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾',
+        note: 'Pelindung nabawi dari sifat hasad dan marabahaya perjalanan bagi pemilik Buruj Al-Qaus.',
+      },
+      10: {
+        shortSub: 'Doa Benteng Tahassantu • Al-Jady',
+        label: '1. Doa Benteng Tahassantu Billah (Rujukan Kitab A hlm. 103 • Bab Al-Jady)',
+        guide: 'Baca utuh 1× pagi & petang dengan penuh tawakal kepada Allah Yang Maha Hidup:',
+        arab: 'تَحَصَّنْتُ بِذِي الْعِزَّةِ وَالْجَبَرُوتِ، وَاعْتَصَمْتُ بِرَبِّ الْمَلَكُوتِ، وَتَوَكَّلْتُ عَلَى الْحَيِّ الَّذِي لَا يَمُوتُ، اللَّهُمَّ اصْرِفْ عَنَّا الْأَذَى إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+        note: 'Kitab A hlm. 103 menuliskan khusus Doa Benteng Tahassantu Billah al-Hayy al-Qayyum bagi Buruj Al-Jady.',
+      },
+      11: {
+        shortSub: 'QS. Ali Imran 18–19 • Ad-Dali',
+        label: '1. Ayat Kesaksian Tauhid (QS. Ali Imran: 18–19 • Bab Ad-Dali hlm. 104)',
+        guide: 'Baca utuh 1× selesai shalat Subuh & Maghrib sesuai rujukan bab Buruj Ad-Dali:',
+        arab: 'شَهِدَ اللَّهُ أَنَّهُ لَا إِلَٰهَ إِلَّا هُوَ وَالْمَلَائِكَةُ وَأُولُو الْعِلْمِ قَائِمًا بِالْقِسْطِ ۚ لَا إِلَٰهَ إِلَّا هُوَ الْعَزِيزُ الْحَكِيمُ ﴿١٨﴾ إِنَّ الدِّينَ عِنْدَ اللَّهِ الْإِسْلَامُ ﴿١٩﴾',
+        note: 'Kitab A hlm. 104 merujuk khusus QS. Ali Imran: 18–19 bagi pemilik Buruj Ad-Dali.',
+      },
+      12: {
+        shortSub: 'Ayat Kursi & Mu\'awwidzatain • Al-Hut',
+        label: '1. Hijab Dinding Badan: Ayat Kursi & Al-Falaq (QS. Al-Baqarah: 255 • Bab Al-Hut hlm. 104)',
+        guide: 'Baca utuh 1× Ayat Kursi lalu 3× Al-Falaq pada pagi, petang & sebelum tidur:',
+        arab: AYAT_KURSI_AR,
+        note: 'Kitab A hlm. 104 merujuk rangkaian Al-Fatihah, Ayat Kursi & Al-Mu\'awwidzatain bagi Buruj Al-Hut.',
+      },
+    };
+    const picked = burujMap[burjNum];
+    if (picked) {
+      return {
+        kitabTag: `KITAB A • BINTANG DUA BELAS (${burjName.toUpperCase()})`,
+        wide: true,
+        ...picked,
+      };
+    }
+    // No mother name -> honest Kitab A note + general tauhid Quranic prayer matching spectrum level!
+    return ev.level <= 2
+      ? {
+          kitabTag: 'KITAB A • AMALAN PENGUAT HATI (TANPA NAMA IBU)',
+          shortSub: 'Al-Falaq 1–5 • Penjaga Hati',
+          wide: true,
+          label: '1. Surah Al-Falaq Utuh (QS. Al-Falaq: 1–5)',
+          guide: 'Baca utuh 3× pagi & petang (Buruj Kitab A tidak dihitung tanpa nama Ibu; doa ini sebagai penguat penjagaan diri):',
+          arab: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِنْ شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾',
+          note: 'Memohon perlindungan Allah SWT dari segala marabahaya dan sifat dengki.',
+        }
+      : {
+          kitabTag: 'KITAB A • AMALAN PENGUAT HATI (TANPA NAMA IBU)',
+          shortSub: 'Al-Insyirah 1–8 • Kelapangan',
+          wide: true,
+          label: '1. Surah Al-Insyirah Utuh (QS. Al-Insyirah: 1–8)',
+          guide: 'Baca utuh 1× (atau 3×) selesai shalat (Buruj Kitab A tidak dihitung tanpa nama Ibu):',
+          arab: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ﴿١﴾ وَوَضَعْنَا عَنْكَ وِزْرَكَ ﴿٢﴾ الَّذِي أَنْقَضَ ظَهْرَكَ ﴿٣﴾ وَرَفَعْنَا لَكَ ذِكْرَكَ ﴿٤﴾ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٥﴾ إِنَّ مَعَ الْعُسْرِ يُسْرًا ﴿٦﴾ فَإِذَا فَرَغْتَ فَانْصَبْ ﴿٧﴾ وَإِلَىٰ رَبِّكَ فَارْغَبْ ﴿٨﴾',
+          note: 'Melapangkan dada dan menumbuhkan keyakinan akan kemudahan dari Allah SWT.',
+        };
+  };
+
+  // ── 2. KITAB B (Tajul Muluk — Lauh al-Hayat vs Lauh al-Mamat, Hari Nahas/Aman & Jodoh/Hajat) ──
+  const buildKitabBDoa = () => {
+    if (b.intent === 'jodoh') {
+      return {
+        kitabTag: 'KITAB B • TAJUL MULUK (MATRIKS JODOH & KASIH-BENCI)',
+        label: '2. Doa Keberkahan Akad & Penyejuk Hati (HR. Abu Dawud)',
+        guide: 'Baca utuh 1× lalu zikirkan "Ya Latif" 33× untuk melembutkan komunikasi pasangan:',
+        arab: 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ\nيَا لَطِيفُ (33×)',
+        note: `Selaras hasil Tajul Muluk (${b.kitabB?.jodohCelaka?.data?.pair?.status || 'Matriks 45 Pasangan'}) agar kasih sayang tetap terjaga dari salah paham.`,
+      };
+    }
+    if (b.intent === 'hari-baik') {
+      return {
+        kitabTag: 'KITAB B • TAJUL MULUK (TANGGAL LUNAR & NAGA)',
+        label: '2. Doa Keberkahan Langkah & Tempat (QS. Al-Isra\': 80)',
+        guide: 'Baca utuh 1× sebelum melangkah keluar rumah atau memulai pekerjaan di tanggal rencana:',
+        arab: 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا',
+        note: `Menjadi pegangan tauhid atas catatan Tanggal ${tmDay?.day || ''} Hijriah (${tmDay?.isNahas ? 'Hari Nahas — ekstra hati-hati' : 'Hari Aman'}) & arah Naga Kuartal.`,
+      };
+    }
+    if (b.intent === 'rezeki') {
+      return {
+        kitabTag: 'KITAB B • TAJUL MULUK (LAUH & HARTA)',
+        label: '2. Doa Kecukupan Rezeki Halal (HR. Tirmidzi)',
+        guide: 'Baca utuh 1× setiap pagi & zikirkan Ya Fattah Ya Razzaq 33×:',
+        arab: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ\nيَا فَتَّاحُ يَا رَزَّاقُ (33×)',
+        note: `Selaras status Tajul Muluk (${hasMom && tmLauh ? tmLauh.tablet : 'Kalender Hijriah'}) agar rezeki datang dari pintu halal yang menenteramkan.`,
+      };
+    }
+    if (tmIsHayat) {
+      return {
+        kitabTag: `KITAB B • TAJUL MULUK (${hasMom && tmLauh ? 'LAUH AL-HAYAT' : 'HARI AMAN'})`,
+        label: '2. Doa Syukur & Penjaga Nikmat (QS. An-Naml: 19)',
+        guide: 'Baca utuh 1× selesai shalat sebagai pengikat keberkahan & kerendahan hati:',
+        arab: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ',
+        note: `Menanggapi hasil baik Tajul Muluk (${hasMom && tmLauh ? `${tmLauh.tablet} Sisa ${tmLauh.r}` : `Tgl ${tmDay?.day || ''} Hijriah Aman`}) agar nikmat selalu diberkahi dan jauh dari sifat lalai.`,
+      };
+    }
+    return {
+      kitabTag: `KITAB B • TAJUL MULUK (${hasMom && tmLauh ? 'LAUH AL-MAMAT / WASPADA' : 'TGL NAHAS / WASPADA'})`,
+      label: '2. Doa Nabi Yunus — Jalan Keluar & Tawakal (QS. Al-Anbiya\': 87)',
+      guide: 'Baca utuh 3× (atau 11×) lalu zikirkan Hasbunallahu wa ni\'mal wakil 33×:',
+      arab: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ\nحَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ (33×)',
+      note: `Penguat hati atas catatan kehati-hatian Tajul Muluk (${hasMom && tmLauh ? `${tmLauh.tablet} Sisa ${tmLauh.r}` : 'Tanggal Waspada'}): bukan pertanda buruk mutlak, melainkan pengingat memperbanyak doa & istighfar.`,
+    };
+  };
+
+  // ── 3. KITAB C (Primbon Betaljemur Adammakna — Weton, Pancasuda No. 104, Bab Nabi No. 116 & Wuku No. 118) ──
+  const buildKitabCDoa = () => {
+    if (isBaby) {
+      return {
+        kitabTag: `KITAB C • BETALJEMUR (WUKU ${wukuName.toUpperCase()})`,
+        label: '3. Doa Keturunan Shalih & Berilmu (QS. Ali Imran: 38)',
+        guide: 'Baca utuh 1× selesai shalat fardhu mendoakan masa depan buah hati:',
+        arab: 'رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ\nاللَّهُمَّ فَقِّهْهُ فِي الدِّينِ وَعَلِّمْهُ التَّأْوِيلَ',
+        note: `Menyelaraskan doa orang tua dengan catatan Weton & Wuku ${wukuName} pada Kitab Betaljemur.`,
+      };
+    }
+    if (pancaNeedsCare || ev.level <= 2) {
+      return {
+        kitabTag: `KITAB C • BETALJEMUR (${nabi116Name.toUpperCase()} & WUKU ${wukuName.toUpperCase()})`,
+        label: '3. Doa Keteguhan Hati & Sedekah Tolak Bala (QS. Ali Imran: 8)',
+        guide: 'Baca utuh 1× selesai shalat & rutinkan sedekah ikhlas kepada yang membutuhkan:',
+        arab: 'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ',
+        note: `Menjawab catatan kehati-hatian Pancasuda & Bab ${nabi116Name} (No. 116) / Wuku ${wukuName} (No. 118): dalam adab Islam, simbol sedekah tradisi kitab diwujudkan melalui sedekah halal ikhlas kepada fakir miskin (HR. Thabrani: sedekah menolak bala).`,
+      };
+    }
+    return {
+      kitabTag: `KITAB C • BETALJEMUR (${nabi116Name.toUpperCase()} & WUKU ${wukuName.toUpperCase()})`,
+      label: '3. Doa Sapu Jagat & Keberkahan Sedekah (QS. Al-Baqarah: 201)',
+      guide: 'Baca utuh 1× (atau 3×) selesai shalat & iringi dengan sedekah Subuh ikhlas:',
+      arab: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      note: `Menyelaraskan potensi baik Weton ${b.birthCal?.javanese?.wetonLabel || ''}, Bab ${nabi116Name} (No. 116), dan Wuku ${wukuName} (No. 118) dengan sedekah ikhlas & kebaikan dunia-akhirat.`,
+    };
+  };
+
+  // ── 4. KITAB D (Manāzil al-Qamar — Al-Bīrūnī hlm. 351–352: Sa'd vs Naḥs vs Mumtazij) ──
+  const buildKitabDDoa = () => {
+    if (mzRating === 'saad') {
+      return {
+        kitabTag: `KITAB D • MANĀZIL AL-BĪRŪNĪ (${mzLabel.toUpperCase()} — SA‘D / BAIK)`,
+        label: '4. Doa Keberkahan & Istiqamah Langkah (HR. Ahmad)',
+        guide: 'Baca utuh 1× pagi hari lalu lanjutkan Shalawat 11×:',
+        arab: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَزِدْنَا مِنْ فَضْلِكَ\nاللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ (11×)',
+        note: `Sesuai status Baik (Sa'd) pada ${mzLabel} (hlm. 351): jadikan momentum lapang untuk menebar manfaat dan menjaga adab.`,
+      };
+    }
+    if (mzRating === 'nahs') {
+      return {
+        kitabTag: `KITAB D • MANĀZIL AL-BĪRŪNĪ (${mzLabel.toUpperCase()} — NAḤS / WASPADA)`,
+        label: '4. Doa Perlindungan dari Kesedihan & Keraguan (HR. Bukhari)',
+        guide: 'Baca utuh 1× pagi & petang lalu Istighfar 33× untuk menenangkan pikiran:',
+        arab: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ\nأَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)',
+        note: `Sesuai catatan Waspada Klasik (Naḥs) pada ${mzLabel} (hlm. 351): pengingat menunda keputusan tergesa, menjaga lisan, dan memperbanyak istighfar.`,
+      };
+    }
+    return {
+      kitabTag: `KITAB D • MANĀZIL AL-BĪRŪNĪ (${mzLabel.toUpperCase()} — SEIMBANG)`,
+      label: '4. Doa Memohon Pilihan Terbaik (HR. Tirmidzi)',
+      guide: 'Baca utuh 1× sebelum mengambil keputusan penting, lalu Istighfar 33×:',
+      arab: 'اللَّهُمَّ خِرْ لِي وَاخْتَرْ لِي\nأَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (33×)',
+      note: `Sesuai sifat Campuran/Seimbang (Mumtazij) pada ${mzLabel} (hlm. 351): memohon petunjuk Allah agar selalu memilih jalan yang paling maslahat.`,
+    };
+  };
+
+  const itemA = buildKitabADoa();
+  const itemB = buildKitabBDoa();
+  const itemC = buildKitabCDoa();
+  const itemD = buildKitabDDoa();
+
+  const titleByIntent = {
+    jodoh: 'Doa & Amalan 4 Kitab — Keharmonisan Rumah Tangga',
+    'hari-baik': 'Doa & Amalan 4 Kitab — Memulai Hajat & Rencana Baik',
+    rezeki: 'Doa & Amalan 4 Kitab — Kelapangan Rezeki Halal',
+    'nama-anak': 'Doa & Amalan 4 Kitab — Perlindungan & Berkah Buah Hati',
+  };
+  const btnTitleByIntent = {
+    jodoh: 'Doa Sakinah (4 Kitab)',
+    'hari-baik': 'Doa Hajat (4 Kitab)',
+    rezeki: 'Doa Rezeki (4 Kitab)',
+    'nama-anak': 'Doa Anak (4 Kitab)',
+  };
+
+  return {
+    title: titleByIntent[b.intent] || `Doa & Amalan Khusus 4 Kitab (${hasMom ? burjName : b.birthCal?.javanese?.wetonLabel || 'Profil'})`,
+    buttonTitle: btnTitleByIntent[b.intent] || 'Lihat Doa 4 Kitab',
+    buttonSub: itemA.shortSub || 'Sesuai hasil 4 kitab Anda',
+    buttonTip: `Klik untuk membaca 4 rangkaian doa & amalan yang disesuaikan langsung dengan hasil Kitab A (${hasMom ? burjName : 'Umum'}), Kitab B (${tmIsHayat ? 'Hayat/Aman' : 'Waspada'}), Kitab C (${wukuName}), dan Kitab D (${mzLabel}).`,
+    items: [itemA, itemB, itemC, itemD],
   };
 }
 
@@ -945,10 +1207,9 @@ export function buildEditorialPdfHtml(bundle) {
     `;
   };
 
-  // BALANCED 3-PAGE A4 ARCHITECTURE (Kitab D Manāzil strictly ABOVE Sains Langit Nyata!):
-  // - Page 1: Masthead + Slim Spectrum + Kitab A (Bintang Dua Belas)
-  // - Page 2: Kitab B (Tajul Muluk) + Kitab C (Betaljemur Adammakna)
-  // - Page 3: Kitab D (Manāzil al-Qamar Al-Bīrūnī) ABOVE Sains Langit Nyata (IAU) + Diagrams + Amalan/Wirid + Tauhid Footer
+  // CONTINUOUS FLOWING A4 ARCHITECTURE (ZERO forced half-blank pages, ZERO orphan footers, ZERO cut-off verses/blocks!):
+  // Uses a native print repeating `<tfoot>` anti-tamper barcode so EVERY printed page automatically carries
+  // the authentic Astra Naskah verification barcode while sections flow seamlessly one after another!
   const findSec = (id) => guide.kitabSections.find((s) => s.kitab?.id === id) || null;
   const secA = findSec('bintang12');
   const secB = findSec('tajulmuluk');
@@ -957,18 +1218,12 @@ export function buildEditorialPdfHtml(bundle) {
   const secAstro = findSec('astronomy');
   const editorGlossaryNotes = buildPdfEditorNotesAndGlossary(guide);
   const baseSerial = String(bundle.cardSerial || 'AN-P-000000').toUpperCase();
-  const buildPageFooter = (pageNum, totalPages, leftCopy, extraSub = '') => {
-    const pageCode = `${baseSerial}-P${pageNum}`;
-    const barcodeSvg = renderPortableBarcodeSvg(pageCode, {
-      darkSurface: false,
-      compact: true,
-      editionText: `HAL ${pageNum}/${totalPages}`,
-    });
-    return `<footer class="pdf-footer">
-      <span class="pf-copy">${leftCopy}<br/><span class="pf-sub">Halaman ${pageNum} dari ${totalPages} ✦ Kode Laman Anti-Sunting: <strong>${esc(pageCode)}</strong>${extraSub ? ` ✦ ${extraSub}` : ''}</span></span>
-      <span class="pf-barcode">${barcodeSvg}</span>
-    </footer>`;
-  };
+  const runningBarcodeSvg = renderPortableBarcodeSvg(baseSerial, {
+    darkSurface: false,
+    compact: true,
+    editionText: 'ORISINIL',
+  });
+  const printedDateStr = new Date().toLocaleDateString('id-ID');
 
   return `<!DOCTYPE html>
 <html lang="id">
@@ -979,7 +1234,16 @@ export function buildEditorialPdfHtml(bundle) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
   <style>
-    @page { size: A4 portrait; margin: 10mm 11mm; }
+    @page {
+      size: A4 portrait;
+      margin: 9mm 10mm 9mm 10mm;
+      @bottom-center {
+        content: "Halaman " counter(page) " dari " counter(pages);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7pt;
+        color: #64748b;
+      }
+    }
     * {
       box-sizing: border-box;
       -webkit-print-color-adjust: exact !important;
@@ -991,19 +1255,30 @@ export function buildEditorialPdfHtml(bundle) {
       background: #ffffff;
       color: #0f172a;
       font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
-      font-size: 9.5pt;
-      line-height: 1.54;
+      font-size: 9.4pt;
+      line-height: 1.52;
       letter-spacing: 0.01em;
     }
-    .sheet {
+    /* Native Continuous Print Shell — Repeating Anti-Tamper Barcode Footer on EVERY Printed Page, Zero Orphan Footer! */
+    table.print-shell {
       width: 100%;
-      display: block;
-      page-break-after: always;
-      break-after: page;
+      border-collapse: collapse;
+      border: 0;
     }
-    .sheet:last-child {
-      page-break-after: auto;
-      break-after: auto;
+    table.print-shell > thead { display: table-header-group; }
+    table.print-shell > tfoot { display: table-footer-group; }
+    table.print-shell > tbody > tr > td,
+    table.print-shell > thead > tr > td,
+    table.print-shell > tfoot > tr > td {
+      padding: 0;
+      border: 0;
+      vertical-align: top;
+    }
+    .pdf-running-foot-wrap {
+      padding-top: 8px;
+    }
+    .flow-content {
+      display: block;
     }
 
     /* Artistic Collector Masthead with Monthly 2D Google Flow Backdrop & 2D Topic Art */
@@ -1352,24 +1627,26 @@ export function buildEditorialPdfHtml(bundle) {
       line-height: 1.44;
     }
 
-    /* Spacious Amalan, Doa & Wirid Panel (Page 4 — Unbroken Full Verses with Generous Breathing Room!) */
+    /* Flowing Amalan, Doa & Wirid Panel — Every Verse Box Protected with break-inside: avoid so ZERO Verses Cut! */
     .wirid-panel {
       background: #fffdf6;
       border: 1.3px solid #e5d4a1;
       border-top: 3.5px solid #b45309;
       border-radius: 13px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
       page-break-inside: avoid;
       break-inside: avoid;
     }
     .wirid-head {
-      font-size: 8.8pt;
+      font-size: 8.6pt;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #92400e;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
+      page-break-after: avoid;
+      break-after: avoid;
     }
     .wirid-grid {
       display: grid;
@@ -1391,6 +1668,18 @@ export function buildEditorialPdfHtml(bundle) {
       background: #fffbeb;
       border: 1.2px solid #e6c677;
       padding: 11px 15px;
+    }
+    .wirid-tag {
+      display: inline-block;
+      font-size: 6.4pt;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      align-self: flex-start;
     }
     .wirid-lbl {
       font-size: 8.1pt;
@@ -1511,135 +1800,123 @@ export function buildEditorialPdfHtml(bundle) {
   </style>
 </head>
 <body>
-  <!-- HALAMAN 1: MASTHEAD ARTISTIK + SPEKTRUM + KITAB A (BINTANG DUA BELAS) -->
-  <section class="sheet">
-    <header class="masthead">
-      <img src="${esc(monthArtUrl)}" alt="" class="mh-bg" />
-      <div class="mh-scrim"></div>
-      <div class="mh-left">
-        <div class="mh-top-row">
-          <img src="${esc(topicArtUrl)}" alt="" class="mh-topic-art" />
-          <div>
-            <div class="mh-kicker">ASTRA NASKAH ✦ EDISI ${esc(ct.monthName.toUpperCase())} (${esc(ct.edition.toUpperCase())})</div>
-            <div class="mh-title-row">
-              <h1 class="mh-title">${esc(headline)}</h1>
-              <span class="mh-tier-pill"><span class="mh-dot"></span>${esc(ct.tierName)} (${ev.score}%)</span>
+  <table class="print-shell">
+    <tfoot class="pdf-running-foot">
+      <tr>
+        <td>
+          <div class="pdf-running-foot-wrap">
+            <footer class="pdf-footer">
+              <span class="pf-copy">
+                <strong>ASTRA NASKAH</strong> ✦ Dokumen Koleksi Pribadi ${esc(bundle.displayName)}${bundle.cardVariant ? ` (${esc(bundle.cardVariant.label)})` : ''} — 4 Kitab Terisolasi + Sains Langit IAU<br/>
+                <span class="pf-sub">Kode Anti-Sunting Tiap Laman: <strong>${esc(baseSerial)}</strong> ✦ Dicetak ${esc(printedDateStr)} ✦ Barcode Orisinil Astra Naskah</span>
+              </span>
+              <span class="pf-barcode">${runningBarcodeSvg}</span>
+            </footer>
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+    <tbody>
+      <tr>
+        <td>
+          <main class="flow-content">
+            <!-- MASTHEAD ARTISTIK + SPEKTRUM -->
+            <header class="masthead">
+              <img src="${esc(monthArtUrl)}" alt="" class="mh-bg" />
+              <div class="mh-scrim"></div>
+              <div class="mh-left">
+                <div class="mh-top-row">
+                  <img src="${esc(topicArtUrl)}" alt="" class="mh-topic-art" />
+                  <div>
+                    <div class="mh-kicker">ASTRA NASKAH ✦ EDISI ${esc(ct.monthName.toUpperCase())} (${esc(ct.edition.toUpperCase())})</div>
+                    <div class="mh-title-row">
+                      <h1 class="mh-title">${esc(headline)}</h1>
+                      <span class="mh-tier-pill"><span class="mh-dot"></span>${esc(ct.tierName)} (${ev.score}%)</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mh-meta-row">
+                  ${metaChips.map((c) => `<span class="mh-chip">${esc(c)}</span>`).join('')}
+                </div>
+              </div>
+              <div class="mh-crest">
+                ${burujCrestSvg}
+                <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name.split('(')[0].trim())}</span>
+              </div>
+            </header>
+
+            <div class="spectrum-slim">
+              <div class="sp-dots">
+                ${guide.legend
+                  .map(
+                    (s) => `<span class="sp-chip ${s.lv === ev.level ? 'active' : ''}" style="${s.lv === ev.level ? `background:${s.color}` : ''}">${esc(s.short)}</span>`
+                  )
+                  .join('')}
+              </div>
+              <div class="sp-desc"><strong>${esc(guide.spectrumNarrative.name)}:</strong> ${esc(guide.spectrumNarrative.desc)}</div>
             </div>
-          </div>
-        </div>
-        <div class="mh-meta-row">
-          ${metaChips.map((c) => `<span class="mh-chip">${esc(c)}</span>`).join('')}
-        </div>
-      </div>
-      <div class="mh-crest">
-        ${burujCrestSvg}
-        <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name.split('(')[0].trim())}</span>
-      </div>
-    </header>
 
-    <div class="spectrum-slim">
-      <div class="sp-dots">
-        ${guide.legend
-          .map(
-            (s) => `<span class="sp-chip ${s.lv === ev.level ? 'active' : ''}" style="${s.lv === ev.level ? `background:${s.color}` : ''}">${esc(s.short)}</span>`
-          )
-          .join('')}
-      </div>
-      <div class="sp-desc"><strong>${esc(guide.spectrumNarrative.name)}:</strong> ${esc(guide.spectrumNarrative.desc)}</div>
-    </div>
+            <!-- 4 KITAB TERISOLASI BERSAMBUNG RAPI (ZERO RUANG KOSONG & ZERO TEKS TERPOTONG!) -->
+            ${secA ? renderPdfKitabBlock(secA) : ''}
+            ${secB ? renderPdfKitabBlock(secB) : ''}
+            ${secC ? renderPdfKitabBlock(secC) : ''}
+            ${secManazil ? renderPdfKitabBlock(secManazil) : ''}
+            ${secAstro ? renderPdfKitabBlock(secAstro) : ''}
 
-    ${secA ? renderPdfKitabBlock(secA) : ''}
+            <!-- VISUAL DIAGRAM -->
+            <div class="diagram-stage">
+              <div class="diag-box">
+                <div class="diag-title">${esc(diagrams.frontTitle)}</div>
+                ${diagrams.frontSvg}
+                <div class="diag-note">${esc(guide.diagramGuide[0] || '')}</div>
+              </div>
+              <div class="diag-box">
+                <div class="diag-title">${esc(diagrams.backTitle)}</div>
+                ${diagrams.backSvg}
+                <div class="diag-note">${esc(guide.diagramGuide[1] || guide.diagramGuide[0] || '')}</div>
+              </div>
+            </div>
 
-    ${buildPageFooter(1, 4, `<strong>ASTRA NASKAH</strong> — Setiap kitab disajikan terpisah murni sesuai naskah aslinya (Zero Cross-Contamination)`)}
-  </section>
+            <!-- AMALAN & WIRID DINAMIS SESUAI HASIL KARTU -->
+            <div class="wirid-panel">
+              <div class="wirid-head">${esc(guide.wiridTitle)}</div>
+              <div class="wirid-grid">
+                ${guide.wiridItems
+                  .map(
+                    (w) => `<div class="wirid-card ${w.wide ? 'is-wide' : ''}">
+                      ${w.kitabTag ? `<span class="wirid-tag">${esc(w.kitabTag)}</span>` : ''}
+                      <div class="wirid-lbl">${esc(w.label)}</div>
+                      ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
+                      <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+                      <div class="wirid-note">${esc(w.note)}</div>
+                    </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>
 
-  <!-- HALAMAN 2: KITAB B (TAJUL MULUK) + KITAB C (BETALJEMUR ADAMMAKNA) -->
-  <section class="sheet">
-    <div class="page-bar">
-      <strong>KITAB B (TAJUL MULUK) &amp; KITAB C (PRIMBON BETALJEMUR ADAMMAKNA)</strong>
-      <span>${esc(headline)} • ${esc(bundle.birthCal.javanese.wetonLabel)}</span>
-    </div>
+            ${editorGlossaryNotes.length
+              ? `<div class="editor-glossary-box">
+                  <div class="eg-head">✦ Catatan Editor &amp; Penjelasan Istilah Klasik / Ambigu pada Dokumen Ini</div>
+                  <div class="eg-grid">
+                    ${editorGlossaryNotes
+                      .map(
+                        (n) => `<div class="eg-item ${n.isEditorNote ? 'is-editor' : ''}"><strong>${n.isEditorNote ? '✎ ' : '◆ '}${esc(n.term)}:</strong> ${esc(n.desc)}</div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''}
 
-    ${secB ? renderPdfKitabBlock(secB) : ''}
-    ${secC ? renderPdfKitabBlock(secC) : ''}
-
-    ${buildPageFooter(2, 4, `<strong>ASTRA NASKAH</strong> — Tajul Muluk al-Murassa' (Almuarif Penang) &amp; Betaljemur Adammakna (KPH Cakraningrat)`)}
-  </section>
-
-  <!-- HALAMAN 3: KITAB D (MANĀZIL AL-BĪRŪNĪ) DI ATAS SAINS LANGIT IAU + VISUAL DIAGRAM -->
-  <section class="sheet">
-    <div class="page-bar">
-      <strong>KITAB D (MANĀZIL AL-BĪRŪNĪ), SAINS LANGIT IAU &amp; VISUAL DIAGRAM</strong>
-      <span>${esc(headline)} • ${esc(b12.burj.name)} (${esc(b12.burj.element)})</span>
-    </div>
-
-    ${secManazil ? renderPdfKitabBlock(secManazil) : ''}
-    ${secAstro ? renderPdfKitabBlock(secAstro) : ''}
-
-    <div class="diagram-stage">
-      <div class="diag-box">
-        <div class="diag-title">${esc(diagrams.frontTitle)}</div>
-        ${diagrams.frontSvg}
-        <div class="diag-note">${esc(guide.diagramGuide[0] || '')}</div>
-      </div>
-      <div class="diag-box">
-        <div class="diag-title">${esc(diagrams.backTitle)}</div>
-        ${diagrams.backSvg}
-        <div class="diag-note">${esc(guide.diagramGuide[1] || guide.diagramGuide[0] || '')}</div>
-      </div>
-    </div>
-
-    ${buildPageFooter(3, 4, `<strong>ASTRA NASKAH</strong> — Manāzil al-Qamar (Al-Bīrūnī) berdampingan dengan Sains Langit Nyata IAU 1930`)}
-  </section>
-
-  <!-- HALAMAN 4: AMALAN & WIRID UTUH + CATATAN EDITOR & KAMUS ISTILAH AMBIGU + TAUHID + BARCODE -->
-  <section class="sheet">
-    <div class="page-bar">
-      <strong>AMALAN, WIRID PENJAGA HATI, CATATAN EDITOR &amp; PESAN TAUHID</strong>
-      <span>${esc(headline)} • Bacaan Utuh &amp; Jelas</span>
-    </div>
-
-    <div class="wirid-panel">
-      <div class="wirid-head">${esc(guide.wiridTitle)}</div>
-      <div class="wirid-grid">
-        ${guide.wiridItems
-          .map(
-            (w) => `<div class="wirid-card ${w.wide ? 'is-wide' : ''}">
-              <div class="wirid-lbl">${esc(w.label)}</div>
-              ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
-              <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
-              <div class="wirid-note">${esc(w.note)}</div>
-            </div>`
-          )
-          .join('')}
-      </div>
-    </div>
-
-    ${editorGlossaryNotes.length
-      ? `<div class="editor-glossary-box">
-          <div class="eg-head">✦ Catatan Editor &amp; Penjelasan Istilah Klasik / Ambigu pada Dokumen Ini</div>
-          <div class="eg-grid">
-            ${editorGlossaryNotes
-              .map(
-                (n) => `<div class="eg-item ${n.isEditorNote ? 'is-editor' : ''}"><strong>${n.isEditorNote ? '✎ ' : '◆ '}${esc(n.term)}:</strong> ${esc(n.desc)}</div>`
-              )
-              .join('')}
-          </div>
-        </div>`
-      : ''}
-
-    <div class="tauhid-box">
-      <strong>Pesan Tauhid &amp; Sikap Bijak</strong>
-      <p>Seluruh hasil di atas dipisahkan ketat menurut 4 kitab klasik berdampingan dengan data sains langit IAU agar pembaca melihat perbedaan sanad dan perhitungannya secara jernih. Angka, huruf, weton, dan rasi bintang tidak memiliki kuasa menentukan takdir—segala rezeki, jodoh, keselamatan, dan kebaikan mutlak milik Allah Yang Maha Esa. Simpan dokumen PDF ini secara pribadi karena data isian tidak disimpan permanen di peramban publik.</p>
-    </div>
-
-    ${buildPageFooter(
-      4,
-      4,
-      `<strong>ASTRA NASKAH</strong> ✦ Dokumen Koleksi Pribadi ${esc(bundle.displayName)}${bundle.cardVariant ? ` (${esc(bundle.cardVariant.label)})` : ''}`,
-      `Dicetak ${esc(new Date().toLocaleDateString('id-ID'))} ✦ Barcode Orisinil Astra Naskah`
-    )}
-  </section>
+            <div class="tauhid-box">
+              <strong>Pesan Tauhid &amp; Sikap Bijak</strong>
+              <p>Seluruh hasil di atas dipisahkan ketat menurut 4 kitab klasik berdampingan dengan data sains langit IAU agar pembaca melihat perbedaan sanad dan perhitungannya secara jernih. Angka, huruf, weton, dan rasi bintang tidak memiliki kuasa menentukan takdir—segala rezeki, jodoh, keselamatan, dan kebaikan mutlak milik Allah Yang Maha Esa. Simpan dokumen PDF ini secara pribadi karena data isian tidak disimpan permanen di peramban publik.</p>
+            </div>
+          </main>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </body>
 </html>`;
 }

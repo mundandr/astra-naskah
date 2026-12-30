@@ -496,14 +496,14 @@ function renderAuditDrawer(steps = [], badges = [], label = 'Lihat Rumus & Halam
 }
 
 // Render clickable plain-Indonesian insight tile with 5-Tier Blue-to-Red Severity Coloring + Gender-Aware Phrasing!
-function renderClickableInsightTile(item) {
+function renderClickableInsightTile(item, { wide = false } = {}) {
   state.activeInsightsMap.set(item.id, item);
   const g = state.lastBundle?.gender || state.form?.gender || 'L';
   const titleTxt = adaptTextForGender(item.title, g);
   const shortTxt = adaptTextForGender(item.short, g);
   const lv = item.toneLevel || classifyTextToneLevel(`${titleTxt} ${shortTxt}`);
   const meta = resolveToneMeta(lv);
-  return `<button type="button" class="insight-tile tone-lv-${meta.level}" data-insight-id="${esc(item.id)}">
+  return `<button type="button" class="insight-tile tone-lv-${meta.level} ${wide ? 'insight-tile-wide' : ''}" data-insight-id="${esc(item.id)}">
     <div class="insight-head-row">
       <div class="kv-k">${esc(item.kicker)}</div>
       <span class="tone-pill tone-pill-${meta.level}">${esc(meta.label)}</span>
@@ -514,13 +514,19 @@ function renderClickableInsightTile(item) {
   </button>`;
 }
 
-// Render 2-column insight grid and automatically fill any odd empty slot with a unique 2D artwork from our 2,400+ stock!
-function renderInsightGridWithArtFiller(cards, { kitabId = 'tajulmuluk', seed = '' } = {}) {
+// Render 2-column insight grid cleanly: if odd count, last card spans full width (so zero cramped boxes!);
+// the seamless 2D Khazanah panoramic art now sits OUTSIDE the inner box below "Lihat Rumus..." to fill leftover vertical card height!
+function renderInsightGridWithArtFiller(cards) {
   const list = Array.isArray(cards) ? cards.filter(Boolean) : [];
-  const tilesHtml = list.map(renderClickableInsightTile).join('');
-  const needsFiller = list.length > 0 && list.length % 2 === 1;
-  const fillerHtml = needsFiller ? renderEditorialArtFillerSvg(seed || 'ASTRA', { kitabId }) : '';
-  return `<div class="kv-grid">${tilesHtml}${fillerHtml}</div>`;
+  const hasOddLast = list.length % 2 === 1;
+  const tilesHtml = list
+    .map((item, idx) => renderClickableInsightTile(item, { wide: hasOddLast && idx === list.length - 1 }))
+    .join('');
+  return `<div class="kv-grid">${tilesHtml}</div>`;
+}
+
+function renderKitabBottomKhazanah(kitabId, seed = 'ASTRA') {
+  return renderEditorialArtFillerSvg(seed || 'ASTRA', { kitabId, panoramic: true });
 }
 
 function computeExactLiveAge(birthIsoDate, now = new Date()) {
@@ -713,6 +719,7 @@ function openWiridDoaModal() {
       ${(guide.wiridItems || [])
         .map(
           (w) => `<div class="doa-modal-card ${w.wide ? 'is-wide' : ''}">
+            ${w.kitabTag ? `<div class="doa-modal-ktag">${esc(w.kitabTag)}</div>` : ''}
             <div class="doa-modal-lbl">${esc(w.label)}</div>
             ${w.guide ? `<div class="doa-modal-guide">${esc(w.guide)}</div>` : ''}
             <div class="doa-modal-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
@@ -722,7 +729,7 @@ function openWiridDoaModal() {
         .join('')}
       <div class="reader-section reader-good" style="margin-top:4px">
         <div class="reader-label"><span class="icon-lead" style="color:var(--emerald)">${uiIcon('printer', 14)}</span><span class="icon-text-col">Siap Disimpan &amp; Dicetak Utuh</span></div>
-        <p class="reader-text">Seluruh doa lengkap di atas (termasuk <strong>Ayat Kursi utuh tanpa terpotong</strong>) ikut tersimpan rapi pada tombol <strong>Cetak PDF</strong> (Halaman 4) dan <strong>PNG Lengkap</strong>.</p>
+        <p class="reader-text">Seluruh bacaan doa &amp; amalan khusus sesuai hasil kartu Anda di atas ikut tersimpan <strong>utuh tanpa terpotong</strong> pada tombol <strong>Cetak PDF</strong> dan <strong>PNG Lengkap</strong>.</p>
       </div>
     </div>
   `;
@@ -3072,17 +3079,29 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
           ${renderBadges([ev.badge])}
         </div>
         <div class="kv-grid praja-kv-grid">
-          <div class="kv-box praja-glass-box">
-            <div class="kv-k">Praja Anda (${esc(name1)})</div>
-            <div class="kv-v">${ev.p1.matched ? `${ev.p1.praja.emoji} ${esc(ev.p1.praja.acehName)} (${esc(ev.p1.praja.indoName)})` : 'Belum terdokumentasi di 9 huruf publik'}</div>
-            <div class="kv-note">${ev.p1.matched ? esc(ev.p1.summary) : 'Akhiran nama ini berada di luar 9 huruf yang telah diverifikasi dari arsip Aceh.'}</div>
+          <div class="praja-self-showcase">
+            <div class="pss-emblem">${ev.p1.matched ? renderPrajaMiniEmblemSvg(ev.p1.praja.id, { variant: 'self', size: 42 }) : uiIcon('scroll', 24)}</div>
+            <div class="pss-body">
+              <div class="pss-kicker">✦ PRAJA PRIBADI ANDA (${esc(name1.toUpperCase())})</div>
+              <div class="pss-title-row">
+                <strong class="pss-title">${ev.p1.matched ? `${esc(ev.p1.praja.acehName)} (${esc(ev.p1.praja.indoName)})` : 'Belum Terdokumentasi'}</strong>
+                ${ev.p1.matched ? `<span class="pss-pill">${esc(ev.p1.praja.hijaiyah)}</span>` : ''}
+              </div>
+              <p class="pss-note">${ev.p1.matched ? esc(ev.p1.praja.traits) : 'Akhiran nama ini berada di luar 9 huruf yang telah diverifikasi dari arsip Aceh.'}</p>
+            </div>
           </div>
-          <div class="kv-box praja-glass-box">
-            <div class="kv-k">Praja Pasangan (${esc(name2)})</div>
-            <div class="kv-v">${ev.p2.matched ? `${ev.p2.praja.emoji} ${esc(ev.p2.praja.acehName)} (${esc(ev.p2.praja.indoName)})` : 'Belum terdokumentasi di 9 huruf publik'}</div>
-            <div class="kv-note">${ev.p2.matched ? esc(ev.p2.summary) : 'Akhiran nama ini berada di luar 9 huruf yang telah diverifikasi dari arsip Aceh.'}</div>
+          <div class="praja-match-showcase" style="margin-top:0">
+            <div class="pms-emblem">${ev.p2.matched ? renderPrajaMiniEmblemSvg(ev.p2.praja.id, { variant: 'match', size: 42 }) : uiIcon('scroll', 24)}</div>
+            <div class="pms-body">
+              <div class="pms-kicker">✦ PRAJA PASANGAN (${esc(name2.toUpperCase())})</div>
+              <div class="pms-title-row">
+                <strong class="pms-title">${ev.p2.matched ? `${esc(ev.p2.praja.acehName)} (${esc(ev.p2.praja.indoName)})` : 'Belum Terdokumentasi'}</strong>
+                ${ev.p2.matched ? `<span class="pms-pill">${esc(ev.p2.praja.hijaiyah)}</span>` : ''}
+              </div>
+              <p class="pms-note">${ev.p2.matched ? esc(ev.p2.praja.traits) : 'Akhiran nama pasangan berada di luar 9 huruf yang telah diverifikasi dari arsip Aceh.'}</p>
+            </div>
           </div>
-          <div class="kv-box praja-glass-box">
+          <div class="kv-box praja-glass-box" style="grid-column:1 / -1">
             <div class="kv-k">Keterangan &amp; Analogi Budaya Aceh</div>
             <div class="kv-v">${ev.documentedPair ? esc(ev.documentedPair.verdict) : 'Catatan Pelestarian Jujur'}</div>
             <div class="kv-note">${esc(ev.explanation)}</div>
@@ -3144,9 +3163,25 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
     },
   };
   const prajaBest = bestPrajaMatchMap[p1.praja.id] || null;
+  const matchedEndPill = p1.matchedEnding ? `Akhiran -${p1.matchedEnding}` : '9 Huruf Aceh';
+  const prajaSelfShowcaseHtml = `<div class="praja-self-showcase">
+    <div class="pss-emblem">${renderPrajaMiniEmblemSvg(p1.praja.id, { variant: 'self', size: 44 })}</div>
+    <div class="pss-body">
+      <div class="pss-kicker">✦ PRAJA PRIBADI ANDA • UJUNG NAMA "${esc(name1.toUpperCase())}"</div>
+      <div class="pss-title-row">
+        <strong class="pss-title">${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</strong>
+        <span class="pss-pill">${esc(matchedEndPill)} ✦ ${esc(p1.praja.hijaiyah)}</span>
+      </div>
+      <div class="pss-traits-box">
+        <span class="pss-traits-lbl">Watak Tradisi Aceh:</span> ${esc(p1.praja.traits)}
+      </div>
+      ${p1.variantNote ? `<p class="pss-variant-note">${esc(p1.variantNote)}</p>` : ''}
+    </div>
+  </div>`;
+
   const prajaBestShowcaseHtml = prajaBest
     ? `<div class="praja-match-showcase">
-        <div class="pms-emblem">${renderPrajaMiniEmblemSvg(prajaBest.partnerId)}</div>
+        <div class="pms-emblem">${renderPrajaMiniEmblemSvg(prajaBest.partnerId, { variant: 'match', size: 44 })}</div>
         <div class="pms-body">
           <div class="pms-kicker">✦ PASANGAN PALING SERASI TERDOKUMENTASI (KHUSUS WARISAN WEB)</div>
           <div class="pms-title-row">
@@ -3164,14 +3199,12 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
       <div class="card-head">
         <div>
           <div class="kitab-source-ribbon">WARISAN MANUSKRIP &amp; LISAN ACEH ✦ PRAJA / PEURAJA (KHUSUS WEB ✦ TERPISAH DARI 4 KITAB)</div>
-          <h4 class="card-title">${p1.praja.emoji} ${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</h4>
+          <h4 class="card-title praja-hero-heading">${renderPrajaMiniEmblemSvg(p1.praja.id, { variant: 'self', size: 28 })}<span>${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</span></h4>
         </div>
         ${renderBadges([p1.badge])}
       </div>
-      <div class="kv-box praja-glass-box">
-        <div class="kv-k">Analisis Ujung Nama "${esc(name1)}" (9 Huruf Hijaiyah Terverifikasi Aceh ✦ Khusus Web)</div>
-        <div class="kv-v">${esc(p1.summary)}</div>
-        <div class="kv-note mz-prose">${`<strong>Watak tradisi Aceh:</strong> ${esc(p1.praja.traits)}${p1.variantNote ? `<br/><em>${esc(p1.variantNote)}</em>` : ''}`}</div>
+      <div class="praja-heirloom-duo ${prajaBestShowcaseHtml ? 'has-pair' : ''}">
+        ${prajaSelfShowcaseHtml}
         ${prajaBestShowcaseHtml}
       </div>
       ${archiveDrawer}
@@ -3436,9 +3469,11 @@ function renderKitabBreakdown(b) {
           </div>
           ${
             hasMomBd
-              ? `${renderInsightGridWithArtFiller(b12Cards, { kitabId: 'bintang12', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|b12` })}
-                 ${renderAuditDrawer(b.kitabA.buruj.auditTrail, b.kitabA.buruj.badges, 'Lihat Rumus, Ejaan Jawi & Halaman Asli Kitab', jawiVerifierHtml)}`
-              : `<p class="muted" style="font-size:0.84rem;line-height:1.55;margin:6px 0 0">Sesuai kaidah asli <em>Bintang Dua Belas</em> (hlm. 3), penentuan Buruj 12 mewajibkan penjumlahan huruf <strong>Nama + Nama Ibu Kandung</strong>. Karena nama ibu belum tersedia untuk data ini, bagian Buruj sengaja tidak diterakan agar tidak keliru.</p>`
+              ? `${renderInsightGridWithArtFiller(b12Cards)}
+                 ${renderAuditDrawer(b.kitabA.buruj.auditTrail, b.kitabA.buruj.badges, 'Lihat Rumus, Ejaan Jawi & Halaman Asli Kitab', jawiVerifierHtml)}
+                 ${renderKitabBottomKhazanah('bintang12', `${b.displayName}|${b.birthCal.gregorian.isoDate}|b12`)}`
+              : `<p class="muted" style="font-size:0.84rem;line-height:1.55;margin:6px 0 0">Sesuai kaidah asli <em>Bintang Dua Belas</em> (hlm. 3), penentuan Buruj 12 mewajibkan penjumlahan huruf <strong>Nama + Nama Ibu Kandung</strong>. Karena nama ibu belum tersedia untuk data ini, bagian Buruj sengaja tidak diterakan agar tidak keliru.</p>
+                 ${renderKitabBottomKhazanah('bintang12', `${b.displayName}|${b.birthCal.gregorian.isoDate}|b12`)}`
           }
         </article>
 
@@ -3450,9 +3485,10 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(tmCombinedBadges)}
           </div>
-          ${renderInsightGridWithArtFiller(filteredTmCards, { kitabId: 'tajulmuluk', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|tm` })}
+          ${renderInsightGridWithArtFiller(filteredTmCards)}
           ${!hasMomBd ? `<p class="muted" style="font-size:0.78rem;margin:8px 0 0">Catatan kejujuran: Tabel <em>Lauh Syams al-Ma'arif</em>${!hasAnyParentBd ? ' dan kewaspadaan Mod 9 orang tua (hlm. 122)' : ''} tidak diterakan karena memerlukan Nama Ibu Kandung.</p>` : ''}
           ${renderAuditDrawer(tmCombinedSteps, tmCombinedBadges, 'Lihat Rumus Arab 28 Huruf & Halaman Asli Tajul Muluk', tmLetterHtml)}
+          ${renderKitabBottomKhazanah('tajulmuluk', `${b.displayName}|${b.birthCal.gregorian.isoDate}|tm`)}
         </article>
 
         <article class="result-card glass card-full kitab-card-ba">
@@ -3463,7 +3499,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(b.kitabC.birthProfile.badges)}
           </div>
-          ${renderInsightGridWithArtFiller(baCards, { kitabId: 'betaljemur', seed: `${b.displayName}|${b.birthCal.gregorian.isoDate}|ba` })}
+          ${renderInsightGridWithArtFiller(baCards)}
           ${renderAuditDrawer(b.kitabC.birthProfile.auditTrail, b.kitabC.birthProfile.badges)}
         </article>
         ${renderManazilAlQamarCard(b, { showFullAtlas: false })}
@@ -3489,8 +3525,9 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(pA.badges)}
           </div>
-          ${renderInsightGridWithArtFiller([otherJodoh.bintang12], { kitabId: 'bintang12', seed: `${b.displayName}|${b.partnerDisplay}|b12` })}
+          ${renderInsightGridWithArtFiller([otherJodoh.bintang12])}
           ${renderAuditDrawer(pA.auditTrail, pA.badges)}
+          ${renderKitabBottomKhazanah('bintang12', `${b.displayName}|${b.partnerDisplay}|b12`)}
         </article>
 
         <article class="result-card glass kitab-card-tm">
@@ -3501,8 +3538,9 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(jB.badges)}
           </div>
-          ${renderInsightGridWithArtFiller(otherJodoh.tajulMuluk, { kitabId: 'tajulmuluk', seed: `${b.displayName}|${b.partnerDisplay}|tm` })}
+          ${renderInsightGridWithArtFiller(otherJodoh.tajulMuluk)}
           ${renderAuditDrawer(jB.auditTrail, jB.badges)}
+          ${renderKitabBottomKhazanah('tajulmuluk', `${b.displayName}|${b.partnerDisplay}|tm`)}
         </article>
 
         <article class="result-card glass card-full kitab-card-ba">
@@ -3513,7 +3551,7 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(mC.badges)}
           </div>
-          ${renderInsightGridWithArtFiller(baJodohCards, { kitabId: 'betaljemur', seed: `${b.displayName}|${b.partnerDisplay}|ba` })}
+          ${renderInsightGridWithArtFiller(baJodohCards)}
           ${renderAuditDrawer(mC.auditTrail, mC.badges)}
         </article>
 
@@ -3618,8 +3656,9 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(dB.badges)}
           </div>
-          ${renderInsightGridWithArtFiller(hbIns.tajulMuluk, { kitabId: 'tajulmuluk', seed: `${b.targetCal.gregorian.isoDate}|hb-tm` })}
+          ${renderInsightGridWithArtFiller(hbIns.tajulMuluk)}
           ${renderAuditDrawer(dB.auditTrail, dB.badges)}
+          ${renderKitabBottomKhazanah('tajulmuluk', `${b.targetCal.gregorian.isoDate}|hb-tm`)}
         </article>
 
         <article class="result-card glass kitab-card-ba">
@@ -3630,8 +3669,9 @@ function renderKitabBreakdown(b) {
             </div>
             ${renderBadges(dC.badges)}
           </div>
-          ${renderInsightGridWithArtFiller(hbIns.betaljemur, { kitabId: 'betaljemur', seed: `${b.targetCal.gregorian.isoDate}|hb-ba` })}
+          ${renderInsightGridWithArtFiller(hbIns.betaljemur)}
           ${renderAuditDrawer(dC.auditTrail, dC.badges)}
+          ${renderKitabBottomKhazanah('betaljemur', `${b.targetCal.gregorian.isoDate}|hb-ba`)}
         </article>
 
         <article class="result-card glass card-full kitab-card-b12">
@@ -4697,6 +4737,18 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
 
   if (!isGameOnly) {
     $('printable-card-sheet').innerHTML = renderTwoSidedCollectibleCard(bundle);
+    // Sync dynamic result-specific Doa & Amalan button inside right SIMPAN & CETAK rail (NOT always Ayat Kursi!)
+    const doaGuide = buildCompanionNarrativeAndWirid(bundle);
+    const doaBtn = $('btn-open-doa-modal');
+    const doaTitleEl = $('rail-doa-title');
+    const doaSubEl = $('rail-doa-sub');
+    if (doaTitleEl) doaTitleEl.textContent = doaGuide.wiridButtonTitle || 'Lihat Doa & Amalan';
+    if (doaSubEl) doaSubEl.textContent = doaGuide.wiridButtonSub || 'Sesuai hasil kartu Anda';
+    if (doaBtn) {
+      doaBtn.removeAttribute('title');
+      doaBtn.setAttribute('data-tip', doaGuide.wiridButtonTip || 'Klik untuk membaca doa & amalan sesuai hasil kartu Anda.');
+      doaBtn.setAttribute('aria-label', `${doaGuide.wiridButtonTitle || 'Lihat Doa & Amalan'} — ${doaGuide.wiridButtonSub || ''}`);
+    }
     // Register portable barcode asynchronously in Supabase + local registry!
     registerPortableCard({
       code: bundle.cardSerial,
@@ -6381,8 +6433,9 @@ function initFloatingTooltipPortal() {
     tipEl.style.top = `${Math.round(top)}px`;
   };
 
+  const TIP_SEL = '.archaic-tip, .num-code-tip, .rail-doa-cue';
   document.addEventListener('mouseover', (e) => {
-    const target = e.target.closest?.('.archaic-tip, .num-code-tip');
+    const target = e.target.closest?.(TIP_SEL);
     if (target) {
       showTip(target);
     } else if (activeTarget) {
@@ -6392,19 +6445,19 @@ function initFloatingTooltipPortal() {
   document.addEventListener('mouseout', (e) => {
     if (!activeTarget) return;
     if (!activeTarget.isConnected) return hideTip();
-    const leaving = e.target.closest?.('.archaic-tip, .num-code-tip');
+    const leaving = e.target.closest?.(TIP_SEL);
     if (leaving && !leaving.contains(e.relatedTarget)) hideTip();
   });
   document.addEventListener('focusin', (e) => {
-    const target = e.target.closest?.('.archaic-tip, .num-code-tip');
+    const target = e.target.closest?.(TIP_SEL);
     if (target) showTip(target);
     else if (activeTarget) hideTip();
   });
   document.addEventListener('focusout', (e) => {
-    if (activeTarget && (!activeTarget.isConnected || e.target.closest?.('.archaic-tip, .num-code-tip'))) hideTip();
+    if (activeTarget && (!activeTarget.isConnected || e.target.closest?.(TIP_SEL))) hideTip();
   });
   document.addEventListener('pointerdown', (e) => {
-    if (activeTarget && !e.target.closest?.('.archaic-tip, .num-code-tip')) hideTip();
+    if (activeTarget && !e.target.closest?.(TIP_SEL)) hideTip();
   });
   document.addEventListener('keydown', (e) => {
     if (activeTarget && ['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) hideTip();
