@@ -1506,34 +1506,191 @@ export function renderAccuracyEmblemSvg(code = 'complete') {
 export const FIGURE_PORTRAIT_COMBINATIONS = 3840;
 export const EDITORIAL_FILLER_ART_TOTAL = 2400;
 
-function matchPortraitPreset(nameLower, catLower, isF) {
+function pickSafe(arr, unsignedInt) {
+  return arr[((unsignedInt >>> 0) % arr.length + arr.length) % arr.length];
+}
+
+// 16 Distinct Radiant Celestial Emblems for Prophets & Siti Maryam / Bunda Maria (ZERO face depiction — glowing divine light!)
+function renderRadiantProphetEmblem(nameLower, softL, deepL, glowD, brightD, accent) {
+  let glyph = '';
+  let haloCol = '#fbbf24';
+  if (/muhammad|ahmad/.test(nameLower)) {
+    // 12-Ray Radiant Nur Sunburst Lantern (Nabi Muhammad SAW)
+    haloCol = '#fde047';
+    glyph = `<g class="prophet-rays">
+        <path d="M21 3.5v4.2M21 34.3v4.2M3.5 21h4.2M34.3 21h4.2M8.6 8.6l3 3M30.4 30.4l3 3M33.4 8.6l-3 3M11.6 30.4l-3 3" stroke="#fde047" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <polygon points="21,7.5 24.2,15.5 32.8,15.8 26,21 28.4,29.5 21,24.6 13.6,29.5 16,21 9.2,15.8 17.8,15.5" fill="rgba(254,240,138,0.28)" stroke="#fde047" stroke-width="1.45" stroke-linejoin="round"/>
+      <circle cx="21" cy="20.2" r="4.2" fill="#fef08a" stroke="#10b981" stroke-width="1.3"/>`;
+  } else if (/ibrahim|abram|khalil/.test(nameLower)) {
+    // Glowing Sanctuary Beacon Cube & Star (Nabi Ibrahim AS)
+    haloCol = '#f59e0b';
+    glyph = `<rect x="13.5" y="15.5" width="15" height="14.5" rx="2" fill="rgba(251,191,36,0.24)" stroke="#fde68a" stroke-width="1.5"/>
+      <path d="M13.5 19.5h15" stroke="#fbbf24" stroke-width="1.6"/>
+      <polygon points="21,6.5 22.8,11 27.5,11.4 23.8,14 25,18.2 21,15.8 17,18.2 18.2,14 14.5,11.4 19.2,11" fill="#fef08a"/>`;
+  } else if (/musa/.test(nameLower)) {
+    // Radiant Pillar of Light & Parted Twin Waves (Nabi Musa AS)
+    haloCol = '#38bdf8';
+    glyph = `<path d="M7.5 26q4.5-4 8.5 0M26 26q4-4 8.5 0M8.5 30.5q4-3 7.5 0M26 30.5q3.5-3 7.5 0" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M21 7v25" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="21" cy="11" r="4" fill="#fde047" opacity="0.88"/>`;
+  } else if (/isa\b|yesus|jesus/.test(nameLower)) {
+    // Glowing Celestial Halo & Olive Peace Star (Nabi Isa AS)
+    haloCol = '#34d399';
+    glyph = `<circle cx="21" cy="19" r="10.5" fill="none" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+      <path d="M13 27c3.5-5 8-7.5 16-8.5-2.5 5-6.5 9-16 8.5Z" fill="#6ee7b7" fill-opacity="0.45" stroke="#a7f3d0" stroke-width="1.35"/>
+      <circle cx="21" cy="15.5" r="3.4" fill="#fef08a"/>`;
+  } else if (/nuh/.test(nameLower)) {
+    // Glowing Ark Crescent Over Starlit Waves (Nabi Nuh AS)
+    haloCol = '#60a5fa';
+    glyph = `<path d="M10 22c3.5 5.2 18.5 5.2 22 0H10Z" fill="#fde68a" fill-opacity="0.35" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 10v12M21 11l6.5 4.5-6.5 2.5" fill="none" stroke="#fef08a" stroke-width="1.45" stroke-linecap="round"/>
+      <path d="M8 29.5q6.5-3 13 0t13 0" fill="none" stroke="#7dd3fc" stroke-width="1.7" stroke-linecap="round"/>`;
+  } else if (/yusuf/.test(nameLower)) {
+    // Luminous Full Moon Crown & 11 Orbiting Stars (QS. Yusuf: 4!)
+    haloCol = '#c084fc';
+    glyph = `<circle cx="21" cy="21" r="6.2" fill="#fef08a" stroke="#fbbf24" stroke-width="1.3"/>
+      <circle cx="21" cy="21" r="12.5" fill="none" stroke="#e9d5ff" stroke-width="1" stroke-dasharray="2 3.2"/>
+      ${Array.from({ length: 11 }, (_, i) => {
+        const a = (i * 360 / 11 - 90) * Math.PI / 180;
+        return `<circle cx="${(21 + 12.5 * Math.cos(a)).toFixed(1)}" cy="${(21 + 12.5 * Math.sin(a)).toFixed(1)}" r="1.25" fill="#fef9c3"/>`;
+      }).join('')}`;
+  } else if (/daud/.test(nameLower)) {
+    // Radiant 6-Point Star of Wisdom & Acoustic Halo (Nabi Daud AS)
+    haloCol = '#fbbf24';
+    glyph = `<polygon points="21,8 31,26 11,26" fill="none" stroke="#fde68a" stroke-width="1.45" stroke-linejoin="round"/>
+      <polygon points="21,34 31,16 11,16" fill="none" stroke="#fcd34d" stroke-width="1.45" stroke-linejoin="round"/>
+      <circle cx="21" cy="21" r="3.2" fill="#fef08a"/>`;
+  } else if (/sulaiman/.test(nameLower)) {
+    // Glowing Interlaced Octagram Royal Seal (Nabi Sulaiman AS)
+    haloCol = '#f59e0b';
+    glyph = `<rect x="12.5" y="12.5" width="17" height="17" rx="2" fill="rgba(251,191,36,0.22)" stroke="#fde68a" stroke-width="1.4"/>
+      <rect x="12.5" y="12.5" width="17" height="17" rx="2" transform="rotate(45 21 21)" fill="rgba(245,158,11,0.22)" stroke="#fef08a" stroke-width="1.4"/>
+      <circle cx="21" cy="21" r="3.5" fill="#fef08a"/>`;
+  } else if (/adam/.test(nameLower)) {
+    // Radiant Dawn Horizon & Light Crown (Nabi Adam AS)
+    haloCol = '#34d399';
+    glyph = `<circle cx="21" cy="22" r="7.2" fill="#fde68a" opacity="0.88"/>
+      <path d="M7 29.5h28" stroke="#6ee7b7" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M21 7v5M11.5 11.5l3.2 3.2M30.5 11.5l-3.2 3.2" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/>`;
+  } else if (/yunus/.test(nameLower)) {
+    // Luminous Deep-Sea Pearl Crescent (Nabi Yunus AS)
+    haloCol = '#22d3ee';
+    glyph = `<path d="M24 10a10 10 0 1 0 7 17.2A8 8 0 1 1 24 10Z" fill="#fde68a"/>
+      <path d="M8 29q6.5-3.2 13 0t13 0" fill="none" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="24.5" cy="18.5" r="2.2" fill="#ffffff"/>`;
+  } else if (/maria|maryam/.test(nameLower)) {
+    // Pure Luminous Lotus & Sapphire-Gold Halo (Siti Maryam / Bunda Maria)
+    haloCol = '#93c5fd';
+    glyph = `<circle cx="21" cy="21" r="12.5" fill="none" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path d="M21 10c3.6 4.5 3.6 10.5 0 15-3.6-4.5-3.6-10.5 0-15Z" fill="#bfdbfe" stroke="#fde68a" stroke-width="1.3"/>
+      <path d="M12.5 25c3.5-2.8 7-2.8 8.5 0 1.5-2.8 5-2.8 8.5 0-3 3.5-6 4.5-8.5 4.5s-5.5-1-8.5-4.5Z" fill="#fde68a" fill-opacity="0.65"/>`;
+  } else {
+    // Distinct Radiant Prophetic Beacon Star (Ismail, Ishaq, Yaqub, Ayub, Idris, etc.)
+    haloCol = '#fcd34d';
+    glyph = `<circle cx="21" cy="21" r="11" fill="rgba(253,224,71,0.16)" stroke="#fde68a" stroke-width="1.3"/>
+      <polygon points="21,7.5 24,17.5 34.5,21 24,24.5 21,34.5 18,24.5 7.5,21 18,17.5" fill="#fef08a" stroke="#f59e0b" stroke-width="1.1" stroke-linejoin="round"/>
+      <circle cx="21" cy="21" r="2.8" fill="#ffffff"/>`;
+  }
+
+  return `<span class="tokoh-avatar-2d prophet-radiant-emblem" style="--prophet-glow:${haloCol};--av-bg-l:radial-gradient(circle at 50% 45%,#fef9c3 0%,#fde68a55 58%,#1e293b 100%);--av-bg-d:radial-gradient(circle at 50% 45%,${haloCol}44 0%,rgba(12,22,48,0.96) 75%);--av-ring-l:${haloCol}aa;--av-ring-d:${haloCol}bb" aria-hidden="true">
+    <svg viewBox="0 0 42 42" width="36" height="36">
+      <defs><radialGradient id="prG_${nameLower.replace(/[^a-z]/g, '').slice(0, 8)}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${haloCol}" stop-opacity="0.45"/><stop offset="100%" stop-color="${haloCol}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="21" cy="21" r="19" fill="url(#prG_${nameLower.replace(/[^a-z]/g, '').slice(0, 8)})"/>
+      ${glyph}
+    </svg>
+  </span>`;
+}
+
+// Comprehensive Hand-Audited 2D Editorial Portrait Presets (All 72 Curated Flagship Figures + Top Stars!)
+function matchPortraitPreset(nameLower, catLower) {
   if (/nabi\b|rasul|muhammad saw|bunda maria|siti maryam|maryam binti/.test(`${nameLower} ${catLower}`)) {
     return { kind: 'sacred-star' };
   }
-  if (/lincoln/.test(nameLower)) return { skin: '#f3cfb6', hair: '#27201c', style: 'tophat', beard: 'chin', glasses: 'none', attire: 'bowtie', bgIdx: 2 };
-  if (/kartini/.test(nameLower)) return { skin: '#e3b38c', hair: '#1c1816', style: 'konde', beard: 'none', glasses: 'none', attire: 'kebaya', bgIdx: 3 };
-  if (/yudhoyono|sby/.test(nameLower)) return { skin: '#dba77f', hair: '#3b3f46', style: 'sidepart-silver', beard: 'none', glasses: 'none', attire: 'suit-redtie', bgIdx: 0 };
-  if (/anies/.test(nameLower)) return { skin: '#dfa980', hair: '#1e2024', style: 'sidepart', beard: 'none', glasses: 'rect', attire: 'suit-blue', bgIdx: 4 };
+  // ── Indonesian Founders, Presidents & National Heroes ──
+  if (/habibie/.test(nameLower)) return { skin: '#e1af88', hair: '#64748b', style: 'peci', beard: 'none', glasses: 'square', attire: 'suit-blue', bgIdx: 0 };
   if (/soekarno|sukarno/.test(nameLower)) return { skin: '#dba47c', hair: '#1a1a1d', style: 'peci', beard: 'none', glasses: 'round', attire: 'safari', bgIdx: 6 };
-  if (/habibie/.test(nameLower)) return { skin: '#e1af88', hair: '#4b5563', style: 'peci', beard: 'none', glasses: 'square', attire: 'suit-blue', bgIdx: 0 };
-  if (/jokowi|joko widodo/.test(nameLower)) return { skin: '#d8a27a', hair: '#1e1f22', style: 'peci', beard: 'none', glasses: 'none', attire: 'shirt-white', bgIdx: 2 };
-  if (/prabowo/.test(nameLower)) return { skin: '#e0af87', hair: '#2a2d34', style: 'peci', beard: 'none', glasses: 'none', attire: 'safari', bgIdx: 6 };
+  if (/\bhatta\b/.test(nameLower)) return { skin: '#dca880', hair: '#27272a', style: 'peci', beard: 'none', glasses: 'round', attire: 'suit-blue', bgIdx: 0 };
+  if (/kartini|dewi sartika/.test(nameLower)) return { skin: '#e3b38c', hair: '#1c1816', style: 'konde', beard: 'none', glasses: 'none', attire: 'kebaya', bgIdx: 3 };
+  if (/ki hajar|dewantara/.test(nameLower)) return { skin: '#d9a47c', hair: '#27272a', style: 'blangkon', beard: 'mustache', glasses: 'none', attire: 'batik', bgIdx: 6 };
+  if (/sudirman/.test(nameLower)) return { skin: '#d6a078', hair: '#1f2023', style: 'peci', beard: 'none', glasses: 'none', attire: 'safari', bgIdx: 6 };
+  if (/hamka/.test(nameLower)) return { skin: '#dfa980', hair: '#64748b', style: 'peci', beard: 'none', glasses: 'rect', attire: 'shirt-white', bgIdx: 2 };
+  if (/tan malaka/.test(nameLower)) return { skin: '#d8a37b', hair: '#1f2124', style: 'sidepart', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 7 };
   if (/gus dur|abdurrahman wahid/.test(nameLower)) return { skin: '#d8a179', hair: '#374151', style: 'peci', beard: 'none', glasses: 'thick', attire: 'batik', bgIdx: 2 };
+  if (/chairil anwar/.test(nameLower)) return { skin: '#d9a57d', hair: '#1c1a19', style: 'indie', beard: 'none', glasses: 'none', attire: 'shirt-white', bgIdx: 5 };
+  if (/megawati/.test(nameLower)) return { skin: '#e0ae87', hair: '#33241c', style: 'bob-vol', beard: 'none', glasses: 'none', attire: 'kebaya', bgIdx: 9 };
+  if (/yudhoyono|\bsby\b/.test(nameLower)) return { skin: '#dba77f', hair: '#3b3f46', style: 'sidepart-silver', beard: 'none', glasses: 'none', attire: 'suit-redtie', bgIdx: 0 };
+  if (/jokowi|joko widodo/.test(nameLower)) return { skin: '#d8a27a', hair: '#1e1f22', style: 'peci', beard: 'none', glasses: 'none', attire: 'shirt-white', bgIdx: 2 };
+  if (/prabowo/.test(nameLower)) return { skin: '#e2b28b', hair: '#2a2d34', style: 'peci', beard: 'none', glasses: 'none', attire: 'safari', bgIdx: 6 };
+  if (/diponegoro/.test(nameLower)) return { skin: '#d9a47c', hair: '#1e1c1a', style: 'turban', beard: 'trim', glasses: 'none', attire: 'shirt-white', bgIdx: 3 };
   if (/cut nyak|cut meutia|malahayati/.test(nameLower)) return { skin: '#deb089', hair: '#1e1b18', style: 'selendang', beard: 'none', glasses: 'none', attire: 'aceh-gold', bgIdx: 3 };
-  if (/lovelace/.test(nameLower)) return { skin: '#f6d5c0', hair: '#3b2419', style: 'victorian', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
-  if (/einstein/.test(nameLower)) return { skin: '#f1cab2', hair: '#cbd5e1', style: 'wild-silver', beard: 'mustache', glasses: 'none', attire: 'sweater', bgIdx: 7 };
-  if (/ronaldo/.test(nameLower)) return { skin: '#dfa77f', hair: '#221c18', style: 'fade', beard: 'none', glasses: 'none', attire: 'jersey-red', bgIdx: 9 };
-  if (/messi/.test(nameLower)) return { skin: '#efc5a8', hair: '#3b2a1e', style: 'sweep', beard: 'trim', glasses: 'none', attire: 'jersey-sky', bgIdx: 0 };
-  if (/sadio man|mbapp|demb[eé]l/.test(nameLower)) return { skin: '#7c4e35', hair: '#171515', style: 'buzz', beard: 'short', glasses: 'none', attire: 'jersey-green', bgIdx: 2 };
+  if (/ahmad dahlan/.test(nameLower)) return { skin: '#dba67e', hair: '#272422', style: 'turban', beard: 'trim', glasses: 'none', attire: 'shirt-white', bgIdx: 2 };
+  if (/hasyim asy/.test(nameLower)) return { skin: '#d8a27a', hair: '#3f3f46', style: 'turban', beard: 'full', glasses: 'none', attire: 'shirt-white', bgIdx: 2 };
+  if (/sjahrir/.test(nameLower)) return { skin: '#e1af87', hair: '#1f2124', style: 'sidepart', beard: 'none', glasses: 'round', attire: 'suit-blue', bgIdx: 0 };
+  if (/pramoedya/.test(nameLower)) return { skin: '#d8a27a', hair: '#94a3b8', style: 'sidepart-silver', beard: 'none', glasses: 'round', attire: 'jacket-dark', bgIdx: 7 };
+  if (/quraish shihab/.test(nameLower)) return { skin: '#e4b792', hair: '#cbd5e1', style: 'peci', beard: 'trim', glasses: 'rect', attire: 'shirt-white', bgIdx: 2 };
+  if (/ma.?ruf amin/.test(nameLower)) return { skin: '#dba67e', hair: '#e2e8f0', style: 'peci', beard: 'full', glasses: 'rect', attire: 'shirt-white', bgIdx: 2 };
+  if (/anies/.test(nameLower)) return { skin: '#dfa980', hair: '#1e2024', style: 'sidepart', beard: 'none', glasses: 'rect', attire: 'suit-blue', bgIdx: 4 };
+  if (/sri mulyani/.test(nameLower)) return { skin: '#dfa981', hair: '#27211d', style: 'bob-vol', beard: 'none', glasses: 'rect', attire: 'suit-blue', bgIdx: 0 };
+  // ── Indonesian Artists, Aceh Stars, Athletes & Creators ──
+  if (/agnez mo|agnes monica/.test(nameLower)) return { skin: '#f5d2ba', hair: '#d8ae5e', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 3 };
+  if (/iwan fals/.test(nameLower)) return { skin: '#d49d75', hair: '#23201e', style: 'indie', beard: 'stubble', glasses: 'none', attire: 'jacket-dark', bgIdx: 6 };
+  if (/najwa shihab/.test(nameLower)) return { skin: '#e6ba96', hair: '#291d17', style: 'bob-vol', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 4 };
+  if (/\braisa\b/.test(nameLower)) return { skin: '#ecc09f', hair: '#382419', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/maudy ayunda/.test(nameLower)) return { skin: '#e8bc99', hair: '#2c1e16', style: 'long-layered', beard: 'none', glasses: 'none', attire: 'suit-blue', bgIdx: 0 };
+  if (/susi susanti/.test(nameLower)) return { skin: '#f4cfb6', hair: '#1f1c1a', style: 'long-layered', beard: 'none', glasses: 'none', attire: 'jersey-red', bgIdx: 9 };
+  if (/chrisye/.test(nameLower)) return { skin: '#e5b995', hair: '#1e1c1b', style: 'indie', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 4 };
+  if (/\btulus\b/.test(nameLower)) return { skin: '#d8a37b', hair: '#1d1c1b', style: 'fade', beard: 'trim', glasses: 'none', attire: 'jacket-dark', bgIdx: 5 };
+  if (/iqbaal/.test(nameLower)) return { skin: '#e5b893', hair: '#1f1d1c', style: 'indie', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 0 };
+  if (/lyodra/.test(nameLower)) return { skin: '#e4b690', hair: '#2e1f17', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/teuku ryan/.test(nameLower)) return { skin: '#e2b28b', hair: '#1c1a19', style: 'sweep', beard: 'trim', glasses: 'none', attire: 'aceh-gold', bgIdx: 10 };
+  if (/teuku wisnu/.test(nameLower)) return { skin: '#dfa980', hair: '#1d1b1a', style: 'sweep', beard: 'full', glasses: 'none', attire: 'aceh-gold', bgIdx: 2 };
+  if (/cut meyriska|cut zuhra|puja syarma|nabila taqiyyah|lesti kejora|oki setiana|khofifah/.test(nameLower)) return { skin: '#ecc1a0', hair: '#1d1a18', style: 'hijab', hijabCol: '#0f766e', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 10 };
+  if (/ria ricis/.test(nameLower)) return { skin: '#efc5a5', hair: '#1e1b19', style: 'hijab', hijabCol: '#db2777', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/cut tari/.test(nameLower)) return { skin: '#e7ba96', hair: '#4a3222', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/beby tsabina/.test(nameLower)) return { skin: '#f2ccb0', hair: '#463022', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/tompi/.test(nameLower)) return { skin: '#d8a27a', hair: '#1c1a19', style: 'fedora', beard: 'trim', glasses: 'rect', attire: 'jacket-dark', bgIdx: 7 };
+  if (/raffi ahmad/.test(nameLower)) return { skin: '#e5b791', hair: '#1f1d1b', style: 'sweep', beard: 'none', glasses: 'none', attire: 'suit-blue', bgIdx: 0 };
+  if (/atta halilintar/.test(nameLower)) return { skin: '#dfa981', hair: '#1e1c1b', style: 'headband', beard: 'none', glasses: 'thick', attire: 'jacket-dark', bgIdx: 7 };
+  if (/\bfuji\b|fujianti/.test(nameLower)) return { skin: '#f1cab0', hair: '#3b281e', style: 'bangs-bob', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/fadil jaidi/.test(nameLower)) return { skin: '#e4b58f', hair: '#1c1a19', style: 'curly', beard: 'trim', glasses: 'none', attire: 'sweater', bgIdx: 5 };
+  if (/jerome polin/.test(nameLower)) return { skin: '#f1cab0', hair: '#1f1d1c', style: 'sidepart', beard: 'none', glasses: 'rect', attire: 'sweater', bgIdx: 0 };
+  if (/cinta laura/.test(nameLower)) return { skin: '#f5d4bd', hair: '#9a6b3b', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 3 };
   if (/ariel|nazril/.test(nameLower)) return { skin: '#e2b28b', hair: '#1d1b1a', style: 'indie', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 5 };
-  if (/bergek|rafly|teuku ryan/.test(nameLower)) return { skin: '#dba67d', hair: '#1c1a19', style: 'sweep', beard: 'trim', glasses: 'none', attire: 'aceh-gold', bgIdx: 10 };
+  if (/bergek|rafly/.test(nameLower)) return { skin: '#dba67d', hair: '#1c1a19', style: 'sweep', beard: 'trim', glasses: 'none', attire: 'aceh-gold', bgIdx: 10 };
+  // ── Global Scientists, World Leaders, Muslim 500 & Icons ──
+  if (/tesla/.test(nameLower)) return { skin: '#f2ccb4', hair: '#1c1a19', style: 'sidepart', beard: 'mustache', glasses: 'none', attire: 'bowtie', bgIdx: 7 };
+  if (/einstein/.test(nameLower)) return { skin: '#f1cab2', hair: '#cbd5e1', style: 'wild-silver', beard: 'mustache', glasses: 'none', attire: 'sweater', bgIdx: 7 };
+  if (/marie curie/.test(nameLower)) return { skin: '#f4d2bc', hair: '#6b5b4e', style: 'victorian', beard: 'none', glasses: 'none', attire: 'sweater', bgIdx: 4 };
+  if (/newton/.test(nameLower)) return { skin: '#f4d2bc', hair: '#8d7b68', style: 'long-male-curls', beard: 'none', glasses: 'none', attire: 'bowtie', bgIdx: 7 };
+  if (/lovelace/.test(nameLower)) return { skin: '#f6d5c0', hair: '#3b2419', style: 'victorian', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/steve jobs/.test(nameLower)) return { skin: '#efc6aa', hair: '#475569', style: 'sidepart', beard: 'stubble', glasses: 'round', attire: 'turtleneck', bgIdx: 7 };
+  if (/elon musk/.test(nameLower)) return { skin: '#f2cbb2', hair: '#3b2e26', style: 'sweep', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 7 };
+  if (/taylor swift/.test(nameLower)) return { skin: '#f8dac6', hair: '#e2bd64', style: 'long-bangs-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/ibnu sina|avicenna|al-biruni|ibnu khaldun/.test(nameLower)) return { skin: '#dba780', hair: '#272320', style: 'turban', beard: 'full', glasses: 'none', attire: 'aceh-gold', bgIdx: 2 };
+  if (/muhammad ali|cassius/.test(nameLower)) return { skin: '#946142', hair: '#191716', style: 'buzz', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 6 };
+  if (/messi/.test(nameLower)) return { skin: '#efc5a8', hair: '#3b2a1e', style: 'sweep', beard: 'trim', glasses: 'none', attire: 'jersey-sky', bgIdx: 0 };
+  if (/ronaldo/.test(nameLower)) return { skin: '#dfa77f', hair: '#221c18', style: 'fade', beard: 'none', glasses: 'none', attire: 'jersey-red', bgIdx: 9 };
+  if (/sadio man|mbapp|demb[eé]l|vin[ií]cius/.test(nameLower)) return { skin: '#7f5036', hair: '#171515', style: 'buzz', beard: 'short', glasses: 'none', attire: 'jersey-green', bgIdx: 2 };
+  if (/mandela/.test(nameLower)) return { skin: '#7a4d35', hair: '#cbd5e1', style: 'buzz', beard: 'none', glasses: 'none', attire: 'batik', bgIdx: 3 };
+  if (/erdogan/.test(nameLower)) return { skin: '#ebc0a2', hair: '#64748b', style: 'sidepart-silver', beard: 'mustache', glasses: 'none', attire: 'suit-blue', bgIdx: 0 };
+  if (/anwar ibrahim/.test(nameLower)) return { skin: '#dba67e', hair: '#64748b', style: 'sidepart-silver', beard: 'none', glasses: 'rect', attire: 'suit-blue', bgIdx: 0 };
+  if (/mahathir/.test(nameLower)) return { skin: '#dfb08b', hair: '#cbd5e1', style: 'sidepart-silver', beard: 'none', glasses: 'rect', attire: 'suit-blue', bgIdx: 7 };
+  if (/malala/.test(nameLower)) return { skin: '#dca882', hair: '#1d1917', style: 'selendang', hijabCol: '#be185d', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/zidane/.test(nameLower)) return { skin: '#e8bc9c', hair: '#475569', style: 'bald', beard: 'stubble', glasses: 'none', attire: 'suit-blue', bgIdx: 0 };
+  if (/obama/.test(nameLower)) return { skin: '#a36e4c', hair: '#374151', style: 'buzz', beard: 'none', glasses: 'none', attire: 'suit-blue', bgIdx: 0 };
+  if (/bill gates/.test(nameLower)) return { skin: '#f3cdb4', hair: '#94a3b8', style: 'sidepart', beard: 'none', glasses: 'rect', attire: 'sweater', bgIdx: 0 };
+  if (/zuckerberg/.test(nameLower)) return { skin: '#f4d2bc', hair: '#7c5a40', style: 'curly', beard: 'none', glasses: 'none', attire: 'sweater', bgIdx: 0 };
+  if (/sundar pichai/.test(nameLower)) return { skin: '#c58a62', hair: '#1f1d1c', style: 'sidepart', beard: 'stubble', glasses: 'rect', attire: 'jacket-dark', bgIdx: 5 };
+  if (/gandhi/.test(nameLower)) return { skin: '#c78c64', hair: '#cbd5e1', style: 'bald', beard: 'mustache', glasses: 'round', attire: 'shirt-white', bgIdx: 3 };
+  if (/lincoln/.test(nameLower)) return { skin: '#f3cfb6', hair: '#27201c', style: 'tophat', beard: 'chin', glasses: 'none', attire: 'bowtie', bgIdx: 2 };
+  if (/da vinci/.test(nameLower)) return { skin: '#f0c8ae', hair: '#cbd5e1', style: 'long-male-curls', beard: 'full', glasses: 'none', attire: 'kebaya', bgIdx: 6 };
+  if (/mozart/.test(nameLower)) return { skin: '#f7d8c4', hair: '#e2e8f0', style: 'long-male-curls', beard: 'none', glasses: 'none', attire: 'jersey-red', bgIdx: 9 };
   if (/arijit/.test(nameLower)) return { skin: '#c88c64', hair: '#1b1817', style: 'curly', beard: 'full', glasses: 'none', attire: 'jacket-dark', bgIdx: 4 };
   if (/shreya/.test(nameLower)) return { skin: '#d59a72', hair: '#191615', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'sari-gold', bgIdx: 1 };
-  if (/lisa|lalisa|jennie|jisoo|ros[eé]/.test(nameLower)) return { skin: '#f5d4bd', hair: '#241c1a', style: 'bangs-bob', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
-  if (/steve jobs/.test(nameLower)) return { skin: '#efc6aa', hair: '#475569', style: 'short-recede', beard: 'stubble', glasses: 'round', attire: 'turtleneck', bgIdx: 7 };
-  if (/bill gates/.test(nameLower)) return { skin: '#f3cdb4', hair: '#94a3b8', style: 'sidepart', beard: 'none', glasses: 'rect', attire: 'sweater', bgIdx: 0 };
-  if (/elon musk/.test(nameLower)) return { skin: '#f2cbb2', hair: '#3b2e26', style: 'sweep', beard: 'none', glasses: 'none', attire: 'jacket-dark', bgIdx: 7 };
-  if (/marie curie/.test(nameLower)) return { skin: '#f4d2bc', hair: '#64748b', style: 'victorian', beard: 'none', glasses: 'none', attire: 'sweater', bgIdx: 4 };
+  if (/ros[eé]\b.*blackpink|park chae-young/.test(nameLower)) return { skin: '#f7d9c4', hair: '#ecd286', style: 'long-wavy', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/lisa|lalisa|jennie|jisoo|\biu\b/.test(nameLower)) return { skin: '#f5d4bd', hair: '#3b281c', style: 'bangs-bob', beard: 'none', glasses: 'none', attire: 'pearl', bgIdx: 1 };
+  if (/degrasse tyson|tyson/.test(nameLower)) return { skin: '#946142', hair: '#374151', style: 'curly', beard: 'mustache', glasses: 'none', attire: 'suit-blue', bgIdx: 7 };
   return null;
 }
 
@@ -1565,32 +1722,29 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
     ['#fef9c3', '#a16207', 'rgba(234,179,8,0.22)', '#fde047'],
   ];
 
-  const preset = matchPortraitPreset(nameL, cat, isF);
+  const preset = matchPortraitPreset(nameL, cat);
   const palIdx = preset && Number.isFinite(preset.bgIdx) ? preset.bgIdx : seed % palettes.length;
   const [softL, deepL, glowD, brightD] = palettes[palIdx % palettes.length];
-  const ink = 'var(--av-ink)';
-  const plate = 'var(--av-plate)';
 
-  // 1. Respectful non-face radiant lantern emblem for Prophets & Bunda Maria/Siti Maryam
+  // 1. Radiant Glowing Distinct Emblems for Prophets & Bunda Maria/Siti Maryam (ZERO face depiction!)
   if (preset?.kind === 'sacred-star') {
-    const motif = `<polygon points="21,6.5 24.4,15 33,15.4 26.2,21 28.4,29.8 21,24.8 13.6,29.8 15.8,21 9,15.4 17.6,15" fill="${plate}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
-      <circle cx="21" cy="19.5" r="3.4" fill="#fbbf24"/>`;
-    return `<span class="tokoh-avatar-2d" style="--av-bg-l:linear-gradient(135deg,${softL},${accent}22);--av-bg-d:linear-gradient(145deg,${glowD},rgba(10,18,36,0.92));--av-ring-l:${deepL}38;--av-ring-d:${brightD}55;--av-ink-l:${deepL};--av-ink-d:${brightD}" aria-hidden="true">
-      <svg viewBox="0 0 42 42" width="36" height="36">${motif}</svg>
-    </span>`;
+    return renderRadiantProphetEmblem(nameL, softL, deepL, glowD, brightD, accent);
   }
 
-  // 2. Parametric 2D Editorial Vector Face Portrait (Preset or 3,840+ deterministic combinations!)
+  // 2. Parametric 2D Editorial Vector Face Portrait — UNSIGNED shifts (`>>>`) so skin/hair NEVER undefined or #000000!
   const isIndoAsia = /indonesia|aceh|jawa|melayu|nusantara|presiden ri|pahlawan|ulama|kyai|teuku|cut |sultan/.test(cat);
-  const isHijabLikely = isF && /aceh|muslim|ulama|hijab|siti |aisyah|fatimah|cut |nabila|syarma|zahra|dewi|kartini|hidayati/.test(cat) && !/kartini/.test(nameL);
+  // Muslim hijabi female detection (strictly for clearly Muslimah/Aceh/Islamic names; non-Muslim & Western women ALWAYS get long hair!)
+  const isHijabLikely = isF && /\b(ustadzah|nyai|hajjah|hj\.|cut |siti |aisyah|fatimah|khadijah|hafshah|zainab|syarifah|muslimah|pendakwah|hijab|nurul |umi |ummu )\b|muslim 500|ulama|saleh/.test(cat);
   const isPeciLikely = !isF && /indonesia|aceh|ulama|kyai|presiden ri|ustad|syekh|teuku/.test(cat) && (seed % 3 === 0);
 
   const skinPool = isIndoAsia
-    ? ['#e5b891', '#dba77e', '#d39a71', '#eac29f']
-    : ['#f5d2b8', '#ecc09f', '#dba67e', '#c68c63', '#9d6644', '#7a4b32'];
-  const hairPool = ['#1b1918', '#2c211b', '#3d2b1f', '#4b3b2c', '#262930', '#5a4636'];
+    ? ['#e8bc96', '#dfa980', '#d59d74', '#eec4a2']
+    : ['#f5d2b8', '#ecc09f', '#dfa980', '#c88f66', '#a46c49', '#825238'];
+  const maleHairPool = ['#1f1c1a', '#30231b', '#443022', '#523f30', '#333740', '#634c38'];
+  const femHairPool = ['#2b1e16', '#4a3121', '#6b4423', '#8c5a2b', '#c6984d', '#3a271c'];
   const maleHairStyles = ['sidepart', 'sweep', 'fade', 'curly', 'buzz', 'indie', 'sidepart-silver'];
-  const femHairStyles = ['long-wavy', 'bangs-bob', 'konde', 'victorian', 'hijab', 'selendang'];
+  const femNonHijabStyles = ['long-wavy', 'long-layered', 'long-bangs-wavy', 'bangs-bob', 'bob-vol'];
+  const hijabColors = ['#0f766e', '#1d4ed8', '#be185d', '#6d28d9', '#b45309', '#047857'];
   const attirePool = /bola|atlet|sepak|olahraga/.test(cat)
     ? ['jersey-sky', 'jersey-red', 'jersey-green']
     : /presiden|menteri|politikus|negarawan|hakim|hukum/.test(cat)
@@ -1598,32 +1752,41 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
       : /sains|pendidik|profesor|filsuf|akademisi|guru/.test(cat)
         ? ['sweater', 'suit-blue', 'turtleneck']
         : isF
-          ? ['pearl', 'kebaya', 'sari-gold', 'sweater']
+          ? ['pearl', 'sweater', 'sari-gold', 'jacket-dark']
           : ['jacket-dark', 'shirt-white', 'sweater', 'suit-blue'];
 
-  const skin = preset?.skin || skinPool[(seed >> 2) % skinPool.length];
-  const hairCol = preset?.hair || hairPool[(seed >> 5) % hairPool.length];
-  const style = preset?.style || (isHijabLikely ? 'hijab' : isPeciLikely ? 'peci' : (isF ? femHairStyles[(seed >> 8) % femHairStyles.length] : maleHairStyles[(seed >> 8) % maleHairStyles.length]));
-  const glasses = preset?.glasses || ((/ilmuwan|profesor|akademisi|penulis|filsuf|teknologi/.test(cat) && (seed % 3 === 0)) ? 'rect' : (seed % 7 === 0 ? 'round' : 'none'));
-  const beard = preset?.beard || (!isF && (/ulama|syekh|filsuf|musik|bollywood|arab/.test(cat) || seed % 5 === 0) ? (['trim', 'short', 'mustache'][seed % 3]) : 'none');
-  const attire = preset?.attire || attirePool[(seed >> 11) % attirePool.length];
+  const skin = preset?.skin || pickSafe(skinPool, seed >>> 2);
+  const hairCol = preset?.hair || pickSafe(isF ? femHairPool : maleHairPool, seed >>> 5);
+  const hijabCol = preset?.hijabCol || pickSafe(hijabColors, seed >>> 14);
+  const style = preset?.style || (
+    isF
+      ? (isHijabLikely ? (seed % 3 === 0 ? 'selendang' : 'hijab') : pickSafe(femNonHijabStyles, seed >>> 8))
+      : (isPeciLikely ? 'peci' : pickSafe(maleHairStyles, seed >>> 8))
+  );
+  const glasses = preset?.glasses || ((/ilmuwan|profesor|akademisi|penulis|filsuf|teknologi/.test(cat) && (seed % 3 === 0)) ? 'rect' : (seed % 9 === 0 ? 'round' : 'none'));
+  const beard = preset?.beard || (!isF && (/ulama|syekh|filsuf|bollywood|arab/.test(cat) || seed % 6 === 0) ? pickSafe(['trim', 'short', 'mustache'], seed >>> 13) : 'none');
+  const attire = preset?.attire || pickSafe(attirePool, seed >>> 11);
   const eyeCol = '#1e293b';
   const cheekCol = 'rgba(244, 114, 182, 0.22)';
 
-  // Back hair layer (behind head & neck)
+  // Back hair layer (behind head & neck — lush long/styled hair for women!)
   let backHair = '';
-  if (style === 'long-wavy') {
-    backHair = `<path d="M11 18c-1 8 0 15 2 18h16c2-3 3-10 2-18-1-7-4.5-10.5-10-10.5S12 11 11 18Z" fill="${hairCol}"/>`;
-  } else if (style === 'bangs-bob') {
-    backHair = `<path d="M11.5 17c-.6 6.2.5 11 2.2 13h14.6c1.7-2 2.8-6.8 2.2-13-.8-6-4.2-9.5-9.5-9.5s-8.7 3.5-9.5 9.5Z" fill="${hairCol}"/>`;
+  if (style === 'long-wavy' || style === 'long-bangs-wavy') {
+    backHair = `<path d="M9.8 18.5c-1.4 8.5-.4 16 2.2 19.5h18c2.6-3.5 3.6-11 2.2-19.5-1.1-7.4-5-11.2-11.2-11.2S10.9 11.1 9.8 18.5Z" fill="${hairCol}"/>`;
+  } else if (style === 'long-layered') {
+    backHair = `<path d="M10.8 17.5c-.8 8.2-.2 15.5 1.8 19.5h16.8c2-4 2.6-11.3 1.8-19.5-.9-7-4.5-10.2-10.2-10.2s-9.3 3.2-10.2 10.2Z" fill="${hairCol}"/>`;
+  } else if (style === 'bangs-bob' || style === 'bob-vol') {
+    backHair = `<path d="M11 17c-.8 6.4.6 11.4 2.5 13.5h15c1.9-2.1 3.3-7.1 2.5-13.5-.9-6.2-4.4-9.6-10-9.6s-9.1 3.4-10 9.6Z" fill="${hairCol}"/>`;
   } else if (style === 'konde') {
     backHair = `<circle cx="29.5" cy="18.5" r="4.8" fill="${hairCol}"/><circle cx="29.8" cy="16.4" r="1" fill="#fde68a"/><circle cx="31.2" cy="18.5" r="0.9" fill="#fde68a"/>`;
   } else if (style === 'victorian') {
     backHair = `<circle cx="21" cy="8.8" r="4.2" fill="${hairCol}"/><circle cx="13.2" cy="20" r="3.1" fill="${hairCol}"/><circle cx="28.8" cy="20" r="3.1" fill="${hairCol}"/>`;
+  } else if (style === 'long-male-curls') {
+    backHair = `<path d="M11 18c-1 6.5 0 11.5 2 14h16c2-2.5 3-7.5 2-14-1-6.5-4.5-10-10-10s-9 3.5-10 10Z" fill="${hairCol}"/>`;
   } else if (style === 'hijab') {
-    backHair = `<path d="M10.5 19c0-7.5 4.4-11.5 10.5-11.5S31.5 11.5 31.5 19c0 8.5-2.5 15.5-5.5 18.5H16C13 34.5 10.5 27.5 10.5 19Z" fill="${deepL}" stroke="rgba(255,255,255,0.28)" stroke-width="0.9"/>`;
+    backHair = `<path d="M10.2 19c0-7.6 4.5-11.6 10.8-11.6S31.8 11.4 31.8 19c0 8.5-2.6 15.8-5.8 19H16C12.8 34.8 10.2 27.5 10.2 19Z" fill="${hijabCol}" stroke="rgba(255,255,255,0.30)" stroke-width="0.9"/>`;
   } else if (style === 'selendang') {
-    backHair = `<path d="M10.5 18c0-7.2 4.6-10.8 10.5-10.8S31.5 10.8 31.5 18c0 7-1.6 14-4.2 19.5H14.7C12.1 32 10.5 25 10.5 18Z" fill="#0f766e" stroke="#fbbf24" stroke-width="0.9"/>`;
+    backHair = `<path d="M10.2 18c0-7.2 4.7-10.8 10.8-10.8S31.8 10.8 31.8 18c0 7-1.6 14.2-4.2 19.8H14.4C11.8 32.2 10.2 25 10.2 18Z" fill="${preset?.hijabCol || '#0f766e'}" stroke="#fbbf24" stroke-width="0.9"/>`;
   } else if (style === 'wild-silver') {
     backHair = `<path d="M10 19c-2-3-1-8 2.5-9.5C14 6.5 18 6 21 7c3-1 7-.5 8.5 2.5 3.5 1.5 4.5 6.5 2.5 9.5 1.2 2.5-.5 5-2.5 5.2H12.5c-2-.2-3.7-2.7-2.5-5.2Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.7"/>`;
   }
@@ -1667,18 +1830,35 @@ export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name =
 
   // Front hair / headgear layer
   let frontHair = '';
-  if (style === 'tophat') {
+  if (style === 'bald') {
+    frontHair = `<path d="M17.5 12.6q3.5-1.2 7 0" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.38"/>`;
+  } else if (style === 'tophat') {
     frontHair = `<path d="M13 15.5c.6-3.2 3.2-5 8-5s7.4 1.8 8 5c-1.8-1.4-4.5-2.1-8-2.1s-6.2.7-8 2.1Z" fill="${hairCol}"/>
       <rect x="11.5" y="10.2" width="19" height="2" rx="1" fill="#18181b"/>
       <rect x="14.5" y="3.2" width="13" height="7.4" rx="1.3" fill="#18181b"/>
       <rect x="14.5" y="8.6" width="13" height="1.5" fill="#78716c"/>`;
+  } else if (style === 'fedora') {
+    frontHair = `<path d="M11 14.2q10-2.4 20 0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M14.2 13.6l1.4-5.5q5.4-1.5 10.8 0l1.4 5.5Z" fill="#27272a" stroke="#52525b" stroke-width="0.7"/>
+      <path d="M14.8 11.8h12.4" stroke="#f59e0b" stroke-width="1.1"/>`;
+  } else if (style === 'headband') {
+    frontHair = `<path d="M13.5 15.5c.5-4.5 3.3-7.2 7.5-7.2s7 2.7 7.5 7.2Z" fill="${hairCol}"/>
+      <rect x="13.4" y="13.2" width="15.2" height="2.4" rx="1" fill="#18181b" stroke="#fbbf24" stroke-width="0.6"/>`;
   } else if (style === 'peci') {
     frontHair = `<path d="M13.6 14.5h14.8l-.8-5.4c-.3-1.2-1.4-1.8-2.8-1.8h-7.6c-1.4 0-2.5.6-2.8 1.8Z" fill="#111827" stroke="#374151" stroke-width="0.7"/>
       <path d="M14.2 13.6h13.6" stroke="#fbbf24" stroke-width="0.7" opacity="0.65"/>`;
+  } else if (style === 'blangkon') {
+    frontHair = `<path d="M13.2 15.2c.6-5 3.6-7.6 7.8-7.6s7.2 2.6 7.8 7.6c-2.6-1.4-5.2-2-7.8-2s-5.2.6-7.8 2Z" fill="#78350f" stroke="#d97706" stroke-width="0.8"/>
+      <path d="M15 11.6l3-1.6 3 1.6 3-1.6 3 1.6" fill="none" stroke="#fde68a" stroke-width="0.85" opacity="0.85"/>`;
+  } else if (style === 'turban') {
+    frontHair = `<path d="M12.4 15.8c-.4-5.6 3.4-9.2 8.6-9.2s9 3.6 8.6 9.2c-2.6-1.8-5.5-2.6-8.6-2.6s-6 .8-8.6 2.6Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+      <path d="M14 12.6q7-3 14 0M15.2 10.3q5.8-2.2 11.6 0" fill="none" stroke="#94a3b8" stroke-width="0.75"/>`;
   } else if (style === 'hijab' || style === 'selendang') {
-    frontHair = `<path d="M13.4 17.5c.4-5.2 3.6-8 7.6-8s7.2 2.8 7.6 8c-1.6-3.5-4.3-5.2-7.6-5.2s-6 1.7-7.6 5.2Z" fill="${style === 'selendang' ? '#0f766e' : deepL}"/>`;
-  } else if (style === 'bangs-bob') {
-    frontHair = `<path d="M13.4 16.5c.6-4.8 3.6-7.5 7.6-7.5s7 2.7 7.6 7.5H13.4Z" fill="${hairCol}"/>`;
+    frontHair = `<path d="M13.2 17.5c.4-5.4 3.7-8.2 7.8-8.2s7.4 2.8 7.8 8.2c-1.7-3.5-4.4-5.2-7.8-5.2s-6.1 1.7-7.8 5.2Z" fill="${style === 'selendang' ? (preset?.hijabCol || '#0f766e') : hijabCol}"/>`;
+  } else if (style === 'bangs-bob' || style === 'long-bangs-wavy') {
+    frontHair = `<path d="M13.2 16.6c.7-4.9 3.7-7.6 7.8-7.6s7.1 2.7 7.8 7.6c-2.5-.6-5.1-.9-7.8-.9s-5.3.3-7.8.9Z" fill="${hairCol}"/>`;
+  } else if (style === 'long-wavy' || style === 'long-layered' || style === 'bob-vol') {
+    frontHair = `<path d="M13 17.6c.2-5.6 3.5-9 8-9s7.8 3.4 8 9c-2.1-3.2-4.6-4.7-7.4-4.7-1.2 0-2.6.6-4.2 1.8-1.6 1.2-3 2.2-4.4 2.9Z" fill="${hairCol}"/>`;
   } else if (style === 'sidepart' || style === 'sidepart-silver') {
     frontHair = `<path d="M13.2 17.2c-.3-5.4 3.2-8.7 8.1-8.7 4.4 0 7.7 2.8 7.5 8.5-1.5-2.6-4-3.7-7.8-3.8-3.2-.1-5.8 1.2-7.8 4Z" fill="${hairCol}"/>
       ${style === 'sidepart-silver' ? `<path d="M13.4 16.8c.2-1.6.9-2.7 1.8-3.4M28.6 16.8c-.2-1.6-.9-2.7-1.8-3.4" stroke="#cbd5e1" stroke-width="1.3" stroke-linecap="round"/>` : ''}`;
@@ -1818,20 +1998,19 @@ export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'taju
   return `<div class="insight-art-filler" aria-hidden="true">
     <svg viewBox="0 0 360 175" preserveAspectRatio="xMidYMid slice" class="iaf-svg">
       <defs>
-        <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${c0}"/>
-          <stop offset="56%" stop-color="${c1}"/>
-          <stop offset="100%" stop-color="${c0}"/>
-        </linearGradient>
+        <radialGradient id="${gid}" cx="68%" cy="42%" r="72%">
+          <stop offset="0%" stop-color="${c1}" stop-opacity="0.72"/>
+          <stop offset="58%" stop-color="${c0}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${c0}" stop-opacity="0"/>
+        </radialGradient>
       </defs>
       <rect width="360" height="175" fill="url(#${gid})"/>
       ${starDots}
       ${motifs[motifIdx]}
-      ${landscapes[landIdx]}
-      <rect x="8" y="8" width="344" height="159" rx="10" fill="none" stroke="${gold}" stroke-width="${frameIdx % 2 === 0 ? '1' : '0.8'}" stroke-dasharray="${frameIdx >= 4 ? '4 3' : 'none'}" opacity="0.34"/>
+      <g opacity="0.62">${landscapes[landIdx]}</g>
     </svg>
     <div class="iaf-caption">
-      <span class="iaf-k">✦ ${kitabNames[kitabId] || 'Khazanah Nusantara'}</span>
+      <span class="iaf-k"><span class="iaf-star">✦</span><span class="iaf-name">${kitabNames[kitabId] || 'Khazanah Nusantara'}</span></span>
       <span class="iaf-code font-mono">${subtitle || serialTag}</span>
     </div>
   </div>`;

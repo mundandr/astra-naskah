@@ -59,6 +59,7 @@ import {
   getNextAntiSyirikNotice,
 } from './core/card-themes.js';
 import {
+  buildCompanionNarrativeAndWirid,
   triggerBulletproofPdfPrint,
   exportCardAsPng,
   exportCoupleDateCardPng,
@@ -667,11 +668,65 @@ function updateLiveClock() {
 
 function updateThemeToggleIcon() {
   const isLight = document.documentElement.dataset.theme === 'light';
-  const btn = $('btn-color-mode');
-  if (!btn) return;
-  btn.innerHTML = isLight ? uiIcon('moon', 20) : uiIcon('sun', 20);
-  btn.title = isLight ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang';
-  btn.setAttribute('aria-label', btn.title);
+  const ico = isLight ? uiIcon('moon', 20) : uiIcon('sun', 20);
+  const ttl = isLight ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang';
+  for (const id of ['btn-color-mode', 'btn-color-mode-float']) {
+    const btn = $(id);
+    if (!btn) continue;
+    btn.innerHTML = ico;
+    btn.title = ttl;
+    btn.setAttribute('aria-label', ttl);
+  }
+}
+
+function toggleColorModeTheme() {
+  const html = document.documentElement;
+  const next = html.dataset.theme === 'light' ? 'dark' : 'light';
+  html.dataset.theme = next;
+  try { localStorage.setItem('astra_color_mode', next); } catch {}
+  updateThemeToggleIcon();
+}
+
+function initFloatingScrollThemeOrb() {
+  const headerBtn = $('btn-color-mode');
+  const floatBtn = $('btn-color-mode-float');
+  if (!floatBtn) return;
+  let docked = false;
+  const syncDock = () => {
+    const shouldDock = window.scrollY > 115;
+    if (shouldDock === docked) return;
+    docked = shouldDock;
+    floatBtn.classList.toggle('is-docked', docked);
+    headerBtn?.classList.toggle('is-hopped-away', docked);
+  };
+  window.addEventListener('scroll', syncDock, { passive: true });
+  syncDock();
+}
+
+function openWiridDoaModal() {
+  if (!state.lastBundle) return;
+  const guide = buildCompanionNarrativeAndWirid(state.lastBundle);
+  $('insight-modal-source').textContent = 'AMALAN, DOA & WIRID PENJAGA HATI — TERCETAK LENGKAP DI PDF & PNG LENGKAP';
+  $('insight-modal-title').textContent = guide.wiridTitle || 'Amalan, Doa & Wirid Harian';
+  $('insight-modal-body').innerHTML = `
+    <div class="doa-modal-stack">
+      ${(guide.wiridItems || [])
+        .map(
+          (w) => `<div class="doa-modal-card ${w.wide ? 'is-wide' : ''}">
+            <div class="doa-modal-lbl">${esc(w.label)}</div>
+            ${w.guide ? `<div class="doa-modal-guide">${esc(w.guide)}</div>` : ''}
+            <div class="doa-modal-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
+            <div class="doa-modal-note">${esc(w.note)}</div>
+          </div>`
+        )
+        .join('')}
+      <div class="reader-section reader-good" style="margin-top:4px">
+        <div class="reader-label"><span class="icon-lead" style="color:var(--emerald)">${uiIcon('printer', 14)}</span><span class="icon-text-col">Siap Disimpan &amp; Dicetak Utuh</span></div>
+        <p class="reader-text">Seluruh doa lengkap di atas (termasuk <strong>Ayat Kursi utuh tanpa terpotong</strong>) ikut tersimpan rapi pada tombol <strong>Cetak PDF</strong> (Halaman 4) dan <strong>PNG Lengkap</strong>.</p>
+      </div>
+    </div>
+  `;
+  $('modal-insight').classList.remove('hidden');
 }
 
 // ============================================================
@@ -814,9 +869,9 @@ function applyLanguageUi() {
 
   setTxt('btn-side-front', t('sideFront'));
   setTxt('btn-side-back', t('sideBack'));
-  setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span>`);
+  setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">✦ +Doa</span>`);
   setHtml('btn-export-png-card', `${uiIcon('layers', 14)} <span>${esc(t('btnPngCard'))}</span>`);
-  setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span>`);
+  setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span><span class="btn-doa-tag">✦ +Doa</span>`);
   setHtml('btn-change-topic', `${uiIcon('up', 14)} <span>${esc(t('btnChangeTopic'))}</span>`);
   const railLeftCap = document.querySelector('.rail-left .rail-caption');
   if (railLeftCap) railLeftCap.textContent = lang === 'en' ? 'CARD SIDE' : 'SISI KARTU';
@@ -4216,12 +4271,23 @@ function renderSessionTabsBar() {
 
 let hideFloatingTip = () => {};
 
+let _railKbdLitTimer = null;
+
 function setCardSide(side) {
   hideFloatingTip();
   state.cardSide = side === 'back' ? 'back' : 'front';
   updateCardSideButtons();
   if (state.lastBundle) {
     $('printable-card-sheet').innerHTML = renderTwoSidedCollectibleCard(state.lastBundle);
+  }
+  // Vividly light up the "← → 2× Gulir Item" hint whenever the user flips sides so they discover 2× quick-scroll!
+  const kbdHint = $('rail-kbd-hint');
+  if (kbdHint) {
+    kbdHint.classList.remove('is-lit');
+    void kbdHint.offsetWidth;
+    kbdHint.classList.add('is-lit');
+    if (_railKbdLitTimer) clearTimeout(_railKbdLitTimer);
+    _railKbdLitTimer = setTimeout(() => kbdHint.classList.remove('is-lit'), 3200);
   }
 }
 
@@ -6528,6 +6594,7 @@ async function init() {
 
   $('btn-side-front').onclick = () => setCardSide('front');
   $('btn-side-back').onclick = () => setCardSide('back');
+  $('btn-open-doa-modal')?.addEventListener('click', openWiridDoaModal);
   $('btn-print-pdf').onclick = triggerPrintPdf;
   $('btn-export-png-card').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'card-only', cardDeckEl: $('printable-card-sheet') });
   $('btn-export-png-full').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'full', cardDeckEl: $('printable-card-sheet') });
@@ -6546,13 +6613,9 @@ async function init() {
     toastEl.addEventListener('focusout', resumeToastCountdown);
   }
 
-  $('btn-color-mode').onclick = () => {
-    const html = document.documentElement;
-    const next = html.dataset.theme === 'light' ? 'dark' : 'light';
-    html.dataset.theme = next;
-    try { localStorage.setItem('astra_color_mode', next); } catch {}
-    updateThemeToggleIcon();
-  };
+  $('btn-color-mode').onclick = toggleColorModeTheme;
+  $('btn-color-mode-float')?.addEventListener('click', toggleColorModeTheme);
+  initFloatingScrollThemeOrb();
 
   $('btn-open-admin').onclick = openAdminEntry;
 

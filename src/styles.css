@@ -2110,14 +2110,16 @@ select option {
 [data-theme="light"] .tla-clock,
 [data-theme="light"] .tla-sub { color: #0369a1; }
 
-/* 2,400+ Unique 2D Editorial Art Filler Tile (Fills Any Odd Empty Breakdown Grid Slot!) */
+/* 2,400+ Seamless Borderless 2D Editorial Art Filler (Melts Directly Into Card Surface — Zero Harsh Box!) */
 .insight-art-filler {
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  min-height: 144px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.16);
+  min-height: 162px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -2129,6 +2131,13 @@ select option {
   width: 100%;
   height: 100%;
   display: block;
+  opacity: 0.88;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 62% 48%, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0) 100%);
+  mask-image: radial-gradient(ellipse 88% 84% at 62% 48%, rgba(0, 0, 0, 1) 46%, rgba(0, 0, 0, 0.55) 76%, rgba(0, 0, 0, 0) 100%);
+}
+
+[data-theme="light"] .iaf-svg {
+  opacity: 0.52;
 }
 
 .iaf-caption {
@@ -2138,25 +2147,341 @@ select option {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
-  background: linear-gradient(to top, rgba(4, 10, 24, 0.86), rgba(4, 10, 24, 0.12));
-  color: #f8fafc;
+  padding: 6px 10px 4px;
+  background: transparent;
 }
 
 .iaf-k {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
   font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #fde68a;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+[data-theme="light"] .iaf-k {
+  color: #92400e;
+}
+
+.iaf-star {
+  flex-shrink: 0;
+  line-height: 1.3;
+}
+
+.iaf-name {
+  flex: 1;
+  min-width: 0;
 }
 
 .iaf-code {
-  font-size: 0.63rem;
+  flex-shrink: 0;
+  font-size: 0.61rem;
   color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 2px 7px;
   border-radius: 999px;
+}
+
+[data-theme="light"] .iaf-code {
+  color: #475569;
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+/* Radiant Glowing Prophet Emblem Animation (ZERO Face Depiction — Pulsing Celestial Nur Halo!) */
+.prophet-radiant-emblem {
+  position: relative;
+  box-shadow: 0 0 14px var(--prophet-glow, rgba(253, 224, 71, 0.55)), inset 0 0 10px rgba(254, 240, 138, 0.35);
+  animation: prophetGlowPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes prophetGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px var(--prophet-glow, rgba(253, 224, 71, 0.45)), inset 0 0 8px rgba(254, 240, 138, 0.28);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--prophet-glow, rgba(253, 224, 71, 0.82)), inset 0 0 14px rgba(254, 240, 138, 0.52);
+    transform: scale(1.03);
+  }
+}
+
+/* Floating Scroll-Activated Dark/Light Mode Orb (Spring-Hop Animation to Top-Right Corner!) */
+.btn-theme-icon {
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+}
+.btn-theme-icon.is-hopped-away {
+  opacity: 0;
+  transform: translate(14px, -16px) scale(0.62);
+  pointer-events: none;
+}
+
+.btn-theme-float {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 980;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.52);
+  background: rgba(10, 19, 40, 0.88);
+  color: #fde047;
+  backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45), 0 0 18px rgba(56, 189, 248, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-22px) scale(0.55);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+[data-theme="light"] .btn-theme-float {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 0 14px rgba(2, 132, 199, 0.18);
+}
+
+.btn-theme-float.is-docked {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  animation: themeOrbHop 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-theme-float:hover {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.36);
+}
+
+@keyframes themeOrbHop {
+  0% { transform: translate(-28px, 24px) scale(0.55) rotate(-35deg); opacity: 0.2; }
+  55% { transform: translate(3px, -7px) scale(1.14) rotate(12deg); opacity: 1; }
+  80% { transform: translate(0, 2px) scale(0.96) rotate(-4deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Animated "Lihat Doa & Ayat Kursi" Ribbon Cue Inside Right SIMPAN & CETAK Rail */
+.rail-doa-cue {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border-radius: 11px;
+  border: 1.2px solid rgba(251, 191, 36, 0.58);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.16));
+  color: #fef3c7;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.16);
+}
+
+[data-theme="light"] .rail-doa-cue {
+  background: linear-gradient(135deg, #fffbeb, #ecfdf5);
+  border-color: rgba(217, 119, 6, 0.52);
+  color: #92400e;
+}
+
+.rail-doa-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(254, 240, 138, 0.32) 50%, transparent 75%);
+  transform: translateX(-120%);
+  animation: doaShimmerSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes doaShimmerSweep {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(130%); }
+}
+
+.rail-doa-cue:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.30);
+}
+
+.rdc-spark {
+  font-size: 0.95rem;
+  color: #fde047;
+  animation: doaSparkFloat 2.1s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .rdc-spark { color: #d97706; }
+
+@keyframes doaSparkFloat {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.26) rotate(16deg); }
+}
+
+.rdc-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.24;
+  min-width: 0;
+}
+
+.rdc-copy strong {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+[data-theme="light"] .rdc-copy strong { color: #92400e; }
+
+.rdc-copy small {
+  font-size: 0.61rem;
+  opacity: 0.88;
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .rdc-copy small { color: #475569; }
+
+.btn-doa-tag {
+  margin-left: auto;
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.52);
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .btn-doa-tag {
+  background: #fef3c7;
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}
+
+/* Doa & Ayat Kursi Preview Modal Stack */
+.doa-modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.doa-modal-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+}
+
+[data-theme="light"] .doa-modal-card {
+  background: #fffdf6;
+  border-color: #ebd59d;
+}
+
+.doa-modal-card.is-wide {
+  border-color: rgba(251, 191, 36, 0.58);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.65));
+}
+
+[data-theme="light"] .doa-modal-card.is-wide {
+  background: linear-gradient(135deg, #fffbeb, #fffdf8);
+}
+
+.doa-modal-lbl {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fde68a;
+  margin-bottom: 5px;
+}
+
+[data-theme="light"] .doa-modal-lbl { color: #92400e; }
+
+.doa-modal-guide {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+[data-theme="light"] .doa-modal-guide { color: #0369a1; }
+
+.doa-modal-arab {
+  font-family: 'Amiri', Georgia, serif;
+  font-size: 1.24rem;
+  line-height: 2.1;
+  text-align: right;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+[data-theme="light"] .doa-modal-arab {
+  background: #ffffff;
+  border: 1px solid #f2e3bc;
+  color: #0f172a;
+}
+
+.doa-modal-note {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  line-height: 1.48;
+}
+
+[data-theme="light"] .doa-modal-note { color: #475569; }
+
+/* Luminous Lit-Up Arrow & "2× Gulir Item" Cue When Flipping Card Sides */
+.rail-kbd-2x {
+  font-weight: 800;
+  color: #7dd3fc;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+[data-theme="light"] .rail-kbd-2x { color: #0369a1; }
+
+.rail-kbd-hint.is-lit {
+  border-color: rgba(253, 224, 71, 0.75) !important;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.20), rgba(56, 189, 248, 0.16)) !important;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.28);
+  animation: kbdHintPulse 0.9s ease-in-out 3;
+}
+
+.rail-kbd-hint.is-lit kbd {
+  background: linear-gradient(135deg, #fde047, #38bdf8) !important;
+  color: #0f172a !important;
+  border-color: #fef08a !important;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.65);
+  transform: scale(1.1);
+}
+
+.rail-kbd-hint.is-lit #rail-kbd-copy,
+.rail-kbd-hint.is-lit .rail-kbd-2x {
+  color: #fef08a !important;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.55);
+}
+
+[data-theme="light"] .rail-kbd-hint.is-lit #rail-kbd-copy,
+[data-theme="light"] .rail-kbd-hint.is-lit .rail-kbd-2x {
+  color: #b45309 !important;
+  text-shadow: none;
+}
+
+@keyframes kbdHintPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 /* "WAH!" Illuminated Jewel Showcase Card for Aceh Praja Best Match (Web-Exclusive Heirloom!) */

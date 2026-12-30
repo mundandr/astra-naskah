@@ -44,6 +44,9 @@
     <div class="toast-progress-track"><div id="toast-progress-fill" class="toast-progress-fill"></div></div>
   </aside>
 
+  <!-- Floating Scroll-Activated Dark/Light Theme Orb (Hops smoothly into top-right corner on scroll!) -->
+  <button id="btn-color-mode-float" type="button" class="btn-theme-float no-print" aria-label="Ganti Mode Gelap atau Terang" title="Ganti Mode Gelap / Terang"></button>
+
   <div class="app-shell">
     <!-- Clean Public Header (Animated Astrolabe Logo + Icon-Only Theme Toggle) -->
     <header class="top-bar glass no-print">
@@ -194,9 +197,9 @@
             <button id="btn-side-front" type="button" class="side-tab rail-flip-btn active" role="tab" aria-selected="true">Sisi Depan</button>
             <button id="btn-side-back" type="button" class="side-tab rail-flip-btn" role="tab" aria-selected="false">Sisi Belakang (Diagram)</button>
           </div>
-          <div class="rail-kbd-hint" title="Saat di kartu: 1× Panah balik sisi, 2× cepat gulir keluar ✦ Saat di luar kartu: 1× Panah langsung gulir naik/turun">
+          <div id="rail-kbd-hint" class="rail-kbd-hint" title="Saat di kartu: 1× Panah balik sisi, 2× cepat gulir naik/turun item">
             <span class="rail-kbd-keys"><kbd>←</kbd> <kbd>→</kbd></span>
-            <span id="rail-kbd-copy">Kartu: Balik ✦ 2× Gulir</span>
+            <span id="rail-kbd-copy">Kartu: Balik ✦ <strong class="rail-kbd-2x">2× Gulir Item</strong></span>
           </div>
         </aside>
 
@@ -205,6 +208,13 @@
 
         <aside class="card-side-rail rail-right no-print" aria-label="Cetak PDF dan Simpan PNG Kartu">
           <div class="rail-caption">SIMPAN &amp; CETAK</div>
+          <button id="btn-open-doa-modal" type="button" class="rail-doa-cue" title="Klik untuk langsung membaca Ayat Kursi utuh, Doa &amp; Wirid Harian (juga tercetak di PDF &amp; PNG Lengkap)">
+            <span class="rdc-spark" aria-hidden="true">✦</span>
+            <span class="rdc-copy">
+              <strong>Lihat Doa &amp; Ayat Kursi</strong>
+              <small>Tersedia juga di PDF &amp; PNG Lengkap</small>
+            </span>
+          </button>
           <button id="btn-print-pdf" type="button" class="btn btn-print rail-act-btn"></button>
           <button id="btn-export-png-card" type="button" class="btn btn-outline-sky btn-png rail-act-btn" title="Simpan gambar PNG khusus Kartu Koleksi"></button>
           <button id="btn-export-png-full" type="button" class="btn btn-outline-sky btn-png rail-act-btn" title="Simpan gambar PNG Kartu + Ringkasan 5 Spektrum + Amalan &amp; Wirid"></button>

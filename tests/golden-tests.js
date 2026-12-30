@@ -1463,6 +1463,38 @@ export function runAllGoldenTests() {
     return `Gender P→"sering bersuami" + Tooltip Otomatis OK ✦ ${EDITORIAL_FILLER_ART_TOTAL.toLocaleString('id-ID')} Seni Pengisi ✦ ${FIGURE_PORTRAIT_COMBINATIONS.toLocaleString('id-ID')} Wajah 2D (Adab Nabi Aman) ✦ Emblem Praja OK`;
   });
 
+  test('Audit 72/72 Potret Tokoh, Nabi Bercahaya & Unlucky Awam', 'Zero bug warna hitam undefined pada seluruh 72 tokoh, Agnez Mo rambut blonde, Nabi bercahaya berbeda-beda & arti awam Unlucky', () => {
+    // 1. Audit ALL 72 curated flagship figures: ZERO "undefined" fills anywhere!
+    for (const fig of EMPIRICAL_FIGURES) {
+      const svg = renderFigure2DVectorAvatar({ name: fig.famousName, gender: fig.gender, category: fig.category });
+      if (svg.includes('undefined') || !svg.includes('<svg')) {
+        throw new Error(`Potret tokoh "${fig.famousName}" rusak/undefined!`);
+      }
+    }
+    // 2. Spot-check Agnez Mo (fair skin + golden blonde waves, NOT black!)
+    const agnezSvg = renderFigure2DVectorAvatar({ name: 'Agnez Mo', gender: 'P', category: 'Artis & Budaya' });
+    if (!agnezSvg.includes('#f5d2ba') || !agnezSvg.includes('#d8ae5e') || agnezSvg.includes('undefined')) {
+      throw new Error('Potret Agnez Mo tidak memakai warna kulit cerah & rambut blonde yang tepat!');
+    }
+    // 3. Radiant glowing distinct emblems for Prophets & Bunda Maria (ZERO face!)
+    const pMuh = renderFigure2DVectorAvatar({ name: 'Nabi Muhammad SAW', gender: 'L', category: 'Para Nabi' });
+    const pIbr = renderFigure2DVectorAvatar({ name: 'Nabi Ibrahim', gender: 'L', category: 'Para Nabi' });
+    const pYus = renderFigure2DVectorAvatar({ name: 'Nabi Yusuf', gender: 'L', category: 'Para Nabi' });
+    const pMar = renderFigure2DVectorAvatar({ name: 'Bunda Maria', gender: 'P', category: 'Para Nabi' });
+    if (![pMuh, pIbr, pYus, pMar].every((s) => s.includes('prophet-radiant-emblem') && !s.includes('tokoh-portrait-2d'))) {
+      throw new Error('Ikon Para Nabi / Bunda Maria belum memakai emblem bercahaya tanpa wajah!');
+    }
+    if (pMuh === pIbr || pIbr === pYus || pYus === pMar) {
+      throw new Error('Ikon Para Nabi harus berbeda-beda motif cahayanya!');
+    }
+    // 4. Plain everyday Indonesian explanation for Unlucky
+    const tipUnlucky = annotateGlossaryHtml('Status: Waspada Klasik (Unlucky)');
+    if (!tipUnlucky.includes('Kurang beruntung / rawan hambatan')) {
+      throw new Error('Penjelasan awam Unlucky ("Kurang beruntung / rawan hambatan") belum aktif!');
+    }
+    return `72/72 Tokoh lolos 0 undefined ✦ Agnez Mo blonde OK ✦ 4/4 Nabi bercahaya & unik ✦ Unlucky awam OK`;
+  });
+
   const passed = results.filter((r) => r.pass).length;
   return { total: results.length, passed, failed: results.length - passed, results };
 }
