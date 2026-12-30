@@ -428,38 +428,64 @@ export function buildCompanionNarrativeAndWirid(b) {
     const effLow = [...effBp.palSrigati96].sort((x, y) => x.numericScore - y.numericScore)[0];
     const effFemale = effB12.gender === 'Perempuan';
 
+    const hasMomExp = Boolean(String(b.form?.mother || b.motherDisplay || '').trim()) || isBaby;
+    const hasDadExp = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
+    const hasAnyParentExp = hasMomExp || hasDadExp;
+
     kitabSections = [
-      {
-        kitab: KITAB_IDENTITY.bintang12,
-        headline: `Buruj #${effB12.burj.num}: ${effB12.burj.name} (${effB12.burj.latin}) — Unsur ${effB12.burj.element} • Planet ${effB12.burj.planet}`,
-        citation: `hlm. 3, 13–14 & ${effSec.pages} (${effB12.gender}) • Dekan #${effB12.solvedDecan?.index || 1} (${effB12.solvedDecan?.label || '-'})`,
-        cols: [
-          [
-            { k: 'Dasar Hitung (hlm. 3)', v: isBaby ? `Nama Calon Anak "${b.babyAdvisor.checked.childName}" + Ibu (${b.babyAdvisor.checked.meaning}).` : `${b.b12NameSourceLabel || b.displayName}.` },
-            { k: 'Perawakan & Ciri Tubuh', v: effDet.physique || '-' },
-            { k: effFemale ? 'Perkawinan / Suami (Rumah 7)' : 'Perkawinan / Istri (Rumah 7)', v: effDet.marriage || '-' },
-            { k: 'Keturunan / Anak (Rumah 5)', v: effDet.children || '-' },
-          ],
-          [
-            { k: 'Rezeki & Harta (Rumah 2)', v: effDet.wealth || '-' },
-            { k: 'Kesehatan & Obat (Rumah 6)', v: effDet.health || '-' },
-            { k: 'Ciri Musuh & Pantangan (Rumah 12)', v: effDet.enemies || '-', warn: true },
-            { k: 'Hari, Arah, Usia & Pakaian', v: `Hari baik: ${cleanDisplay(effSec.luckyDay)} • Waspada: ${cleanDisplay(effSec.badDay)} • Arah: ${cleanDisplay(effSec.directions)} • Usia kritis: ${cleanDisplay(effSec.criticalAges)} • ${effDet.clothing || cleanDisplay(effSec.ring)}` },
-          ],
-        ],
-      },
+      hasMomExp
+        ? {
+            kitab: KITAB_IDENTITY.bintang12,
+            headline: `Buruj #${effB12.burj.num}: ${effB12.burj.name} (${effB12.burj.latin}) — Unsur ${effB12.burj.element} • Planet ${effB12.burj.planet}`,
+            citation: `hlm. 3, 13–14 & ${effSec.pages} (${effB12.gender}) • Dekan #${effB12.solvedDecan?.index || 1} (${effB12.solvedDecan?.label || '-'})`,
+            cols: [
+              [
+                { k: 'Dasar Hitung (hlm. 3)', v: isBaby ? `Nama Calon Anak "${b.babyAdvisor.checked.childName}" + Ibu (${b.babyAdvisor.checked.meaning}).` : `${b.b12NameSourceLabel || b.displayName}.` },
+                { k: 'Perawakan & Ciri Tubuh', v: effDet.physique || '-' },
+                { k: effFemale ? 'Perkawinan / Suami (Rumah 7)' : 'Perkawinan / Istri (Rumah 7)', v: effDet.marriage || '-' },
+                { k: 'Keturunan / Anak (Rumah 5)', v: effDet.children || '-' },
+              ],
+              [
+                { k: 'Rezeki & Harta (Rumah 2)', v: effDet.wealth || '-' },
+                { k: 'Kesehatan & Obat (Rumah 6)', v: effDet.health || '-' },
+                { k: 'Ciri Musuh & Pantangan (Rumah 12)', v: effDet.enemies || '-', warn: true },
+                { k: 'Hari, Arah, Usia & Pakaian', v: `Hari baik: ${cleanDisplay(effSec.luckyDay)} • Waspada: ${cleanDisplay(effSec.badDay)} • Arah: ${cleanDisplay(effSec.directions)} • Usia kritis: ${cleanDisplay(effSec.criticalAges)} • ${effDet.clothing || cleanDisplay(effSec.ring)}` },
+              ],
+            ],
+          }
+        : {
+            kitab: KITAB_IDENTITY.bintang12,
+            headline: 'Tidak Dihitung — Membutuhkan Nama Ibu Kandung (Kaidah hlm. 3)',
+            citation: 'Batas Kejujuran Naskah (Tawaqquf)',
+            cols: [
+              [
+                { k: 'Alasan Tidak Diterakan', v: 'Kitab Bintang Dua Belas (hlm. 3) mewajibkan penjumlahan nilai huruf Nama + Nama Ibu Kandung. Karena Nama Ibu belum tersedia, bagian Buruj 12 sengaja tidak dihitung agar tidak keliru.' },
+              ],
+            ],
+          },
       {
         kitab: KITAB_IDENTITY.tajulmuluk,
-        headline: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) • Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`,
-        citation: 'hlm. 9–22, 26–27, 63 & 122 (28 Huruf Arab Murni)',
+        headline: hasMomExp
+          ? `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) • Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`
+          : `Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H) • Kalender & Naga Lahir`,
+        citation: hasMomExp
+          ? 'hlm. 9–22, 26–27, 63 & 122 (28 Huruf Arab Murni)'
+          : 'hlm. 9–22 & 63 (Khusus Bagian Berbasis Tanggal Lahir — Lauh Ibu Tidak Dihitung)',
         cols: [
           [
-            { k: 'Lauh Syams al-Ma\'arif (hlm. 26–27)', v: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) — dihitung murni dari Nama Lengkap 28 huruf Arab + Nama Ibu + tanggal Hijriah.` },
+            ...(hasMomExp
+              ? [{ k: 'Lauh Syams al-Ma\'arif (hlm. 26–27)', v: `${effTmLauh.tablet} (Sisa ${effTmLauh.r}) — dihitung murni dari Nama Lengkap 28 huruf Arab + Nama Ibu + tanggal Hijriah.` }]
+              : [{ k: 'Lauh Syams al-Ma\'arif (hlm. 26–27)', v: 'Tidak diterakan karena memerlukan Nama Ibu Kandung.' }]),
             { k: `Tafsir Tanggal ${tmDay.day} ${tmCal.monthName} (hlm. 17–19)`, v: tmDay.jafarDay },
           ],
           [
             { k: 'Tahun Daur & Awal Muharram (hlm. 13, 22)', v: `Tahun ${tmCal.daurYear.name} (1 Muharram: ${tmCal.muharram1}) — ${tmCal.yearOmen?.omen || 'Menjaga keseimbangan ikhtiar dan keadilan.'}` },
-            { k: 'Titik Waspada & Naga (hlm. 63, 122)', v: `Kewaspadaan fisik Mod 9: ${tmPers.celakaText} • Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}.` },
+            {
+              k: hasAnyParentExp ? 'Titik Waspada & Naga (hlm. 63, 122)' : 'Naga Kuartal (hlm. 63)',
+              v: hasAnyParentExp
+                ? `Kewaspadaan fisik Mod 9: ${tmPers.celakaText} • Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}.`
+                : `Naga Kuartal: Kepala ${tmNaga.naga.kepala}, Ekor ${tmNaga.naga.ekor}. (Bagian Mod 9 orang tua hlm. 122 tidak diterakan karena nama Ibu/Ayah belum tersedia.)`,
+            },
             ...(b.intent === 'tanya-cepat' && b.kitabB.falRasul
               ? [{ k: 'Fal Rasul 4 Lemparan (hlm. 142)', v: `${b.kitabB.falRasul.data.verdict} — ${b.kitabB.falRasul.data.text}` }]
               : []),

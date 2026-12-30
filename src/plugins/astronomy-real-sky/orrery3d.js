@@ -220,6 +220,8 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
 
   let activeIso = isoDate;
   let activeYear = Number(String(isoDate).slice(0, 4)) || new Date().getFullYear();
+  let savedPreEclipseIso = isoDate;
+  let activeEclipseChip = null; // 'lunar' | 'solar' | null
   let astro = runAstronomyOverlay({ isoDate: activeIso, timeStr: '12:00', city });
 
   const baseYear = activeYear;
@@ -480,8 +482,8 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           <button type="button" class="orrery-chip" data-year="2006">2006 M (Pluto IAU)</button>
           <button type="button" class="orrery-chip" data-year="${baseYear}">Tahun Pilihan (${baseYear})</button>
           <button type="button" class="orrery-chip" data-year="13000">13.000 M</button>
-          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-03-03" title="Simulasi Gerhana Bulan Total nyata (Blood Moon, 3 Maret 2026)">🩸 Gerhana Bulan (3 Mar 2026)</button>
-          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-08-12" title="Simulasi Gerhana Matahari Total nyata (12 Agustus 2026)">🌑 Gerhana Matahari (12 Agt 2026)</button>
+          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-03-03" data-eclipse-kind="lunar" title="Klik untuk simulasi Gerhana Bulan Total (3 Mar 2026); klik lagi untuk kembali"><svg class="chip-vec-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="#dc2626" stroke="#fca5a5" stroke-width="1.2"/><circle cx="10.2" cy="7.2" r="4.4" fill="#7f1d1d" opacity="0.72"/></svg><span>Gerhana Bulan (3 Mar 2026)</span></button>
+          <button type="button" class="orrery-chip orrery-chip-eclipse" data-eclipse-date="2026-08-12" data-eclipse-kind="solar" title="Klik untuk simulasi Gerhana Matahari Total (12 Agt 2026); klik lagi untuk kembali"><svg class="chip-vec-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="#f59e0b" stroke-width="1.6"/><circle cx="8" cy="8" r="4.5" fill="#0f172a" stroke="#fde047" stroke-width="0.9"/></svg><span>Gerhana Matahari (12 Agt 2026)</span></button>
         </div>
       </div>
     </div>
@@ -545,7 +547,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     }
     if (elMoonVal) {
       if (d.eclipse) {
-        elMoonVal.textContent = d.eclipse.shortLabel;
+        elMoonVal.textContent = String(d.eclipse.shortLabel || '').replace(/^[\p{Extended_Pictographic}\s]+/u, '').trim() || d.eclipse.labelId;
         elMoonVal.style.color = d.eclipse.kind === 'lunar' ? '#fca5a5' : '#fde047';
       } else {
         elMoonVal.textContent = `${d.moon.phaseLabel.split(' ')[0]} ${d.moon.phaseLabel.split(' ')[1] || ''} (${d.moon.illuminationPct}%)`;
@@ -659,11 +661,35 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
     }
   });
 
+  const syncEclipseChipStates = () => {
+    containerEl.querySelectorAll('.orrery-chip-eclipse').forEach((c) => {
+      c.classList.toggle('is-active', Boolean(activeEclipseChip && c.dataset.eclipseKind === activeEclipseChip));
+    });
+  };
+
   containerEl.querySelectorAll('.orrery-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
       demoAnimating = false;
       btnDemo.textContent = '▶ Demo Presesi';
       if (btn.dataset.eclipseDate) {
+        const kind = btn.dataset.eclipseKind || 'lunar';
+        if (activeEclipseChip === kind) {
+          // 2nd click on active eclipse chip -> TOGGLE BACK cleanly to the user's original date!
+          activeEclipseChip = null;
+          activeIso = savedPreEclipseIso || isoDate;
+          activeYear = Number(String(activeIso).slice(0, 4)) || baseYear;
+          simYear = activeYear;
+          slider.value = String(simYear);
+          astro = runAstronomyOverlay({ isoDate: activeIso, timeStr: '12:00', city });
+          manualFocusGalaxy = null;
+          manualFocusId = null;
+          btnReset?.classList.add('hidden');
+          syncEclipseChipStates();
+          updateHud();
+          return;
+        }
+        if (!activeEclipseChip) savedPreEclipseIso = activeIso;
+        activeEclipseChip = kind;
         activeIso = btn.dataset.eclipseDate;
         activeYear = Number(activeIso.slice(0, 4)) || 2026;
         simYear = activeYear;
@@ -672,8 +698,15 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
         manualFocusGalaxy = null;
         manualFocusId = astro.data.eclipse?.kind === 'lunar' ? 'moon' : null;
         btnReset?.classList.toggle('hidden', !manualFocusId);
+        syncEclipseChipStates();
         updateHud();
         return;
+      }
+      if (activeEclipseChip) {
+        activeEclipseChip = null;
+        activeIso = savedPreEclipseIso || isoDate;
+        astro = runAstronomyOverlay({ isoDate: activeIso, timeStr: '12:00', city });
+        syncEclipseChipStates();
       }
       simYear = Number(btn.dataset.year);
       slider.value = String(simYear);
@@ -1584,10 +1617,36 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           drawMoonHalf(0);
         }
 
-        ctx.font = '600 8.5px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fca5a5' : '#e2e8f0';
-        ctx.textAlign = 'center';
-        ctx.fillText(d.eclipse?.kind === 'lunar' ? 'BULAN (GERHANA!)' : 'BULAN', body.p.sx, body.p.sy - r - 6);
+        // Smart Non-Overlapping Moon Label (offsets cleanly with a crisp leader line whenever near Sun or Earth!)
+        const moonTxt = d.eclipse?.kind === 'lunar' ? 'BULAN (GERHANA!)' : 'BULAN';
+        const distSun = Math.hypot(body.p.sx - pSun.sx, body.p.sy - pSun.sy);
+        const distEarth = Math.hypot(body.p.sx - pEarth.sx, body.p.sy - pEarth.sy);
+        ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
+        if (distSun < 58 || distEarth < 44) {
+          const dirX = body.p.sx >= pSun.sx ? 1 : -1;
+          const lx = Math.max(46, Math.min(w - 46, body.p.sx + dirX * 42));
+          const ly = Math.max(26, body.p.sy - r - 20);
+          ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(252, 165, 165, 0.72)' : 'rgba(203, 213, 225, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(body.p.sx + dirX * (r * 0.7), body.p.sy - r * 0.5);
+          ctx.lineTo(lx - dirX * 8, ly + 3);
+          ctx.stroke();
+          const tw = ctx.measureText(moonTxt).width + 12;
+          ctx.fillStyle = 'rgba(5, 10, 24, 0.88)';
+          ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(248, 113, 113, 0.65)' : 'rgba(148, 163, 184, 0.45)';
+          ctx.beginPath();
+          ctx.roundRect(lx - tw / 2, ly - 9, tw, 15, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fecaca' : '#f1f5f9';
+          ctx.textAlign = 'center';
+          ctx.fillText(moonTxt, lx, ly + 1.5);
+        } else {
+          ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fca5a5' : '#e2e8f0';
+          ctx.textAlign = 'center';
+          ctx.fillText(moonTxt, body.p.sx, body.p.sy - r - 6);
+        }
       }
     }
 
@@ -2474,7 +2533,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
       }
     } else if (d.eclipse) {
       setCinemaRibbon(
-        d.eclipse.kind === 'lunar' ? `🩸 GERHANA BULAN • ${activeIso}` : `🌑 GERHANA MATAHARI • ${activeIso}`,
+        d.eclipse.kind === 'lunar' ? `✦ GERHANA BULAN • ${activeIso}` : `✦ GERHANA MATAHARI • ${activeIso}`,
         d.eclipse.labelId,
         d.eclipse.detailId
       );

@@ -1257,11 +1257,11 @@ export function runAllGoldenTests() {
     return `0 Latar 3D Futuristik ✦ Mini Manāzil & Ritme 7 Hari OK ✦ 12 Motif Vektor 2D OK ✦ Ariel→${parsedAriel}, Lesti→${parsedLesti} ✦ 0 Duplikat Prabowo`;
   });
 
-  test('Badge Akurasi 4-Tingkat & Varian 2-Nama', '4 Badge Ringkas (Lengkap/Ibu/Ayah/Dasar) + Prioritas Nama Terakhir (Muhammad Ali > Cassius Clay) + Opsi Multi-Nama Para Nabi', () => {
-    assertEq(getFigureAccuracyBadge({ motherName: 'Aminah', fatherName: 'Abdullah' }).shortId, '✓ Lengkap', 'Badge Lengkap');
-    assertEq(getFigureAccuracyBadge({ motherName: 'Noraly' }).shortId, 'Ibu ✓', 'Badge Hanya Ibu');
-    assertEq(getFigureAccuracyBadge({ fatherName: 'Salah Ghaly' }).shortId, 'Ayah ✓', 'Badge Hanya Ayah');
-    assertEq(getFigureAccuracyBadge({}).shortId, 'Dasar', 'Badge Dasar tanpa ibu/ayah');
+  test('Badge Akurasi 4-Tingkat & Varian 2-Nama', '4 Badge Ringkas (Lengkap/Ibu Saja/Ayah Saja/Tanpa Ortu) + Prioritas Nama Terakhir (Muhammad Ali > Cassius Clay) + Opsi Multi-Nama Para Nabi + Guard Tanpa Ibu', () => {
+    assertEq(getFigureAccuracyBadge({ motherName: 'Aminah', fatherName: 'Abdullah' }).shortId, 'Lengkap', 'Badge Lengkap');
+    assertEq(getFigureAccuracyBadge({ motherName: 'Noraly' }).shortId, 'Ibu Saja', 'Badge Hanya Ibu');
+    assertEq(getFigureAccuracyBadge({ fatherName: 'Salah Ghaly' }).shortId, 'Ayah Saja', 'Badge Hanya Ayah');
+    assertEq(getFigureAccuracyBadge({}).shortId, 'Tanpa Ortu', 'Badge Dasar tanpa ibu/ayah');
 
     const aliSpecs = buildVariantCardSpecs({ name: 'Muhammad Ali', alternateNames: ['Cassius Marcellus Clay'], birthDate: '1942-01-17', mother: 'Odessa Grady Clay' }, 'profil');
     assertEq(aliSpecs.length, 2, 'Muhammad Ali tepat 2 varian bersih');
@@ -1270,7 +1270,34 @@ export function runAllGoldenTests() {
     const ibrahimSpecs = buildVariantCardSpecs({ name: 'Ibrahim', alternateNames: ['Abram', 'Khalilullah'], birthDate: '1900-01-01' }, 'profil');
     assertEq(ibrahimSpecs.length, 3, 'Nabi Ibrahim 3 opsi nama (Ibrahim/Abram/Khalilullah)');
     assertEq(ibrahimSpecs.reduce((s, x) => s + x.probabilityPct, 0), 100, 'Total probabilitas varian = 100%');
-    return `4 Badge OK (✓ Lengkap / Ibu ✓ / Ayah ✓ / Dasar) ✦ Ali 2 Varian (Utama=Muhammad Ali) ✦ Nabi Ibrahim 3 Opsi Nama`;
+
+    // Verify Honest Parent-Missing Kitab Guard in PDF/Companion Dossier: without mother, Kitab A Buruj & Kitab B Lauh MUST NOT be calculated!
+    const cal0 = resolveCalendarContext('2000-06-02', { afterAsar: false });
+    const mockNoMom = {
+      intent: 'profil',
+      displayName: 'Jay Noah Idzes',
+      gender: 'L',
+      birthCal: cal0,
+      targetCal: cal0,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Jay Noah Idzes', mother: '', father: '' },
+      evaluation: { level: 3, score: 62 },
+      cardTheme: { monthName: 'Juni', edition: 'Bima Sakti', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-06-juni.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'جي', motherJawi: '', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'جي', motherArabic: '', hijriDay: 1 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1421, hijriMonth: 2 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 1, weekdayIndex: 5 }), personalProfile: calcPersonalTajulProfile({ nameArabic: 'جي' }), nagaJekian: { data: { naga: { kepala: 'Timur', ekor: 'Barat' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: cal0, aksaraKeys: ['ja', 'ya'] }) },
+      astroBirth: runAstronomyOverlay({ isoDate: '2000-06-02', timeStr: '10:00', city: INDONESIA_CITIES[0] }),
+      astroTarget: runAstronomyOverlay({ isoDate: '2000-06-02', timeStr: '10:00', city: INDONESIA_CITIES[0] }),
+      manazil: runManazilAlQamarSuite({ isoDate: '2000-06-02', timeStr: '10:00', tzHours: 7 }),
+    };
+    const noMomGuide = buildCompanionNarrativeAndWirid(mockNoMom);
+    if (!noMomGuide.kitabSections[0].headline.includes('Tidak Dihitung')) {
+      throw new Error(`Guard Tanpa Ibu gagal pada Kitab A: ${noMomGuide.kitabSections[0].headline}`);
+    }
+    if (noMomGuide.kitabSections[1].headline.includes('Lauh')) {
+      throw new Error(`Guard Tanpa Ibu gagal pada Lauh Kitab B: ${noMomGuide.kitabSections[1].headline}`);
+    }
+    return `4 Badge Spesial OK (Lengkap/Ibu Saja/Ayah Saja/Tanpa Ortu) ✦ Ali 2 Varian ✦ Nabi Ibrahim 3 Opsi ✦ Guard Tanpa Ibu/Ayah Aktif`;
   });
 
   const passed = results.filter((r) => r.pass).length;

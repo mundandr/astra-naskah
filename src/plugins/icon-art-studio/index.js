@@ -1460,7 +1460,9 @@ export function renderWeeklyRhythmAndMetersSvg({
   const bars = [
     { lbl: `Wuku ${String(wukuName).slice(0, 11)} (${wukuNum}/30)`, pct: wPct, col: '#fbbf24', y: 49 },
     { lbl: `Selaras Nama (${nPct}%)`, pct: nPct, col: '#38bdf8', y: 63 },
-    { lbl: isHayat ? 'Lauh al-Hayat (Aktif)' : 'Lauh al-Mamat (Waspada)', pct: isHayat ? Math.max(76, rPct) : Math.min(48, rPct), col: isHayat ? '#34d399' : '#fb7185', y: 77 },
+    isHayat === null
+      ? { lbl: `Pancasuda (${rPct}%)`, pct: rPct, col: '#a78bfa', y: 77 }
+      : { lbl: isHayat ? 'Lauh al-Hayat (Aktif)' : 'Lauh al-Mamat (Waspada)', pct: isHayat ? Math.max(76, rPct) : Math.min(48, rPct), col: isHayat ? '#34d399' : '#fb7185', y: 77 },
   ];
 
   const barHtml = bars.map((b) => {
@@ -1478,93 +1480,122 @@ export function renderWeeklyRhythmAndMetersSvg({
 }
 
 /**
- * 12 Bespoke 2D Vector Archetype Portrait Medallions for Notable Figures (5,000+ Database — Zero Photo Errors, Rich 2D Art!)
+ * Special Compact Vector Emblem for the 4-Tier Figure Accuracy Badge (Distinct geometric jewel icon — NOT figure avatar!)
+ */
+export function renderAccuracyEmblemSvg(code = 'complete') {
+  if (code === 'complete') {
+    return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1.5 13.5 3.6v4.2c0 3.2-2.2 5.7-5.5 6.8C4.7 13.5 2.5 11 2.5 7.8V3.6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 8.1 7.2 9.7 10.6 6.2" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  if (code === 'mother') {
+    return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 2.2 9.7 6l4 .5-3 2.8.8 4L8 11.4 4.5 13.3l.8-4-3-2.8 4-.5Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+  }
+  if (code === 'father') {
+    return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="6.2" cy="8" r="3.2" fill="currentColor" fill-opacity="0.20" stroke="currentColor" stroke-width="1.4"/><path d="M9.4 8h4.6M12.2 8v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  }
+  return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.4 2"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>`;
+}
+
+/**
+ * 14 Bespoke Dual-Theme (Light Enamel & Dark Obsidian-Jewel) 2D Vector Archetype Medallions for Notable Figures!
+ * Uses CSS variables (--av-bg-l / --av-bg-d / --av-ring / --av-stroke) so Dark Mode looks luminous & sleek — NEVER milky/burik!
  */
 export function renderFigure2DVectorAvatar({ category = '', gender = 'L', name = '', accent = '#38bdf8' } = {}) {
   const cat = `${String(category || '')} ${String(name || '')}`.toLowerCase();
   const isF = gender === 'P';
   const seed = [...String(name || 'A')].reduce((a, c, i) => a + c.charCodeAt(0) * (i + 3), 0);
-  const bgs = [
-    ['#e0f2fe', '#0284c7'],
-    ['#fce7f3', '#db2777'],
-    ['#dcfce7', '#059669'],
-    ['#fef3c7', '#d97706'],
-    ['#f3e8ff', '#7c3aed'],
-    ['#cffafe', '#0891b2'],
-    ['#ffedd5', '#ea580c'],
-    ['#e0e7ff', '#4f46e5'],
-    ['#ecfccb', '#4d7c0f'],
-    ['#ffe4e6', '#e11d48'],
-    ['#f0fdfa', '#0d9488'],
-    ['#fef9c3', '#a16207'],
+  // [lightSoft, lightDeep, darkGlow, darkBright]
+  const palettes = [
+    ['#e0f2fe', '#0284c7', 'rgba(14,165,233,0.24)', '#38bdf8'],
+    ['#fce7f3', '#db2777', 'rgba(236,72,153,0.24)', '#f472b6'],
+    ['#dcfce7', '#059669', 'rgba(16,185,129,0.24)', '#34d399'],
+    ['#fef3c7', '#d97706', 'rgba(245,158,11,0.24)', '#fbbf24'],
+    ['#f3e8ff', '#7c3aed', 'rgba(139,92,246,0.26)', '#c084fc'],
+    ['#cffafe', '#0891b2', 'rgba(6,182,212,0.24)', '#22d3ee'],
+    ['#ffedd5', '#ea580c', 'rgba(249,115,22,0.24)', '#fb923c'],
+    ['#e0e7ff', '#4f46e5', 'rgba(99,102,241,0.26)', '#818cf8'],
+    ['#ecfccb', '#4d7c0f', 'rgba(132,204,22,0.22)', '#a3e635'],
+    ['#ffe4e6', '#e11d48', 'rgba(244,63,94,0.24)', '#fb7185'],
+    ['#f0fdfa', '#0d9488', 'rgba(20,184,166,0.24)', '#2dd4bf'],
+    ['#fef9c3', '#a16207', 'rgba(234,179,8,0.22)', '#fde047'],
   ];
-  const [soft, deep] = bgs[seed % bgs.length];
+  const [softL, deepL, glowD, brightD] = palettes[seed % palettes.length];
+  const ink = 'var(--av-ink)';
+  const plate = 'var(--av-plate)';
 
   let motif = '';
-  if (/aceh|muslim|ulama|kyai|syekh|pendakwah|ustad|imam/.test(cat)) {
-    // 1. Open Manuscript Book & Quill Star (Ulama / Aceh)
-    motif = `<path d="M9 24c4-2 8-2 12 0 4-2 8-2 12 0v6c-4-2-8-2-12 0-4-2-8-2-12 0Z" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M21 24v6" stroke="${deep}" stroke-width="1.3"/>
-      <path d="M21 8.5l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8Z" fill="#f59e0b"/>`;
+  if (/nabi|rasul|maria|maryam/.test(cat)) {
+    // 0. Radiant 8-Point Celestial Star Lantern (Prophets & Revered Figures — zero face depiction!)
+    motif = `<polygon points="21,6.5 24.4,15 33,15.4 26.2,21 28.4,29.8 21,24.8 13.6,29.8 15.8,21 9,15.4 17.6,15" fill="${plate}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="21" cy="19.5" r="3.4" fill="#fbbf24"/>`;
+  } else if (/aceh|muslim|ulama|saleh|kyai|syekh|pendakwah|ustad|imam|wali|sunan/.test(cat)) {
+    // 1. Open Manuscript Book & Quill Star (Ulama / Aceh / Saints)
+    motif = `<path d="M9 24c4-2 8-2 12 0 4-2 8-2 12 0v6.5c-4-2-8-2-12 0-4-2-8-2-12 0Z" fill="${plate}" stroke="${ink}" stroke-width="1.55" stroke-linejoin="round"/>
+      <path d="M21 24v6.5" stroke="${ink}" stroke-width="1.3"/>
+      <path d="M21 8.5l1.9 4.3 4.3 1.9-4.3 1.9-1.9 4.3-1.9-4.3-4.3-1.9 4.3-1.9Z" fill="#fbbf24"/>`;
+  } else if (/pendidik|cendekiawan|profesor|filsuf|akademisi|guru|hukum|hakim/.test(cat)) {
+    // 2. Scholar Astrolabe & Torch Laurel (Educators & Scholars)
+    motif = `<polygon points="21,9 33,15 21,21 9,15" fill="${plate}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M13.5 18.2v7.2c0 2.4 3.4 4.2 7.5 4.2s7.5-1.8 7.5-4.2v-7.2" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="32" cy="21" r="2.2" fill="#fbbf24"/>`;
   } else if (/sains|ilmuwan|nobel|fisika|kimia|astronomi|falak|matematik|dokter|penemu/.test(cat)) {
-    // 2. Orbital Atom & Comet Electron (Scientist / Astronomer)
-    motif = `<circle cx="21" cy="21" r="3.8" fill="${deep}"/>
-      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(-32 21 21)" fill="none" stroke="${deep}" stroke-width="1.5"/>
-      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(32 21 21)" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
-      <circle cx="31" cy="14" r="2.2" fill="#f59e0b"/>`;
-  } else if (/musik|penyanyi|vokalis|komponis|soprano|band|noah|peterpan/.test(cat)) {
-    // 3. Musical Eighth-Note & Acoustic Wave (Musician / Singer)
-    motif = `<circle cx="15.5" cy="27.5" r="4" fill="${deep}"/>
-      <circle cx="26.5" cy="25" r="4" fill="${deep}"/>
-      <path d="M19.5 27.5V13.5l11-2.5v14" fill="none" stroke="${deep}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M19.5 17.5l11-2.5" stroke="#f59e0b" stroke-width="2"/>`;
-  } else if (/film|aktris|aktor|sutradara|teater|produser/.test(cat)) {
-    // 4. Cinema Clapper & Spotlight Star (Actor / Film)
-    motif = `<rect x="10" y="15" width="22" height="16" rx="3" fill="#ffffff" stroke="${deep}" stroke-width="1.6"/>
-      <path d="M10 19h22M14 15l3 4M20 15l3 4M26 15l3 4" stroke="${deep}" stroke-width="1.4"/>
-      <polygon points="21,21 22.3,24 25.5,24.3 23,26.3 23.8,29.3 21,27.7 18.2,29.3 19,26.3 16.5,24.3 19.7,24" fill="#f59e0b"/>`;
-  } else if (/atlet|juara|sepak|olahraga|petinju|bulutangkis|balap/.test(cat)) {
-    // 5. Champion Laurels & Gold Trophy Medal (Athlete)
-    motif = `<path d="M14 12h14v7a7 7 0 0 1-14 0Z" fill="#fde68a" stroke="${deep}" stroke-width="1.5"/>
-      <path d="M21 26v5M16 31h10" stroke="${deep}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M14 14h-3a3 3 0 0 0 3 4M28 14h3a3 3 0 0 1-3 4" fill="none" stroke="${deep}" stroke-width="1.4"/>`;
+    // 3. Orbital Atom & Comet Electron (Scientist / Astronomer)
+    motif = `<circle cx="21" cy="21" r="3.8" fill="${ink}"/>
+      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(-32 21 21)" fill="none" stroke="${ink}" stroke-width="1.55"/>
+      <ellipse cx="21" cy="21" rx="13" ry="5.2" transform="rotate(32 21 21)" fill="none" stroke="#fbbf24" stroke-width="1.55"/>
+      <circle cx="31" cy="14" r="2.3" fill="#fbbf24"/>`;
+  } else if (/musik|penyanyi|vokalis|komponis|soprano|band|noah|peterpan|k-pop|idol|bts|blackpink|exo/.test(cat)) {
+    // 4. Musical Eighth-Note & Acoustic Wave (Musician / Singer / K-Pop)
+    motif = `<circle cx="15.5" cy="27.5" r="4" fill="${ink}"/>
+      <circle cx="26.5" cy="25" r="4" fill="${ink}"/>
+      <path d="M19.5 27.5V13.5l11-2.5v14" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M19.5 17.5l11-2.5" stroke="#fbbf24" stroke-width="2.1"/>`;
+  } else if (/film|aktris|aktor|sutradara|teater|produser|bollywood|korea/.test(cat)) {
+    // 5. Cinema Clapper & Spotlight Star (Actor / Film)
+    motif = `<rect x="10" y="15" width="22" height="16" rx="3" fill="${plate}" stroke="${ink}" stroke-width="1.6"/>
+      <path d="M10 19h22M14 15l3 4M20 15l3 4M26 15l3 4" stroke="${ink}" stroke-width="1.4"/>
+      <polygon points="21,21 22.3,24 25.5,24.3 23,26.3 23.8,29.3 21,27.7 18.2,29.3 19,26.3 16.5,24.3 19.7,24" fill="#fbbf24"/>`;
+  } else if (/bola|atlet|juara|sepak|olahraga|petinju|bulutangkis|balap/.test(cat)) {
+    // 6. Champion Laurels & Gold Trophy Medal (Football / Athlete)
+    motif = `<path d="M14 12h14v7a7 7 0 0 1-14 0Z" fill="#fde68a" stroke="${ink}" stroke-width="1.5"/>
+      <path d="M21 26v5M16 31h10" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14 14h-3a3 3 0 0 0 3 4M28 14h3a3 3 0 0 1-3 4" fill="none" stroke="${ink}" stroke-width="1.4"/>`;
   } else if (/sultan|raja|ratu|pangeran|keraton|majapahit|bangsawan/.test(cat)) {
-    // 6. Heritage Royal Crown Crest (Sultan / Royalty)
-    motif = `<path d="M9 28l3-13 5 6 4-8 4 8 5-6 3 13Z" fill="#fde68a" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
-      <rect x="10" y="28" width="22" height="3.5" rx="1.5" fill="${deep}"/>
-      <circle cx="21" cy="12" r="2" fill="#f59e0b"/>`;
-  } else if (/presiden|menteri|negarawan|pahlawan|politikus|pemimpin|gubernur/.test(cat)) {
-    // 7. Statesman Compass Shield Emblem (Leader / Hero)
-    motif = `<path d="M21 9l11 4.5v8.5c0 6.2-4.6 10.6-11 12.5-6.4-1.9-11-6.3-11-12.5v-8.5Z" fill="#ffffff" stroke="${deep}" stroke-width="1.6" stroke-linejoin="round"/>
-      <polygon points="21,14.5 23,19 28,19.4 24.2,22.6 25.4,27.3 21,24.8 16.6,27.3 17.8,22.6 14,19.4 19,19" fill="#f59e0b"/>`;
+    // 7. Heritage Royal Crown Crest (Sultan / Royalty)
+    motif = `<path d="M9 28l3-13 5 6 4-8 4 8 5-6 3 13Z" fill="#fde68a" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="10" y="28" width="22" height="3.5" rx="1.5" fill="${ink}"/>
+      <circle cx="21" cy="12" r="2" fill="#fbbf24"/>`;
+  } else if (/presiden|menteri|negarawan|pahlawan|politikus|pemimpin|gubernur|diplomat/.test(cat)) {
+    // 8. Statesman Compass Shield Emblem (President / Leader / Politician)
+    motif = `<path d="M21 9l11 4.5v8.5c0 6.2-4.6 10.6-11 12.5-6.4-1.9-11-6.3-11-12.5v-8.5Z" fill="${plate}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="21,14.5 23,19 28,19.4 24.2,22.6 25.4,27.3 21,24.8 16.6,27.3 17.8,22.6 14,19.4 19,19" fill="#fbbf24"/>`;
   } else if (/sastra|penulis|penyair|jurnalis|wartawan|budaya/.test(cat)) {
-    // 8. Classic Fountain Nib & Ink Line (Writer / Journalist)
-    motif = `<path d="M21 9l8 12-5 10h-6l-5-10Z" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M21 9v10" stroke="${deep}" stroke-width="1.4"/>
-      <circle cx="21" cy="20.5" r="2.2" fill="#f59e0b"/>`;
+    // 9. Classic Fountain Nib & Ink Line (Writer / Journalist)
+    motif = `<path d="M21 9l8 12-5 10h-6l-5-10Z" fill="${plate}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 9v10" stroke="${ink}" stroke-width="1.4"/>
+      <circle cx="21" cy="20.5" r="2.2" fill="#fbbf24"/>`;
   } else if (/teknologi|inovator|pendiri|pengusaha|ekonom|komputer|antariksa/.test(cat)) {
-    // 9. Innovation Prism & Spark (Tech / Entrepreneur)
-    motif = `<polygon points="21,9 32,16.5 28,30 14,30 10,16.5" fill="#ffffff" stroke="${deep}" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M21 9v21M10 16.5l11 5.5 11-5.5" stroke="${deep}" stroke-width="1.2" opacity="0.6"/>
-      <circle cx="21" cy="22" r="2.6" fill="#f59e0b"/>`;
+    // 10. Innovation Prism & Spark (Tech / Entrepreneur)
+    motif = `<polygon points="21,9 32,16.5 28,30 14,30 10,16.5" fill="${plate}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M21 9v21M10 16.5l11 5.5 11-5.5" stroke="${ink}" stroke-width="1.2" opacity="0.6"/>
+      <circle cx="21" cy="22" r="2.6" fill="#fbbf24"/>`;
   } else if (/kreator|digital|tiktok|youtube|seni|desainer|pelukis/.test(cat)) {
-    // 10. Creative Spark & Ribbon Badge (Creator / Artist)
-    motif = `<circle cx="21" cy="21" r="11.5" fill="none" stroke="${deep}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-      <polygon points="21,10.5 23.9,17.4 31.5,18 25.7,23 27.5,30.5 21,26.5 14.5,30.5 16.3,23 10.5,18 18.1,17.4" fill="#fde68a" stroke="${deep}" stroke-width="1.45" stroke-linejoin="round"/>`;
-  } else if (/aktivis|perdamaian|filantropis|kemanusiaan|pendidik/.test(cat)) {
-    // 11. Botanical Olive Branch & Radiant Sun (Humanitarian / Educator)
+    // 11. Creative Spark & Ribbon Badge (Creator / Artist)
+    motif = `<circle cx="21" cy="21" r="11.5" fill="none" stroke="${ink}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+      <polygon points="21,10.5 23.9,17.4 31.5,18 25.7,23 27.5,30.5 21,26.5 14.5,30.5 16.3,23 10.5,18 18.1,17.4" fill="#fde68a" stroke="${ink}" stroke-width="1.45" stroke-linejoin="round"/>`;
+  } else if (/aktivis|perdamaian|filantropis|kemanusiaan/.test(cat)) {
+    // 12. Botanical Olive Branch & Radiant Sun (Humanitarian)
     motif = `<circle cx="21" cy="18" r="5.5" fill="#fde68a" stroke="#f59e0b" stroke-width="1.4"/>
-      <path d="M11 29c3-4 7-6 10-6s7 2 10 6" fill="none" stroke="${deep}" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M14 25c2-1 4 0 5 2M28 25c-2-1-4 0-5 2" stroke="${deep}" stroke-width="1.5" stroke-linecap="round"/>`;
+      <path d="M11 29c3-4 7-6 10-6s7 2 10 6" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M14 25c2-1 4 0 5 2M28 25c-2-1-4 0-5 2" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>`;
   } else {
-    // 12. Stylized 2D Portrait Bust with Celestial Spark
-    motif = `<circle cx="21" cy="15.5" r="5.6" fill="#ffffff" stroke="${deep}" stroke-width="1.7"/>
-      ${isF ? `<path d="M13 18c0-6 3.6-9.5 8-9.5s8 3.5 8 9.5c-1.8 1.5-3.4 2.2-5 2.5h-6c-1.6-.3-3.2-1-5-2.5Z" fill="${deep}" opacity="0.24"/>` : ''}
-      <path d="M10.5 33.5c1.5-6.2 5.4-9.5 10.5-9.5s9 3.3 10.5 9.5Z" fill="${deep}" opacity="0.86"/>
-      <path d="M31 9l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2Z" fill="#f59e0b"/>`;
+    // 13. Stylized 2D Portrait Bust with Celestial Spark
+    motif = `<circle cx="21" cy="15.5" r="5.6" fill="${plate}" stroke="${ink}" stroke-width="1.7"/>
+      ${isF ? `<path d="M13 18c0-6 3.6-9.5 8-9.5s8 3.5 8 9.5c-1.8 1.5-3.4 2.2-5 2.5h-6c-1.6-.3-3.2-1-5-2.5Z" fill="${ink}" opacity="0.28"/>` : ''}
+      <path d="M10.5 33.5c1.5-6.2 5.4-9.5 10.5-9.5s9 3.3 10.5 9.5Z" fill="${ink}" opacity="0.84"/>
+      <path d="M31 9l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2Z" fill="#fbbf24"/>`;
   }
 
-  return `<span class="tokoh-avatar-2d" style="background:linear-gradient(135deg,${soft},${accent}26)" aria-hidden="true">
+  return `<span class="tokoh-avatar-2d" style="--av-bg-l:linear-gradient(135deg,${softL},${accent}22);--av-bg-d:linear-gradient(145deg,${glowD},rgba(10,18,36,0.92));--av-ring-l:${deepL}38;--av-ring-d:${brightD}55;--av-ink-l:${deepL};--av-ink-d:${brightD}" aria-hidden="true">
     <svg viewBox="0 0 42 42" width="34" height="34">${motif}</svg>
   </span>`;
 }

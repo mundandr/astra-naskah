@@ -167,6 +167,7 @@ import {
   renderAcehPrajaBgSvg,
   HERO_SCENIC_ART_TOTAL,
   renderKitabBadgeFrame,
+  renderAccuracyEmblemSvg,
   renderPersonalCardCrest,
   sepOrnament,
   uiIcon,
@@ -2182,28 +2183,39 @@ function renderTwoSidedCollectibleCard(b) {
       ],
       ct.accent
     );
+    const hasMomCard = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
+    const hasDadCard = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
+    const hasAnyParentCard = hasMomCard || hasDadCard;
     const b12Det = b12.details || {};
     const b12VividBits = [];
     if (b12Det.physique) b12VividBits.push(b12Det.physique.split('.')[0]);
     if (b12Det.marriage) b12VividBits.push(b12Det.marriage.split('.')[0]);
     if (b12Det.health) b12VividBits.push(b12Det.health.split('.')[0]);
     const b12VividSnippet = b12VividBits.length
-      ? ` Catatan naskah: ${b12VividBits.join('; ').slice(0, 210).replace(/[;,\s]+$/, '')}.`
+      ? ` Catatan naskah: ${b12VividBits.join('; ').slice(0, 210).replace(/\s+\S*$/, '').replace(/[;,\s]+$/, '')}.`
       : '';
     const baCoreWatak = plainMeaningAfterDash(bp.mod9_106.text);
     const mzShortLuck = b.manazil?.data
       ? `${b.manazil.data.ratingLabelId.split('(')[0].trim()} (${b.manazil.data.sidereal.tableLuck})`
       : '';
     frontHighlightsHtml = `
-      <div class="heirloom-block hb-b12">
-        ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: esc(b12Sec.pages) })}
-        <div class="hb-headline">${gl(`${burj.name} (${burj.latin}) — Unsur ${burj.element}`)}</div>
-        <p class="hb-desc">${gl(`Planet: ${burj.planet}. Hari baik: ${b12Sec.luckyDay}. ${b12.effectiveCompat.replace(/\.+$/, '')}.${b12VividSnippet}`)}</p>
-      </div>
+      ${
+        hasMomCard
+          ? `<div class="heirloom-block hb-b12">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: esc(b12Sec.pages) })}
+               <div class="hb-headline">${gl(`${burj.name} (${burj.latin}) — Unsur ${burj.element}`)}</div>
+               <p class="hb-desc">${gl(`Planet: ${burj.planet}. Hari baik: ${b12Sec.luckyDay}. ${b12.effectiveCompat.replace(/\.+$/, '')}.${b12VividSnippet}`)}</p>
+             </div>`
+          : `<div class="heirloom-block hb-b12 hb-missing-parent">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Batas Kejujuran (hlm. 3)' })}
+               <div class="hb-headline">Tidak Dihitung — Membutuhkan Nama Ibu</div>
+               <p class="hb-desc">Kitab Bintang Dua Belas mewajibkan Nama + Nama Ibu Kandung. Bagian ini tidak diterakan agar perhitungan tetap akurat.</p>
+             </div>`
+      }
       <div class="heirloom-block hb-tm">
-        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'hlm. 17, 26–27, 122' })}
-        <div class="hb-headline">${gl(`${tmLauh.tablet} (Sisa ${tmLauh.r}) & Tahun ${tmCal.daurYear.name}`)}</div>
-        <p class="hb-desc">${gl(`Tgl ${tmDay.day} ${tmCal.monthName}: ${tmDay.jafarDay} Waspada Mod 9: ${tmPers.celakaText}.`)}</p>
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: hasMomCard ? 'hlm. 17, 26–27, 122' : 'hlm. 13 & 17 (Berbasis Tanggal)' })}
+        <div class="hb-headline">${hasMomCard ? gl(`${tmLauh.tablet} (Sisa ${tmLauh.r}) & Tahun ${tmCal.daurYear.name}`) : gl(`Tahun Daur ${tmCal.daurYear.name} (${tmCal.hijriYear} H)`)}</div>
+        <p class="hb-desc">${gl(`Tgl ${tmDay.day} ${tmCal.monthName}: ${tmDay.jafarDay}`)}${hasAnyParentCard ? ` ${gl(`Waspada Mod 9: ${tmPers.celakaText}.`)}` : ' (Lauh & Mod 9 orang tua tidak diterakan karena nama Ibu/Ayah belum tersedia.)'}</p>
       </div>
       <div class="heirloom-block hb-ba">
         ${renderKitabBadgeFrame('betaljemur', { compact: true, metaText: 'No. 104, 106, 116–118' })}
@@ -2257,15 +2269,23 @@ function renderTwoSidedCollectibleCard(b) {
         <div class="hb-headline">Fokus Usaha, Wuku Lahir &amp; Langkah Bijak</div>
         <p class="hb-desc"><strong>Bidang cocok:</strong> ${gl(bp.wiji92.job)} <strong>Pembawaan inti:</strong> ${gl(baWatak9)}; ${gl(baWatak8.toLowerCase())}. <strong>Karakter nama:</strong> ${gl(baNamaAction)}. <strong>Puncak &amp; fase hemat:</strong> maksimalkan peluang pada usia ${baPeak.ageStart}–${baPeak.ageEnd} thn (skor ${baPeak.score}/9) dan perkuat tabungan menjelang usia ${baLow.ageStart}–${baLow.ageEnd} thn (skor ${baLow.score}/9). <strong>Rincian Wuku:</strong> ${gl(wukuInfoStr)}</p>
       </div>
-      <div class="heirloom-block hb-b12">
-        ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia (${esc(b12Sec.pages)})` })}
-        <div class="hb-headline">Arah Melangkah, Rezeki &amp; Relasi</div>
-        <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> ${waspadaClause}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(trimWordsSafe(b12ExtraWealth, 240))}.` : ''}</p>
-      </div>
+      ${
+        hasMomCard
+          ? `<div class="heirloom-block hb-b12">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: `Arah, Rezeki & Usia (${esc(b12Sec.pages)})` })}
+               <div class="hb-headline">Arah Melangkah, Rezeki &amp; Relasi</div>
+               <p class="hb-desc"><strong>Saran arah:</strong> ${gl(cleanPlainCardCopy(b12Sec.directions))} <strong>Usia &amp; hari waspada:</strong> ${waspadaClause}.${b12ExtraWealth ? ` <strong>Catatan naskah:</strong> ${gl(trimWordsSafe(b12ExtraWealth, 240))}.` : ''}</p>
+             </div>`
+          : `<div class="heirloom-block hb-b12 hb-missing-parent">
+               ${renderKitabBadgeFrame('bintang12', { compact: true, metaText: 'Nama Ibu Belum Tersedia' })}
+               <div class="hb-headline">Bagian Buruj Bintang Dua Belas Tidak Diterakan</div>
+               <p class="hb-desc">Arah, rezeki, dan relasi Kitab A memerlukan Nama Ibu Kandung (hlm. 3). Silakan lengkapi nama ibu di formulir jika ingin melihat bagian ini.</p>
+             </div>`
+      }
       <div class="heirloom-block hb-tm">
-        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: 'Arah Naga, Lauh & Kesehatan (hlm. 26, 63–64, 122)' })}
-        <div class="hb-headline">Panduan Arah, Lauh &amp; Perawatan Diri</div>
-        <p class="hb-desc"><strong>Arah mendukung:</strong> awali urusan besar dari arah ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}${tmNagaB.jekian?.dir ? ` (Jekian: ${esc(tmNagaB.jekian.dir)})` : ''}. <strong>Tabel Lauh:</strong> ${gl(`${tmLauh.tablet} (Sisa ${tmLauh.r})`)} — ${tmLauh.isHayat ? 'bertenaga aktif untuk memulai ikhtiar.' : 'utamakan kehati-hatian, istikharah & sedekah.'} <strong>Titik rawan:</strong> jaga area ${esc(tmPersB.celakaText)}.</p>
+        ${renderKitabBadgeFrame('tajulmuluk', { compact: true, metaText: hasMomCard ? 'Arah Naga, Lauh & Kesehatan (hlm. 26, 63–64, 122)' : 'Arah Naga & Jekian (hlm. 63–64)' })}
+        <div class="hb-headline">${hasMomCard ? 'Panduan Arah, Lauh &amp; Perawatan Diri' : 'Panduan Arah Naga &amp; Jekian'}</div>
+        <p class="hb-desc"><strong>Arah mendukung:</strong> awali urusan besar dari arah ${gl(`Ekor Naga ${tmNagaB.naga.ekor}`)}, hindari menghadap ke ${gl(`Kepala Naga ${tmNagaB.naga.kepala}`)}${tmNagaB.jekian?.dir ? ` (Jekian: ${esc(tmNagaB.jekian.dir)})` : ''}.${hasMomCard ? ` <strong>Tabel Lauh:</strong> ${gl(`${tmLauh.tablet} (Sisa ${tmLauh.r})`)} — ${tmLauh.isHayat ? 'bertenaga aktif untuk memulai ikhtiar.' : 'utamakan kehati-hatian, istikharah & sedekah.'}` : ' <strong>Tabel Lauh:</strong> tidak diterakan (butuh Nama Ibu).'}${hasAnyParentCard ? ` <strong>Titik rawan:</strong> jaga area ${esc(tmPersB.celakaText)}.` : ''}</p>
       </div>
       ${mzBack ? `<div class="heirloom-block hb-manazil">
         ${renderKitabBadgeFrame('manazil', { compact: true, metaText: `Al-Bīrūnī hlm. 351–352 ✦ Al-Tafhīm §166` })}
@@ -2565,17 +2585,22 @@ function renderTwoSidedCollectibleCard(b) {
   });
 
   // Rich Left-Column Direct Key Facts From the 4 Isolated Kitabs (Zero preachy summary — pure verbatim essentials!)
+  const hasMomLayout = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
+  const hasDadLayout = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
+  const hasAnyParentLayout = hasMomLayout || hasDadLayout;
   const tmNagaL = b.kitabB?.nagaJekian?.data;
   const tmDayL = b.kitabB?.dailyOmens?.data;
   const tmPersL = b.kitabB?.personalProfile?.data;
   const b12DetL = b12.details || {};
-  const cleanLuckyDayL = cleanPlainCardCopy(b12Sec.luckyDay).split('.')[0].trim();
-  const cleanBadDayL = cleanPlainCardCopy(b12Sec.badDay).split('.')[0].trim();
+  const cleanLuckyDayL = hasMomLayout ? cleanPlainCardCopy(b12Sec.luckyDay).split('.')[0].trim() : `${b.birthCal.javanese.weekdayId}`;
+  const cleanBadDayL = hasMomLayout ? cleanPlainCardCopy(b12Sec.badDay).split('.')[0].trim() : '—';
   const cleanWijiShort = bp.wiji92.wiji.split('(')[0].trim();
-  const b12PantangShort = (b12DetL.enemies || b12DetL.clothing || `Hari waspada ${cleanBadDayL}`).split('.')[0].trim();
-  const tmNoteShort = tmPersL?.celakaText
+  const b12PantangShort = hasMomLayout
+    ? (b12DetL.enemies || b12DetL.clothing || `Hari waspada ${cleanBadDayL}`).split('.')[0].trim()
+    : 'Membutuhkan Nama Ibu Kandung untuk membaca pantangan & musuh Bintang Dua Belas (hlm. 3)';
+  const tmNoteShort = hasAnyParentLayout && tmPersL?.celakaText
     ? `Titik rawan Mod 9: ${tmPersL.celakaText}${tmDayL?.jafarDay ? ` ✦ Tgl lahir: ${tmDayL.jafarDay.split('.')[0].trim()}` : ''}.`
-    : (tmDayL?.jafarDay || 'Lihat rincian Tajul Muluk di sisi belakang.');
+    : (tmDayL?.jafarDay ? `Tgl lahir (hlm. 17): ${tmDayL.jafarDay.split('.')[0].trim()}.` : 'Lihat rincian kalender Tajul Muluk di sisi belakang.');
   const baNabiShort = bp.nabi116?.desc
     ? `${bp.nabi116.nabi}: ${bp.nabi116.desc.split('.').slice(0, 2).join('.').trim()}.`
     : `Wuku ${bp.wuku118.name} ✦ ${bp.pancasuda104?.div7?.name || '-'}.`;
@@ -2588,17 +2613,17 @@ function renderTwoSidedCollectibleCard(b) {
   const leftCompanionHtml = b.intent === 'profil'
     ? `<div class="card-left-companions">
         <div class="card-visual-mini cvm-teal">
-          <div class="lmc-k">✦ UNSUR &amp; KOMPAS ARAH MUJUR</div>
+          <div class="lmc-k">${hasMomLayout ? '✦ UNSUR &amp; KOMPAS ARAH MUJUR' : '✦ KOMPAS ARAH WIJI &amp; NAGA LAHIR'}</div>
           <div class="cvm-svg-wrap">
             ${renderElementalCompassMiniSvg({
-              element: burj.element,
+              element: hasMomLayout ? burj.element : 'Weton',
               luckyDir: bp.wiji92.wiji,
               nagaEkor: tmNagaL?.naga?.ekor || 'Timur',
               nagaKepala: tmNagaL?.naga?.kepala || 'Barat',
               accent: ct.accent,
             })}
           </div>
-          <div class="lmc-note">${gl(`Hari ${cleanLuckyDayL} ✦ ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
+          <div class="lmc-note">${gl(`${hasMomLayout ? `Hari ${cleanLuckyDayL} ✦ ` : ''}${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
         </div>
         <div class="card-visual-mini cvm-indigo">
           <div class="lmc-k">✦ CAKRAM MANĀZIL &amp; FASE BULAN LAHIR</div>
@@ -2617,17 +2642,17 @@ function renderTwoSidedCollectibleCard(b) {
           <div class="lmc-k">✦ RITME 7 HARI &amp; METERAN SIKLUS</div>
           <div class="cvm-svg-wrap">
             ${renderWeeklyRhythmAndMetersSvg({
-              luckyDay: cleanLuckyDayL,
-              badDay: cleanBadDayL,
+              luckyDay: hasMomLayout ? cleanLuckyDayL : '',
+              badDay: hasMomLayout ? cleanBadDayL : '',
               wukuNum: bp.wuku118.num || 1,
               wukuName: bp.wuku118.name,
-              isHayat: Boolean(tmLauhL?.isHayat),
+              isHayat: hasMomLayout ? Boolean(tmLauhL?.isHayat) : null,
               namaScore: stL.namaScore || 75,
               rakamScore: stL.rakamScore || 68,
               accent: ct.accent,
             })}
           </div>
-          <div class="lmc-note">${gl(`Baik: ${cleanLuckyDayL} ✦ Waspada: ${cleanBadDayL}`)}</div>
+          <div class="lmc-note">${gl(hasMomLayout ? `Baik: ${cleanLuckyDayL} ✦ Waspada: ${cleanBadDayL}` : `Wuku #${bp.wuku118.num} ${bp.wuku118.name} ✦ Neptu ${bp.nStd.total}`)}</div>
         </div>
       </div>`
     : b.intent === 'jodoh'
@@ -2675,8 +2700,12 @@ function renderTwoSidedCollectibleCard(b) {
     : '';
 
   // Full-Width 2×2 Companion Band on BACK CARD too (balances back card length & depth with the rich front card!)
-  const b12HealthShort = (b12DetL.health || 'Jaga pola istirahat dan kesehatan saat perubahan musim').split('.')[0].trim();
-  const b12ClothingShort = (b12DetL.clothing || `Utamakan warna serasi unsur ${burj.element}`).split('.')[0].trim();
+  const b12HealthShort = hasMomLayout
+    ? (b12DetL.health || 'Jaga pola istirahat dan kesehatan saat perubahan musim').split('.')[0].trim()
+    : 'Jaga kesehatan, pola istirahat, dan keseimbangan lahir batin sepanjang siklus tahun';
+  const b12ClothingShort = hasMomLayout
+    ? (b12DetL.clothing || `Utamakan warna serasi unsur ${burj.element}`).split('.')[0].trim()
+    : '';
   const backNotesBandHtml = b.intent === 'profil'
     ? `<section class="card-notes-band card-back-notes-band" aria-label="Ringkasan Ikhtiar dan Amalan 4 Kitab">
         <div class="card-notes-divider">
@@ -2687,15 +2716,15 @@ function renderTwoSidedCollectibleCard(b) {
         <div class="card-notes-grid-2x2">
           <div class="lsc-row lsc-fact is-b12">
             <strong>Pantangan &amp; Kewaspadaan Utama</strong>
-            ${gl(`${b12PantangShort}. ${b12ClothingShort}.`)}
+            ${gl(hasMomLayout ? `${b12PantangShort}. ${b12ClothingShort}.` : 'Pantangan Kitab Bintang 12 tidak diterakan karena membutuhkan Nama Ibu Kandung (hlm. 3).')}
           </div>
           <div class="lsc-row lsc-fact is-tm">
             <strong>Hari &amp; Arah Terbaik Memulai Hajat</strong>
-            ${gl(`Hari baik: ${cleanLuckyDayL} ✦ Arah usaha: ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}.`)}
+            ${gl(`${hasMomLayout ? `Hari baik: ${cleanLuckyDayL} ✦ ` : ''}Arah usaha: ${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}.`)}
           </div>
           <div class="lsc-row lsc-fact is-ba">
             <strong>Kesehatan &amp; Ketahanan Diri</strong>
-            ${gl(`${b12HealthShort}. Titik waspada Tajul Muluk: ${tmPersL?.celakaText || '-'}.`)}
+            ${gl(`${b12HealthShort}.${hasAnyParentLayout ? ` Titik waspada Tajul Muluk: ${tmPersL?.celakaText || '-'}.` : ''}`)}
           </div>
           <div class="lsc-row lsc-fact is-mz">
             <strong>Amalan &amp; Doa Pembuka Kebaikan</strong>
@@ -2732,7 +2761,7 @@ function renderTwoSidedCollectibleCard(b) {
   const accInfo = getFigureAccuracyBadge(b.form);
   const accLangEn = getLang() === 'en';
   const posterAccBadgeHtml = ['profil', 'rezeki'].includes(b.intent)
-    ? `<span class="acc-badge ${accInfo.cls}" title="${esc(accLangEn ? accInfo.tipEn : accInfo.tipId)}">${esc(accLangEn ? accInfo.shortEn : accInfo.shortId)}</span>${b.form?.approxDate ? `<span class="acc-badge acc-basic" title="Tanggal kalender Masehi bersifat perkiraan sejarah; perhitungan huruf Kitab A & B murni akurat dari nama.">Tgl Tradisi</span>` : ''}`
+    ? `<span class="acc-badge ${accInfo.cls}" title="${esc(accLangEn ? accInfo.tipEn : accInfo.tipId)}">${renderAccuracyEmblemSvg(accInfo.code)}<span>${esc(accLangEn ? accInfo.shortEn : accInfo.shortId)}</span></span>${b.form?.approxDate ? `<span class="acc-badge acc-basic" title="Tanggal kalender Masehi bersifat perkiraan sejarah; perhitungan huruf Kitab A & B murni akurat dari nama.">Tgl Tradisi</span>` : ''}`
     : '';
 
   return `
@@ -3190,6 +3219,18 @@ function renderKitabBreakdown(b) {
       ...b.kitabB.lauh.badges,
     ];
 
+    const hasMomBd = Boolean(String(b.form?.mother || b.motherDisplay || '').trim());
+    const hasDadBd = Boolean(String(b.form?.father || b.fatherDisplay || '').trim());
+    const hasAnyParentBd = hasMomBd || hasDadBd;
+    const filteredTmCards = hasMomBd
+      ? tmCards
+      : tmCards.filter((c) => {
+          const titleL = String(c?.title || '').toLowerCase();
+          if (titleL.includes('lauh')) return false;
+          if (!hasAnyParentBd && (titleL.includes('mod 9') || titleL.includes('celaka') || titleL.includes('titik'))) return false;
+          return true;
+        });
+
     return `
       ${headerBlock(b.intent === 'rezeki' ? 'Penjabaran Rezeki, Pantangan & Karier dari 4 Kitab Terpisah' : 'Penjabaran Lengkap 4 Kitab Terpisah (Klik Kotak untuk Baca Detail)')}
       <div class="cards-grid">
@@ -3197,27 +3238,30 @@ function renderKitabBreakdown(b) {
           <div class="card-head">
             <div>
               ${renderKitabBadgeFrame('bintang12')}
-              <h4 class="card-title">${esc(burj.name)} (${esc(burj.latin)}) — Unsur ${esc(burj.element)}</h4>
+              <h4 class="card-title">${hasMomBd ? `${esc(burj.name)} (${esc(burj.latin)}) — Unsur ${esc(burj.element)}` : 'Tidak Dihitung — Membutuhkan Nama Ibu Kandung'}</h4>
             </div>
-            ${renderBadges(b.kitabA.buruj.badges)}
+            ${hasMomBd ? renderBadges(b.kitabA.buruj.badges) : '<span class="acc-badge acc-basic">Batas Kejujuran</span>'}
           </div>
-          <div class="kv-grid">
-            ${b12Cards.map(renderClickableInsightTile).join('')}
-          </div>
-          ${renderAuditDrawer(b.kitabA.buruj.auditTrail, b.kitabA.buruj.badges, 'Lihat Rumus, Ejaan Jawi & Halaman Asli Kitab', jawiVerifierHtml)}
+          ${
+            hasMomBd
+              ? `<div class="kv-grid">${b12Cards.map(renderClickableInsightTile).join('')}</div>
+                 ${renderAuditDrawer(b.kitabA.buruj.auditTrail, b.kitabA.buruj.badges, 'Lihat Rumus, Ejaan Jawi & Halaman Asli Kitab', jawiVerifierHtml)}`
+              : `<p class="muted" style="font-size:0.84rem;line-height:1.55;margin:6px 0 0">Sesuai kaidah asli <em>Bintang Dua Belas</em> (hlm. 3), penentuan Buruj 12 mewajibkan penjumlahan huruf <strong>Nama + Nama Ibu Kandung</strong>. Karena nama ibu belum tersedia untuk data ini, bagian Buruj sengaja tidak diterakan agar tidak keliru.</p>`
+          }
         </article>
 
         <article class="result-card glass kitab-card-tm">
           <div class="card-head">
             <div>
               ${renderKitabBadgeFrame('tajulmuluk')}
-              <h4 class="card-title">${joinSep([esc(tmLauh.tablet), `Tahun ${esc(tmCal.daurYear.name)} (${tmCal.hijriYear} H)`])}</h4>
+              <h4 class="card-title">${hasMomBd ? joinSep([esc(tmLauh.tablet), `Tahun ${esc(tmCal.daurYear.name)} (${tmCal.hijriYear} H)`]) : `Tahun ${esc(tmCal.daurYear.name)} (${tmCal.hijriYear} H) — Berbasis Tanggal Lahir`}</h4>
             </div>
             ${renderBadges(tmCombinedBadges)}
           </div>
           <div class="kv-grid">
-            ${tmCards.map(renderClickableInsightTile).join('')}
+            ${filteredTmCards.map(renderClickableInsightTile).join('')}
           </div>
+          ${!hasMomBd ? `<p class="muted" style="font-size:0.78rem;margin:8px 0 0">Catatan kejujuran: Tabel <em>Lauh Syams al-Ma'arif</em>${!hasAnyParentBd ? ' dan kewaspadaan Mod 9 orang tua (hlm. 122)' : ''} tidak diterakan karena memerlukan Nama Ibu Kandung.</p>` : ''}
           ${renderAuditDrawer(tmCombinedSteps, tmCombinedBadges, 'Lihat Rumus Arab 28 Huruf & Halaman Asli Tajul Muluk', tmLetterHtml)}
         </article>
 
@@ -5548,9 +5592,74 @@ function loadFigureIntoMainCard(fig) {
   $('results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// Reusable Special Floating Full-Text Preview Card (readable full details BEFORE clicking any compact card or suggestion!)
+let _smartPreviewEl = null;
+function ensureSmartPreviewEl() {
+  if (!_smartPreviewEl) {
+    _smartPreviewEl = document.createElement('div');
+    _smartPreviewEl.id = 'astra-smart-preview';
+    _smartPreviewEl.className = 'astra-smart-preview';
+    _smartPreviewEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(_smartPreviewEl);
+    window.addEventListener('scroll', hideSmartFigurePreview, { passive: true });
+  }
+  return _smartPreviewEl;
+}
+
+function hideSmartFigurePreview() {
+  if (_smartPreviewEl) _smartPreviewEl.classList.remove('is-open');
+}
+
+function showSmartFigurePreview(fig, anchorEl) {
+  if (!fig || !anchorEl) return;
+  const el = ensureSmartPreviewEl();
+  const isEn = getLang() === 'en';
+  const acc = getFigureAccuracyBadge(fig);
+  const cal = resolveCalendarContext(fig.birthDate, '10:00');
+  const alts = [
+    ...(Array.isArray(fig.alternateNames) ? fig.alternateNames : []),
+    ...(fig.fullName && fig.fullName !== fig.famousName ? [fig.fullName] : []),
+  ].filter((x, i, arr) => x && x !== fig.famousName && arr.indexOf(x) === i);
+  const parentLine = fig.motherName && fig.fatherName
+    ? `<strong>Ibu:</strong> ${esc(fig.motherName)} ✦ <strong>Ayah:</strong> ${esc(fig.fatherName)}`
+    : fig.motherName
+      ? `<strong>Ibu:</strong> ${esc(fig.motherName)} <span class="muted">(Ayah opsional)</span>`
+      : fig.fatherName
+        ? `<strong>Ayah:</strong> ${esc(fig.fatherName)} <span class="muted">(Ibu belum tercatat — Bintang 12 &amp; Lauh tidak dihitung)</span>`
+        : `<span class="muted">Nama Ibu &amp; Ayah belum tercatat — hanya Betaljemur, Manāzil &amp; Kalender Tajul Muluk yang dihitung.</span>`;
+
+  el.innerHTML = `
+    <div class="asp-head">
+      <div>
+        <div class="asp-name">${esc(fig.famousName)}</div>
+        ${alts.length ? `<div class="asp-alt">${isEn ? 'Other name:' : 'Nama lahir / lain:'} ${esc(alts.join(' ✦ '))}</div>` : ''}
+      </div>
+      <span class="acc-badge ${acc.cls}">${renderAccuracyEmblemSvg(acc.code)}<span>${esc(isEn ? acc.shortEn : acc.shortId)}</span></span>
+    </div>
+    <div class="asp-era">${esc(String(fig.era || fig.category || '').replace(/•/g, '✦'))}</div>
+    <div class="asp-meta">
+      <div><strong>${isEn ? 'Birth:' : 'Lahir:'}</strong> ${esc(formatIndonesianDate(fig.birthDate))} ✦ ${esc(cal.javanese.wetonLabel)}${fig.approxDate ? ' <em>(perkiraan tradisi)</em>' : ''}</div>
+      <div>${parentLine}</div>
+    </div>
+    <div class="asp-hint">${isEn ? 'Click to open full 4-book poster card →' : 'Klik untuk membuka kartu 4 kitab lengkap →'}</div>
+  `;
+
+  el.classList.add('is-open');
+  const rect = anchorEl.getBoundingClientRect();
+  const pw = el.offsetWidth || 320;
+  const ph = el.offsetHeight || 160;
+  let left = rect.left + (rect.width - pw) / 2;
+  left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+  let top = rect.top - ph - 10;
+  if (top < 12) top = Math.min(window.innerHeight - ph - 12, rect.bottom + 10);
+  el.style.left = `${Math.round(left)}px`;
+  el.style.top = `${Math.round(top)}px`;
+}
+
 function renderTokohTeaserStrip() {
   const host = $('tokoh-teaser-section');
   if (!host) return;
+  hideSmartFigurePreview();
   const allFigures = getAllVerifiedFigures();
   const visibleSlice = state.empTop10.slice(0, 5);
   const isEn = getLang() === 'en';
@@ -5589,7 +5698,6 @@ function renderTokohTeaserStrip() {
       ${visibleSlice
         .map((f, idx) => {
           const pal = MINI_ACCENTS[idx % MINI_ACCENTS.length];
-          const cal = resolveCalendarContext(f.birthDate, '10:00');
           const eraParts = String(f.era || '').split(/[•✦]/);
           const shortRole = (eraParts[1] || f.category || 'Tokoh').trim().split('&')[0].trim();
           const acc = getFigureAccuracyBadge(f);
@@ -5602,7 +5710,7 @@ function renderTokohTeaserStrip() {
               </div>
             </div>
             <div class="tokoh-mini-hook">
-              <span class="acc-badge ${acc.cls}" title="${esc(isEn ? acc.tipEn : acc.tipId)}">${esc(isEn ? acc.shortEn : acc.shortId)}</span>
+              <span class="acc-badge ${acc.cls}">${renderAccuracyEmblemSvg(acc.code)}<span>${esc(isEn ? acc.shortEn : acc.shortId)}</span></span>
               <span>${isEn ? 'Peek →' : 'Intip →'}</span>
             </div>
           </button>`;
@@ -5612,13 +5720,18 @@ function renderTokohTeaserStrip() {
   `;
 
   host.querySelectorAll('[data-mini-fig]').forEach((btn) => {
+    const fig = allFigures.find((f) => f.id === btn.dataset.miniFig);
     btn.onclick = () => {
-      const fig = getAllVerifiedFigures().find((f) => f.id === btn.dataset.miniFig);
+      hideSmartFigurePreview();
       loadFigureIntoMainCard(fig);
     };
+    btn.addEventListener('mouseenter', () => showSmartFigurePreview(fig, btn));
+    btn.addEventListener('focus', () => showSmartFigurePreview(fig, btn));
+    btn.addEventListener('mouseleave', hideSmartFigurePreview);
+    btn.addEventListener('blur', hideSmartFigurePreview);
   });
 
-  // Instant offline-ready autocomplete dropdown across all 20,000+ unique verified figures!
+  // Instant offline-ready autocomplete dropdown across all 25,000+ unique verified figures!
   const searchInp = $('tokoh-search-input');
   const dropEl = $('tokoh-suggest-dropdown');
 
@@ -5627,6 +5740,7 @@ function renderTokohTeaserStrip() {
       const q = (searchInp.value || '').trim();
       state.empSearchQuery = q;
       if (q.length < 1) {
+        hideSmartFigurePreview();
         dropEl.classList.add('hidden');
         dropEl.innerHTML = '';
         return;
@@ -5643,12 +5757,12 @@ function renderTokohTeaserStrip() {
               ? ` (${f.fullName})`
               : '';
           return `<button type="button" class="live-suggest-item" data-suggest-fig="${esc(f.id)}">
-            <span class="live-suggest-main">
+            <span class="lsi-row-top">
               <span class="live-suggest-title">${esc(f.famousName)}${esc(altDisp)}</span>
-              <span class="live-suggest-sub">${esc(String(f.era || '').replace(/•/g, '✦'))} ✦ ${esc(cal.javanese.wetonLabel)}</span>
+              <span class="acc-badge ${acc.cls}">${renderAccuracyEmblemSvg(acc.code)}<span>${esc(isEn ? acc.shortEn : acc.shortId)}</span></span>
             </span>
-            <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-              <span class="acc-badge ${acc.cls}" title="${esc(isEn ? acc.tipEn : acc.tipId)}">${esc(isEn ? acc.shortEn : acc.shortId)}</span>
+            <span class="lsi-row-bot">
+              <span class="live-suggest-sub">${esc(String(f.era || '').replace(/•/g, '✦'))} ✦ ${esc(cal.javanese.wetonLabel)}</span>
               <span class="live-suggest-tag">${esc(f.category)}</span>
             </span>
           </button>`;
@@ -5657,21 +5771,22 @@ function renderTokohTeaserStrip() {
 
       const manualHtml = `<div class="live-suggest-footer">
         <button type="button" class="live-suggest-item" data-suggest-manual="${esc(q)}">
-          <span class="live-suggest-main">
-            <span class="live-suggest-title">✎ ${isEn ? `Enter "${esc(q)}" manually in form` : `Isi "${esc(q)}" sendiri di formulir`}</span>
-            <span class="live-suggest-sub">${isEn ? 'Not listed? Fill birth date & mother/father name from your own search' : 'Belum ada di arsip? Masukkan tanggal lahir & nama ibu/ayah hasil pencarian sendiri'}</span>
+          <span class="lsi-row-top">
+            <span class="live-suggest-title" style="display:inline-flex;align-items:center;gap:5px">${uiIcon('pencil', 13)}<span>${isEn ? `Enter "${esc(q)}" manually in form` : `Isi "${esc(q)}" sendiri di formulir`}</span></span>
+            <span class="live-suggest-tag">${isEn ? 'Manual' : 'Isi Sendiri'}</span>
           </span>
-          <span class="live-suggest-tag">${isEn ? 'Manual' : 'Isi Sendiri'}</span>
+          <span class="live-suggest-sub">${isEn ? 'Not listed? Fill birth date & mother/father name from your own search directly below.' : 'Belum ada di arsip? Masukkan tanggal lahir & nama ibu/ayah hasil pencarian sendiri di formulir.'}</span>
         </button>
       </div>`;
 
-      dropEl.innerHTML = (itemsHtml || `<div class="muted" style="padding:8px 10px;font-size:0.75rem">${isEn ? `Not found in our ${allFigures.length.toLocaleString('en-US')}+ verified archive — you can enter their birth date & parent names manually below.` : `Belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — silakan masukkan data hasil pencarian Anda sendiri melalui tombol di bawah.`}</div>`) + manualHtml;
+      dropEl.innerHTML = (itemsHtml || `<div class="muted" style="padding:8px 10px;font-size:0.75rem;line-height:1.45">${isEn ? `Not found in our ${allFigures.length.toLocaleString('en-US')}+ verified archive — you can enter their birth date & parent names manually below.` : `Belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — silakan masukkan data hasil pencarian Anda sendiri melalui tombol di bawah.`}</div>`) + manualHtml;
       dropEl.classList.remove('hidden');
 
       dropEl.querySelectorAll('[data-suggest-fig]').forEach((btn) => {
+        const fig = allFigures.find((x) => x.id === btn.dataset.suggestFig);
         btn.onmousedown = (ev) => {
           ev.preventDefault();
-          const fig = getAllVerifiedFigures().find((x) => x.id === btn.dataset.suggestFig);
+          hideSmartFigurePreview();
           dropEl.classList.add('hidden');
           if (fig) {
             state.empSearchQuery = '';
@@ -5679,9 +5794,12 @@ function renderTokohTeaserStrip() {
             loadFigureIntoMainCard(fig);
           }
         };
+        btn.addEventListener('mouseenter', () => showSmartFigurePreview(fig, btn));
+        btn.addEventListener('mouseleave', hideSmartFigurePreview);
       });
       dropEl.querySelector('[data-suggest-manual]')?.addEventListener('mousedown', (ev) => {
         ev.preventDefault();
+        hideSmartFigurePreview();
         dropEl.classList.add('hidden');
         openManualFormWithName(q);
       });
@@ -5689,7 +5807,7 @@ function renderTokohTeaserStrip() {
 
     searchInp.addEventListener('input', updateTokohSuggest);
     searchInp.addEventListener('focus', updateTokohSuggest);
-    searchInp.addEventListener('blur', () => setTimeout(() => dropEl.classList.add('hidden'), 180));
+    searchInp.addEventListener('blur', () => setTimeout(() => { hideSmartFigurePreview(); dropEl.classList.add('hidden'); }, 180));
   }
 
   const shuf = $('btn-shuffle-mini');
