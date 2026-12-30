@@ -724,11 +724,11 @@ export function createIslamicQuizArenaController(mountEl) {
           <form id="quiz-identity-form" class="simple-grid" style="margin-top:2px">
             <div class="field">
               <label for="quiz-player-name">${esc(t('quiz.nameLabel'))} <span class="opt-tag">${esc(t('quiz.nameTag'))}</span></label>
-              <input id="quiz-player-name" type="text" value="${esc(id?.fullName || '')}" placeholder="${isEn ? 'e.g. Agung Munandar' : 'cth. Agung Munandar'}" required />
+              <input id="quiz-player-name" type="text" value="${esc(id?.fullName || '')}" placeholder="${isEn ? 'e.g. Muhammad' : 'cth. Muhammad'}" required />
             </div>
             <div class="field">
               <label for="quiz-player-birth">${esc(t('quiz.birthLabel'))} <span class="opt-tag">${esc(t('quiz.birthTag'))}</span></label>
-              <input id="quiz-player-birth" type="date" value="${esc(id?.birthDate || '1998-08-24')}" required />
+              <input id="quiz-player-birth" type="date" value="${esc(id?.birthDate || '0571-04-20')}" required />
             </div>
             <div class="field field-span-2" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
               <div class="muted" style="font-size:0.76rem">

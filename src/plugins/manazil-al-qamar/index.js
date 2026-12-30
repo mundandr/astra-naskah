@@ -146,7 +146,7 @@ function formatTableLuckLabels(tableLuck) {
 /**
  * Main Kitab Ke-4 Calculation: 28 Manāzil al-Qamar — Abū Rayḥān al-Bīrūnī (1000–1029 M)
  */
-export function runManazilAlQamarSuite({ isoDate = '1998-08-24', timeStr = '12:00', tzHours = 7 } = {}) {
+export function runManazilAlQamarSuite({ isoDate = '0571-04-20', timeStr = '12:00', tzHours = 7 } = {}) {
   const pos = computeLunarPosition(isoDate, timeStr, tzHours);
   const sidereal = lookupManzilahByLon(pos.moonSiderealLon);
   const tropical = lookupManzilahByLon(pos.moonTropicalLon);

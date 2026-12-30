@@ -308,13 +308,13 @@ const state = {
     father: '',
     fatherTajulCustom: '',
     gender: 'L',
-    birthDate: '1998-08-24',
+    birthDate: '0571-04-20',
     partnerName: '',
     partnerFamousName: '',
     forceFullPartnerB12: false,
     partnerJawiCustom: '',
     partnerTajulCustom: '',
-    partnerDate: '2003-04-15',
+    partnerDate: '0614-01-01',
     akadDate: '',
     akadEventMode: 'akad',
     akadRangeDays: 180,
@@ -1430,11 +1430,11 @@ function renderSimpleForm() {
     html = `
       <div class="field">
         <label for="f-name">${isEn ? 'Full Name (Latin)' : 'Nama Lengkap (Latin)'} <span class="opt-tag">${isEn ? 'Used by Tajul Muluk & Betaljemur' : 'Wajib untuk Tajul Muluk &amp; Betaljemur'}</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Agung Munandar' : 'cth. Agung Munandar'}" autocomplete="name" />
+        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Muhammad' : 'cth. Muhammad'}" autocomplete="name" />
       </div>
       <div class="field">
         <label for="f-famous-name">${isEn ? 'Calling / Known Name' : 'Nama Panggilan / Masyhur'} <span class="opt-tag">${isEn ? 'Priority for Bintang 12 (p. 3)' : 'Prioritas Bintang 12 (hlm. 3)'}</span></label>
-        <input id="f-famous-name" type="text" value="${esc(f.famousName)}" placeholder="${f.name && f.name.trim().includes(' ') ? (isEn ? `Auto uses &quot;${esc(extractDefaultFamousName(f.name).famous)}&quot; — change if called otherwise` : `Otomatis pakai &quot;${esc(extractDefaultFamousName(f.name).famous)}&quot; — ubah jika panggilan lain`) : (isEn ? 'e.g. Agung (prioritized for Bintang 12)' : 'cth. Agung (diprioritaskan utk Bintang 12)')}" />
+        <input id="f-famous-name" type="text" value="${esc(f.famousName)}" placeholder="${f.name && f.name.trim().includes(' ') ? (isEn ? `Auto uses &quot;${esc(extractDefaultFamousName(f.name).famous)}&quot; — change if called otherwise` : `Otomatis pakai &quot;${esc(extractDefaultFamousName(f.name).famous)}&quot; — ubah jika panggilan lain`) : (isEn ? 'e.g. Muhammad (prioritized for Bintang 12)' : 'cth. Muhammad (diprioritaskan utk Bintang 12)')}" />
       </div>
       <div class="field field-span-2">
         <div id="wrap-dual-name" class="dual-script-wrap">${renderDualScriptInnerHtml('name')}</div>
@@ -1447,7 +1447,7 @@ function renderSimpleForm() {
       </div>
       <div class="field field-span-2">
         <label for="f-mother">${isEn ? 'Biological Mother\'s Full Name' : 'Nama Lengkap Ibu Kandung'} <span class="opt-tag">${isEn ? 'For Bintang 12 & Tajul Muluk' : 'Untuk Kitab Bintang 12 &amp; Tajul Muluk'}</span></label>
-        <input id="f-mother" type="text" value="${esc(f.mother)}" placeholder="${isEn ? 'e.g. Maslinda (optional)' : 'cth. Maslinda (boleh dikosongkan)'}" />
+        <input id="f-mother" type="text" value="${esc(f.mother)}" placeholder="${isEn ? 'e.g. Aminah (optional)' : 'cth. Aminah (boleh dikosongkan)'}" />
         <div id="wrap-dual-mother" class="dual-script-wrap">${renderDualScriptInnerHtml('mother')}</div>
       </div>
       ${fatherFieldHtml}
@@ -1458,11 +1458,11 @@ function renderSimpleForm() {
     html = `
       <div class="field">
         <label for="f-name">${isEn ? 'Your Full Name (Latin)' : 'Nama Lengkap Anda (Latin)'} <span class="opt-tag">Tajul Muluk &amp; Betaljemur</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Agung Munandar' : 'cth. Agung Munandar'}" />
+        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Muhammad' : 'cth. Muhammad'}" />
       </div>
       <div class="field">
         <label for="f-famous-name">${isEn ? 'Your Calling / Known Name' : 'Nama Panggilan / Masyhur Anda'} <span class="opt-tag">${isEn ? 'Bintang 12 (p. 3 & 11)' : 'Bintang 12 (hlm. 3 &amp; 11)'}</span></label>
-        <input id="f-famous-name" type="text" value="${esc(f.famousName)}" placeholder="${autoUserFam ? (isEn ? `Auto uses &quot;${esc(autoUserFam)}&quot;` : `Otomatis pakai &quot;${esc(autoUserFam)}&quot; — ubah jika lain`) : (isEn ? 'e.g. Agung (Bintang 12 priority)' : 'cth. Agung (prioritas Bintang 12)')}" />
+        <input id="f-famous-name" type="text" value="${esc(f.famousName)}" placeholder="${autoUserFam ? (isEn ? `Auto uses &quot;${esc(autoUserFam)}&quot;` : `Otomatis pakai &quot;${esc(autoUserFam)}&quot; — ubah jika lain`) : (isEn ? 'e.g. Muhammad (Bintang 12 priority)' : 'cth. Muhammad (prioritas Bintang 12)')}" />
       </div>
       <div class="field field-span-2">
         <div id="wrap-dual-name" class="dual-script-wrap">${renderDualScriptInnerHtml('name')}</div>
@@ -1475,7 +1475,7 @@ function renderSimpleForm() {
       </div>
       <div class="field">
         <label for="f-partner-name">${isEn ? 'Partner\'s Full Name (Latin)' : 'Nama Lengkap Pasangan (Latin)'} <span class="opt-tag">Tajul Muluk &amp; Betaljemur</span></label>
-        <input id="f-partner-name" type="text" value="${esc(f.partnerName)}" placeholder="${isEn ? 'e.g. Fajriani / Fajri Ani' : 'cth. Fajriani / Fajri Ani'}" />
+        <input id="f-partner-name" type="text" value="${esc(f.partnerName)}" placeholder="${isEn ? 'e.g. Aisyah' : 'cth. Aisyah'}" />
       </div>
       <div class="field">
         <label for="f-partner-famous-name">${isEn ? 'Partner\'s Calling Name' : 'Nama Panggilan / Masyhur Pasangan'} <span class="opt-tag">${isEn ? 'Bintang 12 (p. 3 & 11)' : 'Bintang 12 (hlm. 3 &amp; 11)'}</span></label>
@@ -1515,7 +1515,7 @@ function renderSimpleForm() {
       </div>
       <div class="field">
         <label for="f-mother">Nama Lengkap Ibu Kandung <span class="opt-tag">Untuk Bintang 12 &amp; Tajul Muluk</span></label>
-        <input id="f-mother" type="text" value="${esc(f.mother)}" placeholder="cth. Maslinda" />
+        <input id="f-mother" type="text" value="${esc(f.mother)}" placeholder="cth. Aminah" />
         <div id="wrap-dual-mother" class="dual-script-wrap">${renderDualScriptInnerHtml('mother')}</div>
       </div>
       ${fatherFieldHtml}
@@ -1557,7 +1557,7 @@ function renderSimpleForm() {
     html = `
       <div class="field">
         <label for="f-name">Nama Anda <span class="opt-tag">Opsional</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="cth. Agung / Rina" />
+        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="cth. Muhammad / Aisyah" />
       </div>
       ${genderField}
       <div class="field field-span-2">
@@ -1571,7 +1571,7 @@ function renderSimpleForm() {
     html = `
       <div class="field">
         <label for="f-name">${isEn ? 'Your Name' : 'Nama Anda'} <span class="opt-tag">${isEn ? 'Optional' : 'Opsional'}</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Agung Munandar' : 'cth. Agung Munandar'}" />
+        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="${isEn ? 'e.g. Muhammad' : 'cth. Muhammad'}" />
       </div>
       ${genderField}
       <div class="field field-span-2">
@@ -1585,7 +1585,7 @@ function renderSimpleForm() {
     html = `
       <div class="field">
         <label for="f-name">Nama Anda <span class="opt-tag">Opsional</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="cth. Agung" />
+        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="cth. Muhammad" />
       </div>
       ${genderField}
       <div class="field field-span-2">
@@ -1642,7 +1642,7 @@ function renderSimpleForm() {
       const autoF = extractDefaultFamousName(state.form.name);
       famEl.placeholder = autoF.autoExtracted
         ? `Otomatis pakai "${autoF.famous}" — ubah jika panggilan lain`
-        : 'cth. Agung (diprioritaskan utk Bintang 12)';
+        : 'cth. Muhammad (diprioritaskan utk Bintang 12)';
     }
     refreshDualScriptSlot('name');
   });
@@ -5346,9 +5346,9 @@ function renderAdminBody() {
       <div class="admin-box">
         <strong>4. Kunci Ejaan Nama Khusus (${profiles.length} Profil Terkunci — Anti-Silap)</strong>
         <div class="admin-lock-grid">
-          <input id="lock-latin" class="admin-input" type="text" placeholder="Nama Latin (cth. Agung)" />
-          <input id="lock-jawi" class="admin-input font-jawi" type="text" dir="rtl" placeholder="Jawi/Arab (cth. اݢوڠ)" />
-          <input id="lock-aksara" class="admin-input font-mono" type="text" placeholder="Aksara Nglegena (cth. ha, ga)" />
+          <input id="lock-latin" class="admin-input" type="text" placeholder="Nama Latin (cth. Muhammad)" />
+          <input id="lock-jawi" class="admin-input font-jawi" type="text" dir="rtl" placeholder="Jawi/Arab (cth. محمد)" />
+          <input id="lock-aksara" class="admin-input font-mono" type="text" placeholder="Aksara Nglegena (cth. ma, ha, ma, da)" />
           <button id="btn-add-lock" type="button" class="btn btn-outline-sky admin-sm-btn">${uiIcon('lock', 14)} <span>Kunci Ejaan</span></button>
         </div>
         ${
@@ -6357,6 +6357,13 @@ function restoreFormSession() {
         saved.provinceId = '';
         saved.regencyId = '';
       }
+      // Migrate legacy placeholder default dates to Muhammad (0571-04-20) & Aisyah (0614-01-01) when inputs are blank
+      if (!String(saved.name || '').trim() && saved.birthDate === '1998-08-24') {
+        saved.birthDate = '0571-04-20';
+      }
+      if (!String(saved.partnerName || '').trim() && saved.partnerDate === '2003-04-15') {
+        saved.partnerDate = '0614-01-01';
+      }
       Object.assign(state.form, saved);
     }
   } catch {}
@@ -6374,11 +6381,13 @@ function resetFormFields() {
     motherTajulCustom: '',
     father: '',
     fatherTajulCustom: '',
+    birthDate: '0571-04-20',
     partnerName: '',
     partnerFamousName: '',
     forceFullPartnerB12: false,
     partnerJawiCustom: '',
     partnerTajulCustom: '',
+    partnerDate: '0614-01-01',
     childName: '',
     akadDate: '',
     provinceId: '',

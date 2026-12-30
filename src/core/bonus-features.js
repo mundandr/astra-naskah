@@ -206,8 +206,8 @@ export const SOLVED_CLASSICAL_PROOFS = Object.freeze([
     kitab: 'Bintang 12 hlm. 3 × Tajul Muluk 28 Huruf Arab',
     badge: 'ENHANCEMENT',
     title: 'Pemisahan Ortografi Jawi Melayu vs 28 Huruf Arab Murni',
-    problem: 'Nama Nusantara berbunyi g/ng/p/c/ny (seperti Agung, Putri, Candra) jika dikirim mentah beraksara Jawi ke Tajul Muluk akan gugur bernilai 0 karena Tajul Muluk tidak memiliki tabel huruf Jawi.',
-    solution: 'Mesin Dual-Script memisahkan otomatis ejaan Jawi hlm. 3 (اݢوڠ) untuk Bintang 12 dan ejaan Arab 28 huruf murni (اغونغ) untuk Tajul Muluk agar 0 huruf gugur tanpa pernah mencampur tabel bobot kedua kitab.',
+    problem: 'Nama Nusantara berbunyi g/ng/p/c/ny (seperti Bagas, Putri, Candra) jika dikirim mentah beraksara Jawi ke Tajul Muluk akan gugur bernilai 0 karena Tajul Muluk tidak memiliki tabel huruf Jawi.',
+    solution: 'Mesin Dual-Script memisahkan otomatis ejaan Jawi hlm. 3 (بݢس) untuk Bintang 12 dan ejaan Arab 28 huruf murni (بغس) untuk Tajul Muluk agar 0 huruf gugur tanpa pernah mencampur tabel bobot kedua kitab.',
   },
 ]);
 
@@ -541,7 +541,7 @@ export const QUIZ_QUESTIONS_BANK = Object.freeze([
   {
     id: 'q4',
     topic: 'Kitab Tajul Muluk',
-    q: 'Mengapa penulisan nama Nusantara seperti "Agung" harus dibedakan antara Bintang Dua Belas dan Tajul Muluk?',
+    q: 'Mengapa penulisan nama Nusantara seperti "Bagas" harus dibedakan antara Bintang Dua Belas dan Tajul Muluk?',
     options: [
       'Karena Tajul Muluk memakai aksara Jawa',
       'Karena Bintang 12 punya konversi huruf Jawi (ݢ/ڠ), sedangkan Tajul Muluk hanya memakai 28 huruf Arab murni',

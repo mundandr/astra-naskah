@@ -215,7 +215,7 @@ export const YURISPRUDENSI_CORPUS = Object.freeze([
     category: 'Takhrij Ortografi',
     title: 'Adaptasi Fonem Nusantara (g/ng/p/c/ny) ke 28 Huruf Arab Mashriqi',
     confidencePct: 89,
-    matanIssue: 'Tajul Muluk hanya memakai 28 huruf Arab murni tanpa 5 huruf Jawi tambahan; nama Indonesia modern seperti "Agung", "Putri", atau "Candra" akan kehilangan huruf bila dipaksa masuk mentah.',
+    matanIssue: 'Tajul Muluk hanya memakai 28 huruf Arab murni tanpa 5 huruf Jawi tambahan; nama Indonesia modern seperti "Bagas", "Putri", atau "Candra" akan kehilangan huruf bila dipaksa masuk mentah.',
     kaedahProof: 'Menerapkan korespondensi fonetik klasik Arab-Nusantara (g→غ, ng→نغ, p→ف, c→تش, ny→ني) sehingga 0 huruf gugur, dengan ejaan historis baku (seperti Bacharuddin→بحرالدين, Jusuf→يوسف) serta badge transparan Pelengkap Sistem.',
     citation: 'Tajul Muluk, Fasal Abjad 28 Huruf Mashriqi',
   },
