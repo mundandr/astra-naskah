@@ -1709,8 +1709,11 @@ export function runAllGoldenTests() {
     }
     assertEq(ASTRA_48_PORTRAIT_MANIFEST.length, 48, 'Manifest stok 48 tokoh tahunan harus tepat 48');
     const stockSum = getSignatureStockSummary();
-    if (stockSum.covered < 31 || !resolveSignaturePortraitForWeek(48).hasVerifiedArt || !resolveSignaturePortraitForWeek(12).hasVerifiedArt) {
-      throw new Error('Plugin astra-signature-art belum memetakan 31+ stok potret terverifikasi!');
+    if (stockSum.covered !== 48 || stockSum.queued !== 0 || stockSum.coveragePct !== 100) {
+      throw new Error(`Stok potret tahunan harus 48/48 (100%), saat ini ${stockSum.covered}/48!`);
+    }
+    if (!BURUJ_VERBATIM_DETAILS.P[7].marriage.includes('5 orang')) {
+      throw new Error('Transparansi jumlah suami Al-Mizan P hlm. 85 ("5 orang") wajib hadir verbatim!');
     }
     if (!LENTERA_SANAD_INFO.en.quranSource.includes('Sahih International')) {
       throw new Error('Plugin lentera-sanad-bridge EN harus merujuk Sahih International!');
@@ -1776,7 +1779,7 @@ export function runAllGoldenTests() {
     }
     const joinedId = JSON.stringify({ books: sumId.books, tk: sumId.keyTakeaways });
     const joinedEn = JSON.stringify({ books: sumEn.books, tk: sumEn.keyTakeaways });
-    const forbiddenRe = /\b(ari-ari|naga|mod\s*9|lauh\s+al-|pancasuda|pal\s+srigati|manzilah|naḥs|pendeta)\b/i;
+    const forbiddenRe = /\b(ari-ari|naga|mod\s*9|lauh\s+al-|pancasuda|pal\s+srigati|manzilah|naḥs|pendeta|Unlucky|Status\s+tabel)\b/i;
     if (forbiddenRe.test(joinedId)) {
       throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Ringan ID: ${joinedId.match(forbiddenRe)?.[0]}`);
     }

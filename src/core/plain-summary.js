@@ -124,7 +124,19 @@ export function stripArchaicJargon(text, isEn = false, gender = 'L') {
     .replace(/\s*\(No\.[^)]*\)/gi, '')
     .replace(/\s*\(Tabel[^)]*\)/gi, '')
     .replace(/\s*\(serta hari terkait[^)]*\)/gi, '')
+    .replace(/\s*\((?:Thaur|Sunbulah|Jady|Jauza'|Mizan|Dalw|Hamal|Asad|Qaus|Saratan|'Aqrab|Hut)[^)]*\)/gi, '')
     .replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/Status\s+tabel\s+hlm\.\s*\d+\s*:\s*/gi, '')
+    .replace(/Table\s+p\.\s*\d+\s+status\s*:\s*/gi, '')
+    .replace(/Waspada\s+Klasik\s*\(Unlucky\)\s*,?\s*/gi, isEn ? 'Extra caution advised — ' : 'Perlu ekstra hati-hati dan tenang — ')
+    .replace(/Baik\s*\(Lucky\)\s*,?\s*/gi, isEn ? 'Supportive & favorable — ' : 'Suasana sangat mendukung — ')
+    .replace(/Seimbang\s*\(Middling\)\s*,?\s*/gi, isEn ? 'Balanced — ' : 'Suasana seimbang — ')
+    .replace(/\bUnlucky\b\s*,?\s*(?:Dry|Moist|Moderate)?\.?\s*/gi, isEn ? 'Extra caution advised — ' : 'Perlu ekstra hati-hati — ')
+    .replace(/\bLucky\b\s*,?\s*(?:Dry|Moist|Moderate)?\.?\s*/gi, isEn ? 'Supportive & favorable — ' : 'Suasana mendukung — ')
+    .replace(/\bMiddling\b\s*,?\s*(?:Dry|Moist|Moderate)?\.?\s*/gi, isEn ? 'Balanced — ' : 'Suasana seimbang — ')
+    .replace(/^(?:Kering|Lembap|Sedang|Basah)\.\s*/i, '')
+    .replace(/—\s*(?:Kering|Lembap|Sedang|Basah)\.\s*/gi, '— ')
+    .replace(/^[A-Z][^—–]{4,38}\s+iku\s*[—–-]\s*/i, '')
     .replace(/\bpendeta\b/gi, isEn ? spiritualRoleEn : spiritualRoleId)
     .replace(/\bpandhita\b/gi, isEn ? spiritualRoleEn : spiritualRoleId)
     .replace(/\braja\s*\/\s*hulubalang\b/gi, isEn ? 'leaders and public officials' : 'pemimpin dan aparat pemerintahan')
@@ -162,10 +174,11 @@ export function stripArchaicJargon(text, isEn = false, gender = 'L') {
     .replace(/\bsakit angin\b/gi, isEn ? 'fatigue, muscle aches, or digestive wind' : 'masuk angin, pegal-pegal, atau gangguan lambung')
     .replace(/\bsejuk\s*\/\s*dingin\b/gi, isEn ? 'chills or fatigue' : 'kedinginan atau kelelahan')
     .replace(/\s*\(\s*\)/g, '')
+    .replace(/\.{2,}/g, '.')
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([.,;:])/g, '$1')
     .trim();
-  return s;
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
 const ELEMENT_PLAIN = Object.freeze({
@@ -318,9 +331,9 @@ export function renderPlainRhythmChartSvg(rows = [], { peakRow = null, lowRow = 
       </linearGradient>
     </defs>
     <rect width="${W}" height="${H}" rx="14" fill="#f5fbf8" stroke="#c5dfd2" stroke-width="1.2"/>
-    <text x="16" y="21" fill="#0d4a3e" font-family="Georgia, serif" font-size="11.5" font-weight="700">${isEn ? '↑ 6-Year Life &amp; Provision Rhythm (Higher = More Abundant)' : '↑ Grafik Ritme Rezeki Tiap 6 Tahun (Makin Tinggi = Makin Lapang)'}</text>
-    <circle cx="${W - 142}" cy="17" r="3.6" fill="#0f766e"/><text x="${W - 134}" y="20.5" fill="#065f46" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700">${isEn ? 'Peak' : 'Puncak'}</text>
-    <circle cx="${W - 84}" cy="17" r="3.6" fill="#ef4444"/><text x="${W - 76}" y="20.5" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700">${isEn ? 'Save' : 'Hemat'}</text>
+    <text x="14" y="21" fill="#0d4a3e" font-family="Georgia, serif" font-size="10.4" font-weight="700">${isEn ? '↑ 6-Year Provision Rhythm (Higher = Better)' : '↑ Ritme Rezeki 6-Tahunan (Makin Tinggi = Lapang)'}</text>
+    <circle cx="${W - 116}" cy="17" r="3.4" fill="#0f766e"/><text x="${W - 109}" y="20.5" fill="#065f46" font-family="Segoe UI, Arial, sans-serif" font-size="8.4" font-weight="700">${isEn ? 'Peak' : 'Puncak'}</text>
+    <circle cx="${W - 58}" cy="17" r="3.4" fill="#ef4444"/><text x="${W - 51}" y="20.5" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="8.4" font-weight="700">${isEn ? 'Save' : 'Hemat'}</text>
 
     <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94b5a7" stroke-width="1.1"/>
     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94b5a7" stroke-width="1.1"/>
@@ -690,8 +703,8 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
     cardSerial: bundle.cardSerial || 'AN-RINGAN-0001',
     editionTitle: isEn ? 'LIGHT-READING SUMMARY OF 4 CLASSICAL BOOKS' : 'RINGKASAN BAHASA RINGAN — 4 KITAB KLASIK',
     editionSubtitle: isEn
-      ? 'Clear everyday guidance covering family, health, cautions, work & directions — zero obscure jargon'
-      : 'Intisari lengkap 4 kitab (pasangan, anak, kesehatan, ancaman, usaha & arah) dalam bahasa ringan sehari-hari',
+      ? 'Family, health, cautions, work & directions in clear everyday English'
+      : 'Intisari 4 kitab: pasangan, anak, kesehatan, ancaman, usaha & arah',
     books: [bookA, bookB, bookC, bookD],
     keyTakeaways,
     visuals: { compassSvg, rhythmSvg },
@@ -702,19 +715,27 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
 }
 
 // =========================================================================
-// ON-SCREEN SPECIAL WARM EMERALD-IVORY "EDISI BAHASA RINGAN" PANEL + VISUALS
+// ON-SCREEN COLLAPSIBLE ANIMATED "EDISI BAHASA RINGAN" ACCORDION + VISUALS
+// Collapsed by default on web so main deck stays uncluttered; glides open smoothly on click!
 // =========================================================================
-export function renderPlainSummaryWebHtml(bundle, { lang = 'id' } = {}) {
+export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } = {}) {
   const s = buildPlain4BookSummary(bundle, { lang });
   const isEn = s.isEn;
   return `
-    <section class="plain-summary-showcase" aria-label="${esc(s.editionTitle)}">
-      <div class="ps-head">
-        <div class="ps-head-copy">
-          <div class="ps-kicker">✦ ${esc(isEn ? 'LIGHT-READING EDITION • COMPLETE CRUCIAL INSIGHTS, ZERO JARGON' : 'EDISI BAHASA RINGAN • INTI KRUSIAL 4 KITAB TANPA ISTILAH KUNO')}</div>
-          <h3 class="ps-title">${esc(s.editionTitle)}</h3>
-          <p class="ps-sub">${esc(s.editionSubtitle)}</p>
-        </div>
+    <section id="plain-summary-accordion" class="plain-summary-accordion ${open ? 'is-open' : ''}" aria-label="${esc(s.editionTitle)}">
+      <div class="ps-acc-bar">
+        <button id="btn-toggle-plain-summary" type="button" class="ps-acc-trigger" aria-expanded="${open ? 'true' : 'false'}">
+          <span class="ps-acc-spark" aria-hidden="true">✦</span>
+          <span class="ps-acc-copy">
+            <span class="ps-kicker">${esc(isEn ? 'LIGHT-READING EDITION • CLICK TO EXPAND' : 'EDISI BAHASA RINGAN • KLIK UNTUK BUKA')}</span>
+            <strong class="ps-acc-title">${esc(s.editionTitle)}</strong>
+            <span class="ps-acc-sub">${esc(s.editionSubtitle)}</span>
+          </span>
+          <span class="ps-acc-chevron" aria-hidden="true">
+            <span class="ps-acc-state-lbl">${open ? (isEn ? 'Hide' : 'Tutup') : (isEn ? 'Open' : 'Buka')}</span>
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5 10 12.5 15 7.5"/></svg>
+          </span>
+        </button>
         <div class="ps-head-actions">
           <button id="btn-plain-pdf-inline" type="button" class="btn-plain-export is-pdf">
             <span>${isEn ? 'Print Light PDF' : 'Cetak PDF Ringan'}</span>
@@ -725,37 +746,41 @@ export function renderPlainSummaryWebHtml(bundle, { lang = 'id' } = {}) {
         </div>
       </div>
 
-      <!-- Layperson-Friendly Visual Guides (Simple Direction Compass + 6-Year Provision Rhythm) -->
-      <div class="ps-visuals-grid">
-        <div class="ps-visual-card">${s.visuals.compassSvg}</div>
-        <div class="ps-visual-card">${s.visuals.rhythmSvg}</div>
-      </div>
+      <div class="ps-acc-collapse">
+        <div class="ps-acc-body">
+          <!-- Layperson-Friendly Visual Guides (Simple Direction Compass + 6-Year Provision Rhythm) -->
+          <div class="ps-visuals-grid">
+            <div class="ps-visual-card">${s.visuals.compassSvg}</div>
+            <div class="ps-visual-card">${s.visuals.rhythmSvg}</div>
+          </div>
 
-      <!-- 6 Crucial Life-Area Cards (Watak, Pasangan & Anak, Rezeki, Arah, Kesehatan, Ancaman/Pantangan) -->
-      <div class="ps-takeaways-grid">
-        ${s.keyTakeaways
-          .map(
-            (tk) => `<div class="ps-takeaway-card ps-tone-${esc(tk.tone || 'teal')}">
-              <div class="ps-tk-label">${esc(tk.k)}</div>
-              <p class="ps-tk-text">${esc(tk.v)}</p>
-            </div>`
-          )
-          .join('')}
-      </div>
+          <!-- 6 Crucial Life-Area Cards (Watak, Pasangan & Anak, Rezeki, Arah, Kesehatan, Ancaman/Pantangan) -->
+          <div class="ps-takeaways-grid">
+            ${s.keyTakeaways
+              .map(
+                (tk) => `<div class="ps-takeaway-card ps-tone-${esc(tk.tone || 'teal')}">
+                  <div class="ps-tk-label">${esc(tk.k)}</div>
+                  <p class="ps-tk-text">${esc(tk.v)}</p>
+                </div>`
+              )
+              .join('')}
+          </div>
 
-      <!-- 4 Strictly Isolated Light-Language Book Cards -->
-      <div class="ps-books-grid">
-        ${s.books
-          .map(
-            (bk) => `<article class="ps-book-card" style="--ps-bk-accent:${bk.accent}">
-              <div class="ps-bk-kicker">${esc(bk.bookLabel)}</div>
-              <h4 class="ps-bk-headline">${esc(bk.headline)}</h4>
-              <ul class="ps-bk-list">
-                ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</li>`).join('')}
-              </ul>
-            </article>`
-          )
-          .join('')}
+          <!-- 4 Strictly Isolated Light-Language Book Cards -->
+          <div class="ps-books-grid">
+            ${s.books
+              .map(
+                (bk) => `<article class="ps-book-card" style="--ps-bk-accent:${bk.accent}">
+                  <div class="ps-bk-kicker">${esc(bk.bookLabel)}</div>
+                  <h4 class="ps-bk-headline">${esc(bk.headline)}</h4>
+                  <ul class="ps-bk-list">
+                    ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</li>`).join('')}
+                  </ul>
+                </article>`
+              )
+              .join('')}
+          </div>
+        </div>
       </div>
     </section>
   `;
@@ -904,9 +929,34 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
       font-weight: 700;
       color: #132a23;
     }
-    .bk-list { margin: 0; padding: 0 0 0 15px; }
-    .bk-list li { margin-bottom: 4px; text-align: justify; color: #263b34; }
-    .bk-list li.is-warn { color: #7f1d1d; background: #fef2f2; border-radius: 5px; padding: 3px 6px; list-style-position: inside; margin-left: -15px; }
+    .bk-list { margin: 0; padding: 0; list-style: none; }
+    .bk-list li {
+      position: relative;
+      padding: 2.5px 6px 2.5px 17px;
+      margin-bottom: 4px;
+      text-align: justify;
+      color: #263b34;
+    }
+    .bk-list li::before {
+      content: '•';
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      color: var(--bk-accent, #0f766e);
+      font-weight: 800;
+    }
+    .bk-list li.is-warn {
+      color: #7f1d1d;
+      background: #fef2f2;
+      border: 0.8px solid #fecaca;
+      border-radius: 6px;
+      padding: 4.5px 8px 4.5px 18px;
+    }
+    .bk-list li.is-warn::before {
+      left: 6px;
+      top: 4px;
+      color: #dc2626;
+    }
     .bk-list li:last-child { margin-bottom: 0; }
 
     .doa-wrap {
@@ -1112,14 +1162,15 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     tkRows.push({ left, right, rowH: Math.max(left?.h || 90, right?.h || 90) });
   }
 
-  // 2. Measure 4 Strictly Isolated Book Cards
+  // 2. Measure 4 Strictly Isolated Book Cards (Symmetric vertical padding on red highlight boxes!)
   const measuredBooks = s.books.map((bk) => {
     const pts = bk.points.map((pt) => {
       mCtx.font = '400 15px "Segoe UI", Arial, sans-serif';
       const lines = wrapCanvasLines(mCtx, `${pt.label}: ${pt.text}`, INNER_W - 72, 7);
-      return { ...pt, lines, h: lines.length * 22 + (pt.warn ? 14 : 8) };
+      const textSpanH = (lines.length - 1) * 22 + 28;
+      return { ...pt, lines, boxH: textSpanH, h: textSpanH + (pt.warn ? 8 : 2) };
     });
-    const totalH = 72 + pts.reduce((a, p) => a + p.h, 0) + 18;
+    const totalH = 72 + pts.reduce((a, p) => a + p.h, 0) + 16;
     return { ...bk, pts, totalH };
   });
 
@@ -1175,7 +1226,7 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
 
   ctx.fillStyle = '#d7efe6';
   ctx.font = '500 14.5px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`${s.dateDisplay}  ✦  ${s.editionSubtitle}`.slice(0, 98), PAD + 26, y + 114);
+  ctx.fillText(`${s.dateDisplay}  ✦  ${s.editionSubtitle}`, PAD + 26, y + 114);
 
   const pillW = 212;
   const pillX = PAD + INNER_W - pillW - 22;
@@ -1269,7 +1320,8 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     let py = y + 81;
     for (const pt of bk.pts) {
       if (pt.warn) {
-        drawRoundRect(ctx, PAD + 18, py - 16, INNER_W - 36, pt.lines.length * 22 + 8, 8);
+        // Mathematically centered red warning pill: top gap = 6px, bottom gap = 6px!
+        drawRoundRect(ctx, PAD + 18, py - 17, INNER_W - 36, pt.boxH, 8);
         ctx.fillStyle = '#fef2f2';
         ctx.fill();
         ctx.strokeStyle = '#fecaca';
@@ -1283,11 +1335,12 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
 
       ctx.fillStyle = pt.warn ? '#7f1d1d' : '#243a33';
       ctx.font = '400 15px "Segoe UI", Arial, sans-serif';
+      let lineY = py;
       for (let i = 0; i < pt.lines.length; i++) {
-        ctx.fillText(pt.lines[i], PAD + 44, py);
-        py += 22;
+        ctx.fillText(pt.lines[i], PAD + 44, lineY);
+        lineY += 22;
       }
-      py += pt.warn ? 14 : 8;
+      py += pt.h;
     }
     y += bk.totalH + 16;
   }

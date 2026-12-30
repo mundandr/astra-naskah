@@ -286,7 +286,10 @@ const state = {
   selectedEmpiricalId: 'habibie',
   homeOrrery: null,
   resultOrrery: null,
-  sky3dVisible: true,
+  sky3dVisible: (() => {
+    try { return localStorage.getItem('astra_sky3d_visible') !== '0'; } catch { return true; }
+  })(),
+  plainSummaryOpen: false,
   toastTimer: null,
   toastFadeTimer: null,
   toastRemainingMs: 6000,
@@ -1010,6 +1013,20 @@ function applyLanguageUi() {
   }
 }
 
+let _sky3dNudgeTimer = null;
+function trigger3dSkyNudge() {
+  if (state.sky3dVisible) return;
+  const btn = $('btn-toggle-3d-sky');
+  if (!btn) return;
+  btn.classList.remove('btn-3d-nudge');
+  void btn.offsetWidth;
+  btn.classList.add('btn-3d-nudge');
+  if (_sky3dNudgeTimer) clearTimeout(_sky3dNudgeTimer);
+  _sky3dNudgeTimer = setTimeout(() => {
+    btn.classList.remove('btn-3d-nudge');
+  }, 5600);
+}
+
 function renderIntentGrid() {
   $('intent-grid').innerHTML = INTENTS.map((item) => {
     const loc = getIntentCopy(item.id);
@@ -1039,6 +1056,7 @@ function renderIntentGrid() {
       }
       renderIntentGrid();
       renderSimpleForm();
+      trigger3dSkyNudge();
       if (state.sessionResults.has(state.intent)) {
         displayBundleResult(state.sessionResults.get(state.intent), { showToast: false, isTokohPreview: false });
       } else if (state.sessionResults.size > 0) {
@@ -4916,8 +4934,17 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
   const plainHost = $('plain-summary-panel');
   if (plainHost) {
     plainHost.classList.toggle('hidden', isGameOnly);
-    plainHost.innerHTML = isGameOnly ? '' : renderPlainSummaryWebHtml(bundle, { lang: getLang() });
+    plainHost.innerHTML = isGameOnly ? '' : renderPlainSummaryWebHtml(bundle, { lang: getLang(), open: false });
     if (!isGameOnly) {
+      const acc = $('plain-summary-accordion');
+      const trig = $('btn-toggle-plain-summary');
+      const stLbl = acc?.querySelector('.ps-acc-state-lbl');
+      trig?.addEventListener('click', () => {
+        const nowOpen = !acc.classList.contains('is-open');
+        acc.classList.toggle('is-open', nowOpen);
+        trig.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+        if (stLbl) stLbl.textContent = nowOpen ? (getLang() === 'en' ? 'Hide' : 'Tutup') : (getLang() === 'en' ? 'Open' : 'Buka');
+      });
       $('btn-plain-pdf-inline')?.addEventListener('click', () => triggerPlainSummaryPdfPrint(bundle, { lang: getLang() }));
       $('btn-plain-png-inline')?.addEventListener('click', () => exportPlainSummaryPng(bundle, { lang: getLang() }));
     }
@@ -4965,6 +4992,7 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
   }
 
   bindInteractiveResultWidgets();
+  trigger3dSkyNudge();
   if (showToast && !isGameOnly && !isTokohPreview) showAntiSyirikToast();
   return bundle;
 }
@@ -6814,10 +6842,15 @@ async function init() {
   }
   const btnToggle3d = $('btn-toggle-3d-sky');
   if (btnToggle3d && homeOrreryMount) {
+    // Respect user's last persisted 3D sky state (stays closed across reloads if last clicked Hide!)
+    homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
+    btnToggle3d.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
     btnToggle3d.onclick = () => {
       state.sky3dVisible = !state.sky3dVisible;
+      try { localStorage.setItem('astra_sky3d_visible', state.sky3dVisible ? '1' : '0'); } catch {}
       homeOrreryMount.classList.toggle('hidden', !state.sky3dVisible);
-      btnToggle3d.textContent = state.sky3dVisible ? 'Sembunyikan Peta 3D' : 'Tampilkan Peta 3D';
+      btnToggle3d.classList.remove('btn-3d-nudge');
+      btnToggle3d.textContent = state.sky3dVisible ? t('sky3dHide') : t('sky3dShow');
     };
   }
 

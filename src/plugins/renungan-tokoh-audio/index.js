@@ -56,25 +56,42 @@ export const VERIFIED_LIKENESS_ART_MAP = Object.freeze({
   13: './assets/renungan/renungan-w13.jpg', // R.A. Kartini (Astra Naskah Signature)
   14: './assets/renungan/renungan-w14.jpg', // H. Agus Salim (Astra Naskah Signature)
   15: './assets/renungan/renungan-w15.jpg', // Jenderal Soedirman (Astra Naskah Signature)
+  16: './assets/renungan/renungan-w16.jpg', // Sutan Sjahrir (Astra Naskah Signature)
   17: './assets/renungan/renungan-w17.jpg', // Ki Hajar Dewantara (Astra Naskah Signature)
+  18: './assets/renungan/renungan-w18.jpg', // Rahmah El Yunusiyah (Astra Naskah Signature)
+  19: './assets/renungan/renungan-w19.jpg', // Siti Walidah / Nyai Ahmad Dahlan (Astra Naskah Signature)
+  20: './assets/renungan/renungan-w20.jpg', // K.H. Zainul Arifin (Astra Naskah Signature)
   21: './assets/renungan/renungan-w21.jpg', // K.H. Abdurrahman Wahid / Gus Dur (Astra Naskah Signature)
   22: './assets/renungan/renungan-w22.jpg', // Sultan Hamengkubuwono IX (Astra Naskah Signature)
   23: './assets/renungan/renungan-w23.jpg', // Nelson Mandela (Astra Naskah Signature)
+  24: './assets/renungan/renungan-w24.jpg', // Baharuddin Lopa (Astra Naskah Signature)
   25: './assets/renungan/renungan-m07.jpg', // Abu Rayhan al-Biruni (Astrolabe Parapet)
+  26: './assets/renungan/renungan-w26.jpg', // Al-Khawarizmi (Astra Naskah Signature)
+  27: './assets/renungan/renungan-w27.jpg', // Ibn al-Haytham (Astra Naskah Signature)
+  28: './assets/renungan/renungan-w28.jpg', // Fatimah al-Fihri (Astra Naskah Signature)
   29: './assets/renungan/renungan-m08.jpg', // Albert Einstein (Attic Chalkboard Desk)
   30: './assets/renungan/renungan-w30.jpg', // Marie Curie (Astra Naskah Signature)
   31: './assets/renungan/renungan-w31.jpg', // Nikola Tesla (Astra Naskah Signature)
+  32: './assets/renungan/renungan-w32.jpg', // Katherine Johnson (Astra Naskah Signature)
   33: './assets/renungan/renungan-m09.jpg', // Imam al-Bukhari (Classical Scholar Desk)
   34: './assets/renungan/renungan-m09.jpg', // Imam asy-Syafi'i (Classical Scholar Desk)
   35: './assets/renungan/renungan-m09.jpg', // Ibnu Battutah (Traveler Scholar Desk)
   36: './assets/renungan/renungan-m09.jpg', // Imam al-Ghazali (Classical Scholar Desk)
   37: './assets/renungan/renungan-m10.jpg', // Ibnu Sina (Classical Apothecary Desk)
+  38: './assets/renungan/renungan-w38.jpg', // dr. Cipto Mangunkusumo (Astra Naskah Signature)
+  39: './assets/renungan/renungan-w39.jpg', // Florence Nightingale (Astra Naskah Signature)
+  40: './assets/renungan/renungan-w40.jpg', // dr. Wahidin Soedirohoesodo (Astra Naskah Signature)
   41: './assets/renungan/renungan-m11.jpg', // Thomas Alva Edison (Filament Workbench)
+  42: './assets/renungan/renungan-w42.jpg', // Abraham Lincoln (Astra Naskah Signature)
   43: './assets/renungan/renungan-w43.jpg', // Muhammad Ali (Astra Naskah Signature)
+  44: './assets/renungan/renungan-w44.jpg', // Susi Susanti (Astra Naskah Signature)
+  45: './assets/renungan/renungan-w45.jpg', // Umar bin Abdul Aziz (Astra Naskah Signature)
+  46: './assets/renungan/renungan-w46.jpg', // Salahuddin al-Ayyubi (Astra Naskah Signature)
+  47: './assets/renungan/renungan-w47.jpg', // Syafruddin Prawiranegara (Astra Naskah Signature)
   48: './assets/renungan/renungan-w48.jpg', // K.H. Maimoen Zubair / Mbah Moen (Astra Naskah Signature)
 });
 
-export const AVAILABLE_FLOW_MONTHS = new Set([1, 2, 3, 6, 7, 8, 9, 10, 11, 12]);
+export const AVAILABLE_FLOW_MONTHS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 export const AVAILABLE_FLOW_WEEKS = new Set(Object.keys(VERIFIED_LIKENESS_ART_MAP).map(Number));
 
 // =========================================================================
