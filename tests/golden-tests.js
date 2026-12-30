@@ -1709,8 +1709,8 @@ export function runAllGoldenTests() {
     }
     assertEq(ASTRA_48_PORTRAIT_MANIFEST.length, 48, 'Manifest stok 48 tokoh tahunan harus tepat 48');
     const stockSum = getSignatureStockSummary();
-    if (stockSum.covered < 25 || !resolveSignaturePortraitForWeek(48).hasVerifiedArt || !resolveSignaturePortraitForWeek(10).hasVerifiedArt) {
-      throw new Error('Plugin astra-signature-art belum memetakan 25+ stok potret terverifikasi!');
+    if (stockSum.covered < 31 || !resolveSignaturePortraitForWeek(48).hasVerifiedArt || !resolveSignaturePortraitForWeek(12).hasVerifiedArt) {
+      throw new Error('Plugin astra-signature-art belum memetakan 31+ stok potret terverifikasi!');
     }
     if (!LENTERA_SANAD_INFO.en.quranSource.includes('Sahih International')) {
       throw new Error('Plugin lentera-sanad-bridge EN harus merujuk Sahih International!');
@@ -1746,14 +1746,14 @@ export function runAllGoldenTests() {
     return `117.000→ribu OK ✦ Stok Potret ${stockSum.covered}/48 OK ✦ EN Doa (quran.com/sunnah.com) & Grafik SVG EN OK`;
   });
 
-  test('Edisi Bahasa Mudah 4 Kitab (PDF & PNG Bebas Istilah Kuno)', 'Kesimpulan Bahasa Mudah 4 Kitab terpisah ketat tanpa istilah "ari-ari", "naga", "mod 9", "lauh", "pancasuda", "pal srigati", atau "manzilah" (ID & EN)', () => {
+  test('Edisi Bahasa Ringan 4 Kitab (PDF & PNG + Visual + Inti Krusial)', 'Ringkasan Bahasa Ringan 4 Kitab mencakup pasangan/anak/kesehatan/ancaman, "pendeta"->ustazah/ustaz sesuai gender, 2 visual SVG, & 0 istilah kuno', () => {
     const calP = resolveCalendarContext('2005-11-22', { afterAsar: false });
     const astroP = runAstronomyOverlay({ isoDate: '2005-11-22', timeStr: '09:00', city: INDONESIA_CITIES[0] });
     const mockP = {
       intent: 'profil',
       displayName: 'Miftahul Hidayati',
       gender: 'P',
-      cardSerial: 'AN-PLAIN-999',
+      cardSerial: 'AN-RINGAN-999',
       birthCal: calP,
       targetCal: calP,
       city: INDONESIA_CITIES[0],
@@ -1770,25 +1770,29 @@ export function runAllGoldenTests() {
     const sumId = buildPlain4BookSummary(mockP, { lang: 'id' });
     const sumEn = buildPlain4BookSummary(mockP, { lang: 'en' });
     assertEq(sumId.books.length, 4, 'Harus memiliki tepat 4 blok kitab terpisah');
-    assertEq(sumId.keyTakeaways.length, 4, 'Harus memiliki 4 pilar kesimpulan praktis');
+    assertEq(sumId.keyTakeaways.length, 6, 'Harus memiliki 6 pilar inti krusial (termasuk pasangan/anak/kesehatan/ancaman)');
+    if (!sumId.visuals.compassSvg.includes('<svg') || !sumId.visuals.rhythmSvg.includes('<svg')) {
+      throw new Error('2 gambar visual SVG Edisi Bahasa Ringan belum terpasang!');
+    }
     const joinedId = JSON.stringify({ books: sumId.books, tk: sumId.keyTakeaways });
     const joinedEn = JSON.stringify({ books: sumEn.books, tk: sumEn.keyTakeaways });
-    const forbiddenRe = /\b(ari-ari|naga|mod\s*9|lauh\s+al-|pancasuda|pal\s+srigati|manzilah|naḥs)\b/i;
+    const forbiddenRe = /\b(ari-ari|naga|mod\s*9|lauh\s+al-|pancasuda|pal\s+srigati|manzilah|naḥs|pendeta)\b/i;
     if (forbiddenRe.test(joinedId)) {
-      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Mudah ID: ${joinedId.match(forbiddenRe)?.[0]}`);
+      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Ringan ID: ${joinedId.match(forbiddenRe)?.[0]}`);
     }
     if (forbiddenRe.test(joinedEn)) {
-      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Mudah EN: ${joinedEn.match(forbiddenRe)?.[0]}`);
+      throw new Error(`Istilah kuno masih bocor di Edisi Bahasa Ringan EN: ${joinedEn.match(forbiddenRe)?.[0]}`);
     }
-    if (!joinedId.includes('perut bagian bawah')) {
-      throw new Error('Padanan mudah untuk poin #8 (perut bagian bawah) harus muncul di Kitab 2!');
+    if (!joinedId.includes('perut bagian bawah') || !joinedId.includes('Ancaman') || !joinedId.includes('Suami')) {
+      throw new Error('Inti krusial (perut bawah, ancaman, pasangan/suami) wajib hadir di Edisi Bahasa Ringan!');
     }
+    assertEq(stripArchaicJargon('Menjadi guru atau pendeta.', false, 'P'), 'Menjadi guru atau ustazah / pembimbing rohani.', 'pendeta perempuan -> ustazah');
+    assertEq(stripArchaicJargon('Menjadi guru atau pendeta.', false, 'L'), 'Menjadi guru atau ustaz / pembimbing rohani.', 'pendeta laki-laki -> ustaz');
     const plainPdfId = buildPlainSummaryPdfHtml(mockP, { lang: 'id' });
-    if (!plainPdfId.includes('#0b3b32') || !plainPdfId.includes('KESIMPULAN BAHASA MUDAH')) {
-      throw new Error('Template warna khusus Emerald-Ivory PDF Bahasa Mudah tidak valid!');
+    if (!plainPdfId.includes('#0b3b32') || !plainPdfId.includes('RINGKASAN BAHASA RINGAN') || !plainPdfId.includes('ps-visual-svg')) {
+      throw new Error('Template warna khusus Emerald-Ivory & visual SVG PDF Ringan tidak valid!');
     }
-    assertEq(stripArchaicJargon('Ari-ari dan Kepala Naga (hlm. 63)'), 'perut bagian bawah & pinggul dan arah yang sebaiknya dihindari', 'stripArchaicJargon');
-    return `4 Kitab Bahasa Mudah ID & EN OK ✦ 0 Istilah Kuno (Ari-ari→Perut Bawah, Naga→Arah) ✦ PDF Emerald-Ivory OK`;
+    return `Edisi Bahasa Ringan 4 Kitab OK ✦ 6 Pilar Krusial + 2 Visual SVG ✦ pendeta→ustazah/ustaz ✦ 0 Istilah Kuno`;
   });
 
   const passed = results.filter((r) => r.pass).length;

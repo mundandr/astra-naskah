@@ -950,13 +950,13 @@ function applyLanguageUi() {
   setTxt('btn-side-front', t('sideFront'));
   setTxt('btn-side-back', t('sideBack'));
   const doaPill = lang === 'en' ? '✦ +Prayers' : '✦ +Doa';
-  const plainPill = lang === 'en' ? '✦ Easy' : '✦ Mudah';
+  const plainPill = lang === 'en' ? '✦ Light' : '✦ Ringan';
   setHtml('btn-print-pdf', `${uiIcon('printer', 15)} <span>${esc(t('btnPrintPdf'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
   setHtml('btn-export-png-card', `${uiIcon('layers', 14)} <span>${esc(t('btnPngCard'))}</span>`);
   setHtml('btn-export-png-full', `${uiIcon('book', 14)} <span>${esc(t('btnPngFull'))}</span><span class="btn-doa-tag">${doaPill}</span>`);
-  setTxt('rail-plain-sep-lbl', lang === 'en' ? 'PLAIN-LANGUAGE EDITION' : 'EDISI BAHASA MUDAH');
-  setHtml('btn-print-plain-pdf', `${uiIcon('printer', 14)} <span>${lang === 'en' ? 'Plain PDF' : 'PDF Mudah'}</span><span class="btn-plain-tag">${plainPill}</span>`);
-  setHtml('btn-export-plain-png', `${uiIcon('layers', 14)} <span>${lang === 'en' ? 'Plain PNG' : 'PNG Mudah'}</span><span class="btn-plain-tag">${plainPill}</span>`);
+  setTxt('rail-plain-sep-lbl', lang === 'en' ? 'LIGHT-READING EDITION' : 'EDISI BAHASA RINGAN');
+  setHtml('btn-print-plain-pdf', `${uiIcon('printer', 14)} <span>${lang === 'en' ? 'Light PDF' : 'PDF Ringan'}</span><span class="btn-plain-tag">${plainPill}</span>`);
+  setHtml('btn-export-plain-png', `${uiIcon('layers', 14)} <span>${lang === 'en' ? 'Light PNG' : 'PNG Ringan'}</span><span class="btn-plain-tag">${plainPill}</span>`);
   setHtml('btn-change-topic', `${uiIcon('up', 14)} <span>${esc(t('btnChangeTopic'))}</span>`);
   const railLeftCap = document.querySelector('.rail-left .rail-caption');
   if (railLeftCap) railLeftCap.textContent = lang === 'en' ? 'CARD SIDE' : 'SISI KARTU';
