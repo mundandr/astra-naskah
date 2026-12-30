@@ -1487,7 +1487,7 @@ export function renderAccuracyEmblemSvg(code = 'complete') {
     return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1.5 13.5 3.6v4.2c0 3.2-2.2 5.7-5.5 6.8C4.7 13.5 2.5 11 2.5 7.8V3.6Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 8.1 7.2 9.7 10.6 6.2" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
   if (code === 'mother') {
-    return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 2.2 9.7 6l4 .5-3 2.8.8 4L8 11.4 4.5 13.3l.8-4-3-2.8 4-.5Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+    return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 13.7S2.3 10.1 2.3 6A3.2 3.2 0 0 1 8 4a3.2 3.2 0 0 1 5.7 2c0 4.1-5.7 7.7-5.7 7.7Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`;
   }
   if (code === 'father') {
     return `<svg class="acc-ico" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="6.2" cy="8" r="3.2" fill="currentColor" fill-opacity="0.20" stroke="currentColor" stroke-width="1.4"/><path d="M9.4 8h4.6M12.2 8v2.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;

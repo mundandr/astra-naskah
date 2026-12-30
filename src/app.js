@@ -2626,7 +2626,7 @@ function renderTwoSidedCollectibleCard(b) {
           <div class="lmc-note">${gl(`${hasMomLayout ? `Hari ${cleanLuckyDayL} ✦ ` : ''}${cleanWijiShort}${tmNagaL ? ` ✦ Ekor Naga ${tmNagaL.naga.ekor}` : ''}`)}</div>
         </div>
         <div class="card-visual-mini cvm-indigo">
-          <div class="lmc-k">✦ CAKRAM MANĀZIL &amp; FASE BULAN LAHIR</div>
+          <div class="lmc-k">✦ CAKRAM MANĀZIL &amp; BULAN</div>
           <div class="cvm-svg-wrap">
             ${renderMiniManazilPhaseSvg({
               moonIllumPct: mzDataL?.pos?.illuminationPct ?? ab.moon.illuminationPct,
@@ -5667,15 +5667,39 @@ function renderTokohTeaserStrip() {
   const openManualFormWithName = (nameQuery) => {
     const clean = String(nameQuery || '').trim();
     state.empSearchError = '';
-    if (clean) state.form.name = clean;
-    state.activeIntent = 'profil';
+    if (clean) {
+      state.form.name = clean;
+      state.form.famousName = '';
+      state.form.nameJawi = '';
+      state.form.nameTajul = '';
+      state.form.mother = '';
+      state.form.motherJawi = '';
+      state.form.motherTajul = '';
+      state.form.father = '';
+      state.form.fatherTajul = '';
+    }
+    state.intent = 'profil';
+    if (typeof switchMainView === 'function') switchMainView('intip');
     renderIntentCards();
     renderForm();
-    $('input-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const formPanel = $('simple-form-panel');
+    const nameInp = $('f-name');
+    const scrollTarget = nameInp?.closest('.field') || formPanel;
+    scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => {
-      const inp = $('inp-mother') || $('inp-name');
-      inp?.focus();
-    }, 320);
+      const inp = $('f-name');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        try {
+          const len = inp.value.length;
+          inp.setSelectionRange(len, len);
+        } catch {}
+        inp.classList.remove('field-focus-pulse');
+        void inp.offsetWidth;
+        inp.classList.add('field-focus-pulse');
+        setTimeout(() => inp.classList.remove('field-focus-pulse'), 1800);
+      }
+    }, 360);
   };
 
   host.innerHTML = `
@@ -5797,12 +5821,18 @@ function renderTokohTeaserStrip() {
         btn.addEventListener('mouseenter', () => showSmartFigurePreview(fig, btn));
         btn.addEventListener('mouseleave', hideSmartFigurePreview);
       });
-      dropEl.querySelector('[data-suggest-manual]')?.addEventListener('mousedown', (ev) => {
-        ev.preventDefault();
-        hideSmartFigurePreview();
-        dropEl.classList.add('hidden');
-        openManualFormWithName(q);
-      });
+      const manualBtn = dropEl.querySelector('[data-suggest-manual]');
+      if (manualBtn) {
+        const triggerManual = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          hideSmartFigurePreview();
+          dropEl.classList.add('hidden');
+          openManualFormWithName(q);
+        };
+        manualBtn.addEventListener('mousedown', triggerManual);
+        manualBtn.addEventListener('click', triggerManual);
+      }
     };
 
     searchInp.addEventListener('input', updateTokohSuggest);
@@ -5834,8 +5864,8 @@ function renderTokohTeaserStrip() {
       }
       dropEl?.classList.add('hidden');
       state.empSearchError = isEn
-        ? `"${q}" is not in our ${allFigures.length.toLocaleString('en-US')}+ archive yet — we filled the name into the form below so you can add their DOB & mother/father name.`
-        : `"${q}" belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — nama sudah diisikan ke formulir di bawah agar Anda dapat melengkapi tanggal lahir & nama ibu/ayah sendiri.`;
+        ? `"${q}" is not in our ${allFigures.length.toLocaleString('en-US')}+ archive yet — we filled the name into the form above so you can add their DOB & mother/father name.`
+        : `"${q}" belum ada di arsip ${allFigures.length.toLocaleString('id-ID')}+ tokoh — nama sudah diisikan ke kolom Nama di formulir atas agar Anda dapat melengkapi tanggal lahir & nama ibu/ayah sendiri.`;
       renderTokohTeaserStrip();
       openManualFormWithName(q);
     };

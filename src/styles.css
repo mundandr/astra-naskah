@@ -1838,9 +1838,22 @@ select option {
 .lmc-k {
   font-size: 0.56rem;
   font-weight: 800;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   color: var(--card-accent, #7dd3fc);
   opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes fieldFocusPulse {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); border-color: #38bdf8; }
+  60% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); border-color: #38bdf8; }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+.field-focus-pulse {
+  animation: fieldFocusPulse 1.3s ease-out 1;
 }
 
 .lmc-v {

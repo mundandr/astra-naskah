@@ -19,7 +19,7 @@ import {
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, HERO_SCENIC_ART_TOTAL } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, HERO_SCENIC_ART_TOTAL } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -760,15 +760,15 @@ export function runAllGoldenTests() {
     }
     assertEq(Boolean(akadRecs[0]?.cal?.javanese?.wetonLabel && hajatRecs[0]?.cal?.javanese?.wetonLabel), true, 'Rekomendasi Akad & Hajat memiliki wetonLabel valid');
 
-    // Also verify balanced 3-sheet justified PDF HTML & zero "slot" wording!
+    // Also verify balanced 4-sheet justified PDF HTML & zero "slot" wording!
     const pdfHtml = buildEditorialPdfHtml(mockJodohBundle);
     const sheetCount = (pdfHtml.match(/class="sheet"/g) || []).length;
-    assertEq(sheetCount, 3, 'PDF memiliki tepat 3 halaman seimbang (.sheet)');
+    assertEq(sheetCount, 4, 'PDF memiliki tepat 4 halaman seimbang (.sheet) agar ayat tidak terpotong');
     if (!pdfHtml.includes('text-align: justify')) throw new Error('PDF belum menggunakan text-align: justify');
     if (pdfHtml.includes('[object Object]') || /\bundefined\b/.test(pdfHtml)) throw new Error('PDF mengandung [object Object] / undefined');
     const userStrings = JSON.stringify(HAJAT_TYPES) + JSON.stringify(QUIZ_QUESTIONS_BANK) + pdfHtml;
     if (/\bslot\b/i.test(userStrings)) throw new Error('Masih ada kata "slot" pada teks pengguna!');
-    return `Kunci Presisi ${guard.passed}/${guard.total} OK • O(1) Cache Hit • 3 Kitab Jodoh Verbatim 100% • 3 Hal PDF Justify • 0 kata "slot"`;
+    return `Kunci Presisi ${guard.passed}/${guard.total} OK • O(1) Cache Hit • 3 Kitab Jodoh Verbatim 100% • 4 Hal PDF Justify • 0 kata "slot"`;
   });
 
   test('Sains Bintang 13', 'IAU 1930 Delporte (13 Rasi Ekliptika 360° Kontinu, Ophiuchus #13, Scorpius 6.6°, Virgo 44°) & 4 Sumber Otoritatif', () => {
@@ -1298,6 +1298,71 @@ export function runAllGoldenTests() {
       throw new Error(`Guard Tanpa Ibu gagal pada Lauh Kitab B: ${noMomGuide.kitabSections[1].headline}`);
     }
     return `4 Badge Spesial OK (Lengkap/Ibu Saja/Ayah Saja/Tanpa Ortu) ✦ Ali 2 Varian ✦ Nabi Ibrahim 3 Opsi ✦ Guard Tanpa Ibu/Ayah Aktif`;
+  });
+
+  test('Stabilo Non-Hlm, Ayat Kursi Utuh & Ikon Ibu', 'Stabilo bebas "hlm.", Sains IAU tanpa stabilo, Ayat Kursi 100% utuh tanpa "...", PDF 4 hal anti-terpotong & ikon Ibu non-bintang', () => {
+    // 1. Protect "hlm." from splitting and NEVER highlight citations ("hlm. 24", "hlm. 351")
+    const rAge = segmentTextForStabilo('Waspada: — • Arah: Bepergian Sabtu • Usia kritis: 3, 4, 5, 7, 20–30 (hlm. 24)', { highlight: false, warn: false });
+    const markedAge = rAge.filter((r) => r.mark).map((r) => r.text).join(' ');
+    if (/hlm|24\)/.test(markedAge)) throw new Error(`Stabilo salah menyorot hlm pada Usia kritis: "${markedAge}"`);
+    if (!markedAge.includes('Usia kritis: 3, 4, 5, 7, 20–30')) throw new Error(`Substansi usia kritis gagal disorot: "${markedAge}"`);
+
+    const rBiruni = segmentTextForStabilo(
+      'Sa‘d / Baik (Tabel Al-Bīrūnī hlm. 351: Lucky) • Cuaca: Kering • Durasi Nau’: 3/3 hari. Status tabel hlm. 351: Baik / Beruntung (Lucky), berkarakter Kering.',
+      { highlight: true, warn: false }
+    );
+    const markedBiruni = rBiruni.filter((r) => r.mark).map((r) => r.text).join(' ');
+    if (/hlm|351/.test(markedBiruni)) throw new Error(`Stabilo masih menyorot hlm/351 pada Al-Biruni: "${markedBiruni}"`);
+    if (!markedBiruni.includes('Sa‘d / Baik') || !markedBiruni.includes('Baik / Beruntung (Lucky), berkarakter Kering')) {
+      throw new Error(`Substansi Al-Biruni tidak disorot tepat: "${markedBiruni}"`);
+    }
+
+    // 2. Astronomy section must have ZERO stabilo when disableStabilo=true & in actual PDF HTML
+    const rAstro = segmentTextForStabilo('Zodiak kalender Tropis mencatat Libra (202.9°), posisi Matahari sejati di Virgo.', { highlight: true, disableStabilo: true });
+    if (rAstro.some((r) => r.mark)) throw new Error('disableStabilo gagal mematikan stabilo pada bagian Sains!');
+
+    const cal1 = resolveCalendarContext('1998-08-24', { afterAsar: false });
+    const astro1 = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '02:00', city: INDONESIA_CITIES[0] });
+    const mockPdfBundle = {
+      intent: 'profil',
+      displayName: 'Agung Munandar',
+      gender: 'L',
+      birthCal: cal1,
+      targetCal: cal1,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Agung Munandar', mother: 'Maslinda' },
+      evaluation: { level: 3, score: 59 },
+      cardTheme: { monthName: 'Agustus', edition: 'Cakrawala Saga', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-08-agustus.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'اݢوڠ', motherJawi: 'مسليندا', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'اغونغ مونندر', motherArabic: 'مسليندا', hijriDay: 1 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1419, hijriMonth: 5 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 1, weekdayIndex: 1 }), personalProfile: calcPersonalTajulProfile({ nameArabic: 'اغونغ مونندر', motherArabic: 'مسليندا' }), nagaJekian: { data: { naga: { kepala: 'Timur', ekor: 'Barat' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: cal1, aksaraKeys: ['a', 'ga'] }) },
+      astroBirth: astro1,
+      astroTarget: astro1,
+      manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '02:00', tzHours: 7 }),
+    };
+    const pdfHtml = buildEditorialPdfHtml(mockPdfBundle);
+    // Extract ONLY the Sains Langit Nyata section and confirm ZERO stabilo-mark inside it!
+    const astroSecStart = pdfHtml.indexOf('SAINS LANGIT NYATA • ASTRONOMI MODERN');
+    const astroSecEnd = pdfHtml.indexOf('</section>', astroSecStart);
+    const astroSecHtml = pdfHtml.slice(astroSecStart, astroSecEnd);
+    if (astroSecHtml.includes('stabilo-mark') || astroSecHtml.includes('stabilo-warn-mark')) {
+      throw new Error('Bagian Sains Langit Nyata (IAU) di PDF masih mengandung stabilo!');
+    }
+    // Confirm full unabridged Ayat Kursi + ZERO "..." in Arabic verses + break-inside: avoid
+    if (!pdfHtml.includes('وَهُوَ الْعَلِيُّ الْعَظِيمُ')) throw new Error('Ayat Kursi di PDF tidak utuh sampai akhir (وَهُوَ الْعَلِيُّ الْعَظِيمُ)!');
+    const arabMatches = [...pdfHtml.matchAll(/class="wirid-arab"[^>]*>([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    if (arabMatches.some((txt) => txt.includes('...') || txt.includes('…'))) {
+      throw new Error('Masih ada tanda "..." di dalam teks Arab doa/ayat PDF!');
+    }
+    if (!pdfHtml.includes('.wirid-panel') || !pdfHtml.includes('break-inside: avoid')) {
+      throw new Error('PDF belum menerapkan break-inside: avoid pada panel wirid!');
+    }
+    // Confirm Mother icon is Heart (NOT the old 5-point star!)
+    const momIcon = renderAccuracyEmblemSvg('mother');
+    if (momIcon.includes('M8 2.2') || !momIcon.includes('M8 13.7')) {
+      throw new Error('Ikon Ibu Saja masih menggunakan bintang lama!');
+    }
+    return `Stabilo bebas hlm. OK ✦ Sains 0 stabilo OK ✦ Ayat Kursi 100% utuh (0 "...") ✦ PDF 4 hal anti-potong ✦ Ikon Ibu Hati OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;
