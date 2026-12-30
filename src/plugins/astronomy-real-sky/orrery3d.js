@@ -1163,7 +1163,7 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
 
     if (!isLensActive && pointerPos.active) {
       if (Math.hypot(pEarth.sx - pointerPos.x, pEarth.sy - pointerPos.y) < 22) bestHoverId = 'earth';
-      if (Math.hypot(pMoon.sx - pointerPos.x, pMoon.sy - pointerPos.y) < 16) bestHoverId = 'moon';
+      if (Math.hypot(pMoon.sx - pointerPos.x, pMoon.sy - pointerPos.y) < 20) bestHoverId = 'moon';
     }
     hoveredPlanetId = bestHoverId;
     canvas.style.cursor = (hoveredPlanetId || hoveredGalaxy || isLensActive) ? 'pointer' : (dragging ? 'grabbing' : 'grab');
@@ -1617,35 +1617,50 @@ export function mountSky3DOrrery(containerEl, { isoDate = new Date().toISOString
           drawMoonHalf(0);
         }
 
-        // Smart Non-Overlapping Moon Label (offsets cleanly with a crisp leader line whenever near Sun or Earth!)
-        const moonTxt = d.eclipse?.kind === 'lunar' ? 'BULAN (GERHANA!)' : 'BULAN';
-        const distSun = Math.hypot(body.p.sx - pSun.sx, body.p.sy - pSun.sy);
-        const distEarth = Math.hypot(body.p.sx - pEarth.sx, body.p.sy - pEarth.sy);
-        ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
-        if (distSun < 58 || distEarth < 44) {
-          const dirX = body.p.sx >= pSun.sx ? 1 : -1;
-          const lx = Math.max(46, Math.min(w - 46, body.p.sx + dirX * 42));
-          const ly = Math.max(26, body.p.sy - r - 20);
-          ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(252, 165, 165, 0.72)' : 'rgba(203, 213, 225, 0.55)';
-          ctx.lineWidth = 1;
+        // Moon Label: strictly HOVER / FOCUS ONLY (hidden by default so sky stays uncluttered; appears cleanly when cursor points at the Moon!)
+        const showMoonLabel =
+          hoveredPlanetId === 'moon' ||
+          manualFocusId === 'moon' ||
+          activeEvent?.spec?.kind === 'moon-split';
+        if (hoveredPlanetId === 'moon') {
+          ctx.save();
+          ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(252, 165, 165, 0.85)' : 'rgba(226, 232, 240, 0.78)';
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.moveTo(body.p.sx + dirX * (r * 0.7), body.p.sy - r * 0.5);
-          ctx.lineTo(lx - dirX * 8, ly + 3);
+          ctx.arc(body.p.sx, body.p.sy, r + 3.2, 0, Math.PI * 2);
           ctx.stroke();
-          const tw = ctx.measureText(moonTxt).width + 12;
-          ctx.fillStyle = 'rgba(5, 10, 24, 0.88)';
-          ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(248, 113, 113, 0.65)' : 'rgba(148, 163, 184, 0.45)';
-          ctx.beginPath();
-          ctx.roundRect(lx - tw / 2, ly - 9, tw, 15, 5);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fecaca' : '#f1f5f9';
-          ctx.textAlign = 'center';
-          ctx.fillText(moonTxt, lx, ly + 1.5);
-        } else {
-          ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fca5a5' : '#e2e8f0';
-          ctx.textAlign = 'center';
-          ctx.fillText(moonTxt, body.p.sx, body.p.sy - r - 6);
+          ctx.restore();
+        }
+        if (showMoonLabel) {
+          const moonTxt = d.eclipse?.kind === 'lunar' ? 'BULAN (GERHANA!)' : 'BULAN';
+          const distSun = Math.hypot(body.p.sx - pSun.sx, body.p.sy - pSun.sy);
+          const distEarth = Math.hypot(body.p.sx - pEarth.sx, body.p.sy - pEarth.sy);
+          ctx.font = '700 8.5px "Plus Jakarta Sans", sans-serif';
+          if (distSun < 58 || distEarth < 44) {
+            const dirX = body.p.sx >= pSun.sx ? 1 : -1;
+            const lx = Math.max(46, Math.min(w - 46, body.p.sx + dirX * 42));
+            const ly = Math.max(26, body.p.sy - r - 20);
+            ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(252, 165, 165, 0.72)' : 'rgba(203, 213, 225, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(body.p.sx + dirX * (r * 0.7), body.p.sy - r * 0.5);
+            ctx.lineTo(lx - dirX * 8, ly + 3);
+            ctx.stroke();
+            const tw = ctx.measureText(moonTxt).width + 12;
+            ctx.fillStyle = 'rgba(5, 10, 24, 0.88)';
+            ctx.strokeStyle = d.eclipse?.kind === 'lunar' ? 'rgba(248, 113, 113, 0.65)' : 'rgba(148, 163, 184, 0.45)';
+            ctx.beginPath();
+            ctx.roundRect(lx - tw / 2, ly - 9, tw, 15, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fecaca' : '#f1f5f9';
+            ctx.textAlign = 'center';
+            ctx.fillText(moonTxt, lx, ly + 1.5);
+          } else {
+            ctx.fillStyle = d.eclipse?.kind === 'lunar' ? '#fca5a5' : '#e2e8f0';
+            ctx.textAlign = 'center';
+            ctx.fillText(moonTxt, body.p.sx, body.p.sy - r - 6);
+          }
         }
       }
     }

@@ -2,7 +2,7 @@
 // plus Calendar anchors (1945-08-17 & 2026-01-01) and Neil deGrasse Tyson Astronomy Overlay (Precession & Ophiuchus)!
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
-import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, segmentTextForStabilo } from '../src/core/card-exporter.js';
+import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo } from '../src/core/card-exporter.js';
 import {
   buildBundleCacheKey,
   getCachedBundle,
@@ -1363,6 +1363,62 @@ export function runAllGoldenTests() {
       throw new Error('Ikon Ibu Saja masih menggunakan bintang lama!');
     }
     return `Stabilo bebas hlm. OK ✦ Sains 0 stabilo OK ✦ Ayat Kursi 100% utuh (0 "...") ✦ PDF 4 hal anti-potong ✦ Ikon Ibu Hati OK`;
+  });
+
+  test('PDF Per-Halaman Barcode, Glosarium Editor & Spasi Simetris', 'Setiap halaman PDF (1–4) berbarcode unik anti-sunting (-P1..-P4), Catatan Editor hlm. 122 & kata ambigu otomatis dijelaskan di akhir PDF', () => {
+    const fakeGuide = {
+      kitabSections: [
+        {
+          headline: 'Titik Waspada & Naga',
+          citation: 'hlm. 63, 122',
+          cols: [[
+            { k: 'Titik Waspada & Naga', v: 'Kewaspadaan fisik Mod 9: Farajnya (perempuan) / Zakarnya (laki-laki — catatan editor hlm. 122) • Naga Kuartal: Kepala Barat (Maghrib), Ekor Timur (Masyriq).' },
+            { k: 'Hari Baik', v: 'Hari ini dinilai menyerang baik untuk inisiatif usaha.' },
+          ]],
+        },
+      ],
+    };
+    const notes = buildPdfEditorNotesAndGlossary(fakeGuide);
+    if (!notes.some((n) => n.isEditorNote && n.term.includes('122'))) {
+      throw new Error('Catatan Editor hlm. 122 tidak otomatis muncul di glosarium akhir PDF!');
+    }
+    if (!notes.some((n) => n.term.toLowerCase().includes('menyerang baik'))) {
+      throw new Error('Kata ambigu "menyerang baik" tidak otomatis dijelaskan!');
+    }
+    if (!notes.some((n) => n.term === 'Maghrib') || !notes.some((n) => n.term === 'Masyriq')) {
+      throw new Error('Istilah Maghrib / Masyriq tidak dijelaskan di glosarium akhir PDF!');
+    }
+
+    const cal1 = resolveCalendarContext('1998-08-24', { afterAsar: false });
+    const astro1 = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '02:00', city: INDONESIA_CITIES[0] });
+    const mockBundle = {
+      intent: 'profil',
+      displayName: 'Agung Munandar',
+      cardSerial: 'AN-P-0EBD6B',
+      gender: 'L',
+      birthCal: cal1,
+      targetCal: cal1,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Agung Munandar', mother: 'Maslinda' },
+      evaluation: { level: 3, score: 59 },
+      cardTheme: { monthName: 'Agustus', edition: 'Cakrawala Saga', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-08-agustus.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'اݢوڠ', motherJawi: 'مسليندا', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameArabic: 'اغونغ مونندر', motherArabic: 'مسليندا', hijriDay: 1 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: 1419, hijriMonth: 5 }), dailyOmens: calcDailyOmensAndKetika({ hijriDay: 1, weekdayIndex: 1 }), personalProfile: { data: { celakaText: 'Farajnya (perempuan) / Zakarnya (laki-laki — catatan editor hlm. 122)' } }, nagaJekian: { data: { naga: { kepala: 'Barat (Maghrib)', ekor: 'Timur (Masyriq)' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: cal1, aksaraKeys: ['a', 'ga'] }) },
+      astroBirth: astro1,
+      astroTarget: astro1,
+      manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '02:00', tzHours: 7 }),
+    };
+    const html = buildEditorialPdfHtml(mockBundle);
+    for (const p of ['AN-P-0EBD6B-P1', 'AN-P-0EBD6B-P2', 'AN-P-0EBD6B-P3', 'AN-P-0EBD6B-P4']) {
+      if (!html.includes(p)) throw new Error(`Barcode anti-sunting halaman ${p} tidak ditemukan di PDF!`);
+    }
+    const barcodeCount = (html.match(/class="pf-barcode"/g) || []).length;
+    assertEq(barcodeCount, 4, 'Semua 4 halaman PDF wajib memiliki barcode footer masing-masing');
+    if (!html.includes('editor-glossary-box') || !html.includes('Catatan Editor (Tajul Muluk hlm. 122)')) {
+      throw new Error('Box Catatan Editor & Glosarium akhir PDF belum terpasang!');
+    }
+    return `4/4 Halaman PDF berbarcode (-P1..-P4) ✦ Catatan Editor hlm. 122 + ${notes.length} glosarium ambigu otomatis OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

@@ -7,6 +7,7 @@
 //  - Spacious, Un-Cramped A4 Editorial PDF (`10pt`, `line-height: 1.56`, crisp system/Georgia kerning, zero squished letters!)
 
 import { formatIndonesianDate } from './calendar.js';
+import { ARCHAIC_PHRASE_TOOLTIPS, GLOSSARY_TERMS } from './glossary.js';
 import {
   GOOGLE_FLOW_ART_STOCK,
   renderBuruj2DArtSvg,
@@ -640,6 +641,92 @@ export function buildCompanionNarrativeAndWirid(b) {
   };
 }
 
+// Extra classical/ambiguous terms & explicit Editor Notes explained cleanly at the end of every PDF/PNG
+const PDF_EDITOR_NOTE_RULES = Object.freeze([
+  {
+    re: /catatan editor hlm\.\s*122|Farajnya\s*\(perempuan\)\s*\/\s*Zakarnya/i,
+    term: 'Catatan Editor (Tajul Muluk hlm. 122)',
+    desc: 'Pada cetakan asli Tajul Muluk hlm. 122 baris sisa 9 hanya tertulis "farajnya" (perempuan). Tim editor melengkapi padanan anatomis bagi laki-laki ("zakarnya" / area saluran kemih & organ reproduksi) semata sebagai pengingat menjaga kebersihan dan kesehatan diri—bukan vonis penyakit.',
+    isEditorNote: true,
+  },
+  {
+    re: /rujukan klasik:|serta hari terkait di bab Rumah 8/i,
+    term: 'Catatan Koreksi Cetak (Errata Naskah)',
+    desc: 'Beberapa cetakan lama kitab memiliki selisih cetak antar-halaman; teks pada dokumen ini telah dirapikan merujuk bab terkait di kitab yang sama tanpa mencampur ketentuan antar-kitab.',
+    isEditorNote: true,
+  },
+]);
+
+const PDF_EXTRA_AMBIGUOUS_TERMS = Object.freeze([
+  ['Maghrib', 'Bahasa Arab klasik: arah Barat (arah Matahari terbenam).'],
+  ['Naga Kuartal', 'Posisi simbolis arah Naga yang bergeser setiap 3 bulan Hijriah (Tajul Muluk hlm. 63): hindari menghadap Kepala Naga, mulai langkah dari arah Ekor.'],
+  ['Mod 9', 'Sisa pembagian total nilai huruf dengan 9 (sisa 0 dihitung 9) — metode klasik "gugurkan sembilan-sembilan".'],
+  ['Mod 6', 'Sisa pembagian total angka dengan 6 (sisa 0 dihitung 6) untuk melihat dinamika kecocokan di kitab klasik.'],
+  ['Dekan', 'Pembagian tiap bintang (30°) menjadi 3 bagian masing-masing 10° untuk ketelitian watak di Kitab Bintang Dua Belas.'],
+  ['Candra', 'Perumpamaan puitis/lambang watak dalam tradisi Wuku Jawa (Betaljemur No. 118).'],
+  ['Rakam', 'Tabel Neptu khusus Betaljemur No. 104 untuk membaca pembawaan Pancasuda (berbeda dari Neptu Standar No. 2).'],
+  ['Ayanamsa', 'Besar sudut pergeseran presesi sumbu Bumi antara zodiak kalender Tropis dengan letak bintang nyata (Sidereal Lahiri ≈ 24°).'],
+  ['Solunar', 'Sudut relatif antara Matahari dan Bulan saat kelahiran (misalnya Konjungsi, Oposisi, Trine) dalam astronomi pengamatan.'],
+]);
+
+/**
+ * Dynamically scans the actual text rendered inside THIS user's dossier and returns
+ * (1) any triggered Editor Notes (e.g. "catatan editor hlm. 122") and
+ * (2) concise, everyday-Indonesian explanations for classical/ambiguous terms appearing in the document.
+ */
+export function buildPdfEditorNotesAndGlossary(guide) {
+  const corpus = (guide?.kitabSections || [])
+    .map((sec) => {
+      const colTxt = (sec.cols || [])
+        .flat()
+        .map((it) => `${it.k || ''}: ${it.v || ''}`)
+        .join(' ');
+      return `${sec.headline || ''} ${sec.citation || ''} ${colTxt}`;
+    })
+    .join('\n');
+
+  const notes = [];
+  const seen = new Set();
+  const pushEntry = (term, desc, isEditorNote = false) => {
+    const key = term.toLowerCase().replace(/[^a-z0-9]+/g, '');
+    if (seen.has(key)) return;
+    seen.add(key);
+    notes.push({ term, desc, isEditorNote });
+  };
+
+  // 1. Always surface any triggered Editor Notes FIRST!
+  for (const rule of PDF_EDITOR_NOTE_RULES) {
+    if (rule.re.test(corpus)) {
+      pushEntry(rule.term, rule.desc, true);
+    }
+  }
+
+  // 2. Match archaic/ambiguous classical phrases from central glossary bank
+  const matchWord = (phrase) => {
+    const escP = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}])${escP}(?![\\p{L}])`, 'iu').test(corpus);
+  };
+
+  for (const [phrase, tip] of ARCHAIC_PHRASE_TOOLTIPS) {
+    if (notes.length >= 10) break;
+    if (matchWord(phrase)) pushEntry(phrase, tip, false);
+  }
+
+  for (const [phrase, tip] of PDF_EXTRA_AMBIGUOUS_TERMS) {
+    if (notes.length >= 10) break;
+    if (matchWord(phrase)) pushEntry(phrase, tip, false);
+  }
+
+  for (const g of GLOSSARY_TERMS) {
+    if (notes.length >= 10) break;
+    if ((g.aliases || []).some((a) => matchWord(a))) {
+      pushEntry(g.term, g.short, false);
+    }
+  }
+
+  return notes;
+}
+
 // =========================================================================
 // 2. STANDALONE 2D ARTWORK & SVG VECTOR GENERATORS
 // =========================================================================
@@ -868,6 +955,20 @@ export function buildEditorialPdfHtml(bundle) {
   const secC = findSec('betaljemur');
   const secManazil = findSec('manazil');
   const secAstro = findSec('astronomy');
+  const editorGlossaryNotes = buildPdfEditorNotesAndGlossary(guide);
+  const baseSerial = String(bundle.cardSerial || 'AN-P-000000').toUpperCase();
+  const buildPageFooter = (pageNum, totalPages, leftCopy, extraSub = '') => {
+    const pageCode = `${baseSerial}-P${pageNum}`;
+    const barcodeSvg = renderPortableBarcodeSvg(pageCode, {
+      darkSurface: false,
+      compact: true,
+      editionText: `HAL ${pageNum}/${totalPages}`,
+    });
+    return `<footer class="pdf-footer">
+      <span class="pf-copy">${leftCopy}<br/><span class="pf-sub">Halaman ${pageNum} dari ${totalPages} ✦ Kode Laman Anti-Sunting: <strong>${esc(pageCode)}</strong>${extraSub ? ` ✦ ${extraSub}` : ''}</span></span>
+      <span class="pf-barcode">${barcodeSvg}</span>
+    </footer>`;
+  };
 
   return `<!DOCTYPE html>
 <html lang="id">
@@ -1189,10 +1290,10 @@ export function buildEditorialPdfHtml(bundle) {
       color: #0369a1;
       background: #f0f9ff;
       border-left: 2.5px solid #0284c7;
-      padding: 3px 6px;
+      padding: 4px 7px;
       border-radius: 5px;
-      margin-bottom: 5px;
-      line-height: 1.35;
+      margin-bottom: 0;
+      line-height: 1.38;
     }
 
     /* Running Header on Page 2 & 3 */
@@ -1282,7 +1383,6 @@ export function buildEditorialPdfHtml(bundle) {
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -1290,7 +1390,7 @@ export function buildEditorialPdfHtml(bundle) {
       grid-column: 1 / -1;
       background: #fffbeb;
       border: 1.2px solid #e6c677;
-      padding: 12px 15px;
+      padding: 11px 15px;
     }
     .wirid-lbl {
       font-size: 8.1pt;
@@ -1302,41 +1402,94 @@ export function buildEditorialPdfHtml(bundle) {
       line-height: 1.34;
     }
     .wirid-arab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       font-family: 'Amiri', Georgia, serif;
       font-size: 12.6pt;
-      line-height: 1.9;
+      line-height: 1.95;
       color: #0f172a;
       text-align: right;
-      margin: 6px 0 9px;
+      margin: 10px 0;
+      padding: 10px 10px;
+      background: #fffdf8;
+      border-radius: 7px;
+      border: 1px solid #f5ead0;
     }
     .wirid-card.is-wide .wirid-arab {
-      font-size: 13.6pt;
-      line-height: 2.12;
-      padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.72);
+      font-size: 13.4pt;
+      line-height: 2.15;
+      margin: 11px 0;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.85);
       border-radius: 8px;
-      border: 1px solid #f3e4bd;
+      border: 1px solid #f0dca8;
     }
     .wirid-note {
-      font-size: 7.9pt;
+      font-size: 7.8pt;
       color: #475569;
-      line-height: 1.48;
+      line-height: 1.46;
+      text-align: justify;
+      text-justify: inter-word;
+      margin-top: 0;
+    }
+
+    /* Dynamic Editor Notes & Ambiguous Terms Glossary Box (Page 4) */
+    .editor-glossary-box {
+      background: #f8fafc;
+      border: 1.2px solid #cbd5e1;
+      border-top: 3px solid #4f46e5;
+      border-radius: 12px;
+      padding: 9px 13px 10px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .eg-head {
+      font-size: 8.1pt;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #3730a3;
+      margin-bottom: 7px;
+    }
+    .eg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+    .eg-item {
+      font-size: 7.5pt;
+      line-height: 1.44;
+      color: #334155;
       text-align: justify;
       text-justify: inter-word;
     }
+    .eg-item.is-editor {
+      grid-column: 1 / -1;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-left: 3px solid #4f46e5;
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #1e1b4b;
+    }
+    .eg-item strong { color: #0f172a; }
+    .eg-item.is-editor strong { color: #3730a3; }
 
     .tauhid-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-left: 4px solid #334155;
       border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 11px;
+      padding: 8px 13px;
+      margin-bottom: 9px;
       page-break-inside: avoid;
       break-inside: avoid;
     }
-    .tauhid-box strong { display: block; font-size: 8.2pt; color: #0f172a; margin-bottom: 3px; letter-spacing: 0.04em; text-transform: uppercase; }
-    .tauhid-box p { margin: 0; font-size: 8.2pt; color: #334155; line-height: 1.5; text-align: justify; text-justify: inter-word; }
+    .tauhid-box strong { display: block; font-size: 8pt; color: #0f172a; margin-bottom: 2px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .tauhid-box p { margin: 0; font-size: 7.9pt; color: #334155; line-height: 1.48; text-align: justify; text-justify: inter-word; }
 
     .pdf-footer {
       display: flex;
@@ -1345,12 +1498,16 @@ export function buildEditorialPdfHtml(bundle) {
       gap: 10px;
       padding-top: 7px;
       border-top: 1px solid #cbd5e1;
-      font-size: 7.6pt;
+      font-size: 7.4pt;
       color: #475569;
       page-break-inside: avoid;
       break-inside: avoid;
     }
     .pdf-footer strong { color: #0f172a; }
+    .pf-copy { flex: 1; line-height: 1.42; }
+    .pf-sub { font-size: 6.7pt; color: #64748b; }
+    .pf-barcode { flex-shrink: 0; display: inline-flex; align-items: center; }
+    .pf-barcode svg { height: 34px; width: auto; display: block; }
   </style>
 </head>
 <body>
@@ -1393,10 +1550,7 @@ export function buildEditorialPdfHtml(bundle) {
 
     ${secA ? renderPdfKitabBlock(secA) : ''}
 
-    <footer class="pdf-footer">
-      <span><strong>ASTRA NASKAH</strong> — Setiap kitab disajikan terpisah murni sesuai naskah aslinya (Zero Cross-Contamination)</span>
-      <span>Halaman 1 dari 4</span>
-    </footer>
+    ${buildPageFooter(1, 4, `<strong>ASTRA NASKAH</strong> — Setiap kitab disajikan terpisah murni sesuai naskah aslinya (Zero Cross-Contamination)`)}
   </section>
 
   <!-- HALAMAN 2: KITAB B (TAJUL MULUK) + KITAB C (BETALJEMUR ADAMMAKNA) -->
@@ -1409,10 +1563,7 @@ export function buildEditorialPdfHtml(bundle) {
     ${secB ? renderPdfKitabBlock(secB) : ''}
     ${secC ? renderPdfKitabBlock(secC) : ''}
 
-    <footer class="pdf-footer">
-      <span><strong>ASTRA NASKAH</strong> — Tajul Muluk al-Murassa' (Almuarif Penang) &amp; Betaljemur Adammakna (KPH Cakraningrat)</span>
-      <span>Halaman 2 dari 4</span>
-    </footer>
+    ${buildPageFooter(2, 4, `<strong>ASTRA NASKAH</strong> — Tajul Muluk al-Murassa' (Almuarif Penang) &amp; Betaljemur Adammakna (KPH Cakraningrat)`)}
   </section>
 
   <!-- HALAMAN 3: KITAB D (MANĀZIL AL-BĪRŪNĪ) DI ATAS SAINS LANGIT IAU + VISUAL DIAGRAM -->
@@ -1438,16 +1589,13 @@ export function buildEditorialPdfHtml(bundle) {
       </div>
     </div>
 
-    <footer class="pdf-footer">
-      <span><strong>ASTRA NASKAH</strong> — Manāzil al-Qamar (Al-Bīrūnī) berdampingan dengan Sains Langit Nyata IAU 1930</span>
-      <span>Halaman 3 dari 4</span>
-    </footer>
+    ${buildPageFooter(3, 4, `<strong>ASTRA NASKAH</strong> — Manāzil al-Qamar (Al-Bīrūnī) berdampingan dengan Sains Langit Nyata IAU 1930`)}
   </section>
 
-  <!-- HALAMAN 4: AMALAN, DOA & WIRID PENJAGA HATI (UTUH TANPA TERPOTONG!) + TAUHID + BARCODE -->
+  <!-- HALAMAN 4: AMALAN & WIRID UTUH + CATATAN EDITOR & KAMUS ISTILAH AMBIGU + TAUHID + BARCODE -->
   <section class="sheet">
     <div class="page-bar">
-      <strong>AMALAN, DOA, WIRID PENJAGA HATI &amp; PESAN TAUHID</strong>
+      <strong>AMALAN, WIRID PENJAGA HATI, CATATAN EDITOR &amp; PESAN TAUHID</strong>
       <span>${esc(headline)} • Bacaan Utuh &amp; Jelas</span>
     </div>
 
@@ -1467,15 +1615,30 @@ export function buildEditorialPdfHtml(bundle) {
       </div>
     </div>
 
+    ${editorGlossaryNotes.length
+      ? `<div class="editor-glossary-box">
+          <div class="eg-head">✦ Catatan Editor &amp; Penjelasan Istilah Klasik / Ambigu pada Dokumen Ini</div>
+          <div class="eg-grid">
+            ${editorGlossaryNotes
+              .map(
+                (n) => `<div class="eg-item ${n.isEditorNote ? 'is-editor' : ''}"><strong>${n.isEditorNote ? '✎ ' : '◆ '}${esc(n.term)}:</strong> ${esc(n.desc)}</div>`
+              )
+              .join('')}
+          </div>
+        </div>`
+      : ''}
+
     <div class="tauhid-box">
       <strong>Pesan Tauhid &amp; Sikap Bijak</strong>
       <p>Seluruh hasil di atas dipisahkan ketat menurut 4 kitab klasik berdampingan dengan data sains langit IAU agar pembaca melihat perbedaan sanad dan perhitungannya secara jernih. Angka, huruf, weton, dan rasi bintang tidak memiliki kuasa menentukan takdir—segala rezeki, jodoh, keselamatan, dan kebaikan mutlak milik Allah Yang Maha Esa. Simpan dokumen PDF ini secara pribadi karena data isian tidak disimpan permanen di peramban publik.</p>
     </div>
 
-    <footer class="pdf-footer" style="align-items:center;gap:10px">
-      <span><strong>ASTRA NASKAH</strong> ✦ Dokumen Koleksi Pribadi ${esc(bundle.displayName)}${bundle.cardVariant ? ` (${esc(bundle.cardVariant.label)})` : ''}<br/><span style="font-size:6.8pt;color:#64748b">Halaman 4 dari 4 ✦ Dicetak ${esc(new Date().toLocaleDateString('id-ID'))} ✦ Barcode Orisinil Astra Naskah</span></span>
-      <span>${renderPortableBarcodeSvg(bundle.cardSerial || 'AN-P-000000', { darkSurface: false, compact: true })}</span>
-    </footer>
+    ${buildPageFooter(
+      4,
+      4,
+      `<strong>ASTRA NASKAH</strong> ✦ Dokumen Koleksi Pribadi ${esc(bundle.displayName)}${bundle.cardVariant ? ` (${esc(bundle.cardVariant.label)})` : ''}`,
+      `Dicetak ${esc(new Date().toLocaleDateString('id-ID'))} ✦ Barcode Orisinil Astra Naskah`
+    )}
   </section>
 </body>
 </html>`;
@@ -1907,7 +2070,7 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
     return { ...sec, laidOutCols, colW, headerH, totalH };
   });
 
-  // Measure Wirid section (supports full-width unabridged Ayat Kursi banner + 3-column daily doa/zikir grid with ZERO truncation!)
+  // Measure Wirid section with EXACT SYMMETRIC TOP/BOTTOM SPACING around every Arabic verse (ZERO harakat collision!)
   let wiridH = 0;
   const wiridWideRows = [];
   const wiridCols = [];
@@ -1923,10 +2086,13 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       mCtx.font = '600 12.5px "Segoe UI", Arial, sans-serif';
       const guideL = w.guide ? wrapPlainLines(mCtx, w.guide, fullBoxW - 32, 3) : [];
       mCtx.font = '600 22px "Amiri", Georgia, serif';
-      const arabL = wrapPlainLines(mCtx, w.arab, fullBoxW - 36, 12);
+      const arabL = wrapPlainLines(mCtx, w.arab, fullBoxW - 56, 12);
       mCtx.font = '400 13px "Segoe UI", Arial, sans-serif';
       const noteL = wrapPlainLines(mCtx, w.note, fullBoxW - 32, 4);
-      const boxH = 22 + lblL.length * 20 + (guideL.length ? guideL.length * 18 + 12 : 0) + 20 + arabL.length * 36 + 14 + noteL.length * 19 + 18;
+      // Symmetric gap = 24px above visual top of harakat AND 24px below descenders of last Arabic line
+      const guideBlockH = guideL.length ? 16 + guideL.length * 18 + 40 : 42;
+      const arabBlockH = arabL.length * 44;
+      const boxH = 24 + lblL.length * 20 + guideBlockH + arabBlockH + 4 + noteL.length * 19 + 14;
       wiridWideRows.push({ w, lblL, guideL, arabL, noteL, boxH });
     }
 
@@ -1938,15 +2104,36 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       mCtx.font = '600 12px "Segoe UI", Arial, sans-serif';
       const guideL = w.guide ? wrapPlainLines(mCtx, w.guide, wColW - 28, 3) : [];
       mCtx.font = '600 20px "Amiri", Georgia, serif';
-      const arabL = wrapPlainLines(mCtx, w.arab, wColW - 28, 8);
+      const arabL = wrapPlainLines(mCtx, w.arab, wColW - 32, 8);
       mCtx.font = '400 13px "Segoe UI", Arial, sans-serif';
       const noteL = wrapPlainLines(mCtx, w.note, wColW - 28, 5);
-      const ch = 20 + lblL.length * 19 + (guideL.length ? guideL.length * 17 + 10 : 0) + 20 + arabL.length * 32 + 14 + noteL.length * 19 + 18;
-      if (ch > wiridGridRowH) wiridGridRowH = ch;
-      wiridCols.push({ w, lblL, guideL, arabL, noteL });
+      // Symmetric gap = 22px above harakat AND 22px below descenders
+      const guideBlockH = guideL.length ? 15 + guideL.length * 17 + 34 : 36;
+      const arabBlockH = arabL.length * 38;
+      const ownH = 24 + lblL.length * 19 + guideBlockH + arabBlockH + 6 + noteL.length * 19 + 14;
+      if (ownH > wiridGridRowH) wiridGridRowH = ownH;
+      wiridCols.push({ w, lblL, guideL, arabL, noteL, ownH });
     }
     const wideSumH = wiridWideRows.reduce((a, r) => a + r.boxH + 14, 0);
     wiridH = 52 + wideSumH + (wiridCols.length ? wiridGridRowH + 18 : 6);
+  }
+
+  // Measure Compact Editor Notes & Ambiguous Terms Glossary Box for Full PNG!
+  const pngNotes = isFull ? buildPdfEditorNotesAndGlossary(guide) : [];
+  let notesBoxH = 0;
+  const laidOutNotes = [];
+  if (isFull && pngNotes.length) {
+    const noteW = INNER_W - 44;
+    let nyAcc = 46;
+    for (const n of pngNotes) {
+      const fullTxt = `${n.isEditorNote ? '✎ ' : '◆ '}${n.term}: ${n.desc}`;
+      mCtx.font = n.isEditorNote ? '600 13.2px "Segoe UI", Arial, sans-serif' : '400 13px "Segoe UI", Arial, sans-serif';
+      const nLines = wrapPlainLines(mCtx, fullTxt, noteW - 20, 4);
+      const itemH = nLines.length * 19 + (n.isEditorNote ? 12 : 6);
+      laidOutNotes.push({ ...n, nLines, itemH });
+      nyAcc += itemH + 4;
+    }
+    notesBoxH = nyAcc + 12;
   }
 
   const HEADER_H = 194;
@@ -1954,7 +2141,7 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   const DIAG_H = isFull ? 256 : 214;
   const SECTIONS_H = measuredSections.reduce((a, s) => a + s.totalH + 18, 0);
   const FOOTER_H = 74;
-  const H = PAD + HEADER_H + 14 + SPECTRUM_H + 16 + DIAG_H + 18 + SECTIONS_H + (isFull ? wiridH + 16 : 0) + FOOTER_H + 22;
+  const H = PAD + HEADER_H + 14 + SPECTRUM_H + 16 + DIAG_H + 18 + SECTIONS_H + (isFull ? wiridH + 16 : 0) + (notesBoxH ? notesBoxH + 14 : 0) + FOOTER_H + 22;
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -2358,17 +2545,28 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       ctx.setLineDash([]);
 
       if (wr.guideL.length) {
-        ty += 15;
+        ty += 16;
         ctx.fillStyle = '#7dd3fc';
         ctx.font = '600 12.5px "Segoe UI", Arial, sans-serif';
         for (const gl of wr.guideL) {
           ctx.fillText(gl, wx + 16, ty);
           ty += 18;
         }
-        ty += 12;
+        // Exact symmetric 24px visual gap above tall Arabic harakat/waqaf marks!
+        ty += 40;
       } else {
-        ty += 22;
+        ty += 42;
       }
+
+      // Subtle symmetrical calligraphic frame behind the full Arabic verse
+      const arabBoxTop = ty - 33;
+      const arabBoxH = wr.arabL.length * 44 + 14;
+      roundRectPath(ctx, wx + 16, arabBoxTop, fullBoxW - 32, arabBoxH, 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
       ctx.save();
       ctx.direction = 'rtl';
@@ -2376,12 +2574,13 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       ctx.font = '600 22px "Amiri", Georgia, serif';
       ctx.textAlign = 'right';
       for (const al of wr.arabL) {
-        ctx.fillText(al, wx + fullBoxW - 18, ty);
-        ty += 36;
+        ctx.fillText(al, wx + fullBoxW - 28, ty);
+        ty += 44;
       }
       ctx.restore();
       ctx.textAlign = 'left';
 
+      // Exact symmetric 24px visual gap below Arabic descenders to Note!
       ty += 4;
       wr.noteL.forEach((nl, nIdx) => {
         drawJustifiedLine(ctx, nl, wx + 16, ty, fullBoxW - 32, {
@@ -2395,13 +2594,14 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       wyCursor += wr.boxH + 14;
     }
 
-    // 5b. 3-column daily doa & zikir cards cleanly underneath
+    // 5b. 3-column daily doa & zikir cards cleanly underneath (equal top/bottom spacing around Arabic!)
     if (wiridCols.length) {
       const wColW = (fullBoxW - (wiridCols.length - 1) * 16) / wiridCols.length;
       const innerH = wiridGridRowH;
       wiridCols.forEach((wc, idx) => {
         const wx = PAD + 22 + idx * (wColW + 16);
         const wy = wyCursor;
+        const extraHalf = Math.max(0, (innerH - wc.ownH) / 2);
         roundRectPath(ctx, wx, wy, wColW, innerH, 12);
         ctx.fillStyle = 'rgba(7, 15, 33, 0.72)';
         ctx.fill();
@@ -2426,16 +2626,17 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
         ctx.setLineDash([]);
 
         if (wc.guideL && wc.guideL.length) {
-          ty += 14;
+          ty += 15;
           ctx.fillStyle = '#7dd3fc';
           ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
           for (const gl of wc.guideL) {
             ctx.fillText(gl, wx + 14, ty);
             ty += 17;
           }
-          ty += 12;
+          // Exact symmetric 22px + balanced vertical centering for 1-line vs 2-line cards!
+          ty += 34 + extraHalf;
         } else {
-          ty += 24;
+          ty += 36 + extraHalf;
         }
         ctx.save();
         ctx.direction = 'rtl';
@@ -2443,13 +2644,14 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
         ctx.font = '600 20px "Amiri", Georgia, serif';
         ctx.textAlign = 'right';
         for (const al of wc.arabL) {
-          ctx.fillText(al, wx + wColW - 14, ty);
-          ty += 32;
+          ctx.fillText(al, wx + wColW - 16, ty);
+          ty += 38;
         }
         ctx.restore();
         ctx.textAlign = 'left';
 
-        ty += 4;
+        // Exact symmetric 22px + balanced bottom half!
+        ty += 6 + extraHalf;
         wc.noteL.forEach((nl, nIdx) => {
           drawJustifiedLine(ctx, nl, wx + 14, ty, wColW - 28, {
             font: '400 13px "Segoe UI", Arial, sans-serif',
@@ -2461,6 +2663,41 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
       });
     }
     y += wiridH + 16;
+  }
+
+  // ── 5c. CATATAN EDITOR & KAMUS ISTILAH AMBIGU (FULL PNG) ──
+  if (isFull && laidOutNotes.length && notesBoxH > 0) {
+    roundRectPath(ctx, PAD, y, INNER_W, notesBoxH, 14);
+    ctx.fillStyle = 'rgba(99, 102, 241, 0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.34)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.fillStyle = '#c7d2fe';
+    ctx.font = '800 12.8px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('✦  CATATAN EDITOR & PENJELASAN ISTILAH KLASIK / AMBIGU', PAD + 22, y + 28);
+
+    let ny = y + 48;
+    for (const ln of laidOutNotes) {
+      if (ln.isEditorNote) {
+        roundRectPath(ctx, PAD + 20, ny - 14, INNER_W - 40, ln.itemH, 8);
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(165, 180, 252, 0.38)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.font = ln.isEditorNote ? '600 13.2px "Segoe UI", Arial, sans-serif' : '400 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = ln.isEditorNote ? '#e0e7ff' : '#cbd5e1';
+      let lny = ny + (ln.isEditorNote ? 3 : 0);
+      for (const lineStr of ln.nLines) {
+        ctx.fillText(lineStr, PAD + 30, lny);
+        lny += 19;
+      }
+      ny += ln.itemH + 4;
+    }
+    y += notesBoxH + 14;
   }
 
   // ── 6. DIGNIFIED FOOTER + PORTABLE AUTHENTIC BARCODE (SAFELY INWARD — NEVER TOUCHES CORNER FRAME!) ──
