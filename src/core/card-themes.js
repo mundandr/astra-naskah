@@ -221,16 +221,136 @@ function quickSeedInt(str) {
   return h >>> 0;
 }
 
+// Lucky Color / Element Jewel Palettes (Kitab A Unsur Api/Tanah/Angin/Air + Topic Fallbacks)
+// Drives the visual card frame & toolbar aura so users with "Seimbang" scores get rich, personal color variety
+// while the compact 5-tier Spectrum Box keeps its authentic score color (Red..Blue)!
+export const LUCKY_COLOR_THEMES = Object.freeze({
+  Air: {
+    key: 'Air',
+    colorName: 'Biru Safir (Unsur Air)',
+    colorNameEn: 'Ocean Sapphire (Water Element)',
+    accent: '#38bdf8',
+    primary: '#0284c7',
+    accentSoft: 'rgba(14, 165, 233, 0.22)',
+    border: '#7dd3fc',
+    glow: 'rgba(56, 189, 248, 0.34)',
+    surface: 'linear-gradient(150deg, #07172d 0%, #0d2b54 52%, #071428 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #081833 0%, #103263 54%, #174982 100%)',
+    printBg: '#f0f9ff',
+    printAccent: '#0369a1',
+    printBorder: '#0284c7',
+    railHarmony: { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' },
+  },
+  Api: {
+    key: 'Api',
+    colorName: 'Merah Delima (Unsur Api)',
+    colorNameEn: 'Ruby Garnet (Fire Element)',
+    accent: '#fb7185',
+    primary: '#e11d48',
+    accentSoft: 'rgba(225, 29, 72, 0.22)',
+    border: '#fda4af',
+    glow: 'rgba(251, 113, 133, 0.32)',
+    surface: 'linear-gradient(150deg, #240c16 0%, #431426 52%, #1a0a12 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #2c0d1b 0%, #521730 54%, #6e1f3e 100%)',
+    printBg: '#fff1f2',
+    printAccent: '#be123c',
+    printBorder: '#e11d48',
+    railHarmony: { accent: '#38bdf8', accentLight: '#2563eb', border: 'rgba(56, 189, 248, 0.44)', borderLight: 'rgba(37, 99, 235, 0.34)', soft: 'rgba(56, 189, 248, 0.14)', softLight: 'rgba(37, 99, 235, 0.09)' },
+  },
+  Tanah: {
+    key: 'Tanah',
+    colorName: 'Hijau Zamrud (Unsur Tanah)',
+    colorNameEn: 'Royal Emerald (Earth Element)',
+    accent: '#34d399',
+    primary: '#059669',
+    accentSoft: 'rgba(16, 185, 129, 0.22)',
+    border: '#6ee7b7',
+    glow: 'rgba(52, 211, 153, 0.32)',
+    surface: 'linear-gradient(150deg, #071e1b 0%, #0d3a31 52%, #071717 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #082a24 0%, #0f4a3f 54%, #186454 100%)',
+    printBg: '#ecfdf5',
+    printAccent: '#047857',
+    printBorder: '#10b981',
+    railHarmony: { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' },
+  },
+  Angin: {
+    key: 'Angin',
+    colorName: 'Ungu Kecubung (Unsur Angin)',
+    colorNameEn: 'Imperial Amethyst (Air Element)',
+    accent: '#a78bfa',
+    primary: '#7c3aed',
+    accentSoft: 'rgba(124, 58, 237, 0.22)',
+    border: '#c4b5fd',
+    glow: 'rgba(167, 139, 250, 0.34)',
+    surface: 'linear-gradient(150deg, #16102d 0%, #2a1c56 52%, #120d26 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #1b123b 0%, #311f69 54%, #452c8c 100%)',
+    printBg: '#f5f3ff',
+    printAccent: '#6d28d9',
+    printBorder: '#7c3aed',
+    railHarmony: { accent: '#2dd4bf', accentLight: '#0f766e', border: 'rgba(45, 212, 191, 0.44)', borderLight: 'rgba(15, 118, 110, 0.34)', soft: 'rgba(45, 212, 191, 0.14)', softLight: 'rgba(15, 118, 110, 0.09)' },
+  },
+  Jodoh: {
+    key: 'Jodoh',
+    colorName: 'Mawar Permata (Harmoni Pasangan)',
+    colorNameEn: 'Rose Jewel (Couple Harmony)',
+    accent: '#f472b6',
+    primary: '#db2777',
+    accentSoft: 'rgba(219, 39, 119, 0.22)',
+    border: '#f9a8d4',
+    glow: 'rgba(244, 114, 182, 0.32)',
+    surface: 'linear-gradient(150deg, #240e20 0%, #441838 52%, #1c0b1a 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #361029 0%, #5c1b44 54%, #7a2459 100%)',
+    printBg: '#fdf2f8',
+    printAccent: '#be185d',
+    printBorder: '#db2777',
+    railHarmony: { accent: '#38bdf8', accentLight: '#2563eb', border: 'rgba(56, 189, 248, 0.44)', borderLight: 'rgba(37, 99, 235, 0.34)', soft: 'rgba(56, 189, 248, 0.14)', softLight: 'rgba(37, 99, 235, 0.09)' },
+  },
+  Pirus: {
+    key: 'Pirus',
+    colorName: 'Pirus Samudra (Langkah Baik)',
+    colorNameEn: 'Turquoise Sea (Auspicious Step)',
+    accent: '#2dd4bf',
+    primary: '#0d9488',
+    accentSoft: 'rgba(13, 148, 136, 0.22)',
+    border: '#5eead4',
+    glow: 'rgba(45, 212, 191, 0.32)',
+    surface: 'linear-gradient(150deg, #071e24 0%, #0d3a44 52%, #07181d 100%)',
+    mastheadGrad: 'linear-gradient(128deg, #0a2a33 0%, #124857 54%, #196476 100%)',
+    printBg: '#f0fdfa',
+    printAccent: '#0f766e',
+    printBorder: '#14b8a6',
+    railHarmony: { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' },
+  },
+});
+
+export function resolveLuckyColorTheme(element = '', intent = 'profil', hasMother = true) {
+  const el = String(element || '').trim().toLowerCase();
+  if (intent === 'jodoh') return LUCKY_COLOR_THEMES.Jodoh;
+  if (intent === 'hari-baik' || intent === 'nama-anak') return LUCKY_COLOR_THEMES.Pirus;
+  if (intent === 'tanya-cepat' || intent === 'manazil-bulan') return LUCKY_COLOR_THEMES.Angin;
+  if (intent === 'langit-nyata') return LUCKY_COLOR_THEMES.Air;
+  if (hasMother) {
+    if (el === 'api' || el === 'fire') return LUCKY_COLOR_THEMES.Api;
+    if (el === 'tanah' || el === 'earth') return LUCKY_COLOR_THEMES.Tanah;
+    if (el === 'angin' || el === 'udara' || el === 'air_wind') return LUCKY_COLOR_THEMES.Angin;
+    if (el === 'air' || el === 'water') return LUCKY_COLOR_THEMES.Air;
+  }
+  if (intent === 'rezeki') return LUCKY_COLOR_THEMES.Tanah;
+  return LUCKY_COLOR_THEMES.Air;
+}
+
 /**
  * Resolve combined Card Visual Theme:
- * - Spectrum Color Aura (Level 5 Biru .. Level 1 Merah)
- * - Dynamic Yet 100% Deterministic Front & Back 2D Artworks varying by (Month + Topic + Serial/Person + Gender)!
- * - 6 Distinct Subtle Geometric Surface Micro-Patterns (never identical diamond grid on every card!)
+ * - Visual Aura & Frame driven by the user's Kitab Lucky Color / Element (Warna Keberuntungan!)
+ *   so cards stay jewel-toned and personally varied instead of monotonous yellow!
+ * - Authentic 5-Tier Fortune Spectrum metadata (spectrumLevel, tierName, spectrumAccent, spectrumColorName)
+ *   preserved cleanly for the compact spectrum score box inside both toolbar & card!
  */
-export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4, { intent = 'profil', seed = '' } = {}) {
+export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4, { intent = 'profil', seed = '', element = '', hasMother = true } = {}) {
   const m = Math.min(12, Math.max(1, Number(monthNum) || 12));
   const mo = MONTHLY_ART_EDITIONS[m] || MONTHLY_ART_EDITIONS[12];
   const sp = FORTUNE_SPECTRUM[spectrumLevel] || FORTUNE_SPECTRUM[4];
+  const lucky = resolveLuckyColorTheme(element, intent, hasMother);
   const isFemale = String(gender || 'L').toUpperCase() === 'P';
 
   const intentOffsets = {
@@ -243,7 +363,7 @@ export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4,
     'tanya-cepat': 17,
     'nama-anak': 15,
   };
-  const h = quickSeedInt(`${seed}|${intent}|${m}|${isFemale ? 'P' : 'L'}|${spectrumLevel}`);
+  const h = quickSeedInt(`${seed}|${intent}|${m}|${isFemale ? 'P' : 'L'}|${spectrumLevel}|${lucky.key}`);
   const frontIdx = ((m - 1) + (intentOffsets[intent] || 0) + (seed ? (h % 5) : 0)) % CARD_BACKDROP_GALLERY.length;
   let backIdx = (frontIdx + 7 + (h % 11)) % CARD_BACKDROP_GALLERY.length;
   if (backIdx === frontIdx) backIdx = (backIdx + 1) % CARD_BACKDROP_GALLERY.length;
@@ -259,7 +379,28 @@ export function resolveCardTheme(monthNum = 12, gender = 'L', spectrumLevel = 4,
     genderCode: isFemale ? 'P' : 'L',
     genderDisplay: isFemale ? 'Perempuan' : 'Laki-laki',
     ornamentStyle: isFemale ? 'filigree' : 'geometric',
-    ...sp,
+    // Preserve exact 5-tier score spectrum for the compact spectrum bar box
+    level: sp.level,
+    tierName: sp.tierName,
+    spectrumColorName: sp.colorName,
+    spectrumAccent: sp.accent,
+    spectrumPrimary: sp.primary,
+    spectrumBorder: sp.border,
+    // Drive card frame, surface, masthead & toolbar visuals with Warna Keberuntungan (Lucky Color!)
+    luckyKey: lucky.key,
+    colorName: lucky.colorName,
+    colorNameEn: lucky.colorNameEn,
+    accent: lucky.accent,
+    primary: lucky.primary,
+    accentSoft: lucky.accentSoft,
+    border: lucky.border,
+    glow: lucky.glow,
+    surface: lucky.surface,
+    mastheadGrad: lucky.mastheadGrad,
+    printBg: lucky.printBg,
+    printAccent: lucky.printAccent,
+    printBorder: lucky.printBorder,
+    railHarmony: lucky.railHarmony,
   };
 }
 

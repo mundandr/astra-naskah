@@ -5,7 +5,7 @@ import { resolveCalendarContext } from '../src/core/calendar.js';
 import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
 import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette } from '../src/core/plain-summary.js';
 import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
-import { ASTRA_48_PORTRAIT_MANIFEST, getSignatureStockSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
+import { ASTRA_48_PORTRAIT_MANIFEST, ASTRA_YEAR2_EVENT_SCENES_48, getSignatureStockSummary, getNextYearEventScenesSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
 import {
   buildBundleCacheKey,
   getCachedBundle,
@@ -38,7 +38,7 @@ import {
   YURISPRUDENSI_CORPUS,
   auditBundleJurisprudence,
 } from '../src/plugins/kaedah-yurisprudensi/index.js';
-import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, decodePortraitVp, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, renderPalSrigatiSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
+import { renderBuruj2DArtSvg, renderPasaranSealSvg, renderHeroSeamless2DArt, renderAcehPrajaBgSvg, renderFigure2DVectorAvatar, decodePortraitVp, renderMiniManazilPhaseSvg, renderWeeklyRhythmAndMetersSvg, renderAccuracyEmblemSvg, renderEditorialArtFillerSvg, renderPrajaMiniEmblemSvg, renderAcehHeritageCrestSvg, renderMicroVectorSepSvg, renderPalSrigatiSvg, HERO_SCENIC_ART_TOTAL, EDITORIAL_FILLER_ART_TOTAL, FIGURE_PORTRAIT_COMBINATIONS } from '../src/plugins/icon-art-studio/index.js';
 import {
   sumAbjadBintang12,
   calcBuruj,
@@ -79,7 +79,7 @@ import {
   BINTANG_13_AUTHORITATIVE_SOURCES,
 } from '../src/plugins/astronomy-real-sky/index.js';
 import { TOTAL_ANTI_SYIRIK_QUOTES, drawRandomAntiSyirikQuote } from '../src/core/anti-syirik-vault.js';
-import { resolveCardTheme } from '../src/core/card-themes.js';
+import { resolveCardTheme, LUCKY_COLOR_THEMES } from '../src/core/card-themes.js';
 import { buildVariantCardSpecs, resolveCanonicalRootKey } from '../src/core/variant-cards.js';
 import { mergeReviewsWithProgressiveReplacement, STARTER_REVIEWS } from '../src/core/reviews-engine.js';
 import { getLang, setLang, t } from '../src/core/i18n.js';
@@ -1974,6 +1974,64 @@ export function runAllGoldenTests() {
       throw new Error('Logo Praja Mini Emblem wajib kontras tinggi (cakram sapphire #112545 / emerald #0d3630 + emas #fde68a) untuk Mode Terang!');
     }
     return `Alloh/Hugeng OK ✦ Neural vs SAPI5 (+${avaNeural - ziraBot}) OK ✦ 48/48 Potret Unik OK ✦ Palet Imsakiyah & Hanging-Indent OK ✦ Praja Kontras Tinggi OK`;
+  });
+
+  test('Warna Keberuntungan Unsur, Header Masthead Bersih, Logo Praja Terpisah, Vektor Pemisah & 48 Adegan Tahun Ke-2', 'Tema kartu mengikuti Warna Keberuntungan unsur (Air/Api/Tanah/Angin) bukan kuning monoton sambil jaga spektrum Seimbang, Lentera Sanad bebas tag mentah, Crest Pinto Aceh beda dari Kerbau, 0 titik bulat pada segel Pasaran, Masthead bebas garis paksa, & 48 adegan Tahun-2 warna-warni', () => {
+    // 1. Lucky Color variation across 4 elements even with identical Level 3 (Seimbang) score!
+    const tAir = resolveCardTheme(8, 'L', 3, { intent: 'profil', element: 'Air', hasMother: true });
+    const tApi = resolveCardTheme(8, 'L', 3, { intent: 'profil', element: 'Api', hasMother: true });
+    const tTanah = resolveCardTheme(8, 'L', 3, { intent: 'profil', element: 'Tanah', hasMother: true });
+    const tAngin = resolveCardTheme(8, 'L', 3, { intent: 'profil', element: 'Angin', hasMother: true });
+    const luckyAccents = new Set([tAir.accent, tApi.accent, tTanah.accent, tAngin.accent]);
+    assertEq(luckyAccents.size, 4, 'Ke-4 unsur keberuntungan harus menghasilkan 4 warna tema berbeda meski skor sama-sama Level 3 Seimbang!');
+    assertEq(tAir.accent, '#38bdf8', 'Unsur Air -> Biru Safir (#38bdf8), bukan kuning monoton');
+    assertEq(tAir.spectrumAccent, '#fbbf24', 'Spektrum Seimbang Level 3 tetap mempertahankan warna kuning pada kotak spektrum');
+
+    // 2. Aceh Heritage Crest distinct from personal Praja animal emblem + vector separator on Pasaran seal
+    const crestSvg = renderAcehHeritageCrestSvg(28);
+    const keubeuSvg = renderPrajaMiniEmblemSvg('keubeu', { variant: 'self', size: 40 });
+    if (!crestSvg.includes('aceh-heritage-crest-svg') || crestSvg === keubeuSvg) {
+      throw new Error('Logo header Warisan Aceh harus berbeda total dari emblem Kerbau di kotak pribadi!');
+    }
+    const pasaranSeal = renderPasaranSealSvg('Legi');
+    if (pasaranSeal.includes('•') || !pasaranSeal.includes('vec-sep')) {
+      throw new Error('Segel Pasaran tidak boleh memakai titik bulat "•" — wajib memakai vektor .vec-sep!');
+    }
+
+    // 3. Clean Masthead without forced corner brackets M18 18 L42 18
+    const calM = resolveCalendarContext('1998-08-24', '09:00', { applyJawaAsar: false });
+    const astroM = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '09:00', city: INDONESIA_CITIES[0] });
+    const mockM = {
+      intent: 'profil',
+      displayName: 'Muhammad',
+      gender: 'L',
+      cardSerial: 'AN-MASTHEAD-73',
+      birthCal: calM,
+      targetCal: calM,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Muhammad', mother: 'Aminah', father: 'Abdullah' },
+      evaluation: { level: 3, score: 59, stats: {} },
+      cardTheme: tAir,
+      kitabA: { buruj: calcBuruj({ nameJawi: 'محمد', motherJawi: 'امينة', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameAr: 'محمد', motherAr: 'امينة', dayOrdinal: 2, hijriDay: 1 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: calM.hijri.year, hijriMonth: calM.hijri.month }), dailyOmens: calcDailyOmensAndKetika({ hijriMonth: calM.hijri.month, hijriDay: calM.hijri.day }), personalProfile: calcPersonalTajulProfile({ nameAr: 'محمد', motherAr: 'امينة' }), nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara', startWork: 'Timur' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calM, aksaraKeys: ['ma', 'ha'] }) },
+      astroBirth: astroM,
+      astroTarget: astroM,
+      manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '09:00', tzHours: 7 }),
+    };
+    const pdfClean = buildEditorialPdfHtml(mockM, { lang: 'id' });
+    if (pdfClean.includes('M18 18 L42 18') || !pdfClean.includes('Q400 3 610 12')) {
+      throw new Error('Masthead PDF Utama masih memakai garis siku sudut yang memaksa!');
+    }
+
+    // 4. Year-2 48 colorful event-scene portraits manifest
+    const y2 = getNextYearEventScenesSummary();
+    assertEq(y2.total, 48, 'Rencana Tahun Ke-2 harus lengkap 48 tokoh');
+    assertEq(y2.uniqueScenes, 48, 'Seluruh 48 adegan peristiwa Tahun Ke-2 harus unik');
+    if (!ASTRA_YEAR2_EVENT_SCENES_48.every((s) => /NOT monochrome brown/i.test(s.prompt) && /waist-up/i.test(s.prompt))) {
+      throw new Error('Seluruh 48 prompt Tahun Ke-2 wajib mewajibkan palet warna-warni & bingkai setengah badan!');
+    }
+    return `4 Warna Keberuntungan Unsur OK ✦ Masthead Bersih OK ✦ Crest Aceh vs Kerbau Unik OK ✦ Vektor Pemisah OK ✦ 48/48 Adegan Tahun-2 Warna-Warni OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

@@ -771,23 +771,27 @@ export function renderBuruj2DArtSvg(burjNum = 1, element = 'Api') {
   return art[n] || art[1];
 }
 
+export function renderMicroVectorSepSvg(size = 8) {
+  return `<svg class="vec-sep" viewBox="0 0 10 10" width="${size}" height="${size}" aria-hidden="true"><path d="M5 0.6L6.35 3.65L9.4 5L6.35 6.35L5 9.4L3.65 6.35L0.6 5L3.65 3.65Z" fill="currentColor"/></svg>`;
+}
+
 /**
  * 5 Pasaran Nusantara Mini 2D Ornamental Seals (Legi, Paing, Pon, Wage, Kliwon)
- * Adds a second unique 2D artistic layer to the collectible card back/header!
+ * Uses custom micro star-diamond vector separator instead of plain round dots!
  */
 export function renderPasaranSealSvg(pasaran = 'Legi', accent = '#38bdf8') {
   const key = String(pasaran || 'Legi').toLowerCase();
   const motifs = {
-    legi: { tag: 'LEGI • TIMUR', svg: '<circle cx="14" cy="14" r="5" fill="#e2e8f0"/><path d="M14 3v4M14 21v4M3 14h4M21 14h4" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>' },
-    paing: { tag: 'PAING • SELATAN', svg: '<path d="M14 4c4 5 7 9 7 14a7 7 0 0 1-14 0c0-5 3-9 7-14Z" fill="#fda4af" stroke="#fb7185" stroke-width="1.3"/>' },
-    pon: { tag: 'PON • BARAT', svg: '<polygon points="14,4 23,14 14,24 5,14" fill="#fde68a" stroke="#f59e0b" stroke-width="1.4"/><circle cx="14" cy="14" r="2.5" fill="#92400e"/>' },
-    wage: { tag: 'WAGE • UTARA', svg: '<path d="M6 17q4-4 8 0t8 0M6 11q4-4 8 0t8 0" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round"/>' },
-    kliwon: { tag: 'KLIWON • PUSAT', svg: '<circle cx="14" cy="14" r="8" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="14,7 16,12 21,14 16,16 14,21 12,16 7,14 12,12" fill="#fde68a"/>' },
+    legi: { left: 'LEGI', right: 'TIMUR', svg: '<circle cx="14" cy="14" r="5" fill="#e2e8f0"/><path d="M14 3v4M14 21v4M3 14h4M21 14h4" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>' },
+    paing: { left: 'PAING', right: 'SELATAN', svg: '<path d="M14 4c4 5 7 9 7 14a7 7 0 0 1-14 0c0-5 3-9 7-14Z" fill="#fda4af" stroke="#fb7185" stroke-width="1.3"/>' },
+    pon: { left: 'PON', right: 'BARAT', svg: '<polygon points="14,4 23,14 14,24 5,14" fill="#fde68a" stroke="#f59e0b" stroke-width="1.4"/><circle cx="14" cy="14" r="2.5" fill="#92400e"/>' },
+    wage: { left: 'WAGE', right: 'UTARA', svg: '<path d="M6 17q4-4 8 0t8 0M6 11q4-4 8 0t8 0" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round"/>' },
+    kliwon: { left: 'KLIWON', right: 'PUSAT', svg: '<circle cx="14" cy="14" r="8" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="3 2"/><polygon points="14,7 16,12 21,14 16,16 14,21 12,16 7,14 12,12" fill="#fde68a"/>' },
   };
   const m = motifs[key] || motifs.legi;
-  return `<span class="pasaran-2d-seal" title="Segel 2D Pasaran ${m.tag}">
+  return `<span class="pasaran-2d-seal" title="Segel 2D Pasaran ${m.left} — ${m.right}">
     <svg viewBox="0 0 28 28" width="18" height="18" aria-hidden="true">${m.svg}</svg>
-    <span>${m.tag}</span>
+    <span>${m.left}${renderMicroVectorSepSvg(7)}${m.right}</span>
   </span>`;
 }
 
@@ -2167,5 +2171,19 @@ export function renderPrajaMiniEmblemSvg(prajaId = 'keubeu', { variant = 'match'
     <circle cx="18" cy="18" r="16.5" fill="${ringBg}" stroke="${ringStroke}" stroke-width="1.65"/>
     <circle cx="18" cy="18" r="14.0" fill="${ringInner}" fill-opacity="0.65" stroke="rgba(253,230,138,0.42)" stroke-width="0.75" stroke-dasharray="2 2.2"/>
     ${motifs[prajaId] || motifs.keubeu}
+  </svg>`;
+}
+
+/**
+ * Distinct Acehnese Heritage Crest (Pinto Aceh / Bunga Seulanga Octagonal Medallion)
+ * Used on the outer Praja section header so it NEVER duplicates the inner personal animal Praja medallion!
+ */
+export function renderAcehHeritageCrestSvg(size = 28) {
+  return `<svg class="aceh-heritage-crest-svg" viewBox="0 0 36 36" width="${size}" height="${size}" aria-hidden="true">
+    <polygon points="18,1.5 29.5,6.5 34.5,18 29.5,29.5 18,34.5 6.5,29.5 1.5,18 6.5,6.5" fill="#4a1428" stroke="#e5b85c" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="18,5 27,9 31,18 27,27 18,31 9,27 5,18 9,9" fill="#6b1d3a" fill-opacity="0.72" stroke="#fde68a" stroke-width="0.75" stroke-opacity="0.7"/>
+    <path d="M18 8.5 L20.4 15.6 L27.5 18 L20.4 20.4 L18 27.5 L15.6 20.4 L8.5 18 L15.6 15.6 Z" fill="#f5c969" stroke="#fef3c7" stroke-width="0.75" stroke-linejoin="round"/>
+    <path d="M18 12.2 L23.8 18 L18 23.8 L12.2 18 Z" fill="#0f4c5c" stroke="#fde68a" stroke-width="0.8"/>
+    <circle cx="18" cy="18" r="2.2" fill="#fef3c7"/>
   </svg>`;
 }

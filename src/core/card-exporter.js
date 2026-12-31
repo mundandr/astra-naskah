@@ -1598,20 +1598,20 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       display: block;
     }
 
-    /* Illuminated Imsakiyah-Grade Collector Masthead (Layered Art + Gold Filigree Frame + Star Tier Pill!) */
+    /* Illuminated Imsakiyah-Grade Collector Masthead (Clean Arch Illumination, Zero Clipped Corner Lines!) */
     .masthead {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(128deg, #091329 0%, #122449 52%, #19315c 100%);
+      background: ${ct.mastheadGrad || 'linear-gradient(128deg, #091329 0%, #122449 52%, #19315c 100%)'};
       color: #f8fafc;
       border-radius: 16px;
-      padding: 18px 22px;
-      border: 1.8px solid #d4a652;
+      padding: 19px 24px;
+      border: 1.5px solid #d4a652;
       box-shadow: 0 6px 20px rgba(9, 19, 41, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 18px;
       margin-bottom: 12px;
     }
     .mh-bg {
@@ -1620,19 +1620,19 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.34;
+      opacity: 0.30;
     }
     .mh-scrim {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 86% 24%, rgba(243, 215, 153, 0.22) 0%, transparent 45%),
-                  linear-gradient(108deg, rgba(8, 16, 36, 0.90) 14%, rgba(16, 31, 62, 0.72) 60%, rgba(10, 20, 44, 0.86) 100%);
+      background: radial-gradient(circle at 86% 42%, rgba(243, 215, 153, 0.20) 0%, transparent 46%),
+                  linear-gradient(108deg, rgba(8, 16, 36, 0.88) 12%, rgba(16, 31, 62, 0.68) 58%, rgba(10, 20, 44, 0.82) 100%);
     }
     .mh-filigree {
       position: absolute;
-      inset: 5px;
+      inset: 6px;
       border-radius: 11px;
-      border: 0.9px solid rgba(243, 215, 153, 0.44);
+      border: 0.75px solid rgba(243, 215, 153, 0.28);
       pointer-events: none;
       z-index: 1;
     }
@@ -1657,7 +1657,7 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       height: 46px;
       border-radius: 12px;
       object-fit: cover;
-      border: 1.5px solid rgba(243, 215, 153, 0.65);
+      border: 1.4px solid rgba(243, 215, 153, 0.60);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
       flex-shrink: 0;
     }
@@ -1693,11 +1693,11 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       font-size: 7.9pt;
       font-weight: 700;
       background: rgba(8, 16, 36, 0.66);
-      border: 1.2px solid ${ct.accent || '#f3d799'};
+      border: 1.2px solid ${ct.spectrumAccent || ct.accent || '#f3d799'};
       color: #fef3c7;
       white-space: nowrap;
     }
-    .mh-star { color: ${ct.accent || '#fbbf24'}; font-size: 8.6pt; line-height: 1; }
+    .mh-star { color: ${ct.spectrumAccent || ct.accent || '#fbbf24'}; font-size: 8.6pt; line-height: 1; }
     .mh-meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -1719,10 +1719,9 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
-      padding: 6px 10px;
-      border-radius: 12px;
-      background: rgba(8, 16, 36, 0.45);
-      border: 0.9px solid rgba(243, 215, 153, 0.32);
+      padding: 2px 6px;
+      background: transparent;
+      border: none;
     }
     .mh-crest svg { width: 72px; height: 72px; display: block; }
     .mh-crest-lbl {
@@ -2211,10 +2210,10 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
               <div class="mh-scrim"></div>
               <div class="mh-filigree" aria-hidden="true"></div>
               <svg class="mh-arch-svg" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M18 18 L42 18 M18 18 L18 42 M782 18 L758 18 M782 18 L782 42 M18 122 L42 122 M18 122 L18 98 M782 122 L758 122 M782 122 L782 98" stroke="#f3d799" stroke-width="1.4" stroke-opacity="0.72" fill="none" stroke-linecap="round"/>
-                <circle cx="640" cy="24" r="95" stroke="#f3d799" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="4 5" fill="none"/>
-                <circle cx="640" cy="24" r="64" stroke="#f3d799" stroke-opacity="0.12" stroke-width="0.7" fill="none"/>
-                <path d="M565 24 L568 18 L571 24 L568 30 Z M615 112 L617 108 L619 112 L617 116 Z" fill="#f3d799" fill-opacity="0.45"/>
+                <path d="M190 12 Q400 3 610 12" stroke="#f3d799" stroke-opacity="0.34" stroke-width="0.95" fill="none"/>
+                <circle cx="668" cy="70" r="88" stroke="#f3d799" stroke-opacity="0.14" stroke-width="0.85" stroke-dasharray="3.5 5" fill="none"/>
+                <circle cx="668" cy="70" r="60" stroke="#f3d799" stroke-opacity="0.10" stroke-width="0.7" fill="none"/>
+                <path d="M552 24 L554.5 18 L557 24 L554.5 30 Z M598 114 L600 110 L602 114 L600 118 Z" fill="#f3d799" fill-opacity="0.38"/>
               </svg>
               <div class="mh-left">
                 <div class="mh-top-row">

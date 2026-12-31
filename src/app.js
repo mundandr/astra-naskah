@@ -203,6 +203,8 @@ import {
   renderFigure2DVectorAvatar,
   renderEditorialArtFillerSvg,
   renderPrajaMiniEmblemSvg,
+  renderAcehHeritageCrestSvg,
+  renderMicroVectorSepSvg,
 } from './plugins/icon-art-studio/index.js';
 
 const INTENTS = [
@@ -730,7 +732,8 @@ function updateLiveClock() {
       const prayerCity = state.hijriActiveCity || resolveSelectedCity(state.form);
       const cue = getLivePrayerReminderSnapshot(new Date(), prayerCity, 'syafii', 20, isEn ? 'en' : 'id');
       if (cue?.text) {
-        elCue.textContent = `✦ ${cue.text}`;
+        const cueParts = String(cue.text).split(/\s*•\s*/).filter(Boolean).map((part) => esc(part));
+        elCue.innerHTML = `<span class="cue-lead-star" aria-hidden="true">${renderMicroVectorSepSvg(9)}</span><span>${cueParts.join(renderMicroVectorSepSvg(6))}</span>`;
         elCue.classList.remove('hidden');
         elCue.classList.toggle('is-urgent', Boolean(cue.urgent));
         elCue.classList.toggle('is-fasting', Boolean(cue.isFastingDay));
@@ -820,7 +823,7 @@ function openWiridDoaModal() {
       <div class="lentera-sanad-bridge">
         <div class="lsb-copy">
           <div class="lsb-kicker">${esc(sanadMeta.bridgeKicker)}</div>
-          <p class="lsb-text">${esc(sanadMeta.bridgeText)}</p>
+          <p class="lsb-text">${sanadMeta.bridgeText}</p>
         </div>
         <a href="${esc(sanadMeta.channelUrl)}" target="_blank" rel="noopener noreferrer" class="lsb-btn">${esc(sanadMeta.bridgeBtn)}</a>
       </div>
@@ -2344,7 +2347,12 @@ function computeIsolatedBundle(formOverride = null, { intentOverride = null, var
         : birthCal.gregorian.month;
 
   bundle.evaluation = evalResult;
-  bundle.cardTheme = resolveCardTheme(monthForCard, f.gender, evalResult.level, { intent: activeIntent, seed: cardSerial });
+  bundle.cardTheme = resolveCardTheme(monthForCard, f.gender, evalResult.level, {
+    intent: activeIntent,
+    seed: cardSerial,
+    element: bundle.kitabA?.buruj?.data?.burj?.element || '',
+    hasMother: Boolean(motherDisplay),
+  });
   bundle.atelierVariant = resolveCardAtelierVariant({
     serialCode: cardSerial,
     category: activeIntent,
@@ -3393,7 +3401,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
   const prajaSelfShowcaseHtml = `<div class="praja-self-showcase">
     <div class="pss-emblem">${renderPrajaMiniEmblemSvg(p1.praja.id, { variant: 'self', size: 44 })}</div>
     <div class="pss-body">
-      <div class="pss-kicker"><span class="prk-star">✦</span><span class="prk-txt">PRAJA PRIBADI ANDA • UJUNG NAMA "${esc(name1.toUpperCase())}"</span></div>
+      <div class="pss-kicker"><span class="prk-star">✦</span><span class="prk-txt">PRAJA PRIBADI ANDA${renderMicroVectorSepSvg(6)}UJUNG NAMA "${esc(name1.toUpperCase())}"</span></div>
       <div class="pss-title-row">
         <strong class="pss-title">${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</strong>
         <span class="pss-pill">${esc(matchedEndPill)} ✦ ${esc(p1.praja.hijaiyah)}</span>
@@ -3425,7 +3433,7 @@ function renderAcehPrajaHeritageCard(name1, name2 = '') {
       <div class="card-head">
         <div>
           <div class="kitab-source-ribbon">WARISAN MANUSKRIP &amp; LISAN ACEH ✦ PRAJA / PEURAJA (KHUSUS WEB ✦ TERPISAH DARI 4 KITAB)</div>
-          <h4 class="card-title praja-hero-heading">${renderPrajaMiniEmblemSvg(p1.praja.id, { variant: 'self', size: 28 })}<span>${esc(p1.praja.acehName)} (${esc(p1.praja.indoName)})</span></h4>
+          <h4 class="card-title praja-hero-heading">${renderAcehHeritageCrestSvg(28)}<span>${isEn ? 'Acehnese Praja &amp; Name Heritage' : 'Khazanah Praja &amp; Watak Tradisi Aceh'}</span></h4>
         </div>
         ${renderBadges([p1.badge])}
       </div>
@@ -4940,10 +4948,11 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
     ? esc(topicLabel)
     : `<span class="toolbar-topic-name">${esc(topicLabel)}</span><span class="toolbar-name-sep">✦</span><span class="toolbar-subject-accent">${esc(subjectTitle)}</span>`;
   const tierDisp = localizeTierName(bundle.evaluation.level, bundle.cardTheme.tierName, isEn);
+  const luckyColorDisp = isEn ? (bundle.cardTheme.colorNameEn || bundle.cardTheme.colorName) : bundle.cardTheme.colorName;
   $('result-card-edition').innerHTML = isGameOnly
     ? (isEn ? 'Heritage Quiz & Sky Science' : 'Permainan Budaya Nusantara & Sains Langit')
     : joinSep([
-        `<span style="color:${bundle.cardTheme.accent};font-weight:700">${esc(bundle.cardTheme.colorName)}</span>`,
+        `<span style="color:${bundle.cardTheme.accent};font-weight:700">${isEn ? 'Lucky Palette:' : 'Warna Keberuntungan:'} ${esc(luckyColorDisp)}</span>`,
         esc(tierDisp),
         esc(isEn ? String(bundle.atelierVariant?.editionLabel || '').replace(/^Edisi\s*/i, 'Edition ') : (bundle.atelierVariant?.editionLabel || `Latar Bulan ${bundle.cardTheme.monthName}`)),
       ]);
@@ -4957,16 +4966,9 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
   const resSec = $('results-section');
   resSec.style.setProperty('--active-spectrum-border', bundle.cardTheme.border);
   resSec.style.setProperty('--active-spectrum-accent', bundle.cardTheme.accent);
-  // Complementary Color Harmony for Side Rails & Bottom Accordion:
-  // Dominant Yellow/Amber card (Lv 2/3) -> Cool Royal Sapphire Blue framing (stops yellow-on-yellow fatigue!)
-  // Dominant Blue/Green card (Lv 4/5)   -> Warm Champagne Gold framing
-  // Alert Red card (Lv 1)               -> Calm Deep Teal-Slate framing
-  const lvNow = Number(bundle.evaluation?.level || 3);
-  const railHarmony = lvNow === 3 || lvNow === 2
-    ? { accent: '#38bdf8', accentLight: '#2563eb', border: 'rgba(56, 189, 248, 0.44)', borderLight: 'rgba(37, 99, 235, 0.34)', soft: 'rgba(56, 189, 248, 0.14)', softLight: 'rgba(37, 99, 235, 0.09)' }
-    : lvNow === 1
-      ? { accent: '#2dd4bf', accentLight: '#0f766e', border: 'rgba(45, 212, 191, 0.44)', borderLight: 'rgba(15, 118, 110, 0.34)', soft: 'rgba(45, 212, 191, 0.14)', softLight: 'rgba(15, 118, 110, 0.09)' }
-      : { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' };
+  resSec.style.setProperty('--active-spectrum-primary', bundle.cardTheme.primary || bundle.cardTheme.accent);
+  // Complementary Color Harmony for Side Rails & Bottom Accordion keyed to the user's Lucky Color Palette!
+  const railHarmony = bundle.cardTheme.railHarmony || { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' };
   resSec.style.setProperty('--rail-harmony-accent', railHarmony.accent);
   resSec.style.setProperty('--rail-harmony-accent-light', railHarmony.accentLight);
   resSec.style.setProperty('--rail-harmony-border', railHarmony.border);
@@ -5158,7 +5160,7 @@ function renderAdminTabs() {
     { id: 'themes', icon: 'palette', label: 'Tema & Galeri 2D', badge: '26' },
     { id: 'kaedah', icon: 'shield', label: 'Yurisprudensi', badge: '14' },
     { id: 'settings', icon: 'sliders', label: 'Cloud & Keamanan', badge: '' },
-    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '72' },
+    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '73' },
   ];
   $('admin-tabs-bar').innerHTML = tabs
     .map(
@@ -7406,9 +7408,9 @@ function renderRenunganModalContent(mod, story, artMod = null) {
   const artResolved = artMod ? artMod.resolveSignaturePortraitForWeek(story.weekSlot) : null;
   const artStock = artMod ? artMod.getSignatureStockSummary() : null;
 
-  const kickerText = isEn
-    ? `${isThisWeek ? 'THIS WEEK’S EDITION' : 'UNLOCKED ARCHIVE'} ✦ ${monthLabel.toUpperCase()} • WEEK ${story.weekInMonth}/4`
-    : `${isThisWeek ? 'EDISI PEKAN INI' : 'ARSIP TERBUKA'} ✦ ${monthLabel.toUpperCase()} • PEKAN ${story.weekInMonth}/4`;
+  const kickerHtml = isEn
+    ? `${isThisWeek ? 'THIS WEEK’S EDITION' : 'UNLOCKED ARCHIVE'} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} WEEK ${story.weekInMonth}/4`
+    : `${isThisWeek ? 'EDISI PEKAN INI' : 'ARSIP TERBUKA'} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} PEKAN ${story.weekInMonth}/4`;
 
   const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', speed: 1.0, playing: false, paused: false, supported: true };
 
@@ -7436,9 +7438,9 @@ function renderRenunganModalContent(mod, story, artMod = null) {
     <!-- ZONE 1: DEDICATED HAIRLINE TOP BAR (NEVER OVERLAPS PROSE!) -->
     <div class="renungan-topbar">
       <div class="renungan-topbar-left">
-        <span class="renungan-kicker-badge">${esc(kickerText)}</span>
+        <span class="renungan-kicker-badge">${kickerHtml}</span>
         <span class="renungan-unlock-meta" title="${isEn ? 'Future weeks unlock automatically each week' : 'Kartu pekan mendatang terbuka otomatis setiap pekan baru'}">
-          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}${artStock ? ` • ${artStock.covered}/48 ${isEn ? 'Signature Art' : 'Potret Khas'}` : ''}
+          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}${artStock ? `${renderMicroVectorSepSvg(6)}${artStock.covered}/48 ${isEn ? 'Signature Art' : 'Potret Khas'}` : ''}
         </span>
       </div>
       <button id="btn-renungan-close-top" type="button" class="renungan-close-pill" aria-label="${isEn ? 'Close' : 'Tutup'}">
