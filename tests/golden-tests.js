@@ -3,7 +3,7 @@
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
 import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
-import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon } from '../src/core/plain-summary.js';
+import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette } from '../src/core/plain-summary.js';
 import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
 import { ASTRA_48_PORTRAIT_MANIFEST, getSignatureStockSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
 import {
@@ -30,6 +30,7 @@ import {
   renderRenunganCaricatureSvg,
   splitFigureTitleLines,
   sanitizeSpeechText,
+  scoreStorytellingVoice,
   indonesianNumberToWords,
 } from '../src/plugins/renungan-tokoh-audio/index.js';
 import {
@@ -1666,7 +1667,7 @@ export function runAllGoldenTests() {
     if (!speech.includes('Kiyai Haji') || !speech.includes('Makla') || !speech.includes('Al Makun') || !speech.includes('Al Kuran') || !speech.includes('Syafii')) {
       throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
     }
-    if (!speech.includes('Sayyidah Khadijah al-Kubra Radhiyallahu anha') || !speech.includes('Abu Bakar Radhiyallahu anhu') || !speech.includes('para sahabat Radhiyallahu anhum')) {
+    if (!speech.includes('Sayyidah Khadijah al-Kubra Rodhiyallohu anha') || !speech.includes('Abu Bakar Rodhiyallohu anhu') || !speech.includes('para sahabat Rodhiyallohu anhum')) {
       throw new Error(`Konteks RA (anha/anhu/anhum) gagal: ${speech}`);
     }
     if (isWeekSlotUnlocked(10, new Date('2026-03-02T10:00:00Z')) !== false || isWeekSlotUnlocked(8, new Date('2026-03-02T10:00:00Z')) !== true) {
@@ -1793,8 +1794,8 @@ export function runAllGoldenTests() {
     assertEq(stripArchaicJargon('Menjadi guru atau pendeta.', false, 'P'), 'Menjadi guru atau ustazah / pembimbing rohani.', 'pendeta perempuan -> ustazah');
     assertEq(stripArchaicJargon('Menjadi guru atau pendeta.', false, 'L'), 'Menjadi guru atau ustaz / pembimbing rohani.', 'pendeta laki-laki -> ustaz');
     const plainPdfId = buildPlainSummaryPdfHtml(mockP, { lang: 'id' });
-    if (!plainPdfId.includes('#0b3b32') || !plainPdfId.includes('RINGKASAN BAHASA RINGAN') || !plainPdfId.includes('ps-visual-svg')) {
-      throw new Error('Template warna khusus Emerald-Ivory & visual SVG PDF Ringan tidak valid!');
+    if (!plainPdfId.includes('#0d1d3a') || !plainPdfId.includes('RINGKASAN BAHASA RINGAN') || !plainPdfId.includes('ps-visual-svg')) {
+      throw new Error('Template warna Imsakiyah Sapphire-Gold & visual SVG PDF Ringan (Profil) tidak valid!');
     }
     if (!plainPdfId.includes('doa-lbl-row') || !plainPdfId.includes('doa-latin') || !plainPdfId.includes('Lentera Sanad')) {
       throw new Error('PDF Ringan wajib memuat perataan hanging-indent doa, bacaan Latin & kredit Lentera Sanad!');
@@ -1896,6 +1897,83 @@ export function runAllGoldenTests() {
       throw new Error('Fungsi deleteVisitorLogsByIds belum diekspor untuk hapus selektif admin!');
     }
     return `5/5 Hari Baik 4-Kitab OK ✦ Rezeki Fokus OK ✦ Jodoh Pria/Wanita Terpisah OK ✦ Praja Bersih ✦ Habibie Catatan Najwa OK ✦ Admin Delete OK`;
+  });
+
+  test('Pelafalan Alloh/Hugeng, Suara Neural Mendongeng, 48/48 Potret Unik, Header Imsakiyah, Hanging-Indent & Logo Praja', 'Alloh tafkhim vs Bismillah tarqiq, Hoegeng->Hugeng, suara Neural mengungguli SAPI5 bot, 48 potret 100% unik (Bukhari/Syafii/Battutah/Ghazali & Cut Nyak Dhien/Malahayati), palet topik non-hijau, filigree Imsakiyah & Praja kontras tinggi', () => {
+    // 1. Authentic Indonesian & Arabic pronunciation
+    const idSpoken = sanitizeSpeechText(
+      'Dengan menyebut nama Bismillah, Allah SWT berfirman, Insya Allah, Radhiyallahu anhu. Jenderal Hoegeng, Cut Nyak Dhien, Pramoedya Ananta Toer, Jenderal Soedirman, Soedirohoesodo, dan K.H. Maimoen Zubair.',
+      'id'
+    );
+    if (!idSpoken.includes('Bismillah') || !idSpoken.includes('Alloh Subhanahu wa Taala') || !idSpoken.includes('Insya Alloh') || !idSpoken.includes('Rodhiyallohu')) {
+      throw new Error(`Pelafalan Arab tafkhim/tarqiq tidak sesuai: ${idSpoken}`);
+    }
+    for (const expected of ['Hugeng', 'Cut Nyak Dien', 'Pramudya Ananta Tur', 'Sudirman', 'Sudirohusodo', 'Maimun']) {
+      if (!idSpoken.includes(expected)) {
+        throw new Error(`Pelafalan tokoh Nusantara "${expected}" tidak ditemukan pada: ${idSpoken}`);
+      }
+    }
+
+    // 2. Neural storytelling voice ranker strictly outranks legacy SAPI5 bots
+    const avaNeural = scoreStorytellingVoice({ name: 'Microsoft AvaMultilingual Online (Natural) - English (United States)', lang: 'en-US' }, 'en', 'female');
+    const ariaNeural = scoreStorytellingVoice({ name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US' }, 'en', 'female');
+    const guyNeural = scoreStorytellingVoice({ name: 'Microsoft Guy Online (Natural) - English (United States)', lang: 'en-US' }, 'en', 'male');
+    const ziraBot = scoreStorytellingVoice({ name: 'Microsoft Zira Desktop - English (United States)', lang: 'en-US' }, 'en', 'female');
+    const davidBot = scoreStorytellingVoice({ name: 'Microsoft David Desktop - English (United States)', lang: 'en-US' }, 'en', 'male');
+    if (!(avaNeural - ziraBot > 120 && ariaNeural - ziraBot > 120 && guyNeural - davidBot > 120)) {
+      throw new Error(`Peringkat suara Neural EN belum mengungguli SAPI5 bot secara tegas: Ava=${avaNeural}, Zira=${ziraBot}, Guy=${guyNeural}, David=${davidBot}`);
+    }
+
+    // 3. Topic-varied Imsakiyah palettes (NOT all green!)
+    const palProfil = resolvePlainTopicPalette('profil');
+    const palJodoh = resolvePlainTopicPalette('jodoh');
+    const palRezeki = resolvePlainTopicPalette('rezeki');
+    const palHari = resolvePlainTopicPalette('hari-baik');
+    const uniqueHdrs = new Set([palProfil.g0, palJodoh.g0, palRezeki.g0, palHari.g0]);
+    if (uniqueHdrs.size < 4 || palProfil.g0 === '#0b3b32') {
+      throw new Error(`Header topik PDF/PNG Ringan masih monoton/semua hijau: ${[...uniqueHdrs].join(', ')}`);
+    }
+
+    // 4. 48/48 unique portraits across manifest (Bukhari w33, Syafii w34, Battutah w35, Ghazali w36)
+    const files48 = ASTRA_48_PORTRAIT_MANIFEST.map((m) => m.file);
+    const uniqueFiles = new Set(files48);
+    assertEq(files48.length, 48, 'Manifest potret harus 48 slot');
+    assertEq(uniqueFiles.size, 48, 'Seluruh 48 slot potret wajib memakai file gambar unik (0 duplikat Bukhari/Syafii/Battutah/Ghazali!)');
+    for (const reqFile of ['renungan-w09.jpg', 'renungan-w10.jpg', 'renungan-w33.jpg', 'renungan-w34.jpg', 'renungan-w35.jpg', 'renungan-w36.jpg']) {
+      if (!uniqueFiles.has(`./assets/renungan/${reqFile}`)) throw new Error(`Potret unik ${reqFile} hilang dari manifest!`);
+    }
+
+    // 5. PDF Utama Imsakiyah filigree masthead + hanging-indent glossary + high-contrast Praja emblem
+    const calA = resolveCalendarContext('1998-08-24', '09:00', { applyJawaAsar: false });
+    const astroA = runAstronomyOverlay({ isoDate: '1998-08-24', timeStr: '09:00', city: INDONESIA_CITIES[0] });
+    const mockU = {
+      intent: 'profil',
+      displayName: 'Muhammad',
+      gender: 'L',
+      cardSerial: 'AN-IMSAKIYAH-72',
+      birthCal: calA,
+      targetCal: calA,
+      city: INDONESIA_CITIES[0],
+      form: { name: 'Muhammad', mother: 'Aminah', father: 'Abdullah' },
+      evaluation: { level: 3, score: 59, stats: {} },
+      cardTheme: { monthName: 'Agustus', edition: 'Gold', tierName: 'Seimbang', colorName: 'Kuning', accent: '#eab308', primary: '#ca8a04', bgFile: './assets/themes/month-08-agustus.jpg' },
+      kitabA: { buruj: calcBuruj({ nameJawi: 'محمد', motherJawi: 'امينة', gender: 'L' }) },
+      kitabB: { lauh: calcLauhSyamsAlMaarif({ nameAr: 'محمد', motherAr: 'امينة', dayOrdinal: 2, hijriDay: 1 }), calendarHisab: calcHijriCalendarHisab({ hijriYear: calA.hijri.year, hijriMonth: calA.hijri.month }), dailyOmens: calcDailyOmensAndKetika({ hijriMonth: calA.hijri.month, hijriDay: calA.hijri.day }), personalProfile: calcPersonalTajulProfile({ nameAr: 'محمد', motherAr: 'امينة' }), nagaJekian: { data: { naga: { kepala: 'Selatan', ekor: 'Utara', startWork: 'Timur' } } } },
+      kitabC: { birthProfile: calcBirthAndDestiny({ cal: calA, aksaraKeys: ['ma', 'ha'] }) },
+      astroBirth: astroA,
+      astroTarget: astroA,
+      manazil: runManazilAlQamarSuite({ isoDate: '1998-08-24', timeStr: '09:00', tzHours: 7 }),
+    };
+    const pdfUtama = buildEditorialPdfHtml(mockU, { lang: 'id' });
+    if (!pdfUtama.includes('mh-filigree') || !pdfUtama.includes('mh-star') || !pdfUtama.includes('eg-mark') || !pdfUtama.includes('eg-copy')) {
+      throw new Error('PDF Utama wajib memiliki header Imsakiyah filigree, bintang skor, & hanging-indent Catatan Editor!');
+    }
+    const prajaSelf = renderPrajaMiniEmblemSvg('keubeu', { variant: 'self', size: 40 });
+    const prajaMatch = renderPrajaMiniEmblemSvg('kleueng', { variant: 'match', size: 36 });
+    if (!prajaSelf.includes('#112545') || !prajaSelf.includes('#fde68a') || !prajaMatch.includes('#0d3630')) {
+      throw new Error('Logo Praja Mini Emblem wajib kontras tinggi (cakram sapphire #112545 / emerald #0d3630 + emas #fde68a) untuk Mode Terang!');
+    }
+    return `Alloh/Hugeng OK ✦ Neural vs SAPI5 (+${avaNeural - ziraBot}) OK ✦ 48/48 Potret Unik OK ✦ Palet Imsakiyah & Hanging-Indent OK ✦ Praja Kontras Tinggi OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

@@ -1598,21 +1598,21 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       display: block;
     }
 
-    /* Artistic Collector Masthead with Monthly 2D Google Flow Backdrop & 2D Topic Art */
+    /* Illuminated Imsakiyah-Grade Collector Masthead (Layered Art + Gold Filigree Frame + Star Tier Pill!) */
     .masthead {
       position: relative;
       overflow: hidden;
-      background: #0b1428;
+      background: linear-gradient(128deg, #091329 0%, #122449 52%, #19315c 100%);
       color: #f8fafc;
-      border-radius: 15px;
-      padding: 15px 18px;
-      border: 1.5px solid #1e3a5f;
-      border-left: 5px solid ${ct.primary || '#2563eb'};
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1.8px solid #d4a652;
+      box-shadow: 0 6px 20px rgba(9, 19, 41, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 11px;
+      gap: 16px;
+      margin-bottom: 12px;
     }
     .mh-bg {
       position: absolute;
@@ -1620,34 +1620,52 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.28;
+      opacity: 0.34;
     }
     .mh-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, rgba(7, 15, 33, 0.94) 15%, rgba(12, 24, 48, 0.78) 65%, rgba(7, 15, 33, 0.88) 100%);
+      background: radial-gradient(circle at 86% 24%, rgba(243, 215, 153, 0.22) 0%, transparent 45%),
+                  linear-gradient(108deg, rgba(8, 16, 36, 0.90) 14%, rgba(16, 31, 62, 0.72) 60%, rgba(10, 20, 44, 0.86) 100%);
+    }
+    .mh-filigree {
+      position: absolute;
+      inset: 5px;
+      border-radius: 11px;
+      border: 0.9px solid rgba(243, 215, 153, 0.44);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mh-arch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
     .mh-left, .mh-crest { position: relative; z-index: 2; }
     .mh-left { flex: 1; min-width: 0; }
     .mh-top-row {
       display: flex;
       align-items: center;
-      gap: 11px;
-      margin-bottom: 6px;
+      gap: 12px;
+      margin-bottom: 7px;
     }
     .mh-topic-art {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
       object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(243, 215, 153, 0.65);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
       flex-shrink: 0;
     }
     .mh-kicker {
-      font-size: 7.7pt;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: #93c5fd;
+      font-size: 7.4pt;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #f3d799;
       text-transform: uppercase;
     }
     .mh-title-row {
@@ -1660,38 +1678,39 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
     .mh-title {
       margin: 0;
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 17.5pt;
+      font-size: 18pt;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.15;
+      line-height: 1.14;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     .mh-tier-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 3px 11px;
       border-radius: 999px;
-      font-size: 8pt;
+      font-size: 7.9pt;
       font-weight: 700;
-      background: rgba(7, 15, 33, 0.72);
-      border: 1.2px solid ${ct.accent || '#38bdf8'};
-      color: #f8fafc;
+      background: rgba(8, 16, 36, 0.66);
+      border: 1.2px solid ${ct.accent || '#f3d799'};
+      color: #fef3c7;
       white-space: nowrap;
     }
-    .mh-dot { width: 7px; height: 7px; border-radius: 50%; background: ${ct.accent || '#38bdf8'}; }
+    .mh-star { color: ${ct.accent || '#fbbf24'}; font-size: 8.6pt; line-height: 1; }
     .mh-meta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 7px;
+      margin-top: 8px;
     }
     .mh-chip {
-      font-size: 7.9pt;
+      font-size: 7.7pt;
       font-weight: 600;
-      padding: 2.5px 8px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 2.5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 0.9px solid rgba(243, 215, 153, 0.34);
       color: #f1f5f9;
     }
     .mh-crest {
@@ -1700,13 +1719,17 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(8, 16, 36, 0.45);
+      border: 0.9px solid rgba(243, 215, 153, 0.32);
     }
-    .mh-crest svg { width: 76px; height: 76px; display: block; }
+    .mh-crest svg { width: 72px; height: 72px; display: block; }
     .mh-crest-lbl {
-      font-size: 7.2pt;
+      font-size: 7pt;
       font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #fde68a;
+      letter-spacing: 0.09em;
+      color: #f3d799;
       text-transform: uppercase;
     }
 
@@ -1999,14 +2022,20 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       align-self: flex-start;
     }
     .wirid-lbl {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      column-gap: 4px;
+      align-items: baseline;
       font-size: 8.1pt;
       font-weight: 700;
       color: #92400e;
       padding-bottom: 6px;
       border-bottom: 1px dashed #eedfae;
       margin-bottom: 8px;
-      line-height: 1.34;
+      line-height: 1.36;
     }
+    .wirid-lbl-num { font-weight: 800; color: #b45309; text-align: right; }
+    .wirid-lbl-txt { display: block; }
     .wirid-arab {
       flex: 1;
       display: flex;
@@ -2087,12 +2116,27 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
     .eg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px 14px;
+      gap: 7px 15px;
     }
+    /* Strict 2-Column Hanging Indent: Wrapped Lines Align Directly Under First Word, NEVER Under Icon! */
     .eg-item {
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      column-gap: 5px;
+      align-items: start;
       font-size: 7.5pt;
-      line-height: 1.44;
+      line-height: 1.46;
       color: #334155;
+    }
+    .eg-mark {
+      color: #4f46e5;
+      font-weight: 800;
+      font-size: 7.6pt;
+      line-height: 1.46;
+      text-align: center;
+    }
+    .eg-copy {
+      display: block;
       text-align: justify;
       text-justify: inter-word;
     }
@@ -2102,7 +2146,7 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       border: 1px solid #c7d2fe;
       border-left: 3px solid #4f46e5;
       border-radius: 6px;
-      padding: 5px 8px;
+      padding: 6px 9px;
       color: #1e1b4b;
     }
     .eg-item strong { color: #0f172a; }
@@ -2161,18 +2205,25 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
       <tr>
         <td>
           <main class="flow-content">
-            <!-- MASTHEAD ARTISTIK + SPEKTRUM -->
+            <!-- MASTHEAD ARTISTIK BERGAYA IMSAKIYAH + SPEKTRUM -->
             <header class="masthead">
               <img src="${esc(monthArtUrl)}" alt="" class="mh-bg" />
               <div class="mh-scrim"></div>
+              <div class="mh-filigree" aria-hidden="true"></div>
+              <svg class="mh-arch-svg" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M18 18 L42 18 M18 18 L18 42 M782 18 L758 18 M782 18 L782 42 M18 122 L42 122 M18 122 L18 98 M782 122 L758 122 M782 122 L782 98" stroke="#f3d799" stroke-width="1.4" stroke-opacity="0.72" fill="none" stroke-linecap="round"/>
+                <circle cx="640" cy="24" r="95" stroke="#f3d799" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="4 5" fill="none"/>
+                <circle cx="640" cy="24" r="64" stroke="#f3d799" stroke-opacity="0.12" stroke-width="0.7" fill="none"/>
+                <path d="M565 24 L568 18 L571 24 L568 30 Z M615 112 L617 108 L619 112 L617 116 Z" fill="#f3d799" fill-opacity="0.45"/>
+              </svg>
               <div class="mh-left">
                 <div class="mh-top-row">
                   <img src="${esc(topicArtUrl)}" alt="" class="mh-topic-art" />
                   <div>
-                    <div class="mh-kicker">ASTRA NASKAH ✦ EDISI ${esc(ct.monthName.toUpperCase())} (${esc(ct.edition.toUpperCase())})</div>
+                    <div class="mh-kicker">✦ ASTRA NASKAH ✦ EDISI ${esc(ct.monthName.toUpperCase())} (${esc(ct.edition.toUpperCase())})</div>
                     <div class="mh-title-row">
                       <h1 class="mh-title">${esc(headline)}</h1>
-                      <span class="mh-tier-pill"><span class="mh-dot"></span>${esc(ct.tierName)} (${ev.score}%)</span>
+                      <span class="mh-tier-pill"><span class="mh-star">✦</span>${esc(ct.tierName)} (${ev.score}%)</span>
                     </div>
                   </div>
                 </div>
@@ -2182,7 +2233,7 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
               </div>
               <div class="mh-crest">
                 ${burujCrestSvg}
-                <span class="mh-crest-lbl">${esc(b12.burj.element)} • ${esc(b12.burj.name.split('(')[0].trim())}</span>
+                <span class="mh-crest-lbl">${esc(b12.burj.element)} ✦ ${esc(b12.burj.name.split('(')[0].trim())}</span>
               </div>
             </header>
 
@@ -2223,18 +2274,19 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
               <div class="wirid-head">${esc(guide.wiridTitle)}</div>
               <div class="wirid-grid">
                 ${guide.wiridItems
-                  .map(
-                    (w) => `<div class="wirid-card ${w.wide ? 'is-wide' : ''}">
+                  .map((w, wIdx) => {
+                    const cleanLbl = String(w.label || '').replace(/^\d+\.\s*/, '').trim();
+                    return `<div class="wirid-card ${w.wide ? 'is-wide' : ''}">
                       ${w.kitabTag ? `<span class="wirid-tag">${esc(w.kitabTag)}</span>` : ''}
-                      <div class="wirid-lbl">${esc(w.label)}</div>
+                      <div class="wirid-lbl"><span class="wirid-lbl-num">${wIdx + 1}.</span><span class="wirid-lbl-txt">${esc(cleanLbl)}</span></div>
                       ${w.guide ? `<div class="wirid-guide">${esc(w.guide)}</div>` : ''}
                       <div class="wirid-arab" dir="rtl">${esc(w.arab).replace(/\n/g, '<br/>')}</div>
                       ${w.latin ? `<div class="wirid-latin"><strong>${isEnPdf ? 'Transliteration' : 'Latin'}:</strong> ${esc(w.latin)}</div>` : ''}
                       ${w.translation ? `<div class="wirid-tr"><strong>${isEnPdf ? 'Meaning' : 'Artinya'}:</strong> "${esc(w.translation)}"</div>` : ''}
                       <div class="wirid-note">${esc(w.note)}</div>
                       ${w.sanadLabel ? `<div class="wirid-sanad">✦ ${esc(w.sanadLabel)}</div>` : ''}
-                    </div>`
-                  )
+                    </div>`;
+                  })
                   .join('')}
               </div>
             </div>
@@ -2245,7 +2297,7 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
                   <div class="eg-grid">
                     ${editorGlossaryNotes
                       .map(
-                        (n) => `<div class="eg-item ${n.isEditorNote ? 'is-editor' : ''}"><strong>${n.isEditorNote ? '✎ ' : '◆ '}${esc(n.term)}:</strong> ${esc(n.desc)}</div>`
+                        (n) => `<div class="eg-item ${n.isEditorNote ? 'is-editor' : ''}"><span class="eg-mark">${n.isEditorNote ? '✎' : '✦'}</span><span class="eg-copy"><strong>${esc(n.term)}:</strong> ${esc(n.desc)}</span></div>`
                       )
                       .join('')}
                   </div>

@@ -73,10 +73,10 @@ export const VERIFIED_LIKENESS_ART_MAP = Object.freeze({
   30: './assets/renungan/renungan-w30.jpg', // Marie Curie (Astra Naskah Signature)
   31: './assets/renungan/renungan-w31.jpg', // Nikola Tesla (Astra Naskah Signature)
   32: './assets/renungan/renungan-w32.jpg', // Katherine Johnson (Astra Naskah Signature)
-  33: './assets/renungan/renungan-m09.jpg', // Imam al-Bukhari (Classical Scholar Desk)
-  34: './assets/renungan/renungan-m09.jpg', // Imam asy-Syafi'i (Classical Scholar Desk)
-  35: './assets/renungan/renungan-m09.jpg', // Ibnu Battutah (Traveler Scholar Desk)
-  36: './assets/renungan/renungan-m09.jpg', // Imam al-Ghazali (Classical Scholar Desk)
+  33: './assets/renungan/renungan-w33.jpg', // Imam al-Bukhari (Bukhara Classical Scholar)
+  34: './assets/renungan/renungan-w34.jpg', // Imam asy-Syafi'i (Cairo/Hijazi Classical Jurist)
+  35: './assets/renungan/renungan-w35.jpg', // Ibnu Battutah (Tangier Maghrebi Traveler)
+  36: './assets/renungan/renungan-w36.jpg', // Imam al-Ghazali (Seljuk Persian Scholar)
   37: './assets/renungan/renungan-m10.jpg', // Ibnu Sina (Classical Apothecary Desk)
   38: './assets/renungan/renungan-w38.jpg', // dr. Cipto Mangunkusumo (Astra Naskah Signature)
   39: './assets/renungan/renungan-w39.jpg', // Florence Nightingale (Astra Naskah Signature)
@@ -919,12 +919,15 @@ export function indonesianNumberToWords(n) {
 }
 
 // =========================================================================
-// UPGRADED LENTERA SANAD PHONETIC ENGINE (INDONESIAN + ARABIC GLOTTAL/HONORIFICS)
+// UPGRADED LENTERA SANAD PHONETIC & STORYTELLING ENGINE (ID + EN NATURAL PROSODY)
+// - Arabic tafkhim (tebal): Allah -> Alloh, Insya Allah -> Insya Alloh, Radhiyallahu -> Rodhiyallohu
+//   (Preserves authentic tarqiq after kasrah: Bismillah stays Bismillah!)
+// - Van Ophuijsen Dutch-era Indonesian names: Hoegeng -> Hugeng, Soedirman -> Sudirman,
+//   Soedirohoesodo -> Sudirohusodo, Pramoedya Ananta Toer -> Pramudya Ananta Tur, Maimoen -> Maimun
 // - Thousands dots spoken naturally: 117.000 -> "seratus tujuh belas ribu", 1.093 -> "seribu sembilan puluh tiga"
-// - Ain/glottal apostrophes pronounced with authentic Indonesian 'k': Ma'la -> Makla, Al-Ma'un -> Al Makun, etc.
-// - K.H. / KH -> "Kiyai Haji"
-// - Context-aware RA -> Radhiyallahu 'anha (female) / 'anhum (plural) / 'anhu (male)
-// - R.A. Kartini -> "Raden Ajeng", M/H after years -> "Masehi"/"Hijriah"
+// - Ain/glottal apostrophes: Ma'la -> Makla, Al-Ma'un -> Al Makun, K.H. -> Kiyai Haji, context-aware RA
+// - Expressive Storytelling Engine: prioritizes Edge Natural/Multilingual Neural & Google/Apple Enhanced
+//   voices (avoids robotic SAPI5 David/Zira), with natural storyteller cadence & clause breathing!
 // =========================================================================
 export function sanitizeSpeechText(rawText, lang = 'id') {
   let s = String(rawText || '').trim();
@@ -939,22 +942,19 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
     s = s.replace(/\b(\d{4})[–-]an\b/gi, '$1 an');
 
     // 1) Context-aware RA honorific (BEFORE generic replacements!)
-    // Female figures -> Radhiyallahu anha
     s = s.replace(
       /\b((?:Sayyidah|Bunda|Siti|Ummu)\s+[A-Za-zÀ-ÖØ-öø-ÿ\-’']+(?:\s+(?:al-[A-Za-z]+|binti\s+[A-Za-z]+|[A-Za-z]+)){0,3})\s+R\.?A\.?\b/gi,
-      '$1 Radhiyallahu anha'
+      '$1 Rodhiyallohu anha'
     );
     s = s.replace(
       /\b(Khadijah(?:\s+al-Kubra)?|Aisyah|Fatimah(?:\s+az-Zahra)?|Hafshah|Maryam)\s+R\.?A\.?\b/gi,
-      '$1 Radhiyallahu anha'
+      '$1 Rodhiyallohu anha'
     );
-    // Plural companions -> Radhiyallahu anhum
     s = s.replace(
       /\b((?:para\s+)?sahabat(?:-sahabat)?|Khulafaur\s+Rasyidin|Ahlul\s+Bait|keluarga\s+Nabi)\s+R\.?A\.?\b/gi,
-      '$1 Radhiyallahu anhum'
+      '$1 Rodhiyallohu anhum'
     );
-    // Remaining singular male companion RA (careful NOT to match R.A. Kartini which has dots before name!)
-    s = s.replace(/\bRA\b/g, 'Radhiyallahu anhu');
+    s = s.replace(/\bRA\b/g, 'Rodhiyallohu anhu');
 
     const replacements = [
       // Titles & Honorifics (explicitly Kiyai Haji, Raden Ajeng, Teungku, Be Je)
@@ -968,10 +968,52 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
       [/\bdr\.\s*/g, 'dokter '],
       [/\bH\.\s+(?=[A-Z])/g, 'Haji '],
       [/\bSWT\b/g, 'Subhanahu wa Taala'],
-      [/\bSAW\b/g, 'Sallallahu alaihi wasallam'],
+      [/\bSAW\b/g, 'Shollallohu alaihi wasallam'],
       [/\b(Nabi\s+[A-Za-z]+)\s+AS\b/g, '$1 Alaihis salam'],
 
-      // Arabic-Indonesian glottal/ain pronunciation (apostrophe -> soft 'k' where Indonesian reads 'k'!)
+      // Authentic Arabic Tafkhim (Lam Jalalah tebal: Allah -> Alloh; preserve Bismillah tarqiq!)
+      [/\bRadhiyallahu\b/gi, 'Rodhiyallohu'],
+      [/\bSh?allallahu\b/gi, 'Shollallohu'],
+      [/\bInsya\s*Allah\b/gi, 'Insya Alloh'],
+      [/\bMasya\s*Allah\b/gi, 'Masya Alloh'],
+      [/\bAstaghfirullah\b/gi, 'Astaghfirulloh'],
+      [/\bSubhanallah\b/gi, 'Subhanalloh'],
+      [/\bAlhamdulillah\b/gi, 'Alhamdulilloh'],
+      [/\bHizbullah\b/gi, 'Hizbulloh'],
+      [/\bRasulullah\b/gi, 'Rosululloh'],
+      [/\bAbdullah\b/gi, 'Abdulloh'],
+      [/\bHabibullah\b/gi, 'Habibulloh'],
+      [/\bAllah\b/g, 'Alloh'],
+      [/\ballah\b/g, 'alloh'],
+
+      // Authentic Indonesian Van Ophuijsen / Dutch-Era & Regional Figure Pronunciations (Verified via /browser!)
+      [/\bHoegeng\b/gi, 'Hugeng'],
+      [/\bCut\s+Nyak\s+Dhien\b/gi, 'Cut Nyak Dien'],
+      [/\bDhien\b/gi, 'Dien'],
+      [/\bPramoedya\b/gi, 'Pramudya'],
+      [/\bAnanta\s+Toer\b/gi, 'Ananta Tur'],
+      [/\bSoedirohoesodo\b/gi, 'Sudirohusodo'],
+      [/\bSoedirman\b/gi, 'Sudirman'],
+      [/\bSoekarno\b/gi, 'Sukarno'],
+      [/\bSoeharto\b/gi, 'Suharto'],
+      [/\bMaimoen\b/gi, 'Maimun'],
+      [/\bMbah\s+Moen\b/gi, 'Mbah Mun'],
+      [/\bTjokroaminoto\b/gi, 'Cokroaminoto'],
+      [/\bSjahrir\b/gi, 'Syahrir'],
+      [/\bHamengkubuwono\b/gi, 'Hamengku Buwono'],
+      [/\bMangunkusumo\b/gi, 'Mangun Kusumo'],
+      [/\bPrawiranegara\b/gi, 'Prawira Negara'],
+      [/\bKuta\s+Karang\b/gi, 'Kuta Karang'],
+      [/\bMarie\s+Curie\b/gi, 'Mari Kuri'],
+      [/\bFlorence\s+Nightingale\b/gi, 'Florens Naitinggel'],
+      [/\bKatherine\s+Johnson\b/gi, 'Keterin Jonson'],
+      [/\bAbraham\s+Lincoln\b/gi, 'Abraham Lingken'],
+      [/\bAlbert\s+Einstein\b/gi, 'Albert Ainstain'],
+      [/\bThomas\s+Alva\s+Edison\b/gi, 'Tomas Alva Edison'],
+      [/\bNikola\s+Tesla\b/gi, 'Nikola Tesla'],
+      [/\bBally\b/g, 'Bali'],
+
+      // Arabic-Indonesian glottal/ain pronunciation & classical Islamic scholars
       [/\bJannatul\s+Ma['’‘]la\b/gi, 'Jannatul Makla'],
       [/\bMa['’‘]la\b/gi, 'Makla'],
       [/\bAl-Ma['’‘]un\b/gi, 'Al Makun'],
@@ -997,12 +1039,15 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
       [/\bSyafi['’‘]?i\b/gi, 'Syafii'],
       [/\bAsy['’‘]ari\b/gi, 'Asyari'],
       [/\bAl-Bukhari\b/gi, 'Al Bukhori'],
+      [/\bAl-Ghazali\b/gi, 'Al Ghozali'],
+      [/\bSalahuddin\b/gi, 'Sholahuddin'],
+      [/\bIbn\s+al-Haytham\b/gi, 'Ibnu Al Haitsam'],
+      [/\bIbnu\s+Battutah\b/gi, 'Ibnu Batutah'],
       [/\bShahih\b/gi, 'Sahih'],
       [/\bImtaq\b/gi, 'Imtak'],
       [/\bIptek\b/gi, 'Iptek'],
-      // General fallback: any remaining vowel + apostrophe + consonant (e.g. mu'min, ta'lim, ma'rifat) -> glottal 'k'
+      // General fallback: any remaining vowel + apostrophe + consonant -> glottal 'k'
       [/([aeiou])['’‘]([bcdfghjklmnpqrstvwxyz])/gi, '$1k$2'],
-      // Remove decorative remaining apostrophes between vowels cleanly
       [/['’‘]/g, ''],
 
       // Historical era markers & Indonesian acronyms
@@ -1027,22 +1072,39 @@ export function sanitizeSpeechText(rawText, lang = 'id') {
     ];
     for (const [re, rep] of replacements) s = s.replace(re, rep);
   } else {
-    s = s
-      .replace(/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => m.replace(/,/g, ''))
-      .replace(/\bK\.H\.?\s+/g, 'Kyai Haji ')
-      .replace(/\bRA\b/g, 'may Allah be pleased with them')
-      .replace(/\s*✦\s*/g, '. ')
-      .replace(/[“”"]/g, '')
-      .replace(/\s*—\s*/g, ', ');
+    // Natural English Storytelling Pronunciation Polish (zero awkward spelling stumbles!)
+    const enReplacements = [
+      [/\b(\d{1,3}(?:,\d{3})+)\b/g, (m) => m.replace(/,/g, '')],
+      [/\bK\.H\.?\s+/g, 'Kyai Haji '],
+      [/\bR\.A\.?\s+(?=[A-Z])/g, 'Raden Ajeng '],
+      [/\bB\.J\.?\s+/g, 'B. J. '],
+      [/\bdr\.\s+/gi, 'Doctor '],
+      [/\bHoegeng\b/gi, 'Hoogeng'],
+      [/\bCut\s+Nyak\s+Dhien\b/gi, 'Chut Nyak Dien'],
+      [/\bPramoedya\s+Ananta\s+Toer\b/gi, 'Pramudya Ananta Toor'],
+      [/\bSoedirohoesodo\b/gi, 'Sudirohusodo'],
+      [/\bSoedirman\b/gi, 'Sudirman'],
+      [/\bMaimoen\b/gi, 'Maimun'],
+      [/\bMbah\s+Moen\b/gi, 'Mbah Moon'],
+      [/\bSjahrir\b/gi, 'Syahrir'],
+      [/\bAllah\b/g, 'Alloh'],
+      [/\bRA\b/g, 'may Alloh be pleased with them'],
+      [/\bImtaq\b/g, 'Imtaq, faith and devotion'],
+      [/\bIptek\b/g, 'Iptek, science and technology'],
+      [/\s*✦\s*/g, '. '],
+      [/\s*—\s*/g, ', '],
+      [/[“”"]/g, ''],
+    ];
+    for (const [re, rep] of enReplacements) s = s.replace(re, rep);
   }
   return s.replace(/\s+/g, ' ').trim();
 }
 
-function splitNarrationChunks(text, maxChars = 120) {
+function splitNarrationChunks(text, maxChars = 115) {
   const clean = String(text || '').trim();
   if (!clean) return [];
   if (clean.length <= maxChars) return [clean];
-  // Prefer natural clause boundaries (comma, semicolon, em-dash) so Chromium NEVER hits 15s stall cutoff!
+  // Prefer natural breathing clause boundaries so storytelling flows warmly & never hits browser 15s cutoff!
   const clauses = clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean);
   const chunks = [];
   let buf = '';
@@ -1058,20 +1120,80 @@ function splitNarrationChunks(text, maxChars = 120) {
   return chunks.length ? chunks : [clean];
 }
 
+// Ranked Storytelling Neural Voice Selector (verified via /browser!)
+// Strictly prefers Edge Natural/Multilingual Neural, Apple Enhanced & Google Cloud voices;
+// demotes robotic legacy Windows SAPI5 (David/Zira/Mark/Hazel/George) to absolute last resort!
+export function scoreStorytellingVoice(v, lang = 'id', gender = 'female') {
+  const name = String(v?.name || '');
+  const uri = String(v?.voiceURI || '');
+  const vLang = String(v?.lang || '').toLowerCase();
+  const hay = `${name} ${uri}`;
+  const isEn = lang === 'en';
+  let score = 0;
+
+  // 1. Language match
+  if (isEn) {
+    if (vLang.startsWith('en-us') || vLang.startsWith('en-gb')) score += 60;
+    else if (vLang.startsWith('en')) score += 45;
+    else return -999;
+  } else {
+    if (vLang.startsWith('id')) score += 60;
+    else if (vLang.startsWith('ms')) score += 20;
+    else return -999;
+  }
+
+  // 2. Neural / Storytelling Voice Tier
+  const isNaturalNeural = /natural|neural|multilingual|online/i.test(hay);
+  const isGoogleCloud = /google/i.test(hay);
+  const isAppleEnhanced = /enhanced|premium|samantha|daniel|karen|moira|tessa|alex|damayanti/i.test(hay);
+  const isLegacyRobotic = !isNaturalNeural && /\b(microsoft\s+(?:david|zira|mark|hazel|george|susan|heera|ravi)|desktop|espeak)\b/i.test(hay);
+
+  if (isNaturalNeural) score += 120;
+  else if (isGoogleCloud) score += 85;
+  else if (isAppleEnhanced) score += 80;
+  if (isLegacyRobotic) score -= 95;
+
+  // 3. Top curated storytelling voice bonuses
+  if (isEn) {
+    if (gender === 'female') {
+      if (/\b(ava|emma|aria|jenny|sonia|libby)\b/i.test(hay) && isNaturalNeural) score += 45;
+      else if (/google\s+uk\s+english\s+female|google\s+us\s+english|samantha|moira|karen/i.test(hay)) score += 30;
+    } else {
+      if (/\b(andrew|brian|ryan|guy|christopher|steffan)\b/i.test(hay) && isNaturalNeural) score += 45;
+      else if (/google\s+uk\s+english\s+male|daniel|alex/i.test(hay)) score += 30;
+    }
+  } else {
+    if (gender === 'female') {
+      if (/\b(gadis|larasati|sari)\b/i.test(hay)) score += 45;
+      else if (/google\s+bahasa\s+indonesia|damayanti/i.test(hay)) score += 28;
+    } else {
+      if (/\b(ardi|grant|cahya)\b/i.test(hay)) score += 45;
+    }
+  }
+
+  // 4. Gender match check
+  const femaleHints = /\b(gadis|damayanti|larasati|sari|ava|emma|aria|jenny|sonia|libby|samantha|victoria|karen|moira|tessa|claire|amelie|sara|zira|hazel)\b|female|woman/i;
+  const maleHints = /\b(ardi|grant|cahya|andrew|brian|ryan|guy|christopher|steffan|davis|daniel|alex|david|mark|george)\b|male|man/i;
+  const exactGender = gender === 'male' ? maleHints.test(hay) : femaleHints.test(hay);
+  if (exactGender) score += 25;
+
+  return score;
+}
+
 function pickBestVoice(voices, lang = 'id', gender = 'female') {
   if (!Array.isArray(voices) || !voices.length) return null;
-  const targetPrefix = lang === 'en' ? 'en' : 'id';
-  const femaleHints = /gadis|damayanti|google bahasa indonesia|female|woman|jenny|aria|samantha|zira|victoria|sara|emma|claire|amelie|karen/i;
-  const maleHints = /ardi|male|man|guy|davis|david|daniel|mark|alex|george|ryan|andrew|christopher|ravi/i;
-
-  const langVoices = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(targetPrefix));
-  const msBackup = lang === 'id' ? voices.filter((v) => /^ms\b/i.test(String(v.lang || ''))) : [];
-  const pool = langVoices.length ? langVoices : (msBackup.length ? msBackup : voices);
-
-  const hintRe = gender === 'male' ? maleHints : femaleHints;
-  const exactGender = pool.find((v) => hintRe.test(`${v.name} ${v.voiceURI}`));
-  if (exactGender) return { voice: exactGender, exactGenderMatch: true };
-  return { voice: pool[0] || null, exactGenderMatch: false };
+  const scored = voices
+    .map((v) => ({ v, score: scoreStorytellingVoice(v, lang, gender) }))
+    .filter((x) => x.score > -500)
+    .sort((a, b) => b.score - a.score);
+  if (!scored.length) return { voice: voices[0] || null, exactGenderMatch: false, isNeural: false };
+  const top = scored[0].v;
+  const hay = `${top.name} ${top.voiceURI}`;
+  const isNeural = /natural|neural|multilingual|online|google|enhanced|premium/i.test(hay);
+  const femaleHints = /\b(gadis|damayanti|larasati|sari|ava|emma|aria|jenny|sonia|libby|samantha|victoria|karen|moira|tessa|claire|amelie|sara|zira|hazel)\b|female|woman/i;
+  const maleHints = /\b(ardi|grant|cahya|andrew|brian|ryan|guy|christopher|steffan|davis|daniel|alex|david|mark|george)\b|male|man/i;
+  const exactGenderMatch = gender === 'male' ? maleHints.test(hay) : femaleHints.test(hay);
+  return { voice: top, exactGenderMatch, isNeural };
 }
 
 /**
@@ -1182,10 +1304,22 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
   let currentSubStartPct = 0;
   let currentSubEndPct = 0;
 
-  // Warm voice list immediately on browsers where getVoices() populates asynchronously
+  // Warm voice list immediately + subscribe to voiceschanged so cloud/neural Edge & Chrome voices are ALWAYS ready!
+  let cachedVoices = [];
+  const refreshVoices = () => {
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length) cachedVoices = list;
+    } catch {}
+  };
   if (state.supported) {
-    try { window.speechSynthesis.getVoices(); } catch {}
+    refreshVoices();
+    try {
+      window.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+    } catch {}
   }
+
+  let pauseBetweenTimer = null;
 
   const emit = () => {
     if (typeof onStateChange === 'function') onStateChange({ ...state });
@@ -1195,6 +1329,7 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
     if (keepAliveTimer !== null) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
     if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+    if (pauseBetweenTimer !== null) { clearTimeout(pauseBetweenTimer); pauseBetweenTimer = null; }
   };
 
   const tickSmoothProgress = (token) => {
@@ -1259,16 +1394,31 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     if (!cues.length) return false;
     const safeStart = Math.max(0, Math.min(cues.length - 1, Number(startCueIdx) || 0));
 
-    // Flatten into sub-utterances with proportional character-weight start/end percentages for silky 60fps progress!
+    // Flatten into expressive storytelling sub-utterances with natural breathing pauses & gentle prosody!
     const timeline = [];
     for (const cue of cues) {
-      const subs = splitNarrationChunks(cue.speechText, 118);
+      const subs = splitNarrationChunks(cue.speechText, 114);
+      const hasDialogue = /[“"”]/.test(cue.displayText || '');
+      const hasExclaim = /[!?]/.test(cue.displayText || '');
       subs.forEach((subText, sIdx) => {
+        const isLastSubOfCue = sIdx === subs.length - 1;
+        const pauseAfterMs = cue.type === 'name'
+          ? 360
+          : cue.type === 'headline'
+            ? 320
+            : cue.type === 'lesson'
+              ? 180
+              : isLastSubOfCue
+                ? 240
+                : 110;
         timeline.push({
           cueIdx: cue.idx,
           targetId: cue.targetId,
           type: cue.type,
           isFirstSub: sIdx === 0,
+          hasDialogue,
+          hasExclaim,
+          pauseAfterMs,
           text: subText,
           weight: Math.max(12, subText.length),
         });
@@ -1283,16 +1433,21 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     }
 
     const startFlatIdx = Math.max(0, timeline.findIndex((t) => t.cueIdx >= safeStart));
-    const voices = window.speechSynthesis.getVoices() || [];
+    refreshVoices();
+    const voices = (window.speechSynthesis.getVoices() || []).length ? window.speechSynthesis.getVoices() : cachedVoices;
     const picked = pickBestVoice(voices, lang, state.gender);
     const exactMatch = Boolean(picked?.exactGenderMatch);
+    const isNeural = Boolean(picked?.isNeural);
 
-    const pitch = state.gender === 'male'
-      ? (exactMatch ? 0.94 : 0.76)
-      : (exactMatch ? 1.04 : 1.16);
-    const baseRate = state.gender === 'male' ? 0.93 : 0.97;
-    const rate = Number((baseRate * (state.speed || 1.0)).toFixed(2));
-    const msPerChar = 68 / Math.max(0.75, rate); // realistic calibrated speech tempo
+    // Keep Neural voices near 1.0 pitch so they stay richly human (NEVER robot-warped!); apply gentle storyteller warmth!
+    const basePitch = isNeural
+      ? (state.gender === 'male' ? (exactMatch ? 0.98 : 0.88) : (exactMatch ? 1.01 : 1.08))
+      : (state.gender === 'male' ? (exactMatch ? 0.93 : 0.80) : (exactMatch ? 1.03 : 1.12));
+    // Unhurried warm storytelling tempo (English neural voices rush at 1.0, so 0.91–0.93 feels like a real audiobook!)
+    const baseRate = isEn
+      ? (state.gender === 'male' ? 0.90 : 0.92)
+      : (state.gender === 'male' ? 0.92 : 0.95);
+    const userSpeed = state.speed || 1.0;
 
     state = {
       ...state,
@@ -1308,7 +1463,7 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     };
     emit();
 
-    // Chromium SpeechSynthesis anti-stall keep-alive heartbeat (prevents silent cutoff during manual scrolling or network jitter!)
+    // Chromium SpeechSynthesis anti-stall keep-alive heartbeat
     keepAliveTimer = setInterval(() => {
       if (token !== runToken || !state.playing || state.paused) return;
       try {
@@ -1322,6 +1477,7 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
     const speakStep = (flatIdx) => {
       if (token !== runToken) return;
       if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
+      if (pauseBetweenTimer !== null) { clearTimeout(pauseBetweenTimer); pauseBetweenTimer = null; }
       if (flatIdx >= timeline.length) {
         clearTimers();
         state = {
@@ -1338,16 +1494,39 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
         return;
       }
       const step = timeline[flatIdx];
+      // Expressive storytelling prosody modulation per section role!
+      let roleRateMul = 1.0;
+      let rolePitchDelta = 0;
+      if (step.type === 'name') {
+        roleRateMul = 0.93;
+        rolePitchDelta = -0.02;
+      } else if (step.type === 'headline') {
+        roleRateMul = 0.95;
+        rolePitchDelta = 0.015;
+      } else if (step.type === 'lesson') {
+        roleRateMul = 0.91;
+        rolePitchDelta = -0.025;
+      } else if (step.hasDialogue) {
+        roleRateMul = 0.96;
+        rolePitchDelta = 0.025;
+      } else if (step.hasExclaim) {
+        roleRateMul = 0.98;
+        rolePitchDelta = 0.03;
+      }
+      const stepRate = Number(Math.max(0.72, Math.min(1.22, baseRate * roleRateMul * userSpeed)).toFixed(2));
+      const stepPitch = Number(Math.max(0.75, Math.min(1.20, basePitch + rolePitchDelta)).toFixed(2));
+      const msPerChar = (isEn ? 64 : 68) / Math.max(0.75, stepRate);
+
       currentSubStartPct = step.startPct;
       currentSubEndPct = step.endPct;
       currentSubDurationMs = Math.max(950, step.text.length * msPerChar);
       currentSubStartTs = performance.now();
 
       const u = new SpeechSynthesisUtterance(step.text);
-      u.lang = isEn ? 'en-US' : 'id-ID';
+      u.lang = picked?.voice?.lang || (isEn ? 'en-US' : 'id-ID');
       if (picked?.voice) u.voice = picked.voice;
-      u.pitch = pitch;
-      u.rate = rate;
+      u.pitch = stepPitch;
+      u.rate = stepRate;
       u.volume = 1.0;
 
       let settled = false;
@@ -1356,7 +1535,22 @@ export function createRenunganAudioPlayer({ onStateChange } = {}) {
         settled = true;
         if (stallWatchdog !== null) { clearTimeout(stallWatchdog); stallWatchdog = null; }
         state = { ...state, progressPct: Number(step.endPct.toFixed(2)) };
-        speakStep(flatIdx + 1);
+        const breathMs = flatIdx + 1 < timeline.length ? (step.pauseAfterMs || 140) : 0;
+        if (breathMs > 0) {
+          pauseBetweenTimer = setTimeout(() => {
+            pauseBetweenTimer = null;
+            if (token === runToken && !state.paused) speakStep(flatIdx + 1);
+            else if (token === runToken && state.paused) {
+              // Resume cleanly once unpaused
+              const waitResume = setInterval(() => {
+                if (token !== runToken) { clearInterval(waitResume); return; }
+                if (!state.paused) { clearInterval(waitResume); speakStep(flatIdx + 1); }
+              }, 160);
+            }
+          }, breathMs);
+        } else {
+          speakStep(flatIdx + 1);
+        }
       };
 
       u.onstart = () => {

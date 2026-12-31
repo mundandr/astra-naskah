@@ -343,6 +343,7 @@ const state = {
     akadCustomEnd: '',
     pickedAkadDates: [],
     hajatType: 'kerja',
+    hajatName: '',
     childName: '',
     targetDate: new Date().toISOString().slice(0, 10),
     provinceId: '',
@@ -638,6 +639,22 @@ function updateResultLiveAgeBadge(now = new Date()) {
     <strong class="tla-v">${age.years} ${isEn ? 'Yrs' : 'Thn'} ${age.months} ${isEn ? 'Mo' : 'Bln'} ${age.days} ${isEn ? 'D' : 'Hr'} <span class="tla-clock font-mono">${age.clock}</span></strong>`;
 }
 
+function formatReaderHangingHtml(rawText) {
+  const lines = String(rawText || '').split('\n');
+  const hasStructured = lines.some((ln) => /^\s*(✦|◆|•|–|-|\d+\.)\s+/.test(ln));
+  if (!hasStructured) return `<p class="reader-text">${gl(rawText)}</p>`;
+  return lines
+    .map((ln) => {
+      const m = ln.match(/^\s*(✦|◆|•|–|-|\d+\.)\s+(.*)$/);
+      if (m) {
+        const mark = m[1] === '•' || m[1] === '-' || m[1] === '–' ? '✦' : m[1];
+        return `<div class="reader-hanging-row"><span class="rhl-mark" aria-hidden="true">${esc(mark)}</span><span class="rhl-copy">${gl(m[2])}</span></div>`;
+      }
+      return ln.trim() ? `<p class="reader-text">${gl(ln)}</p>` : '';
+    })
+    .join('');
+}
+
 function openInsightModal(id) {
   const item = state.activeInsightsMap.get(id);
   if (!item || !item.modal) return;
@@ -649,19 +666,19 @@ function openInsightModal(id) {
     ${m.badges ? renderBadges(m.badges) : ''}
     <div class="reader-section">
       <div class="reader-label"><span class="icon-lead">${uiIcon('book', 14)}</span><span class="icon-text-col">${isA13 ? 'Data Fisik Astronomi Resmi (IAU 1930 &amp; NASA)' : 'Penjabaran Bahasa Sehari-hari'}</span></div>
-      <p class="reader-text">${gl(m.meaning)}</p>
+      ${formatReaderHangingHtml(m.meaning)}
     </div>
     <div class="reader-section ${isA13 ? '' : 'reader-warn'}">
       <div class="reader-label"><span class="icon-lead" style="color:${isA13 ? 'var(--accent-sky)' : 'var(--amber)'}">${uiIcon(isA13 ? 'spark' : 'alert', 14)}</span><span class="icon-text-col">${isA13 ? 'Bintang Utama &amp; Fakta Langit Nyata' : 'Hal &amp; Ciri yang Perlu Diwaspadai'}</span></div>
-      <p class="reader-text">${gl(m.watchOut)}</p>
+      ${formatReaderHangingHtml(m.watchOut)}
     </div>
     <div class="reader-section reader-warn">
       <div class="reader-label"><span class="icon-lead" style="color:var(--amber)">${uiIcon('info', 14)}</span><span class="icon-text-col">${isA13 ? 'Kajian Astrologi 13 Modern (Walter Berg 1995 — Terpisah)' : 'Pantangan &amp; Catatan Kehati-hatian Kitab'}</span></div>
-      <p class="reader-text">${gl(m.pantangan)}</p>
+      ${formatReaderHangingHtml(m.pantangan)}
     </div>
     <div class="reader-section reader-good">
       <div class="reader-label"><span class="icon-lead" style="color:var(--emerald)">${uiIcon('shield', 14)}</span><span class="icon-text-col">${isA13 ? 'Batas Disiplin Ilmu &amp; Sikap Bijak' : 'Saran Kebaikan &amp; Ikhtiar Bijak'}</span></div>
-      <p class="reader-text">${gl(m.advice)}</p>
+      ${formatReaderHangingHtml(m.advice)}
     </div>
     <div class="reader-original">
       <strong>${isA13 ? 'Rujukan Primer Astronomi:' : 'Istilah &amp; Catatan Asli Kitab:'}</strong> ${gl(m.original)}
@@ -1659,8 +1676,8 @@ function renderSimpleForm() {
         <div id="preview-hajat-rule" class="date-convert-pill"><span class="icon-lead">${uiIcon('compass', 14)}</span><span class="icon-text-col"><strong>${esc(activeHajat.name)}:</strong> ${esc(activeHajat.shortDesc)}</span></div>
       </div>
       <div class="field">
-        <label for="f-name">Nama / Catatan Hajat <span class="opt-tag">Opsional</span></label>
-        <input id="f-name" type="text" value="${esc(f.name)}" placeholder="cth. Buka Usaha / Akad / Pindah Rumah" />
+        <label for="f-hajat-name">Nama / Catatan Hajat <span class="opt-tag">Khusus Hari Baik (terpisah dari menu lain)</span></label>
+        <input id="f-hajat-name" type="text" value="${esc(f.hajatName)}" placeholder="cth. Buka Usaha / Akad / Pindah Rumah" />
       </div>
       ${genderField}
       <div class="field field-span-2">
@@ -1979,6 +1996,7 @@ function renderSimpleForm() {
     state.form.jawiCustom = '';
     refreshDualScriptSlot('name');
   });
+  bindVal('f-hajat-name', 'hajatName');
   bindVal('f-hajat-type', 'hajatType', (val) => {
     const activeHajat = HAJAT_TYPES.find((h) => h.id === val) || HAJAT_TYPES[1];
     const pr = $('preview-hajat-rule');
@@ -2016,8 +2034,11 @@ function computeIsolatedBundle(formOverride = null, { intentOverride = null, var
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const activeIntent = intentOverride || state.intent;
   const f = formOverride ? { ...state.form, ...formOverride } : state.form;
-  const displayName = (f.name || '').trim() || 'Tamu Nusantara';
-  const famousNameClean = (f.famousName || '').trim();
+  const isHajatOnly = activeIntent === 'hari-baik';
+  const displayName = isHajatOnly
+    ? ((f.hajatName || '').trim() || 'Rencana Hajat')
+    : ((f.name || '').trim() || 'Tamu Nusantara');
+  const famousNameClean = isHajatOnly ? '' : (f.famousName || '').trim();
   const motherDisplay = (f.mother || '').trim();
   const fatherDisplay = (f.father || '').trim();
   const partnerDisplay = (f.partnerName || '').trim() || 'Pasangan';
@@ -2025,15 +2046,15 @@ function computeIsolatedBundle(formOverride = null, { intentOverride = null, var
   // Full name drives Kitab B (Tajul Muluk 28-letter Arabic) & Kitab C (Betaljemur Aksara Nglegena No. 18–20, 65, 114)!
   const canonicalMain = checkCanonicalConsistency({
     latinName: displayName,
-    jawiOverride: f.jawiCustom || undefined,
-    tajulOverride: f.tajulCustom || undefined,
+    jawiOverride: isHajatOnly ? undefined : (f.jawiCustom || undefined),
+    tajulOverride: isHajatOnly ? undefined : (f.tajulCustom || undefined),
   });
   const nameJawiFull = canonicalMain.effectiveJawi;
   const nameTajul = canonicalMain.effectiveTajul;
   const aksaraKeys = canonicalMain.effectiveAksaraKeys;
 
   // Kitab A (Bintang Dua Belas hlm. 3, 10, 11 & 60) ALWAYS prioritizes Nama Masyhur for BOTH user & partner!
-  const b12Eff = resolveBintang12EffectiveName(f);
+  const b12Eff = resolveBintang12EffectiveName(isHajatOnly ? { ...f, name: displayName, famousName: '' } : f);
   const useFamousForB12 = Boolean(b12Eff.usesFamous && !f.jawiCustom);
   const nameJawi = useFamousForB12 ? latinToJawi(b12Eff.name).script : nameJawiFull;
   const b12NameSourceLabel = b12Eff.label;
@@ -4933,8 +4954,25 @@ function displayBundleResult(bundle, { showToast = true, isTokohPreview = false 
       : `${renderSpectrumBarSvg(bundle.evaluation.level, tierDisp)}<div class="toolbar-spec-copy"><span class="toolbar-spec-tier">${esc(tierDisp)}</span><span class="toolbar-spec-score font-mono">${bundle.evaluation.score}%</span></div>`;
   }
   updateResultLiveAgeBadge(new Date());
-  $('results-section').style.setProperty('--active-spectrum-border', bundle.cardTheme.border);
-  $('results-section').style.setProperty('--active-spectrum-accent', bundle.cardTheme.accent);
+  const resSec = $('results-section');
+  resSec.style.setProperty('--active-spectrum-border', bundle.cardTheme.border);
+  resSec.style.setProperty('--active-spectrum-accent', bundle.cardTheme.accent);
+  // Complementary Color Harmony for Side Rails & Bottom Accordion:
+  // Dominant Yellow/Amber card (Lv 2/3) -> Cool Royal Sapphire Blue framing (stops yellow-on-yellow fatigue!)
+  // Dominant Blue/Green card (Lv 4/5)   -> Warm Champagne Gold framing
+  // Alert Red card (Lv 1)               -> Calm Deep Teal-Slate framing
+  const lvNow = Number(bundle.evaluation?.level || 3);
+  const railHarmony = lvNow === 3 || lvNow === 2
+    ? { accent: '#38bdf8', accentLight: '#2563eb', border: 'rgba(56, 189, 248, 0.44)', borderLight: 'rgba(37, 99, 235, 0.34)', soft: 'rgba(56, 189, 248, 0.14)', softLight: 'rgba(37, 99, 235, 0.09)' }
+    : lvNow === 1
+      ? { accent: '#2dd4bf', accentLight: '#0f766e', border: 'rgba(45, 212, 191, 0.44)', borderLight: 'rgba(15, 118, 110, 0.34)', soft: 'rgba(45, 212, 191, 0.14)', softLight: 'rgba(15, 118, 110, 0.09)' }
+      : { accent: '#d4a652', accentLight: '#b47c2a', border: 'rgba(212, 166, 82, 0.46)', borderLight: 'rgba(180, 124, 42, 0.36)', soft: 'rgba(212, 166, 82, 0.16)', softLight: 'rgba(180, 124, 42, 0.10)' };
+  resSec.style.setProperty('--rail-harmony-accent', railHarmony.accent);
+  resSec.style.setProperty('--rail-harmony-accent-light', railHarmony.accentLight);
+  resSec.style.setProperty('--rail-harmony-border', railHarmony.border);
+  resSec.style.setProperty('--rail-harmony-border-light', railHarmony.borderLight);
+  resSec.style.setProperty('--rail-harmony-soft', railHarmony.soft);
+  resSec.style.setProperty('--rail-harmony-soft-light', railHarmony.softLight);
 
   updateCardSideButtons();
   renderVariantCardsBar();
@@ -5120,7 +5158,7 @@ function renderAdminTabs() {
     { id: 'themes', icon: 'palette', label: 'Tema & Galeri 2D', badge: '26' },
     { id: 'kaedah', icon: 'shield', label: 'Yurisprudensi', badge: '14' },
     { id: 'settings', icon: 'sliders', label: 'Cloud & Keamanan', badge: '' },
-    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '71' },
+    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '72' },
   ];
   $('admin-tabs-bar').innerHTML = tabs
     .map(
@@ -6699,6 +6737,7 @@ function resetFormFields() {
     partnerTajulCustom: '',
     partnerDate: '2002-04-20',
     childName: '',
+    hajatName: '',
     akadDate: '',
     provinceId: '',
     regencyId: '',
@@ -6711,7 +6750,7 @@ function resetFormFields() {
   try { sessionStorage.removeItem(FORM_SESSION_KEY); } catch {}
   updateLiveClock();
   renderSimpleForm();
-  const firstInput = $('f-name') || $('f-child-name') || $('f-birth');
+  const firstInput = $('f-name') || $('f-hajat-name') || $('f-child-name') || $('f-birth');
   if (firstInput) firstInput.focus();
 }
 

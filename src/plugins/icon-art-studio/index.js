@@ -2141,29 +2141,31 @@ export function renderEditorialArtFillerSvg(seedStr = 'ASTRA', { kitabId = 'taju
  */
 export function renderPrajaMiniEmblemSvg(prajaId = 'keubeu', { variant = 'match', size = 38 } = {}) {
   const isSelf = variant === 'self';
-  const ringBg = isSelf ? 'rgba(56, 189, 248, 0.20)' : 'rgba(16, 185, 129, 0.20)';
-  const ringStroke = isSelf ? '#fcd34d' : '#fbbf24';
+  // High-contrast heraldic medallion (deep royal sapphire/emerald disc + burnished gold rim) — razor sharp in BOTH Light & Dark mode!
+  const ringBg = isSelf ? '#112545' : '#0d3630';
+  const ringInner = isSelf ? '#1a3866' : '#144d43';
+  const ringStroke = isSelf ? '#eab308' : '#d97706';
   const fillSoft = isSelf ? '#38bdf8' : '#34d399';
-  const strokeMain = isSelf ? '#bae6fd' : '#a7f3d0';
+  const strokeMain = isSelf ? '#e0f2fe' : '#d1fae5';
 
   const motifs = {
     uroe: `<circle cx="18" cy="18" r="6" fill="#fde047" stroke="#f59e0b" stroke-width="1.3"/><path d="M18 6v3.5M18 26.5V30M6 18h3.5M26.5 18H30M9.6 9.6l2.5 2.5M23.9 23.9l2.5 2.5M26.4 9.6l-2.5 2.5M12.1 23.9l-2.5 2.5" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round"/>`,
-    keubeu: `<path d="M9 17c-2.5-3.2-2-6.8 1.5-8.2-.4 2.4.8 4 3.2 4.6h8.6c2.4-.6 3.6-2.2 3.2-4.6 3.5 1.4 4 5 1.5 8.2" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><path d="M12 16.5h12l-1.5 9.5c-.4 2.2-2.2 3.5-4.5 3.5s-4.1-1.3-4.5-3.5Z" fill="#fbbf24" fill-opacity="0.28" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.4" cy="20.5" r="1.1" fill="#fef9c3"/><circle cx="20.6" cy="20.5" r="1.1" fill="#fef9c3"/>`,
-    cicem: `<path d="M7.5 22.5c4.2-7.4 10.6-10.5 18-9.2-2.1 3.1-2.1 6.1 1.2 8.2-6.2 3.2-12.6 3.2-19.2 1Z" fill="${fillSoft}" fill-opacity="0.34" stroke="${strokeMain}" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 16.5c2.4-4.2 6.5-6.2 10.8-6" fill="none" stroke="#fde68a" stroke-width="1.65" stroke-linecap="round"/><circle cx="23" cy="15.6" r="1.15" fill="#fef9c3"/>`,
-    cangguk: `<ellipse cx="18" cy="21" rx="8.5" ry="6" fill="${fillSoft}" fill-opacity="0.32" stroke="${strokeMain}" stroke-width="1.5"/><circle cx="13.8" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/><circle cx="22.2" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/><circle cx="13.8" cy="14.5" r="1" fill="#fef08a"/><circle cx="22.2" cy="14.5" r="1" fill="#fef08a"/><path d="M14.5 22.2q3.5 2.4 7 0" fill="none" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/>`,
-    kameng: `<path d="M13 13c-1.5-3.5.5-5.5 3-4.5M23 13c1.5-3.5-.5-5.5-3-4.5" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 14h11l-2 11.5L18 29l-3.5-3.5Z" fill="${fillSoft}" fill-opacity="0.28" stroke="${strokeMain}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15.6" cy="19.2" r="1" fill="#fef9c3"/><circle cx="20.4" cy="19.2" r="1" fill="#fef9c3"/>`,
-    uleu: `<path d="M10 26c0-4 6-4 6-8s-5-4-5-8c0-3 3.5-4 7-3.5 3.5.5 6.5 2.5 6.5 5.5 0 3.5-6 3.5-6 7.5 0 3.5 5.5 3.5 5.5 7" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="10.2" r="1.3" fill="${strokeMain}"/>`,
-    merak: `<path d="M18 27V14M18 14c-6-5-10-2-9 3M18 14c6-5 10-2 9 3M18 14c-3-7 3-7 0 0" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/><circle cx="11.5" cy="13.5" r="1.7" fill="${fillSoft}"/><circle cx="24.5" cy="13.5" r="1.7" fill="${fillSoft}"/><circle cx="18" cy="9.5" r="1.9" fill="#fde047"/>`,
-    kleueng: `<path d="M7 15c4.5-3.5 8-3 11 1 3-4 6.5-4.5 11-1-3 3.5-5.5 5-8 5.5l-3 7.5-3-7.5c-2.5-.5-5-2-8-5.5Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="15.5" r="1.3" fill="#fef9c3"/>`,
-    krueng: `<path d="M7 14.5q5.5-4 11 0t11 0M7 20.5q5.5-4 11 0t11 0M9 26.2q4.5-3 9 0t9 0" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>`,
-    guda: `<path d="M12 27c1-5 2-9 5-13 2.5-3 6-4.5 9-3.5-1 3.5-3 5-5 5.5 1.5 2 1 6-1 11Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.55" stroke-linejoin="round"/><circle cx="21.5" cy="13.5" r="1.1" fill="#fef9c3"/>`,
-    rimung: `<path d="M11 13l-2-4 5 2h8l5-2-2 4c2 3 1.5 8-1.5 11.5L18 28l-5.5-3.5C9.5 21 9 16 11 13Z" fill="#f59e0b" fill-opacity="0.28" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15" cy="18.5" r="1.1" fill="#fef9c3"/><circle cx="21" cy="18.5" r="1.1" fill="#fef9c3"/>`,
-    manok: `<path d="M12 24c0-5 3-9 8-9 2 0 4 1 5 3-2 1-3 2-3 4 0 2-2 4-5 4h-5Z" fill="${fillSoft}" fill-opacity="0.30" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 15c0-2.5 2-3.5 3.5-2.5" fill="none" stroke="#fb7185" stroke-width="1.7" stroke-linecap="round"/>`,
-    kapai: `<path d="M9 22h18l-2.8 5H11.8Z" fill="#fbbf24" fill-opacity="0.32" stroke="#fde68a" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 9v13M18 10l7 7.5H18" fill="none" stroke="${strokeMain}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+    keubeu: `<path d="M9 17c-2.5-3.2-2-6.8 1.5-8.2-.4 2.4.8 4 3.2 4.6h8.6c2.4-.6 3.6-2.2 3.2-4.6 3.5 1.4 4 5 1.5 8.2" fill="none" stroke="#fde68a" stroke-width="2.1" stroke-linecap="round"/><path d="M12 16.5h12l-1.5 9.5c-.4 2.2-2.2 3.5-4.5 3.5s-4.1-1.3-4.5-3.5Z" fill="#fbbf24" fill-opacity="0.34" stroke="#fde68a" stroke-width="1.7" stroke-linejoin="round"/><circle cx="15.4" cy="20.5" r="1.2" fill="#ffffff"/><circle cx="20.6" cy="20.5" r="1.2" fill="#ffffff"/>`,
+    cicem: `<path d="M7.5 22.5c4.2-7.4 10.6-10.5 18-9.2-2.1 3.1-2.1 6.1 1.2 8.2-6.2 3.2-12.6 3.2-19.2 1Z" fill="${fillSoft}" fill-opacity="0.42" stroke="${strokeMain}" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 16.5c2.4-4.2 6.5-6.2 10.8-6" fill="none" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round"/><circle cx="23" cy="15.6" r="1.2" fill="#ffffff"/>`,
+    cangguk: `<ellipse cx="18" cy="21" rx="8.5" ry="6" fill="${fillSoft}" fill-opacity="0.38" stroke="${strokeMain}" stroke-width="1.6"/><circle cx="13.8" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.35"/><circle cx="22.2" cy="14.5" r="2.7" fill="#0f172a" stroke="#fde68a" stroke-width="1.35"/><circle cx="13.8" cy="14.5" r="1.1" fill="#fef08a"/><circle cx="22.2" cy="14.5" r="1.1" fill="#fef08a"/><path d="M14.5 22.2q3.5 2.4 7 0" fill="none" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>`,
+    kameng: `<path d="M13 13c-1.5-3.5.5-5.5 3-4.5M23 13c1.5-3.5-.5-5.5-3-4.5" fill="none" stroke="#fde68a" stroke-width="1.9" stroke-linecap="round"/><path d="M12.5 14h11l-2 11.5L18 29l-3.5-3.5Z" fill="${fillSoft}" fill-opacity="0.34" stroke="${strokeMain}" stroke-width="1.65" stroke-linejoin="round"/><circle cx="15.6" cy="19.2" r="1.1" fill="#ffffff"/><circle cx="20.4" cy="19.2" r="1.1" fill="#ffffff"/>`,
+    uleu: `<path d="M10 26c0-4 6-4 6-8s-5-4-5-8c0-3 3.5-4 7-3.5 3.5.5 6.5 2.5 6.5 5.5 0 3.5-6 3.5-6 7.5 0 3.5 5.5 3.5 5.5 7" fill="none" stroke="#fde68a" stroke-width="2.1" stroke-linecap="round"/><circle cx="21" cy="10.2" r="1.35" fill="${strokeMain}"/>`,
+    merak: `<path d="M18 27V14M18 14c-6-5-10-2-9 3M18 14c6-5 10-2 9 3M18 14c-3-7 3-7 0 0" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="13.5" r="1.8" fill="${fillSoft}"/><circle cx="24.5" cy="13.5" r="1.8" fill="${fillSoft}"/><circle cx="18" cy="9.5" r="2.0" fill="#fde047"/>`,
+    kleueng: `<path d="M7 15c4.5-3.5 8-3 11 1 3-4 6.5-4.5 11-1-3 3.5-5.5 5-8 5.5l-3 7.5-3-7.5c-2.5-.5-5-2-8-5.5Z" fill="${fillSoft}" fill-opacity="0.36" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="18" cy="15.5" r="1.35" fill="#ffffff"/>`,
+    krueng: `<path d="M7 14.5q5.5-4 11 0t11 0M7 20.5q5.5-4 11 0t11 0M9 26.2q4.5-3 9 0t9 0" fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round"/>`,
+    guda: `<path d="M12 27c1-5 2-9 5-13 2.5-3 6-4.5 9-3.5-1 3.5-3 5-5 5.5 1.5 2 1 6-1 11Z" fill="${fillSoft}" fill-opacity="0.36" stroke="#fde68a" stroke-width="1.65" stroke-linejoin="round"/><circle cx="21.5" cy="13.5" r="1.2" fill="#ffffff"/>`,
+    rimung: `<path d="M11 13l-2-4 5 2h8l5-2-2 4c2 3 1.5 8-1.5 11.5L18 28l-5.5-3.5C9.5 21 9 16 11 13Z" fill="#f59e0b" fill-opacity="0.36" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="15" cy="18.5" r="1.2" fill="#ffffff"/><circle cx="21" cy="18.5" r="1.2" fill="#ffffff"/>`,
+    manok: `<path d="M12 24c0-5 3-9 8-9 2 0 4 1 5 3-2 1-3 2-3 4 0 2-2 4-5 4h-5Z" fill="${fillSoft}" fill-opacity="0.36" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 15c0-2.5 2-3.5 3.5-2.5" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round"/>`,
+    kapai: `<path d="M9 22h18l-2.8 5H11.8Z" fill="#fbbf24" fill-opacity="0.38" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 9v13M18 10l7 7.5H18" fill="none" stroke="${strokeMain}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
   return `<svg class="praja-emblem-2d" viewBox="0 0 36 36" width="${size}" height="${size}" aria-hidden="true">
-    <circle cx="18" cy="18" r="16.5" fill="${ringBg}" stroke="${ringStroke}" stroke-width="1.35"/>
-    <circle cx="18" cy="18" r="13.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.7" stroke-dasharray="2 2.2"/>
+    <circle cx="18" cy="18" r="16.5" fill="${ringBg}" stroke="${ringStroke}" stroke-width="1.65"/>
+    <circle cx="18" cy="18" r="14.0" fill="${ringInner}" fill-opacity="0.65" stroke="rgba(253,230,138,0.42)" stroke-width="0.75" stroke-dasharray="2 2.2"/>
     ${motifs[prajaId] || motifs.keubeu}
   </svg>`;
 }

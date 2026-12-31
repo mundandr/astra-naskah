@@ -1196,7 +1196,7 @@ export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } 
                   <div class="ps-bk-kicker">${esc(bk.bookLabel)}</div>
                   <h4 class="ps-bk-headline">${esc(bk.headline)}</h4>
                   <ul class="ps-bk-list">
-                    ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</li>`).join('')}
+                    ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><span class="ps-bk-mark" aria-hidden="true">✦</span><span class="ps-bk-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
                   </ul>
                 </article>`
               )
@@ -1209,11 +1209,73 @@ export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } 
 }
 
 // =========================================================================
-// DEDICATED WARM EMERALD-SAGE & IVORY PARCHMENT PDF ("PDF BAHASA RINGAN")
+// ARTISTIC IMSAKIYAH-INSPIRED TOPIC PALETTES (NOT ALL GREEN — EVERY TOPIC HAS ITS OWN SIGNATURE ART!)
+// =========================================================================
+export const PLAIN_TOPIC_PALETTES = Object.freeze({
+  profil: {
+    gradCss: 'linear-gradient(128deg, #0d1d3a 0%, #173463 54%, #244b85 100%)',
+    g0: '#0d1d3a', g1: '#173463', g2: '#244b85',
+    border: '#d6ae60', gold: '#f5da9a', sub: '#dbeafe',
+    accent: '#1d4ed8', softBg: '#f6f8fc', bodyTint: '#f8fafd',
+  },
+  jodoh: {
+    gradCss: 'linear-gradient(128deg, #43122c 0%, #6d1d45 54%, #8e2859 100%)',
+    g0: '#43122c', g1: '#6d1d45', g2: '#8e2859',
+    border: '#e5b887', gold: '#fde2c4', sub: '#fce7f3',
+    accent: '#be185d', softBg: '#fdf7fa', bodyTint: '#fef9fb',
+  },
+  rezeki: {
+    gradCss: 'linear-gradient(128deg, #0b3b32 0%, #125849 54%, #1d6f5b 100%)',
+    g0: '#0b3b32', g1: '#125849', g2: '#1d6f5b',
+    border: '#c9a45c', gold: '#f3d799', sub: '#d7efe6',
+    accent: '#0f766e', softBg: '#f5faf8', bodyTint: '#faf8f3',
+  },
+  'hari-baik': {
+    gradCss: 'linear-gradient(128deg, #2d1e12 0%, #52341b 54%, #754a24 100%)',
+    g0: '#2d1e12', g1: '#52341b', g2: '#754a24',
+    border: '#e2b86b', gold: '#fde68a', sub: '#fef3c7',
+    accent: '#b45309', softBg: '#fdfaf4', bodyTint: '#fcf9f2',
+  },
+  'nama-anak': {
+    gradCss: 'linear-gradient(128deg, #0e3744 0%, #175769 54%, #21768b 100%)',
+    g0: '#0e3744', g1: '#175769', g2: '#21768b',
+    border: '#deb973', gold: '#fae3b4', sub: '#cffafe',
+    accent: '#0e7490', softBg: '#f4fbfc', bodyTint: '#f7fbfc',
+  },
+  'tanya-cepat': {
+    gradCss: 'linear-gradient(128deg, #231542 0%, #3a216d 54%, #512f91 100%)',
+    g0: '#231542', g1: '#3a216d', g2: '#512f91',
+    border: '#d8b467', gold: '#f5da9a', sub: '#ede9fe',
+    accent: '#6d28d9', softBg: '#f8f6fd', bodyTint: '#faf8fd',
+  },
+  'manazil-bulan': {
+    gradCss: 'linear-gradient(128deg, #0c1535 0%, #1b2c63 54%, #2a4187 100%)',
+    g0: '#0c1535', g1: '#1b2c63', g2: '#2a4187',
+    border: '#d8b467', gold: '#f5da9a', sub: '#e0e7ff',
+    accent: '#3730a3', softBg: '#f5f7fd', bodyTint: '#f8f9fd',
+  },
+  'langit-nyata': {
+    gradCss: 'linear-gradient(128deg, #0b1630 0%, #192d57 54%, #28467d 100%)',
+    g0: '#0b1630', g1: '#192d57', g2: '#28467d',
+    border: '#d8b467', gold: '#f5da9a', sub: '#dbeafe',
+    accent: '#2563eb', softBg: '#f5f8fd', bodyTint: '#f8fafe',
+  },
+});
+
+export function resolvePlainTopicPalette(intent = 'profil') {
+  return PLAIN_TOPIC_PALETTES[intent] || PLAIN_TOPIC_PALETTES.profil;
+}
+
+// =========================================================================
+// DEDICATED ARTISTIC IMSAKIYAH-INSPIRED LIGHT-READING PDF ("PDF BAHASA RINGAN")
 // =========================================================================
 export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
   const s = buildPlain4BookSummary(bundle, { lang });
   const isEn = s.isEn;
+  const pal = resolvePlainTopicPalette(s.intent);
+  const bgArtUrl = bundle?.cardTheme?.bgFile
+    ? new URL(bundle.cardTheme.bgFile, (typeof window !== 'undefined' && window.location?.href) || 'https://mundandr.github.io/astra-naskah/').href
+    : '';
   const barcodeSvg = renderPortableBarcodeSvg(s.cardSerial, {
     darkSurface: false,
     compact: true,
@@ -1236,50 +1298,84 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
     body {
       margin: 0;
       font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
-      background: #faf8f3;
+      background: ${pal.bodyTint};
       color: #1c2b26;
       font-size: 9.4pt;
       line-height: 1.54;
     }
     .hero-banner {
-      background: linear-gradient(125deg, #0b3b32 0%, #125849 58%, #1d6f5b 100%);
+      position: relative;
+      overflow: hidden;
+      background: ${pal.gradCss};
       color: #f8faf8;
-      border-radius: 15px;
-      padding: 14px 18px;
-      border: 1.5px solid #c9a45c;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      padding: 16px 21px;
+      border: 1.6px solid ${pal.border};
+      margin-bottom: 11px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
     }
+    .hb-art-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.24;
+    }
+    .hb-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 86% 24%, rgba(245, 218, 154, 0.22) 0%, transparent 46%),
+                  ${pal.gradCss};
+      opacity: 0.84;
+    }
+    .hb-inner-frame {
+      position: absolute;
+      inset: 5px;
+      border-radius: 11px;
+      border: 0.85px solid rgba(245, 218, 154, 0.44);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hb-orn-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hb-copy, .hb-pill { position: relative; z-index: 2; }
     .hb-kicker {
-      font-size: 7.4pt;
+      font-size: 7.3pt;
       font-weight: 800;
       letter-spacing: 0.13em;
-      color: #f3d799;
+      color: ${pal.gold};
       text-transform: uppercase;
       margin-bottom: 3px;
     }
     .hb-name {
       margin: 0;
       font-family: Georgia, 'Times New Roman', serif;
-      font-size: 17.5pt;
+      font-size: 18pt;
       font-weight: 700;
       color: #ffffff;
-      line-height: 1.16;
+      line-height: 1.15;
     }
-    .hb-sub { margin: 4px 0 0; font-size: 8.3pt; color: #d7efe6; }
+    .hb-sub { margin: 4px 0 0; font-size: 8.2pt; color: ${pal.sub}; }
     .hb-pill {
       flex-shrink: 0;
       text-align: center;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1.2px solid #f3d799;
+      background: rgba(10, 15, 28, 0.34);
+      border: 1.2px solid ${pal.gold};
       border-radius: 12px;
-      padding: 7px 12px;
+      padding: 8px 14px;
     }
-    .hb-score { font-size: 15.5pt; font-weight: 800; color: #f3d799; line-height: 1.1; }
-    .hb-tier { font-size: 7.4pt; font-weight: 700; color: #ffffff; margin-top: 2px; }
+    .hb-score { font-size: 15.5pt; font-weight: 800; color: ${pal.gold}; line-height: 1.1; }
+    .hb-tier { font-size: 7.3pt; font-weight: 700; color: #ffffff; margin-top: 2px; }
 
     .visuals-row {
       display: grid;
@@ -1352,34 +1448,36 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
       color: #132a23;
     }
     .bk-list { margin: 0; padding: 0; list-style: none; }
+    /* Strict 2-Column Hanging Indent so wrapped text NEVER drops under the star icon! */
     .bk-list li {
-      position: relative;
-      padding: 2.5px 6px 2.5px 17px;
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      column-gap: 5px;
+      align-items: start;
+      padding: 2.5px 6px 2.5px 4px;
       margin-bottom: 4px;
-      text-align: justify;
       color: #263b34;
     }
-    .bk-list li::before {
-      content: '✦';
-      position: absolute;
-      left: 3px;
-      top: 2.5px;
-      font-size: 7.4pt;
+    .bk-star {
       color: var(--bk-accent, #0f766e);
+      font-size: 7.4pt;
       font-weight: 800;
+      line-height: 1.54;
+      text-align: center;
+    }
+    .bk-pt-copy {
+      display: block;
+      text-align: justify;
+      text-justify: inter-word;
     }
     .bk-list li.is-warn {
       color: #7f1d1d;
       background: #fef2f2;
       border: 0.8px solid #fecaca;
       border-radius: 6px;
-      padding: 4.5px 8px 4.5px 18px;
+      padding: 4.5px 8px 4.5px 6px;
     }
-    .bk-list li.is-warn::before {
-      left: 5px;
-      top: 4.5px;
-      color: #dc2626;
-    }
+    .bk-list li.is-warn .bk-star { color: #dc2626; }
     .bk-list li:last-child { margin-bottom: 0; }
 
     .doa-wrap {
@@ -1445,14 +1543,23 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
 </head>
 <body>
   <header class="hero-banner">
-    <div>
+    ${bgArtUrl ? `<img src="${esc(bgArtUrl)}" alt="" class="hb-art-bg" />` : ''}
+    <div class="hb-scrim" aria-hidden="true"></div>
+    <div class="hb-inner-frame" aria-hidden="true"></div>
+    <svg class="hb-orn-svg" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M16 16 L38 16 M16 16 L16 38 M784 16 L762 16 M784 16 L784 38 M16 104 L38 104 M16 104 L16 82 M784 104 L762 104 M784 104 L784 82" stroke="${pal.gold}" stroke-width="1.35" stroke-opacity="0.72" fill="none" stroke-linecap="round"/>
+      <circle cx="635" cy="16" r="88" stroke="${pal.gold}" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="4 5" fill="none"/>
+      <circle cx="635" cy="16" r="56" stroke="${pal.gold}" stroke-opacity="0.13" stroke-width="0.7" fill="none"/>
+      <path d="M554 24 L557 18 L560 24 L557 30 Z M602 96 L604 92 L606 96 L604 100 Z" fill="${pal.gold}" fill-opacity="0.48"/>
+    </svg>
+    <div class="hb-copy">
       <div class="hb-kicker">✦ ASTRA NASKAH ✦ ${esc(s.editionTitle)}</div>
       <h1 class="hb-name">${esc(s.subjectTitle)}</h1>
       <p class="hb-sub">${esc(s.dateDisplay)} ✦ ${esc(s.editionSubtitle)}</p>
     </div>
     <div class="hb-pill">
       <div class="hb-score">${s.score}%</div>
-      <div class="hb-tier">${esc(s.tierLabel)}</div>
+      <div class="hb-tier">✦ ${esc(s.tierLabel)}</div>
     </div>
   </header>
 
@@ -1482,7 +1589,7 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
         <div class="bk-kicker">${esc(bk.bookLabel)}</div>
         <h2 class="bk-title">${esc(bk.headline)}</h2>
         <ul class="bk-list">
-          ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-warn' : ''}"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</li>`).join('')}
+          ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-warn' : ''}"><span class="bk-star">✦</span><span class="bk-pt-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
         </ul>
       </section>`
     )
@@ -1683,46 +1790,68 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   drawRoundRect(ctx, 26, 26, W - 52, H - 52, 20);
   ctx.stroke();
 
-  // ── HEADER BANNER ──
+  // ── HEADER BANNER (Artistic Topic-Varied Imsakiyah-Grade Filigree Header — NOT Always Green!) ──
+  const pal = resolvePlainTopicPalette(s.intent);
   let y = PAD;
   const heroGrad = ctx.createLinearGradient(PAD, y, PAD + INNER_W, y + HEADER_H);
-  heroGrad.addColorStop(0, '#0a3a31');
-  heroGrad.addColorStop(0.58, '#125a4b');
-  heroGrad.addColorStop(1, '#1d715d');
+  heroGrad.addColorStop(0, pal.g0);
+  heroGrad.addColorStop(0.56, pal.g1);
+  heroGrad.addColorStop(1, pal.g2);
   drawRoundRect(ctx, PAD, y, INNER_W, HEADER_H, 20);
   ctx.fillStyle = heroGrad;
   ctx.fill();
-  ctx.strokeStyle = '#d8b467';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  ctx.fillStyle = '#f5da9a';
+  // Inner Imsakiyah-style hairline gold frame & subtle celestial orbital arc
+  drawRoundRect(ctx, PAD + 8, y + 8, INNER_W - 16, HEADER_H - 16, 14);
+  ctx.strokeStyle = 'rgba(245, 218, 154, 0.44)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundRect(ctx, PAD, y, INNER_W, HEADER_H, 20);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(245, 218, 154, 0.16)';
+  ctx.lineWidth = 1.2;
+  ctx.setLineDash([5, 6]);
+  ctx.beginPath();
+  ctx.arc(PAD + INNER_W - 220, y + 20, 128, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(PAD + INNER_W - 220, y + 20, 82, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = pal.gold;
   ctx.font = '800 12.8px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`✦  ASTRA NASKAH  ✦  ${s.editionTitle}`, PAD + 26, y + 34);
+  ctx.fillText(`✦  ASTRA NASKAH  ✦  ${s.editionTitle}`, PAD + 26, y + 36);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 33px Georgia, "Times New Roman", serif';
-  ctx.fillText(s.subjectTitle.slice(0, 42), PAD + 26, y + 80);
+  ctx.fillText(s.subjectTitle.slice(0, 42), PAD + 26, y + 82);
 
-  ctx.fillStyle = '#d7efe6';
+  ctx.fillStyle = pal.sub;
   ctx.font = '500 14.5px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`${s.dateDisplay}  ✦  ${s.editionSubtitle}`, PAD + 26, y + 114);
+  ctx.fillText(`${s.dateDisplay}  ✦  ${s.editionSubtitle}`, PAD + 26, y + 116);
 
-  const pillW = 212;
-  const pillX = PAD + INNER_W - pillW - 22;
+  const pillW = 216;
+  const pillX = PAD + INNER_W - pillW - 24;
   drawRoundRect(ctx, pillX, y + 28, pillW, 94, 16);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fillStyle = 'rgba(10, 15, 28, 0.34)';
   ctx.fill();
-  ctx.strokeStyle = '#f5da9a';
+  ctx.strokeStyle = pal.gold;
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f5da9a';
+  ctx.fillStyle = pal.gold;
   ctx.font = '800 31px "Segoe UI", Arial, sans-serif';
   ctx.fillText(`${s.score}%`, pillX + pillW / 2, y + 72);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(s.tierLabel.slice(0, 26), pillX + pillW / 2, y + 99);
+  ctx.fillText(`✦ ${s.tierLabel.slice(0, 24)}`, pillX + pillW / 2, y + 99);
   ctx.textAlign = 'left';
 
   y += HEADER_H + 20;
