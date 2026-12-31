@@ -486,6 +486,7 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
         ],
   };
 
+  const tidyCopy = (s) => String(s || '').replace(/\.{2,}/g, '.').replace(/\s{2,}/g, ' ').trim();
   const makePayload = ({ books, keyTakeaways, editionTitle, editionSubtitle, visuals }) => ({
     lang,
     isEn,
@@ -497,8 +498,11 @@ export function buildPlain4BookSummary(bundle, { lang = 'id' } = {}) {
     cardSerial: bundle.cardSerial || 'AN-RINGAN-0001',
     editionTitle,
     editionSubtitle,
-    books,
-    keyTakeaways,
+    books: (books || []).map((bk) => ({
+      ...bk,
+      points: (bk.points || []).map((pt) => ({ ...pt, text: tidyCopy(pt.text) })),
+    })),
+    keyTakeaways: (keyTakeaways || []).map((tk) => ({ ...tk, v: tidyCopy(tk.v) })),
     visuals,
     wiridTitle: doaGuide.wiridTitle,
     wiridItems: doaGuide.wiridItems || [],
@@ -1203,7 +1207,7 @@ export function renderPlainSummaryWebHtml(bundle, { lang = 'id', open = false } 
                   <div class="ps-bk-kicker">${esc(bk.bookLabel)}</div>
                   <h4 class="ps-bk-headline">${esc(bk.headline)}</h4>
                   <ul class="ps-bk-list">
-                    ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><span class="ps-bk-mark" aria-hidden="true">✦</span><span class="ps-bk-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
+                    ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-ps-warn' : ''}"><span class="ps-bk-mark" aria-hidden="true">•</span><span class="ps-bk-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
                   </ul>
                 </article>`
               )
@@ -1467,9 +1471,9 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
     }
     .bk-star {
       color: var(--bk-accent, #0f766e);
-      font-size: 7.4pt;
+      font-size: 9.8pt;
       font-weight: 800;
-      line-height: 1.54;
+      line-height: 1.24;
       text-align: center;
     }
     .bk-pt-copy {
@@ -1596,7 +1600,7 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
         <div class="bk-kicker">${esc(bk.bookLabel)}</div>
         <h2 class="bk-title">${esc(bk.headline)}</h2>
         <ul class="bk-list">
-          ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-warn' : ''}"><span class="bk-star">✦</span><span class="bk-pt-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
+          ${bk.points.map((pt) => `<li class="${pt.warn ? 'is-warn' : ''}"><span class="bk-star" aria-hidden="true">•</span><span class="bk-pt-copy"><strong>${esc(pt.label)}:</strong> ${esc(pt.text)}</span></li>`).join('')}
         </ul>
       </section>`
     )
@@ -1990,7 +1994,9 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
         ctx.stroke();
       }
       ctx.fillStyle = pt.warn ? '#dc2626' : bk.accent;
-      drawMiniStar(ctx, PAD + 30, py - 5, 4.6);
+      ctx.beginPath();
+      ctx.arc(PAD + 30, py - 5, 3.1, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.fillStyle = pt.warn ? '#7f1d1d' : '#243a33';
       ctx.font = '400 15px "Segoe UI", Arial, sans-serif';
