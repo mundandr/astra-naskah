@@ -5167,7 +5167,7 @@ function renderAdminTabs() {
     { id: 'themes', icon: 'palette', label: 'Tema & Galeri 2D', badge: '26' },
     { id: 'kaedah', icon: 'shield', label: 'Yurisprudensi', badge: '14' },
     { id: 'settings', icon: 'sliders', label: 'Cloud & Keamanan', badge: '' },
-    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '74' },
+    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '75' },
   ];
   $('admin-tabs-bar').innerHTML = tabs
     .map(
@@ -7038,8 +7038,8 @@ async function init() {
   $('btn-side-back').onclick = () => setCardSide('back');
   $('btn-open-doa-modal')?.addEventListener('click', openWiridDoaModal);
   $('btn-print-pdf').onclick = triggerPrintPdf;
-  $('btn-export-png-card').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'card-only', cardDeckEl: $('printable-card-sheet') });
-  $('btn-export-png-full').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'full', cardDeckEl: $('printable-card-sheet') });
+  $('btn-export-png-card').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'card-only', lang: getLang(), cardDeckEl: $('printable-card-sheet') });
+  $('btn-export-png-full').onclick = () => exportCardAsPng(state.lastBundle, { mode: 'full', lang: getLang(), cardDeckEl: $('printable-card-sheet') });
   $('btn-print-plain-pdf')?.addEventListener('click', () => triggerPlainSummaryPdfPrint(state.lastBundle, { lang: getLang() }));
   $('btn-export-plain-png')?.addEventListener('click', () => exportPlainSummaryPng(state.lastBundle, { lang: getLang() }));
   $('btn-change-topic').onclick = () => {

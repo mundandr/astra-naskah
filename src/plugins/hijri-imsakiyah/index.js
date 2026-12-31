@@ -1207,8 +1207,13 @@ export function triggerImsakiyahPdfPrint(schedule, offsets = [], { offsetScopeTi
       </div>`
     : '';
 
+  const slugCityPdf = String(schedule.city.shortName || schedule.city.name || 'Indonesia').replace(/[^a-zA-Z0-9\s]+/g, ' ').trim().replace(/\s+/g, '_');
+  const slugMonthPdf = String(schedule.monthMeta.name || 'Hijriah').replace(/[^a-zA-Z0-9\s]+/g, ' ').trim().replace(/\s+/g, '_');
+  const slugMazhabPdf = String(schedule.mazhab.id || 'Syafii').replace(/^./, (c) => c.toUpperCase());
+  const imsakPdfTitle = `${schedule.hijriMonth === 9 ? 'Imsakiyah' : 'Jadwal_Shalat'}_${slugMonthPdf}_${schedule.hijriYear}H_${slugCityPdf}_${slugMazhabPdf}_Astra_Naskah`;
+
   const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8" />
-    <title>${escHtml(titleText)} (${escHtml(gregSpan)}) — ${escHtml(schedule.city.name)}</title>
+    <title>${escHtml(imsakPdfTitle)}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       @page { size: A4 portrait; margin: 5mm; }
@@ -1874,7 +1879,9 @@ export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScope
 
   const a = document.createElement('a');
   a.href = canvas.toDataURL('image/png');
-  const slugCity = String(schedule.city.shortName || schedule.city.name || 'Indonesia').replace(/[^a-zA-Z0-9]+/g, '-');
-  a.download = `Imsakiyah-${schedule.monthMeta.name}-${schedule.hijriYear}H-${slugCity}-${schedule.mazhab.id}.png`;
+  const slugCity = String(schedule.city.shortName || schedule.city.name || 'Indonesia').replace(/[^a-zA-Z0-9\s]+/g, ' ').trim().replace(/\s+/g, '_');
+  const slugMonth = String(schedule.monthMeta.name || 'Hijriah').replace(/[^a-zA-Z0-9\s]+/g, ' ').trim().replace(/\s+/g, '_');
+  const slugMazhab = String(schedule.mazhab.id || 'Syafii').replace(/^./, (c) => c.toUpperCase());
+  a.download = `${schedule.hijriMonth === 9 ? 'Imsakiyah' : 'Jadwal_Shalat'}_${slugMonth}_${schedule.hijriYear}H_${slugCity}_${slugMazhab}_Astra_Naskah.png`;
   a.click();
 }

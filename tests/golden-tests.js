@@ -2,7 +2,7 @@
 // plus Calendar anchors (1945-08-17 & 2026-01-01) and Neil deGrasse Tyson Astronomy Overlay (Precession & Ophiuchus)!
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
-import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
+import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, buildExportDocumentName, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
 import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette, splitTierLabelForPill } from '../src/core/plain-summary.js';
 import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
 import { ASTRA_48_PORTRAIT_MANIFEST, ASTRA_YEAR2_EVENT_SCENES_48, getSignatureStockSummary, getNextYearEventScenesSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
@@ -2056,6 +2056,40 @@ export function runAllGoldenTests() {
     assertEq(sp3.main, 'Seimbang', 'Baris 1 skor Level 3');
     assertEq(sp3.sub, '(Perlu Kematangan)', 'Baris 2 skor Level 3 lengkap tanpa potong "Kematang"');
     return `7/7 Label Skor ID & EN Utuh 100% ✦ Zero Potong "Kematang" ✦ Auto-Fit Canvas Aktif`;
+  });
+
+  test('Penamaan Berkas PDF & PNG Rapi Per Topik & Mode', 'Format Nama_Topik_Astra_Naskah_Mode (Watak/Jodoh/Rezeki/Hari_Baik — Lengkap/Mode_Ringan/Kartu, ID & EN) konsisten di PDF dan PNG', () => {
+    assertEq(
+      buildExportDocumentName({ intent: 'profil', displayName: 'Agung Munandar' }, { mode: 'ringan', lang: 'id' }),
+      'Agung_Munandar_Watak_Astra_Naskah_Mode_Ringan',
+      'Nama PDF/PNG Mode Ringan Watak'
+    );
+    assertEq(
+      buildExportDocumentName({ intent: 'profil', displayName: 'Agung Munandar' }, { mode: 'lengkap', lang: 'id' }),
+      'Agung_Munandar_Watak_Astra_Naskah_Lengkap',
+      'Nama PDF/PNG Lengkap Watak'
+    );
+    assertEq(
+      buildExportDocumentName({ intent: 'jodoh', displayName: 'Muhammad', partnerDisplay: 'Aisyah' }, { mode: 'ringan', lang: 'id' }),
+      'Muhammad_dan_Aisyah_Jodoh_Astra_Naskah_Mode_Ringan',
+      'Nama PDF/PNG Jodoh Mode Ringan'
+    );
+    assertEq(
+      buildExportDocumentName({ intent: 'rezeki', displayName: 'Agung Munandar' }, { mode: 'kartu', lang: 'id' }),
+      'Agung_Munandar_Rezeki_Astra_Naskah_Kartu',
+      'Nama PNG Kartu Rezeki'
+    );
+    assertEq(
+      buildExportDocumentName({ intent: 'hari-baik', displayName: 'Autotutor.pro' }, { mode: 'lengkap', lang: 'id' }),
+      'Autotutor_pro_Hari_Baik_Astra_Naskah_Lengkap',
+      'Nama PDF Hari Baik'
+    );
+    assertEq(
+      buildExportDocumentName({ intent: 'profil', displayName: 'Agung Munandar' }, { mode: 'ringan', lang: 'en' }),
+      'Agung_Munandar_Profile_Astra_Naskah_Light_Edition',
+      'Nama PDF/PNG EN Light Edition'
+    );
+    return `6/6 Format Nama Berkas PDF & PNG Per Topik/Mode OK (Agung_Munandar_Watak_Astra_Naskah_Mode_Ringan)`;
   });
 
   const passed = results.filter((r) => r.pass).length;

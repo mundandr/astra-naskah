@@ -10,7 +10,7 @@
 
 import { formatIndonesianDate } from './calendar.js';
 import { adaptTextForGender } from './glossary.js';
-import { buildCompanionNarrativeAndWirid } from './card-exporter.js';
+import { buildCompanionNarrativeAndWirid, buildExportDocumentName, runIframePrintWithDocumentTitle } from './card-exporter.js';
 import { renderPortableBarcodeSvg } from '../plugins/card-atelier/index.js';
 import { LENTERA_SANAD_INFO } from '../plugins/lentera-sanad-bridge/index.js';
 
@@ -1298,11 +1298,13 @@ export function buildPlainSummaryPdfHtml(bundle, { lang = 'id' } = {}) {
     year: 'numeric',
   });
 
+  const pdfDocName = buildExportDocumentName(bundle, { mode: 'ringan', lang });
+
   return `<!DOCTYPE html>
 <html lang="${isEn ? 'en' : 'id'}">
 <head>
   <meta charset="UTF-8" />
-  <title>${esc(s.subjectTitle)} — ${esc(s.editionTitle)}</title>
+  <title>${esc(pdfDocName)}</title>
   <style>
     @page { size: A4 portrait; margin: 10mm 11mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -1655,17 +1657,8 @@ export function triggerPlainSummaryPdfPrint(bundle, { lang = 'id' } = {}) {
   doc.write(buildPlainSummaryPdfHtml(bundle, { lang }));
   doc.close();
 
-  setTimeout(() => {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } catch {
-      window.print();
-    }
-    setTimeout(() => {
-      if (iframe.parentNode) iframe.remove();
-    }, 3500);
-  }, 450);
+  const pdfDocName = buildExportDocumentName(bundle, { mode: 'ringan', lang });
+  setTimeout(() => runIframePrintWithDocumentTitle(iframe, pdfDocName), 450);
   return true;
 }
 
@@ -2052,8 +2045,7 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     ctx.drawImage(barcodeImg, W - PAD - 186, y + 22, 180, 46);
   }
 
-  const safeName = String(bundle.displayName || 'Astra').replace(/[^a-zA-Z0-9_-]+/g, '-');
-  const fileName = `Astra-Naskah-${safeName}-${isEn ? 'Light-Reading' : 'Bahasa-Ringan'}.png`;
+  const fileName = `${buildExportDocumentName(bundle, { mode: 'ringan', lang })}.png`;
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {

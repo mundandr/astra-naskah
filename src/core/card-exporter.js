@@ -1457,6 +1457,80 @@ function getTopicArtFile(intent) {
 // Clean 10pt Segoe UI/Georgia/Amiri typography, hanging-indent points,
 // monthly 2D Google Flow art banner, real kitab covers, strictly isolated sections!
 // =========================================================================
+// =========================================================================
+// CLEAN, ORGANIZED EXPORT FILENAME BUILDER (USED BY PDF SAVE DIALOG & PNG DOWNLOADS!)
+// Format: {Nama}_{Topik}_Astra_Naskah_{Mode} (e.g. Agung_Munandar_Watak_Astra_Naskah_Mode_Ringan)
+// =========================================================================
+const EXPORT_TOPIC_SLUGS = Object.freeze({
+  profil: { id: 'Watak', en: 'Profile' },
+  jodoh: { id: 'Jodoh', en: 'Match' },
+  rezeki: { id: 'Rezeki', en: 'Provision' },
+  'hari-baik': { id: 'Hari_Baik', en: 'Good_Day' },
+  'nama-anak': { id: 'Nama_Anak', en: 'Baby_Name' },
+  'tanya-cepat': { id: 'Tanya_Cepat', en: 'Quick_Oracle' },
+  'manazil-bulan': { id: 'Manazil_Bulan', en: 'Lunar_Mansions' },
+  'langit-nyata': { id: 'Sains_Langit', en: 'Real_Sky' },
+});
+
+function sanitizeExportSegment(raw, maxLen = 42) {
+  const cleaned = String(raw || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' dan ')
+    .replace(/[^a-zA-Z0-9\s_-]+/g, ' ')
+    .trim()
+    .replace(/[\s-]+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '');
+  if (!cleaned) return 'Tamu';
+  if (cleaned.length <= maxLen) return cleaned;
+  return cleaned.slice(0, maxLen).replace(/_[^_]*$/, '') || cleaned.slice(0, maxLen);
+}
+
+export function buildExportDocumentName(bundle, { mode = 'lengkap', lang = 'id' } = {}) {
+  const isEn = lang === 'en';
+  const intent = bundle?.intent || 'profil';
+  const rawSubject = intent === 'jodoh'
+    ? `${bundle?.displayName || 'Pria'} ${isEn ? 'and' : 'dan'} ${bundle?.partnerDisplay || 'Wanita'}`
+    : (bundle?.displayName || 'Tamu');
+  const nameSlug = sanitizeExportSegment(rawSubject, 42);
+  const topicSlug = (EXPORT_TOPIC_SLUGS[intent] || EXPORT_TOPIC_SLUGS.profil)[isEn ? 'en' : 'id'];
+  const modeMap = {
+    lengkap: isEn ? 'Full_Report' : 'Lengkap',
+    kartu: isEn ? 'Card' : 'Kartu',
+    ringan: isEn ? 'Light_Edition' : 'Mode_Ringan',
+  };
+  const modeSlug = modeMap[mode] || (isEn ? 'Full_Report' : 'Lengkap');
+  return `${nameSlug}_${topicSlug}_Astra_Naskah_${modeSlug}`;
+}
+
+export function runIframePrintWithDocumentTitle(iframe, docTitle) {
+  const prevTitle = document.title;
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    document.title = prevTitle;
+  };
+  try {
+    if (docTitle) document.title = docTitle;
+    const onAfter = () => {
+      window.removeEventListener('afterprint', onAfter);
+      restore();
+    };
+    window.addEventListener('afterprint', onAfter, { once: true });
+    iframe.contentWindow.addEventListener?.('afterprint', restore, { once: true });
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+  } catch {
+    window.print();
+  }
+  setTimeout(() => {
+    restore();
+    if (iframe.parentNode) iframe.remove();
+  }, 4500);
+}
+
 export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
   const isEnPdf = lang === 'en';
   const ct = bundle.cardTheme;
@@ -1542,12 +1616,14 @@ export function buildEditorialPdfHtml(bundle, { lang = 'id' } = {}) {
   });
   const printedDateStr = new Date().toLocaleDateString('id-ID');
 
+  const pdfDocName = buildExportDocumentName(bundle, { mode: 'lengkap', lang });
+
   return `<!DOCTYPE html>
-<html lang="id">
+<html lang="${lang === 'en' ? 'en' : 'id'}">
 <head>
   <meta charset="UTF-8" />
   <base href="${esc(baseHref)}" />
-  <title>${esc(printTitle)}</title>
+  <title>${esc(pdfDocName)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
   <style>
@@ -2332,17 +2408,8 @@ export function triggerBulletproofPdfPrint(bundle, { lang = 'id' } = {}) {
   doc.write(buildEditorialPdfHtml(bundle, { lang }));
   doc.close();
 
-  const runPrint = () => {
-    try {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    } catch {
-      window.print();
-    }
-    setTimeout(() => {
-      if (iframe.parentNode) iframe.remove();
-    }, 3500);
-  };
+  const pdfDocName = buildExportDocumentName(bundle, { mode: 'lengkap', lang });
+  const runPrint = () => runIframePrintWithDocumentTitle(iframe, pdfDocName);
 
   let fired = false;
   iframe.onload = () => {
@@ -2656,7 +2723,7 @@ function wrapPlainLines(ctx, text, maxW, maxLines = 10) {
   return lines;
 }
 
-export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
+export async function exportCardAsPng(bundle, { mode = 'card-only', lang = 'id' } = {}) {
   if (!bundle) return false;
   const ct = bundle.cardTheme;
   const ev = bundle.evaluation;
@@ -3391,8 +3458,7 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
     ctx.drawImage(barcodeImg, W - PAD - 208, H - 76, 174, 41);
   }
 
-  const safeName = bundle.displayName.replace(/[^a-zA-Z0-9_-]+/g, '-');
-  const fileName = `Astra-Naskah-${safeName}-${isFull ? 'Lengkap' : 'Kartu'}.png`;
+  const fileName = `${buildExportDocumentName(bundle, { mode: isFull ? 'lengkap' : 'kartu', lang })}.png`;
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {
@@ -3538,8 +3604,9 @@ export function buildCoupleDateCardSvg({
 
 export async function exportCoupleDateCardPng(coupleCard) {
   const svg = buildCoupleDateCardSvg(coupleCard);
-  const safeCouple = String(coupleCard.coupleNames || 'Pasangan').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 32);
-  const fileName = `Kartu-${coupleCard.eventMode || 'Akad'}-${coupleCard.isoDate}-${safeCouple}.png`;
+  const safeCouple = sanitizeExportSegment(coupleCard.coupleNames || 'Pasangan', 36);
+  const modeTag = sanitizeExportSegment(coupleCard.eventLabel || coupleCard.eventMode || 'Akad', 20);
+  const fileName = `${safeCouple}_Kartu_${modeTag}_${coupleCard.isoDate}_Astra_Naskah.png`;
   return exportSvgMarkupAsPng(svg, fileName, 1080, 660);
 }
 
@@ -3566,8 +3633,12 @@ export function triggerCoupleDateCardsPdf(coupleCards = []) {
     )
     .join('');
 
+  const safeCouplePdf = sanitizeExportSegment(coupleCards[0]?.coupleNames || 'Pasangan', 36);
+  const evPdfSlug = sanitizeExportSegment(coupleCards[0]?.eventLabel || 'Akad', 20);
+  const couplePdfName = `${safeCouplePdf}_Kartu_${evPdfSlug}_Astra_Naskah_${coupleCards.length}_Pilihan`;
+
   const html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"/>
-  <title>Kartu Pilihan Tanggal ${esc(coupleCards[0]?.eventLabel || 'Akad')} — ASTRA NASKAH</title>
+  <title>${esc(couplePdfName)}</title>
   <style>
     @page { size: A4 portrait; margin: 10mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -3591,9 +3662,6 @@ export function triggerCoupleDateCardsPdf(coupleCards = []) {
   doc.open();
   doc.write(html);
   doc.close();
-  setTimeout(() => {
-    try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch { window.print(); }
-    setTimeout(() => { if (iframe.parentNode) iframe.remove(); }, 3500);
-  }, 450);
+  setTimeout(() => runIframePrintWithDocumentTitle(iframe, couplePdfName), 450);
   return true;
 }
