@@ -2615,6 +2615,19 @@ function drawJustifiedMixedLine(ctx, boldPart, regPart, x, y, maxW, { boldFont, 
   }
 }
 
+function drawAutoFitSingleLine(ctx, text, x, y, maxW, { weight = '700', baseSize = 14, minSize = 9.5, family = '"Segoe UI", Arial, sans-serif' } = {}) {
+  const str = String(text || '').trim();
+  if (!str) return baseSize;
+  let sz = baseSize;
+  ctx.font = `${weight} ${sz}px ${family}`;
+  while (ctx.measureText(str).width > maxW && sz > minSize) {
+    sz = Math.max(minSize, +(sz - 0.5).toFixed(1));
+    ctx.font = `${weight} ${sz}px ${family}`;
+  }
+  ctx.fillText(str, x, y, maxW);
+  return sz;
+}
+
 function wrapPlainLines(ctx, text, maxW, maxLines = 10) {
   const paragraphs = String(text || '').split('\n');
   const lines = [];
@@ -2918,17 +2931,12 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   }
 
   const textX = PAD + 118;
+  const maxHeadW = INNER_W - 300;
   ctx.fillStyle = '#fde68a';
-  ctx.font = '800 12.5px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`✦  ASTRA NASKAH  ✦  EDISI ${ct.monthName.toUpperCase()} (${ct.edition.toUpperCase()})`, textX, y + 40);
+  drawAutoFitSingleLine(ctx, `✦  ASTRA NASKAH  ✦  EDISI ${ct.monthName.toUpperCase()} (${ct.edition.toUpperCase()})`, textX, y + 40, maxHeadW, { weight: '800', baseSize: 12.5, minSize: 9.5 });
 
-  // Metallic Champagne-Gold → Ivory Display Headline with soft museum shadow!
+  // Metallic Champagne-Gold → Ivory Display Headline — smoothly auto-fits font size so names NEVER slice mid-word!
   const headline = bundle.intent === 'jodoh' ? `${bundle.displayName} & ${bundle.partnerDisplay}` : bundle.displayName;
-  ctx.font = '700 39px "Cinzel", Georgia, serif';
-  const maxHeadW = INNER_W - 320;
-  let headStr = headline;
-  while (ctx.measureText(headStr).width > maxHeadW && headStr.length > 6) headStr = headStr.slice(0, -1);
-  if (headStr !== headline) headStr += '…';
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
   ctx.shadowBlur = 12;
@@ -2938,7 +2946,7 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   nameGrad.addColorStop(0.55, '#fef9c3');
   nameGrad.addColorStop(1, '#fcd34d');
   ctx.fillStyle = nameGrad;
-  ctx.fillText(headStr, textX, y + 84);
+  drawAutoFitSingleLine(ctx, headline, textX, y + 84, maxHeadW, { weight: '700', baseSize: 39, minSize: 21, family: '"Cinzel", Georgia, serif' });
   ctx.restore();
 
   // Delicate illuminated gold accent underline beneath name
@@ -2965,12 +2973,10 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   ctx.fillStyle = '#fefce8';
   ctx.fillText(pillText, textX + 18, y + 124);
 
-  // Identity Meta Strip cleanly seated at bottom of masthead
+  // Identity Meta Strip cleanly auto-fitted (ZERO silent clipping!)
   ctx.fillStyle = '#e0f2fe';
-  ctx.font = '600 13.2px "Segoe UI", Arial, sans-serif';
   const metaLine = `${formatIndonesianDate(bundle.birthCal.gregorian.isoDate)}  ✦  ${bundle.birthCal.javanese.wetonLabel} (Neptu ${bp.nStd.total})  ✦  Wuku ${bp.wuku118.name}  ✦  ${bundle.birthCal.hijri.formatted}`;
-  const metaWrapped = wrapPlainLines(ctx, metaLine, INNER_W - 220, 1);
-  ctx.fillText(metaWrapped[0] || '', PAD + 26, y + 170);
+  drawAutoFitSingleLine(ctx, metaLine, PAD + 26, y + 170, INNER_W - 210, { weight: '600', baseSize: 13.2, minSize: 9.8 });
 
   // Top-Right 2D Personal Buruj Constellation Medallion SVG!
   const crestSize = 112;
@@ -3009,10 +3015,8 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
   });
 
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = '500 13px "Segoe UI", Arial, sans-serif';
   const spSummary = `${guide.spectrumNarrative.name}: ${guide.spectrumNarrative.desc}`;
-  const spLines = wrapPlainLines(ctx, spSummary, PAD + INNER_W - sx - 16, 1);
-  ctx.fillText(spLines[0] || '', sx + 10, y + 26.5);
+  drawAutoFitSingleLine(ctx, spSummary, sx + 10, y + 26.5, Math.max(120, PAD + INNER_W - sx - 20), { weight: '500', baseSize: 13, minSize: 9.5 });
 
   // ── 3. LIVE 2D DIAGRAMS STAGE ──
   y += SPECTRUM_H + 16;
@@ -3120,19 +3124,15 @@ export async function exportCardAsPng(bundle, { mode = 'card-only' } = {}) {
     ctx.fillText(k.edition, PAD + INNER_W - 20, y + 28);
     ctx.textAlign = 'left';
 
-    // Citation safely clamped beside badge
+    // Citation safely auto-fitted beside badge (zero mid-word truncation!)
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
     const citeX = headTextX + badgeW + 10;
-    const maxCiteW = Math.max(80, PAD + INNER_W - 20 - edW - 22 - citeX);
-    const citeText = wrapPlainLines(ctx, `•  ${sec.citation}`, maxCiteW, 1)[0] || '';
-    ctx.fillText(citeText, citeX, y + 28);
+    const maxCiteW = Math.max(90, PAD + INNER_W - 20 - edW - 22 - citeX);
+    drawAutoFitSingleLine(ctx, `✦  ${sec.citation}`, citeX, y + 28, maxCiteW, { weight: '600', baseSize: 12, minSize: 9 });
 
-    // Kitab Section Headline (safely clamped!)
+    // Kitab Section Headline smoothly auto-fitted (zero cut words!)
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 18.5px Georgia, serif';
-    const hlText = wrapPlainLines(ctx, sec.headline, PAD + INNER_W - 20 - headTextX, 1)[0] || '';
-    ctx.fillText(hlText, headTextX, y + 57);
+    drawAutoFitSingleLine(ctx, sec.headline, headTextX, y + 57, PAD + INNER_W - 22 - headTextX, { weight: '700', baseSize: 18.5, minSize: 12.5, family: 'Georgia, serif' });
 
     // Hanging-Indent Columns!
     sec.laidOutCols.forEach((col, cIdx) => {

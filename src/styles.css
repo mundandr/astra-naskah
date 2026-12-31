@@ -320,10 +320,10 @@ html, body {
 }
 
 [data-theme="light"] #btn-color-mode {
-  background: linear-gradient(145deg, #f3f0ff, #e6efff);
-  color: #7c3aed;
-  border-color: rgba(37, 99, 235, 0.78);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.16), 0 0 12px rgba(56, 189, 248, 0.24);
+  background: linear-gradient(145deg, #f0f9ff, #e0f2fe);
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.72);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.16), 0 0 12px rgba(56, 189, 248, 0.22);
 }
 
 .btn-theme-icon:hover {

@@ -274,6 +274,13 @@ export function renderPlainDirectionCompassSvg({ goodDir = 'Utara', workDir = 'B
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
   };
 
+  const dirPairRaw = goodDir && workDir && goodDir.toLowerCase() !== workDir.toLowerCase() ? `${goodDir} / ${workDir}` : (goodDir || workDir || '-');
+  const fitSvgSize = (str, base = 10.2, maxChars = 20) => {
+    const len = String(str || '').length;
+    if (len <= maxChars) return base;
+    return Math.max(7.6, +(base * (maxChars / len)).toFixed(1));
+  };
+
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 176" class="ps-visual-svg" role="img" aria-label="${isEn ? 'Simple Everyday Direction Guide' : 'Visual Kompas Arah Langkah Ringan'}">
     <rect width="360" height="176" rx="14" fill="#f5fbf8" stroke="#c5dfd2" stroke-width="1.2"/>
     <circle cx="${cx}" cy="${cy}" r="58" fill="#ffffff" stroke="#b9dacb" stroke-width="1.5"/>
@@ -294,19 +301,19 @@ export function renderPlainDirectionCompassSvg({ goodDir = 'Utara', workDir = 'B
     <circle cx="${cx}" cy="${cy}" r="16" fill="#0d4a3e"/>
     <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#f5da9a" font-family="Segoe UI, Arial, sans-serif" font-size="7.5" font-weight="800">${isEn ? 'GUIDE' : 'ARAH'}</text>
 
-    <!-- Right Plain Legend Column -->
+    <!-- Right Plain Legend Column (Auto-sized — zero mid-word slicing!) -->
     <text x="198" y="34" fill="#0d4a3e" font-family="Georgia, serif" font-size="12.5" font-weight="700">${isEn ? 'Everyday Direction Map' : 'Peta Arah Langkah'}</text>
     <circle cx="204" cy="58" r="5" fill="#10b981"/>
     <text x="216" y="55" fill="#065f46" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="800">${isEn ? 'BEST STARTING SIDE' : 'ARAH TERBAIK MULAI'}</text>
-    <text x="216" y="69" fill="#233b33" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600">${esc(`${goodDir} / ${workDir}`.slice(0, 24))}</text>
+    <text x="216" y="69" fill="#233b33" font-family="Segoe UI, Arial, sans-serif" font-size="${fitSvgSize(dirPairRaw, 10.2, 21)}" font-weight="600">${esc(dirPairRaw)}</text>
 
     <circle cx="204" cy="96" r="5" fill="#ef4444"/>
     <text x="216" y="93" fill="#b91c1c" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="800">${isEn ? 'AVOID FACING DIRECTLY' : 'HINDARI MENGHADAP'}</text>
-    <text x="216" y="107" fill="#233b33" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="600">${esc(avoidDir.slice(0, 24))}</text>
+    <text x="216" y="107" fill="#233b33" font-family="Segoe UI, Arial, sans-serif" font-size="${fitSvgSize(avoidDir, 10.2, 21)}" font-weight="600">${esc(avoidDir)}</text>
 
     <rect x="198" y="124" width="146" height="34" rx="8" fill="#fef9eb" stroke="#e5c574" stroke-width="1"/>
     <text x="208" y="138" fill="#9a6516" font-family="Segoe UI, Arial, sans-serif" font-size="8.2" font-weight="800">${isEn ? 'BEST DAY TO START' : 'HARI PALING MENDUKUNG'}</text>
-    <text x="208" y="151" fill="#1c2b26" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700">${esc(luckyDay.slice(0, 24))}</text>
+    <text x="208" y="151" fill="#1c2b26" font-family="Segoe UI, Arial, sans-serif" font-size="${fitSvgSize(luckyDay, 10.2, 21)}" font-weight="700">${esc(luckyDay)}</text>
   </svg>`;
 }
 
@@ -1672,7 +1679,27 @@ function drawRoundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function wrapCanvasLines(ctx, text, maxW, maxLines = 12) {
+export function splitTierLabelForPill(tierLabel = '') {
+  const raw = String(tierLabel || '').trim();
+  const m = raw.match(/^([^(]+?)\s*(\([^)]+\))$/);
+  if (m) return { main: m[1].trim(), sub: m[2].trim() };
+  return { main: raw, sub: '' };
+}
+
+function drawAutoFitCanvasText(ctx, text, x, y, maxW, { weight = '700', baseSize = 14, minSize = 9.5, family = '"Segoe UI", Arial, sans-serif' } = {}) {
+  const str = String(text || '').trim();
+  if (!str) return baseSize;
+  let sz = baseSize;
+  ctx.font = `${weight} ${sz}px ${family}`;
+  while (ctx.measureText(str).width > maxW && sz > minSize) {
+    sz = Math.max(minSize, +(sz - 0.5).toFixed(1));
+    ctx.font = `${weight} ${sz}px ${family}`;
+  }
+  ctx.fillText(str, x, y, maxW);
+  return sz;
+}
+
+function wrapCanvasLines(ctx, text, maxW, maxLines = 28) {
   const words = String(text || '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const lines = [];
@@ -1683,8 +1710,22 @@ function wrapCanvasLines(ctx, text, maxW, maxLines = 12) {
       cur = test;
     } else {
       lines.push(cur);
+      if (lines.length >= maxLines - 1) {
+        const rest = words.slice(i).join(' ');
+        if (ctx.measureText(rest).width <= maxW) {
+          lines.push(rest);
+        } else {
+          let tail = words[i];
+          for (let j = i + 1; j < words.length; j++) {
+            const cand = `${tail} ${words[j]}`;
+            if (ctx.measureText(`${cand}…`).width <= maxW) tail = cand;
+            else break;
+          }
+          lines.push(`${tail}…`);
+        }
+        return lines;
+      }
       cur = words[i];
-      if (lines.length >= maxLines - 1) break;
     }
   }
   lines.push(cur);
@@ -1734,10 +1775,10 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   const measureCanvas = document.createElement('canvas');
   const mCtx = measureCanvas.getContext('2d');
 
-  // 1. Measure 6 Key Takeaway Cards (3 rows × 2 cols)
+  // 1. Measure 6 Key Takeaway Cards (3 rows × 2 cols — dynamic full-wrap, zero dropped words!)
   const measuredTakeaways = s.keyTakeaways.map((tk) => {
     mCtx.font = '400 14.8px "Segoe UI", Arial, sans-serif';
-    const lines = wrapCanvasLines(mCtx, tk.v, HALF_W - 42, 7);
+    const lines = wrapCanvasLines(mCtx, tk.v, HALF_W - 42, 24);
     const h = 44 + lines.length * 21.5 + 16;
     return { ...tk, lines, h };
   });
@@ -1748,11 +1789,11 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     tkRows.push({ left, right, rowH: Math.max(left?.h || 90, right?.h || 90) });
   }
 
-  // 2. Measure 4 Strictly Isolated Book Cards (Symmetric vertical padding on red highlight boxes!)
+  // 2. Measure 4 Strictly Isolated Book Cards (Symmetric vertical padding + full word wrap, zero clipping!)
   const measuredBooks = s.books.map((bk) => {
     const pts = bk.points.map((pt) => {
       mCtx.font = '400 15px "Segoe UI", Arial, sans-serif';
-      const lines = wrapCanvasLines(mCtx, `${pt.label}: ${pt.text}`, INNER_W - 72, 7);
+      const lines = wrapCanvasLines(mCtx, `${pt.label}: ${pt.text}`, INNER_W - 72, 24);
       const textSpanH = (lines.length - 1) * 22 + 28;
       return { ...pt, lines, boxH: textSpanH, h: textSpanH + (pt.warn ? 8 : 2) };
     });
@@ -1825,22 +1866,21 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   ctx.stroke();
   ctx.restore();
 
+  const pillW = 248;
+  const pillX = PAD + INNER_W - pillW - 24;
+  const leftMaxW = pillX - (PAD + 26) - 20;
+
   ctx.fillStyle = pal.gold;
-  ctx.font = '800 12.8px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`✦  ASTRA NASKAH  ✦  ${s.editionTitle}`, PAD + 26, y + 36);
+  drawAutoFitCanvasText(ctx, `✦  ASTRA NASKAH  ✦  ${s.editionTitle}`, PAD + 26, y + 36, leftMaxW, { weight: '800', baseSize: 12.8, minSize: 9.8 });
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 33px Georgia, "Times New Roman", serif';
-  ctx.fillText(s.subjectTitle.slice(0, 42), PAD + 26, y + 82);
+  drawAutoFitCanvasText(ctx, s.subjectTitle, PAD + 26, y + 82, leftMaxW, { weight: '700', baseSize: 33, minSize: 19, family: 'Georgia, "Times New Roman", serif' });
 
   ctx.fillStyle = pal.sub;
-  ctx.font = '500 14.5px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`${s.dateDisplay}  ✦  ${s.editionSubtitle}`, PAD + 26, y + 116);
+  drawAutoFitCanvasText(ctx, `${s.dateDisplay}  ✦  ${s.editionSubtitle}`, PAD + 26, y + 116, leftMaxW, { weight: '500', baseSize: 14.5, minSize: 10.5 });
 
-  const pillW = 216;
-  const pillX = PAD + INNER_W - pillW - 24;
-  drawRoundRect(ctx, pillX, y + 28, pillW, 94, 16);
-  ctx.fillStyle = 'rgba(10, 15, 28, 0.34)';
+  drawRoundRect(ctx, pillX, y + 22, pillW, 108, 16);
+  ctx.fillStyle = 'rgba(10, 15, 28, 0.36)';
   ctx.fill();
   ctx.strokeStyle = pal.gold;
   ctx.lineWidth = 1.5;
@@ -1848,10 +1888,16 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   ctx.textAlign = 'center';
   ctx.fillStyle = pal.gold;
   ctx.font = '800 31px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`${s.score}%`, pillX + pillW / 2, y + 72);
+  ctx.fillText(`${s.score}%`, pillX + pillW / 2, y + 63);
+  const tierSplit = splitTierLabelForPill(s.tierLabel);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 12px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`✦ ${s.tierLabel.slice(0, 24)}`, pillX + pillW / 2, y + 99);
+  if (tierSplit.sub) {
+    drawAutoFitCanvasText(ctx, `✦ ${tierSplit.main}`, pillX + pillW / 2, y + 90, pillW - 22, { weight: '800', baseSize: 13, minSize: 10 });
+    ctx.fillStyle = pal.sub;
+    drawAutoFitCanvasText(ctx, tierSplit.sub, pillX + pillW / 2, y + 111, pillW - 22, { weight: '600', baseSize: 11.4, minSize: 9.5 });
+  } else {
+    drawAutoFitCanvasText(ctx, `✦ ${tierSplit.main}`, pillX + pillW / 2, y + 97, pillW - 22, { weight: '700', baseSize: 12.6, minSize: 9.8 });
+  }
   ctx.textAlign = 'left';
 
   y += HEADER_H + 20;
@@ -1896,8 +1942,7 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     ctx.fill();
 
     ctx.fillStyle = pal.bar;
-    ctx.font = '800 12.6px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(tk.k.toUpperCase(), cx + 20, cy + 28);
+    drawAutoFitCanvasText(ctx, tk.k.toUpperCase(), cx + 20, cy + 28, HALF_W - 36, { weight: '800', baseSize: 12.6, minSize: 10 });
 
     ctx.fillStyle = '#20362f';
     ctx.font = '400 14.8px "Segoe UI", Arial, sans-serif';
@@ -1928,12 +1973,10 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
     ctx.fill();
 
     ctx.fillStyle = bk.accent;
-    ctx.font = '800 12.2px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(bk.bookLabel, PAD + 22, y + 30);
+    drawAutoFitCanvasText(ctx, bk.bookLabel, PAD + 22, y + 30, INNER_W - 44, { weight: '800', baseSize: 12.2, minSize: 9.8 });
 
     ctx.fillStyle = '#112922';
-    ctx.font = '700 19.5px Georgia, "Times New Roman", serif';
-    ctx.fillText(bk.headline, PAD + 22, y + 55);
+    drawAutoFitCanvasText(ctx, bk.headline, PAD + 22, y + 55, INNER_W - 44, { weight: '700', baseSize: 19.5, minSize: 13.5, family: 'Georgia, "Times New Roman", serif' });
 
     let py = y + 81;
     for (const pt of bk.pts) {
@@ -1976,23 +2019,28 @@ export async function exportPlainSummaryPng(bundle, { lang = 'id' } = {}) {
   ctx.lineTo(PAD + INNER_W, y + 10);
   ctx.stroke();
 
+  const footMaxW = INNER_W - 208;
   ctx.fillStyle = '#133a30';
-  ctx.font = '700 14px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(
+  drawAutoFitCanvasText(
+    ctx,
     isEn
       ? 'ASTRA NASKAH — Light-Reading 4-Book Edition (Complete Crucial Insights, Zero Jargon)'
       : 'ASTRA NASKAH — Edisi Bahasa Ringan 4 Kitab (Inti Krusial Lengkap, Tanpa Istilah Kuno)',
     PAD,
-    y + 40
+    y + 40,
+    footMaxW,
+    { weight: '700', baseSize: 14, minSize: 10.5 }
   );
   ctx.fillStyle = '#4c655c';
-  ctx.font = '500 13px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(
+  drawAutoFitCanvasText(
+    ctx,
     isEn
       ? 'All destiny belongs solely to God Almighty — mundandr.github.io/astra-naskah'
       : 'Segala takdir, rezeki & keselamatan mutlak milik Allah SWT — mundandr.github.io/astra-naskah',
     PAD,
-    y + 64
+    y + 64,
+    footMaxW,
+    { weight: '500', baseSize: 13, minSize: 10 }
   );
   if (barcodeImg) {
     ctx.drawImage(barcodeImg, W - PAD - 186, y + 22, 180, 46);

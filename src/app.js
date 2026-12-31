@@ -383,6 +383,13 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+function smartWordTrim(str, maxLen = 105) {
+  const s = String(str || '').trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen).replace(/\s+\S*$/, '').trim();
+  return `${cut || s.slice(0, maxLen)}…`;
+}
+
 function gl(str) {
   const g = state.lastBundle?.gender || state.form?.gender || 'L';
   return annotateGlossaryHtml(adaptTextForGender(str, g));
@@ -4345,7 +4352,7 @@ function renderAkadPlannerCard(ap, b) {
                       <div class="cmc-date">${esc(c.formattedDate)}</div>
                       <div class="cmc-meta">${esc(c.wetonLabel)} ✦ ${esc(c.hijriFormatted)}</div>
                       <div class="cmc-meta" style="color:#6ee7b7">Jam Terbaik: ${esc(c.bestHoursText)}</div>
-                      <div class="cmc-reason">${esc(c.betaljemurReason.slice(0, 95))}…</div>
+                      <div class="cmc-reason">${esc(smartWordTrim(c.betaljemurReason, 108))}</div>
                       <div class="cmc-foot">
                         <span class="font-mono" style="font-size:0.66rem;color:#94a3b8">${esc(c.cardCode)}</span>
                         <div style="display:flex;gap:5px">
@@ -5160,7 +5167,7 @@ function renderAdminTabs() {
     { id: 'themes', icon: 'palette', label: 'Tema & Galeri 2D', badge: '26' },
     { id: 'kaedah', icon: 'shield', label: 'Yurisprudensi', badge: '14' },
     { id: 'settings', icon: 'sliders', label: 'Cloud & Keamanan', badge: '' },
-    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '73' },
+    { id: 'tests', icon: 'check', label: 'Uji Akurasi', badge: '74' },
   ];
   $('admin-tabs-bar').innerHTML = tabs
     .map(

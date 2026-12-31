@@ -987,6 +987,19 @@ function drawRamadanPosterFrame(ctx, W, H, frameStyleId = 'lentera-ramadan', fal
   ctx.restore();
 }
 
+function drawAutoFitImsakiyahLine(ctx, text, x, y, maxW, { weight = '800', baseSize = 14, minSize = 9.5, family = '"Plus Jakarta Sans", sans-serif' } = {}) {
+  const str = String(text || '').trim();
+  if (!str) return { size: baseSize, width: 0 };
+  let sz = baseSize;
+  ctx.font = `${weight} ${sz}px ${family}`;
+  while (ctx.measureText(str).width > maxW && sz > minSize) {
+    sz = Math.max(minSize, +(sz - 0.5).toFixed(1));
+    ctx.font = `${weight} ${sz}px ${family}`;
+  }
+  ctx.fillText(str, x, y, maxW);
+  return { size: sz, width: Math.min(maxW, ctx.measureText(str).width) };
+}
+
 function wrapCanvasText(ctx, text, maxW, maxLines = 3) {
   const words = String(text || '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
@@ -1563,24 +1576,21 @@ export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScope
   ctx.textAlign = 'center';
   ctx.fillText('AUTOTUTOR.PRO', rightLogoX, logoCenterY + 46);
 
-  // Center Editorial Title Stack (Safely bounded between left & right logos!)
+  // Center Editorial Title Stack (Auto-fit font sizes so long Acehnese village/kecamatan names NEVER clip!)
   const centerMaxW = CONTENT_W - 250;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fde68a';
-  ctx.font = '800 13.5px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(wrapCanvasText(ctx, `SAMPUL EDISI ${schedule.hijriYear} H ✦ ${cov.title.toUpperCase()}`, centerMaxW, 1)[0] || '', midX, heroY + 38);
+  drawAutoFitImsakiyahLine(ctx, `SAMPUL EDISI ${schedule.hijriYear} H ✦ ${cov.title.toUpperCase()}`, midX, heroY + 38, centerMaxW, { weight: '800', baseSize: 13.5, minSize: 10 });
 
   const tGrad = ctx.createLinearGradient(midX, heroY + 52, midX, heroY + 88);
   tGrad.addColorStop(0, '#ffffff');
   tGrad.addColorStop(1, '#fef3c7');
   ctx.fillStyle = tGrad;
-  ctx.font = '800 28.5px "Cinzel", Georgia, serif';
-  ctx.fillText(wrapCanvasText(ctx, titleText, centerMaxW, 1)[0] || titleText, midX, heroY + 78);
+  drawAutoFitImsakiyahLine(ctx, titleText, midX, heroY + 78, centerMaxW, { weight: '800', baseSize: 28.5, minSize: 18, family: '"Cinzel", Georgia, serif' });
 
   // Prominent Gregorian Month & Year Subtitle (`DESEMBER 2026 – JANUARI 2027 M`)!
   ctx.fillStyle = '#e0f2fe';
-  ctx.font = '800 14.5px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(`✦  ${gregSpan.toUpperCase()}  ✦`, midX, heroY + 104);
+  drawAutoFitImsakiyahLine(ctx, `✦  ${gregSpan.toUpperCase()}  ✦`, midX, heroY + 104, centerMaxW, { weight: '800', baseSize: 14.5, minSize: 10.5 });
 
   // Delicate champagne divider
   const divGrad = ctx.createLinearGradient(midX - 170, heroY + 116, midX + 170, heroY + 116);
@@ -1590,14 +1600,11 @@ export async function exportImsakiyahAsPng(schedule, offsets = [], { offsetScope
   ctx.fillStyle = divGrad;
   ctx.fillRect(midX - 170, heroY + 115, 340, 1.5);
 
-  // Location & Mazhab Line with CRISP VECTOR PIN (ZERO blurry pink emoji!)
-  ctx.font = '700 15.2px "Plus Jakarta Sans", sans-serif';
+  // Location & Mazhab Line with CRISP VECTOR PIN (auto-fits cleanly without mid-word truncation!)
   const locStr = `${schedule.city.name} (${tzLbl})   ✦   ${schedule.mazhab.name}`;
-  const locClean = wrapCanvasText(ctx, locStr, centerMaxW - 22, 1)[0] || locStr;
-  const locW = ctx.measureText(locClean).width;
-  drawVectorLocationPin(ctx, midX - locW / 2 - 11, heroY + 142, 14, '#fde68a');
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(locClean, midX + 5, heroY + 146);
+  const locFit = drawAutoFitImsakiyahLine(ctx, locStr, midX + 8, heroY + 146, centerMaxW - 24, { weight: '700', baseSize: 15.2, minSize: 10.5 });
+  drawVectorLocationPin(ctx, midX + 8 - locFit.width / 2 - 14, heroY + 142, 14, '#fde68a');
 
   ctx.fillStyle = '#fef3c7';
   ctx.font = '600 12.8px "JetBrains Mono", monospace';

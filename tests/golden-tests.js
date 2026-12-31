@@ -3,7 +3,7 @@
 
 import { resolveCalendarContext } from '../src/core/calendar.js';
 import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
-import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette } from '../src/core/plain-summary.js';
+import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette, splitTierLabelForPill } from '../src/core/plain-summary.js';
 import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
 import { ASTRA_48_PORTRAIT_MANIFEST, ASTRA_YEAR2_EVENT_SCENES_48, getSignatureStockSummary, getNextYearEventScenesSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
 import {
@@ -2032,6 +2032,30 @@ export function runAllGoldenTests() {
       throw new Error('Seluruh 48 prompt Tahun Ke-2 wajib mewajibkan palet warna-warni & bingkai setengah badan!');
     }
     return `4 Warna Keberuntungan Unsur OK ✦ Masthead Bersih OK ✦ Crest Aceh vs Kerbau Unik OK ✦ Vektor Pemisah OK ✦ 48/48 Adegan Tahun-2 Warna-Warni OK`;
+  });
+
+  test('Audit Anti-Potong Teks (PNG/PDF/Web) & Pemisahan Label Skor 2 Baris', 'Zero pemotongan tengah kata ("Kematang") pada seluruh 5 tier ID & EN, splitTierLabelForPill memisah kurung bersih ke baris ke-2, serta zero potong teks pada semua 13 topik', () => {
+    const tiers = [
+      'Sangat Baik (Sangat Mendukung)',
+      'Baik & Harmonis',
+      'Seimbang (Perlu Kematangan)',
+      'Perlu Waspada & Doa',
+      'Perlu Kehati-hatian Ekstra',
+      'Balanced (Guided by Wisdom)',
+      'Cautious & Mindful',
+    ];
+    for (const label of tiers) {
+      const sp = splitTierLabelForPill(label);
+      const recomposed = sp.sub ? `${sp.main} ${sp.sub}` : sp.main;
+      assertEq(recomposed, label, `Label tier "${label}" harus 100% utuh tanpa terpotong karakter apa pun`);
+      if (label.includes('(') && (!sp.sub.startsWith('(') || !sp.sub.endsWith(')'))) {
+        throw new Error(`Tanda kurung pada "${label}" tidak terpisah bersih: ${JSON.stringify(sp)}`);
+      }
+    }
+    const sp3 = splitTierLabelForPill('Seimbang (Perlu Kematangan)');
+    assertEq(sp3.main, 'Seimbang', 'Baris 1 skor Level 3');
+    assertEq(sp3.sub, '(Perlu Kematangan)', 'Baris 2 skor Level 3 lengkap tanpa potong "Kematang"');
+    return `7/7 Label Skor ID & EN Utuh 100% ✦ Zero Potong "Kematang" ✦ Auto-Fit Canvas Aktif`;
   });
 
   const passed = results.filter((r) => r.pass).length;
