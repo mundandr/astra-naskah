@@ -1673,7 +1673,7 @@ export function runAllGoldenTests() {
     if (!speech.includes('Kiyai Haji') || !speech.includes('Makla') || !speech.includes('Al Ma-un') || !speech.includes('Al Kuran') || !speech.includes('Syafii')) {
       throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
     }
-    if (!speech.includes('Sayidah Khadijah al-Kubra Rodhiyallohu anha') || !speech.includes('Abu Bakar Rodhiyallohu anhu') || !speech.includes('para sahabat Rodhiyallohu anhum')) {
+    if (!speech.includes('Sayidah Khodijah Al Kubro Rodhiyallohu anha') || !speech.includes('Abu Bakar Rodhiyallohu anhu') || !speech.includes('para sahabat Rodhiyallohu anhum')) {
       throw new Error(`Konteks RA (anha/anhu/anhum) gagal: ${speech}`);
     }
     if (isWeekSlotUnlocked(10, new Date('2026-03-02T10:00:00Z')) !== false || isWeekSlotUnlocked(8, new Date('2026-03-02T10:00:00Z')) !== true) {
@@ -2128,7 +2128,13 @@ export function runAllGoldenTests() {
       /\belizabeth\s+i\b/i, /\bhamengkubuwono\s+ix\b/i, /\bperang\s+dunia\s+i\b/i,
       /\bboven\s+digoel\b/i, /\bsoewardi\b/i, /\bsoerjaningrat\b/i,
       /\bstudiefonds\b/i, /\binong\s+balee\b/i, /\bsingodimedjo\b/i,
+      /\bkeumalahayati\b/i, /\bathena\b/i, /\bhadits\b/i, /\bistiqamah\b/i,
       /\bstroke\b/i, /\bdari\s+tub\b/i, /\.\./,
+    ];
+    const forbiddenEn = [
+      /\bmoen\b/i, /\bdiogenes\s+dari\b/i, /\blaksamana\s+cheng\s+ho\b/i,
+      /\bsy[ek]{2}h\b/i, /\bscience,\s+iptek,\s+science\b/i, /\s&\s/,
+      /\bma['’]la\b/i, /\basy['’]ari\b/i, /\.\./,
     ];
     for (const yr of [2026, 2027]) {
       for (let idx = 0; idx < 48; idx++) {
@@ -2140,8 +2146,10 @@ export function runAllGoldenTests() {
             throw new Error(`Audit ID ${yr} #${idx + 1} (${story.figureName}) kena pola keliru ${rx}: ${idAll}`);
           }
         }
-        if (/\bmoen\b/i.test(enAll) || /\.\./.test(enAll)) {
-          throw new Error(`Audit EN ${yr} #${idx + 1} (${story.figureName}) masih janggal: ${enAll}`);
+        for (const rx of forbiddenEn) {
+          if (rx.test(enAll)) {
+            throw new Error(`Audit EN ${yr} #${idx + 1} (${story.figureName}) kena pola keliru ${rx}: ${enAll}`);
+          }
         }
       }
     }
