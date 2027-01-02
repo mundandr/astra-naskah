@@ -95,12 +95,12 @@ function loadOb3Module() {
 }
 let _renunganModPromise = null;
 function loadRenunganModule() {
-  if (!_renunganModPromise) _renunganModPromise = import('./plugins/renungan-tokoh-audio/index.js');
+  if (!_renunganModPromise) _renunganModPromise = import('./plugins/renungan-tokoh-audio/index.js?v=20270103');
   return _renunganModPromise;
 }
 let _signatureArtModPromise = null;
 function loadSignatureArtModule() {
-  if (!_signatureArtModPromise) _signatureArtModPromise = import('./plugins/astra-signature-art/index.js');
+  if (!_signatureArtModPromise) _signatureArtModPromise = import('./plugins/astra-signature-art/index.js?v=20270103');
   return _signatureArtModPromise;
 }
 import {
@@ -7266,7 +7266,7 @@ async function init() {
 // WEEKLY CREDIBLE REFLECTION & DUAL-VOICE AUDIO MODAL CONTROLLER
 // (4 Minggu × 12 Bulan = 48 Pekan • Isolated Plugin `renungan-tokoh-audio`)
 // =========================================================================
-async function openRenunganModal(slotIndex = null) {
+async function openRenunganModal(slotIndex = null, seriesYear = null) {
   const modal = $('modal-renungan');
   const body = $('renungan-modal-body');
   if (!modal || !body) return;
@@ -7280,9 +7280,11 @@ async function openRenunganModal(slotIndex = null) {
       onStateChange: (audioSt) => updateRenunganAudioUi(audioSt),
     });
   }
+  const now = new Date();
+  const targetYear = seriesYear ? mod.normalizeSeriesYear(seriesYear, now) : mod.getDefaultSeriesYear(now);
   const activeStory = slotIndex === null
-    ? mod.getCurrentWeeklyReflection(new Date())
-    : mod.getReflectionByIndex(slotIndex);
+    ? mod.getCurrentWeeklyReflection(now, targetYear)
+    : mod.getReflectionByIndex(slotIndex, targetYear);
   state.activeRenunganStory = activeStory;
   renderRenunganModalContent(mod, activeStory, artMod);
 }
@@ -7404,20 +7406,34 @@ function renderRenunganModalContent(mod, story, artMod = null) {
 
   const isEn = getLang() === 'en';
   const now = new Date();
-  const maxUnlockedIdx = mod.getWeeklySlotIndex(now); // 0..47 (future slots strictly LOCKED!)
+  const activeYear = mod.normalizeSeriesYear(story.year, now);
+  const defaultYear = mod.getDefaultSeriesYear(now);
+  const isPastArchiveYear = activeYear < now.getFullYear();
+  const maxUnlockedIdx = Math.max(0, mod.getMaxUnlockedSlotForYear(activeYear, now)); // 47 for completed Seri 2026; weekly time-locked for active 2027!
   const curSlot = maxUnlockedIdx + 1;
-  const isThisWeek = story.index === maxUnlockedIdx;
+  const isThisWeek = activeYear === defaultYear && story.index === maxUnlockedIdx;
   const canGoPrev = story.index > 0;
   const canGoNext = story.index < maxUnlockedIdx;
   const monthLabel = isEn ? story.monthNameEn : story.monthNameId;
   const nameParts = mod.splitFigureTitleLines(story.figureName);
 
-  const artResolved = artMod ? artMod.resolveSignaturePortraitForWeek(story.weekSlot) : null;
-  const artStock = artMod ? artMod.getSignatureStockSummary() : null;
+  const artResolved = artMod ? artMod.resolveSignaturePortraitForWeek(story.weekSlot, activeYear) : null;
+  const artStock = artMod ? artMod.getSignatureStockSummary(activeYear) : null;
 
   const kickerHtml = isEn
-    ? `${isThisWeek ? 'THIS WEEK’S EDITION' : 'UNLOCKED ARCHIVE'} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} WEEK ${story.weekInMonth}/4`
-    : `${isThisWeek ? 'EDISI PEKAN INI' : 'ARSIP TERBUKA'} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} PEKAN ${story.weekInMonth}/4`;
+    ? `${isThisWeek ? 'THIS WEEK’S EDITION' : isPastArchiveYear ? `COMPLETE ${activeYear} ARCHIVE` : `SERI ${activeYear} ARCHIVE`} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} WEEK ${story.weekInMonth}/4`
+    : `${isThisWeek ? 'EDISI PEKAN INI' : isPastArchiveYear ? `ARSIP LENGKAP ${activeYear}` : `ARSIP SERI ${activeYear}`} ${renderMicroVectorSepSvg(7)} ${esc(monthLabel.toUpperCase())} ${renderMicroVectorSepSvg(6)} PEKAN ${story.weekInMonth}/4`;
+
+  const yearButtonsHtml = [2027, 2026]
+    .map((yr) => {
+      const isActiveYr = yr === activeYear;
+      const unlockedYr = Math.max(0, mod.getMaxUnlockedSlotForYear(yr, now) + 1);
+      const titleTip = yr < now.getFullYear()
+        ? (isEn ? `Series ${yr} — all 48 timeless figures unlocked` : `Seri ${yr} — seluruh 48 tokoh pertama terbuka penuh`)
+        : (isEn ? `Series ${yr} — ${unlockedYr} of 48 weeks unlocked` : `Seri ${yr} — ${unlockedYr} dari 48 pekan terbuka`);
+      return `<button type="button" class="renungan-year-btn ${isActiveYr ? 'active' : ''}" data-renungan-year="${yr}" aria-pressed="${isActiveYr}" title="${esc(titleTip)}">${isEn ? 'Series' : 'Seri'} ${yr}</button>`;
+    })
+    .join('');
 
   const audioSt = state.renunganAudio ? state.renunganAudio.getState() : { gender: 'female', speed: 1.0, playing: false, paused: false, supported: true };
 
@@ -7446,13 +7462,18 @@ function renderRenunganModalContent(mod, story, artMod = null) {
     <div class="renungan-topbar">
       <div class="renungan-topbar-left">
         <span class="renungan-kicker-badge">${kickerHtml}</span>
-        <span class="renungan-unlock-meta" title="${isEn ? 'Future weeks unlock automatically each week' : 'Kartu pekan mendatang terbuka otomatis setiap pekan baru'}">
-          ${isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`}${artStock ? `${renderMicroVectorSepSvg(6)}${artStock.covered}/48 ${isEn ? 'Signature Art' : 'Potret Khas'}` : ''}
+        <span class="renungan-unlock-meta" title="${isPastArchiveYear ? (isEn ? `All 48 stories from Series ${activeYear} are unlocked` : `Seluruh 48 kisah Seri ${activeYear} terbuka penuh`) : (isEn ? 'Future weeks unlock automatically each week' : 'Kartu pekan mendatang terbuka otomatis setiap pekan baru')}">
+          ${isPastArchiveYear ? (isEn ? `All 48/48 Unlocked` : `Lengkap 48/48 Terbuka`) : (isEn ? `Unlocked 1–${curSlot} of 48` : `Terbuka 1–${curSlot} dari 48`)}${artStock ? `${renderMicroVectorSepSvg(6)}${artStock.covered}/48 ${isEn ? 'Signature Art' : 'Potret Khas'}` : ''}
         </span>
       </div>
-      <button id="btn-renungan-close-top" type="button" class="renungan-close-pill" aria-label="${isEn ? 'Close' : 'Tutup'}">
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
-      </button>
+      <div class="renungan-topbar-right">
+        <div class="renungan-year-switch" role="group" aria-label="${isEn ? 'Choose Reflection Series Year' : 'Pilih Seri Tahun Renungan'}">
+          ${yearButtonsHtml}
+        </div>
+        <button id="btn-renungan-close-top" type="button" class="renungan-close-pill" aria-label="${isEn ? 'Close' : 'Tutup'}">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+        </button>
+      </div>
     </div>
 
     <!-- ZONE 2: DEDICATED SCROLLABLE BODY WITH ULTRA-SLIM SCROLLBAR (ZERO FOOTER COLLISION!) -->
@@ -7465,7 +7486,7 @@ function renderRenunganModalContent(mod, story, artMod = null) {
               <div class="renungan-svg-fallback">${svgArt}</div>
               ${directImgSrc ? `<img id="renungan-flow-img" class="renungan-flow-img" src="${esc(directImgSrc)}" alt="${esc(story.figureName)}" decoding="async" />` : ''}
               <div class="renungan-art-vignette" aria-hidden="true"></div>
-              <span class="renungan-slot-pill">#${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
+              <span class="renungan-slot-pill">${activeYear} • #${story.weekSlot}/48 ✦ ${esc(monthLabel)} P${story.weekInMonth}</span>
               <span class="renungan-brand-seal" aria-hidden="true">✦ ASTRA NASKAH</span>
             </div>
             <div id="renungan-cue-name" class="renungan-velvet-plate" data-cue-idx="0">
@@ -7567,10 +7588,20 @@ function renderRenunganModalContent(mod, story, artMod = null) {
     };
   }
 
-  // Bind Top Close Pill
+  // Bind Top Close Pill & Series Year Switcher (Seri 2027 | Seri 2026)
   $('btn-renungan-close-top')?.addEventListener('click', () => {
     state.renunganAudio?.stop();
     $('modal-renungan')?.classList.add('hidden');
+  });
+  body.querySelectorAll('[data-renungan-year]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextYr = Number(btn.dataset.renunganYear);
+      if (!nextYr || nextYr === activeYear) return;
+      state.renunganAudio?.stop();
+      const targetStory = mod.getCurrentWeeklyReflection(now, nextYr);
+      state.activeRenunganStory = targetStory;
+      renderRenunganModalContent(mod, targetStory, artMod);
+    });
   });
 
   // Bind Dual-Voice Selector, Speed & Audio Controls
@@ -7619,7 +7650,7 @@ function renderRenunganModalContent(mod, story, artMod = null) {
     scrollBodyEl.addEventListener('pointerdown', markManualScroll, { passive: true });
   }
 
-  // Strictly Time-Locked Navigation (ONLY indices 0..maxUnlockedIdx allowed!)
+  // Strictly Time-Locked Navigation (ONLY indices 0..maxUnlockedIdx allowed within active series year!)
   const jumpTo = (nextStory) => {
     if (!nextStory || nextStory.index > maxUnlockedIdx || nextStory.index < 0) return;
     state.renunganAudio?.stop();
@@ -7627,17 +7658,22 @@ function renderRenunganModalContent(mod, story, artMod = null) {
     renderRenunganModalContent(mod, nextStory, artMod);
   };
   $('btn-renungan-prev')?.addEventListener('click', () => {
-    if (canGoPrev) jumpTo(mod.getReflectionByIndex(story.index - 1));
+    if (canGoPrev) jumpTo(mod.getReflectionByIndex(story.index - 1, activeYear));
   });
   $('btn-renungan-next')?.addEventListener('click', () => {
-    if (canGoNext) jumpTo(mod.getReflectionByIndex(story.index + 1));
+    if (canGoNext) jumpTo(mod.getReflectionByIndex(story.index + 1, activeYear));
   });
-  $('btn-renungan-random')?.addEventListener('click', () => jumpTo(mod.getRandomReflection(story.weekSlot, maxUnlockedIdx)));
-  $('btn-renungan-today')?.addEventListener('click', () => jumpTo(mod.getCurrentWeeklyReflection(now)));
+  $('btn-renungan-random')?.addEventListener('click', () => jumpTo(mod.getRandomReflection(story.weekSlot, maxUnlockedIdx, activeYear)));
+  $('btn-renungan-today')?.addEventListener('click', () => {
+    state.renunganAudio?.stop();
+    const todayStory = mod.getCurrentWeeklyReflection(now, defaultYear);
+    state.activeRenunganStory = todayStory;
+    renderRenunganModalContent(mod, todayStory, artMod);
+  });
   $('renungan-month-select')?.addEventListener('change', (e) => {
     const mIdx = Number(e.target.value) || 0;
     const targetIdx = Math.min(maxUnlockedIdx, mIdx * 4);
-    if (mIdx * 4 <= maxUnlockedIdx) jumpTo(mod.getReflectionByIndex(targetIdx));
+    if (mIdx * 4 <= maxUnlockedIdx) jumpTo(mod.getReflectionByIndex(targetIdx, activeYear));
   });
 
   updateRenunganAudioUi(state.renunganAudio ? state.renunganAudio.getState() : audioSt);

@@ -5,7 +5,7 @@ import { resolveCalendarContext } from '../src/core/calendar.js';
 import { buildCompanionNarrativeAndWirid, buildEditorialPdfHtml, buildPdfEditorNotesAndGlossary, segmentTextForStabilo, buildExportDocumentName, LENTERA_SANAD_BRIDGE } from '../src/core/card-exporter.js';
 import { buildPlain4BookSummary, buildPlainSummaryPdfHtml, stripArchaicJargon, PLAIN_TOPIC_PALETTES, resolvePlainTopicPalette, splitTierLabelForPill } from '../src/core/plain-summary.js';
 import { LENTERA_SANAD_INFO } from '../src/plugins/lentera-sanad-bridge/index.js';
-import { ASTRA_48_PORTRAIT_MANIFEST, ASTRA_YEAR2_EVENT_SCENES_48, getSignatureStockSummary, getNextYearEventScenesSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
+import { ASTRA_48_PORTRAIT_MANIFEST, ASTRA_2027_PORTRAIT_MANIFEST, ASTRA_YEAR2_EVENT_SCENES_48, getSignatureStockSummary, getAllSeriesStockSummary, getNextYearEventScenesSummary, resolveSignaturePortraitForWeek } from '../src/plugins/astra-signature-art/index.js';
 import {
   buildBundleCacheKey,
   getCachedBundle,
@@ -19,14 +19,20 @@ import { evaluateHajatDate3Kitabs, recommendBestAkadDates, recommendBestHajatDat
 import { EMPIRICAL_FIGURES, getRandomTop10Figures, runEmpiricalFigureAudit, extractBirthNameFromWikiIntro, deduplicateFiguresList, getFigureAccuracyBadge, searchVerifiedFiguresLocal } from '../src/core/empirical-cases.js';
 import {
   WEEKLY_REFLECTIONS_48,
+  WEEKLY_REFLECTIONS_2026_48,
+  WEEKLY_REFLECTIONS_2027_48,
+  AVAILABLE_RENUNGAN_YEARS,
   GOOGLE_FLOW_CARICATURE_PROMPTS_12,
   AVAILABLE_FLOW_MONTHS,
   isWeekSlotUnlocked,
+  getMaxUnlockedSlotForYear,
+  getDefaultSeriesYear,
   splitDisplaySentences,
   buildNarrationCues,
   getWeeklySlotIndex,
   getCurrentWeeklyReflection,
   getReflectionByIndex,
+  getReflectionByYearAndIndex,
   renderRenunganCaricatureSvg,
   splitFigureTitleLines,
   sanitizeSpeechText,
@@ -1664,10 +1670,10 @@ export function runAllGoldenTests() {
     assertEq(cur.weekInMonth, 3, 'Tanggal 16 -> pekan 3');
 
     const speech = sanitizeSpeechText('K.H. Maimoen Zubair di Jannatul Ma’la dekat Sayyidah Khadijah al-Kubra RA, Abu Bakar RA, para sahabat RA, Al-Qur’an, Al-Ma’un & Imam asy-Syafi’i', 'id');
-    if (!speech.includes('Kiyai Haji') || !speech.includes('Makla') || !speech.includes('Al Makun') || !speech.includes('Al Kuran') || !speech.includes('Syafii')) {
+    if (!speech.includes('Kiyai Haji') || !speech.includes('Makla') || !speech.includes('Al Ma-un') || !speech.includes('Al Kuran') || !speech.includes('Syafii')) {
       throw new Error(`Fonetik Lentera Sanad gagal: ${speech}`);
     }
-    if (!speech.includes('Sayyidah Khadijah al-Kubra Rodhiyallohu anha') || !speech.includes('Abu Bakar Rodhiyallohu anhu') || !speech.includes('para sahabat Rodhiyallohu anhum')) {
+    if (!speech.includes('Sayidah Khadijah al-Kubra Rodhiyallohu anha') || !speech.includes('Abu Bakar Rodhiyallohu anhu') || !speech.includes('para sahabat Rodhiyallohu anhum')) {
       throw new Error(`Konteks RA (anha/anhu/anhum) gagal: ${speech}`);
     }
     if (isWeekSlotUnlocked(10, new Date('2026-03-02T10:00:00Z')) !== false || isWeekSlotUnlocked(8, new Date('2026-03-02T10:00:00Z')) !== true) {
@@ -2090,6 +2096,75 @@ export function runAllGoldenTests() {
       'Nama PDF/PNG EN Light Edition'
     );
     return `6/6 Format Nama Berkas PDF & PNG Per Topik/Mode OK (Agung_Munandar_Watak_Astra_Naskah_Mode_Ringan)`;
+  });
+
+  test('Audit Pengucapan 96 Kisah (Mbah Moen -> Mbah Mun) & Seri 2027 vs Seri 2026', 'MOEN/Mbah Moen dibaca Mbah Mun (ID & EN), nihil salah ucap lucu lintas 96 kisah, Seri 2026 terbuka penuh di 2027, Seri 2027 tepat 48 tokoh unik + 48 manifest potret', () => {
+    // 1) Explicit Mbah Moen / MOEN phonetic audit (ID & EN)
+    const moenId = sanitizeSpeechText('K.H. Maimoen Zubair (Mbah Moen) dan keteladanan Moen di Sarang.', 'id');
+    const moenEn = sanitizeSpeechText('K.H. Maimoen Zubair (Mbah Moen) and Moen in Sarang.', 'en');
+    if (/\bmoen\b/i.test(moenId) || !moenId.includes('Maimun') || !moenId.includes('Mbah Mun') || !moenId.includes('keteladanan Mun')) {
+      throw new Error(`Pengucapan ID Mbah Moen masih keliru: ${moenId}`);
+    }
+    if (/\bmoen\b/i.test(moenEn) || !moenEn.includes('Maimun') || !moenEn.includes('Mbah Mun') || !moenEn.includes('and Mun')) {
+      throw new Error(`Pengucapan EN Mbah Moen masih keliru: ${moenEn}`);
+    }
+
+    // 2) Full 96-story pronunciation audit (zero funny/broken glitches across ID & EN)
+    assertEq(AVAILABLE_RENUNGAN_YEARS.length, 2, 'Tersedia tepat 2 seri tahun (2026 & 2027)');
+    assertEq(WEEKLY_REFLECTIONS_2026_48.length, 48, 'Seri 2026 tepat 48 tokoh');
+    assertEq(WEEKLY_REFLECTIONS_2027_48.length, 48, 'Seri 2027 tepat 48 tokoh');
+    const names2026 = new Set(WEEKLY_REFLECTIONS_2026_48.map((r) => r.figureName.toLowerCase()));
+    for (const r27 of WEEKLY_REFLECTIONS_2027_48) {
+      if (names2026.has(r27.figureName.toLowerCase())) {
+        throw new Error(`Duplikasi tokoh antara Seri 2026 dan Seri 2027: ${r27.figureName}`);
+      }
+    }
+    for (let m = 1; m <= 12; m++) {
+      assertEq(WEEKLY_REFLECTIONS_2027_48.filter((r) => r.month === m).length, 4, `Seri 2027 bulan ${m} wajib tepat 4 kisah`);
+    }
+
+    const forbiddenId = [
+      /\bmoen\b/i, /\bannus\b/i, /\bal makun\b/i, /\bihyak\b/i,
+      /\belizabeth\s+i\b/i, /\bhamengkubuwono\s+ix\b/i, /\bperang\s+dunia\s+i\b/i,
+      /\bboven\s+digoel\b/i, /\bsoewardi\b/i, /\bsoerjaningrat\b/i,
+      /\bstudiefonds\b/i, /\binong\s+balee\b/i, /\bsingodimedjo\b/i,
+      /\bstroke\b/i, /\bdari\s+tub\b/i, /\.\./,
+    ];
+    for (const yr of [2026, 2027]) {
+      for (let idx = 0; idx < 48; idx++) {
+        const story = getReflectionByYearAndIndex(yr, idx);
+        const idAll = buildNarrationCues(story, 'id').map((c) => c.speechText).join(' ');
+        const enAll = buildNarrationCues(story, 'en').map((c) => c.speechText).join(' ');
+        for (const rx of forbiddenId) {
+          if (rx.test(idAll)) {
+            throw new Error(`Audit ID ${yr} #${idx + 1} (${story.figureName}) kena pola keliru ${rx}: ${idAll}`);
+          }
+        }
+        if (/\bmoen\b/i.test(enAll) || /\.\./.test(enAll)) {
+          throw new Error(`Audit EN ${yr} #${idx + 1} (${story.figureName}) masih janggal: ${enAll}`);
+        }
+      }
+    }
+
+    // 3) Multi-year unlocking: in Jan 2027, Seri 2026 is 100% unlocked (48/48) while Seri 2027 is time-locked!
+    const jan2027 = new Date('2027-01-03T10:00:00Z');
+    assertEq(getDefaultSeriesYear(jan2027), 2027, 'Tahun 2027 default memilih Seri 2027');
+    assertEq(getMaxUnlockedSlotForYear(2026, jan2027), 47, 'Seri 2026 terbuka penuh (0..47) di tahun 2027');
+    assertEq(getMaxUnlockedSlotForYear(2027, jan2027), 0, 'Seri 2027 pekan 1 Jan 2027 hanya buka slot 0');
+    assertEq(isWeekSlotUnlocked(47, jan2027, 2026), true, 'Slot #48 Seri 2026 terbuka di 2027');
+    assertEq(isWeekSlotUnlocked(5, jan2027, 2027), false, 'Slot mendatang Seri 2027 tetap terkunci');
+
+    // 4) 48/48 Portrait Manifest for Seri 2027
+    assertEq(ASTRA_2027_PORTRAIT_MANIFEST.length, 48, 'Manifest potret Seri 2027 tepat 48');
+    const sum2027 = getSignatureStockSummary(2027);
+    const sumAll = getAllSeriesStockSummary();
+    assertEq(sum2027.covered, 48, 'Manifest potret Seri 2027 tercakup 48/48');
+    assertEq(sumAll.covered, 96, 'Total manifest potret Seri 2026 + 2027 = 96/96');
+    const p1 = resolveSignaturePortraitForWeek(1, 2027);
+    if (!p1.assetPath.includes('renungan-2027-w01.jpg')) {
+      throw new Error(`Resolver potret Seri 2027 #1 keliru: ${p1.assetPath}`);
+    }
+    return `96/96 Kisah Lolos Audit Pengucapan (Mbah Mun OK, Zero Lucu/Keliru) ✦ Seri 2026 (48 Terbuka) & Seri 2027 (48 Unik + 48 Manifest) OK`;
   });
 
   const passed = results.filter((r) => r.pass).length;

@@ -76,10 +76,69 @@ export const ASTRA_48_PORTRAIT_MANIFEST = Object.freeze([
   { weekSlot: 48, figure: 'K.H. Maimoen Zubair (Mbah Moen)', status: 'verified-signature', file: './assets/renungan/renungan-w48.jpg' },
 ]);
 
-export function resolveSignaturePortraitForWeek(weekSlot) {
-  const entry = ASTRA_48_PORTRAIT_MANIFEST.find((x) => x.weekSlot === Number(weekSlot));
+// Complete 48-week stock manifest for Seri 2027 (48 distinct historical figures)
+export const ASTRA_2027_PORTRAIT_MANIFEST = Object.freeze([
+  { weekSlot: 1,  figure: 'Tan Malaka',                      status: 'verified-signature', file: './assets/renungan/renungan-2027-w01.jpg' },
+  { weekSlot: 2,  figure: 'Kasman Singodimedjo',             status: 'verified-signature', file: './assets/renungan/renungan-2027-w02.jpg' },
+  { weekSlot: 3,  figure: 'Socrates',                        status: 'verified-signature', file: './assets/renungan/renungan-2027-w03.jpg' },
+  { weekSlot: 4,  figure: 'Diogenes dari Sinope',            status: 'verified-signature', file: './assets/renungan/renungan-2027-w04.jpg' },
+  { weekSlot: 5,  figure: 'Chairil Anwar',                   status: 'verified-signature', file: './assets/renungan/renungan-2027-w05.jpg' },
+  { weekSlot: 6,  figure: 'Raja Ali Haji',                   status: 'verified-signature', file: './assets/renungan/renungan-2027-w06.jpg' },
+  { weekSlot: 7,  figure: 'Jalaluddin Rumi',                 status: 'verified-signature', file: './assets/renungan/renungan-2027-w07.jpg' },
+  { weekSlot: 8,  figure: 'Murasaki Shikibu',                status: 'verified-signature', file: './assets/renungan/renungan-2027-w08.jpg' },
+  { weekSlot: 9,  figure: 'Martha Christina Tiahahu',        status: 'verified-signature', file: './assets/renungan/renungan-2027-w09.jpg' },
+  { weekSlot: 10, figure: 'Dewi Sartika',                    status: 'verified-signature', file: './assets/renungan/renungan-2027-w10.jpg' },
+  { weekSlot: 11, figure: 'Harriet Tubman',                  status: 'verified-signature', file: './assets/renungan/renungan-2027-w11.jpg' },
+  { weekSlot: 12, figure: 'Malala Yousafzai',                status: 'verified-signature', file: './assets/renungan/renungan-2027-w12.jpg' },
+  { weekSlot: 13, figure: 'Mansa Musa',                      status: 'verified-signature', file: './assets/renungan/renungan-2027-w13.jpg' },
+  { weekSlot: 14, figure: 'Laksamana Cheng Ho',              status: 'verified-signature', file: './assets/renungan/renungan-2027-w14.jpg' },
+  { weekSlot: 15, figure: 'Ratu Shima',                      status: 'verified-signature', file: './assets/renungan/renungan-2027-w15.jpg' },
+  { weekSlot: 16, figure: 'Mahatma Gandhi',                  status: 'verified-signature', file: './assets/renungan/renungan-2027-w16.jpg' },
+  { weekSlot: 17, figure: 'Ahmad ibn Majid',                 status: 'verified-signature', file: './assets/renungan/renungan-2027-w17.jpg' },
+  { weekSlot: 18, figure: 'Nellie Bly',                      status: 'verified-signature', file: './assets/renungan/renungan-2027-w18.jpg' },
+  { weekSlot: 19, figure: 'Ernest Shackleton',               status: 'verified-signature', file: './assets/renungan/renungan-2027-w19.jpg' },
+  { weekSlot: 20, figure: 'Roald Amundsen',                  status: 'verified-signature', file: './assets/renungan/renungan-2027-w20.jpg' },
+  { weekSlot: 21, figure: 'Mimar Sinan',                     status: 'verified-signature', file: './assets/renungan/renungan-2027-w21.jpg' },
+  { weekSlot: 22, figure: 'Ludwig van Beethoven',            status: 'verified-signature', file: './assets/renungan/renungan-2027-w22.jpg' },
+  { weekSlot: 23, figure: 'Raden Saleh',                     status: 'verified-signature', file: './assets/renungan/renungan-2027-w23.jpg' },
+  { weekSlot: 24, figure: 'Affandi',                         status: 'verified-signature', file: './assets/renungan/renungan-2027-w24.jpg' },
+  { weekSlot: 25, figure: 'Ibnu Khaldun',                    status: 'verified-signature', file: './assets/renungan/renungan-2027-w25.jpg' },
+  { weekSlot: 26, figure: 'Ada Lovelace',                    status: 'verified-signature', file: './assets/renungan/renungan-2027-w26.jpg' },
+  { weekSlot: 27, figure: 'Al-Jazari',                       status: 'verified-signature', file: './assets/renungan/renungan-2027-w27.jpg' },
+  { weekSlot: 28, figure: 'Alan Turing',                     status: 'verified-signature', file: './assets/renungan/renungan-2027-w28.jpg' },
+  { weekSlot: 29, figure: 'Alexander Fleming',               status: 'verified-signature', file: './assets/renungan/renungan-2027-w29.jpg' },
+  { weekSlot: 30, figure: 'Tu Youyou',                       status: 'verified-signature', file: './assets/renungan/renungan-2027-w30.jpg' },
+  { weekSlot: 31, figure: 'Louis Pasteur',                   status: 'verified-signature', file: './assets/renungan/renungan-2027-w31.jpg' },
+  { weekSlot: 32, figure: 'Galileo Galilei',                 status: 'verified-signature', file: './assets/renungan/renungan-2027-w32.jpg' },
+  { weekSlot: 33, figure: 'Imam Malik bin Anas',             status: 'verified-signature', file: './assets/renungan/renungan-2027-w33.jpg' },
+  { weekSlot: 34, figure: 'Imam Abu Hanifah',                status: 'verified-signature', file: './assets/renungan/renungan-2027-w34.jpg' },
+  { weekSlot: 35, figure: 'Imam Ahmad bin Hanbal',           status: 'verified-signature', file: './assets/renungan/renungan-2027-w35.jpg' },
+  { weekSlot: 36, figure: 'Syekh Nawawi al-Bantani',         status: 'verified-signature', file: './assets/renungan/renungan-2027-w36.jpg' },
+  { weekSlot: 37, figure: 'Chiune Sugihara',                 status: 'verified-signature', file: './assets/renungan/renungan-2027-w37.jpg' },
+  { weekSlot: 38, figure: 'Irena Sendler',                   status: 'verified-signature', file: './assets/renungan/renungan-2027-w38.jpg' },
+  { weekSlot: 39, figure: 'Wangari Maathai',                 status: 'verified-signature', file: './assets/renungan/renungan-2027-w39.jpg' },
+  { weekSlot: 40, figure: 'A.R. Baswedan',                   status: 'verified-signature', file: './assets/renungan/renungan-2027-w40.jpg' },
+  { weekSlot: 41, figure: 'Orville & Wilbur Wright',         status: 'verified-signature', file: './assets/renungan/renungan-2027-w41.jpg' },
+  { weekSlot: 42, figure: 'Helen Keller',                    status: 'verified-signature', file: './assets/renungan/renungan-2027-w42.jpg' },
+  { weekSlot: 43, figure: 'Walt Disney',                     status: 'verified-signature', file: './assets/renungan/renungan-2027-w43.jpg' },
+  { weekSlot: 44, figure: 'Rudy Hartono',                    status: 'verified-signature', file: './assets/renungan/renungan-2027-w44.jpg' },
+  { weekSlot: 45, figure: 'Sunan Kalijaga (Raden Said)',     status: 'verified-signature', file: './assets/renungan/renungan-2027-w45.jpg' },
+  { weekSlot: 46, figure: 'Abah Guru Sekumpul',              status: 'verified-signature', file: './assets/renungan/renungan-2027-w46.jpg' },
+  { weekSlot: 47, figure: 'K.H. Zainuddin MZ',               status: 'verified-signature', file: './assets/renungan/renungan-2027-w47.jpg' },
+  { weekSlot: 48, figure: 'Bung Tomo (Sutomo)',              status: 'verified-signature', file: './assets/renungan/renungan-2027-w48.jpg' },
+]);
+
+export const ASTRA_PORTRAIT_MANIFEST_BY_YEAR = Object.freeze({
+  2026: ASTRA_48_PORTRAIT_MANIFEST,
+  2027: ASTRA_2027_PORTRAIT_MANIFEST,
+});
+
+export function resolveSignaturePortraitForWeek(weekSlot, year = 2026) {
+  const manifest = ASTRA_PORTRAIT_MANIFEST_BY_YEAR[Number(year)] || ASTRA_48_PORTRAIT_MANIFEST;
+  const entry = manifest.find((x) => x.weekSlot === Number(weekSlot));
   const file = entry?.file || '';
   return {
+    year: Number(year) === 2027 ? 2027 : 2026,
     weekSlot: Number(weekSlot),
     figure: entry?.figure || '',
     status: entry?.status || 'queued-for-flow',
@@ -89,12 +148,14 @@ export function resolveSignaturePortraitForWeek(weekSlot) {
   };
 }
 
-export function getSignatureStockSummary() {
-  const total = ASTRA_48_PORTRAIT_MANIFEST.length;
-  const verifiedSignature = ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'verified-signature').length;
-  const verifiedClassical = ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'verified-classical').length;
+export function getSignatureStockSummary(year = 2026) {
+  const manifest = ASTRA_PORTRAIT_MANIFEST_BY_YEAR[Number(year)] || ASTRA_48_PORTRAIT_MANIFEST;
+  const total = manifest.length;
+  const verifiedSignature = manifest.filter((x) => x.status === 'verified-signature').length;
+  const verifiedClassical = manifest.filter((x) => x.status === 'verified-classical').length;
   const covered = verifiedSignature + verifiedClassical;
   return {
+    year: Number(year) === 2027 ? 2027 : 2026,
     total,
     verifiedSignature,
     verifiedClassical,
@@ -104,8 +165,24 @@ export function getSignatureStockSummary() {
   };
 }
 
-export function getNextQueuedFlowBatch(limit = 6) {
-  return ASTRA_48_PORTRAIT_MANIFEST.filter((x) => x.status === 'queued-for-flow').slice(0, limit);
+export function getAllSeriesStockSummary() {
+  const s2026 = getSignatureStockSummary(2026);
+  const s2027 = getSignatureStockSummary(2027);
+  const total = s2026.total + s2027.total;
+  const covered = s2026.covered + s2027.covered;
+  return {
+    years: [2026, 2027],
+    total,
+    covered,
+    queued: total - covered,
+    coveragePct: Math.round((covered / total) * 100),
+    byYear: { 2026: s2026, 2027: s2027 },
+  };
+}
+
+export function getNextQueuedFlowBatch(limit = 6, year = 2026) {
+  const manifest = ASTRA_PORTRAIT_MANIFEST_BY_YEAR[Number(year)] || ASTRA_48_PORTRAIT_MANIFEST;
+  return manifest.filter((x) => x.status === 'queued-for-flow').slice(0, limit);
 }
 
 // =========================================================================

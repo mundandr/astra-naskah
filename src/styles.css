@@ -10657,6 +10657,64 @@ html[data-theme="light"] .btn-primary:disabled {
   flex-wrap: wrap;
 }
 
+.renungan-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.renungan-year-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 185, 140, 0.28);
+  background: rgba(15, 13, 11, 0.55);
+  gap: 2px;
+}
+
+[data-theme="light"] .renungan-year-switch {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(154, 107, 47, 0.26);
+}
+
+.renungan-year-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #a69c8e;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.renungan-year-btn:hover {
+  color: #f4ece0;
+}
+
+[data-theme="light"] .renungan-year-btn {
+  color: #78716c;
+}
+
+[data-theme="light"] .renungan-year-btn:hover {
+  color: #1c1917;
+}
+
+.renungan-year-btn.active {
+  background: linear-gradient(135deg, #b8873d, #d9b98c);
+  color: #17130f;
+}
+
+[data-theme="light"] .renungan-year-btn.active {
+  background: linear-gradient(135deg, #0f766e, #1d6f8a);
+  color: #ffffff;
+}
+
 .renungan-kicker-badge {
   font-size: 0.66rem;
   font-weight: 700;
